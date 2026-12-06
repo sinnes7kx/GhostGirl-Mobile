@@ -26,6 +26,7 @@ func set_powered(powered: bool) -> void:
 	if active == desired:
 		return
 	active = desired
+	GameplayFeedback.play_at(self,"bridge" if active else "spell_miss",global_position+Vector2(length*0.5,0),0.9)
 	_reveal = 0.0
 	_shape.set_deferred("disabled",not active)
 	set_process(active)
@@ -33,6 +34,7 @@ func set_powered(powered: bool) -> void:
 
 func install_support() -> void:
 	mechanically_supported = true
+	GameplayFeedback.play_at(self,"support",global_position+Vector2(length*0.5,0))
 	set_powered(true)
 	queue_redraw()
 

@@ -83,6 +83,9 @@ func _ready() -> void:
 	spawn_point = global_position
 	_hook_audio = HookAudio.new()
 	add_child(_hook_audio)
+	var feedback := GameplayFeedback.new()
+	feedback.name = "GameplayFeedback"
+	add_child(feedback)
 	collision_layer = 2
 	collision_mask = 1
 	floor_snap_length = 6.0
@@ -182,6 +185,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _walk(delta: float, axis: float) -> void:
+	var was_grounded := is_on_floor()
 	var g := GRAVITY_UP if velocity.y < 0.0 else GRAVITY_DOWN
 	velocity.y = minf(velocity.y + g * delta, 1400.0)
 	velocity.x = move_toward(velocity.x, axis * SPEED, ACCEL * delta)
@@ -189,7 +193,10 @@ func _walk(delta: float, axis: float) -> void:
 		velocity.y = JUMP_VELOCITY
 	if Input.is_action_just_released("jump") and velocity.y < -200.0:
 		velocity.y *= 0.55  # short hop on tap, full hop on hold
+	var fall_speed := velocity.y
 	move_and_slide()
+	if not was_grounded and is_on_floor() and fall_speed>190.0:
+		GameplayFeedback.play_at(self,"land",global_position,clampf(fall_speed/650.0,0.35,1.0))
 
 
 ## Pendulum: gravity plus a rope constraint that removes outward velocity.
@@ -444,6 +451,7 @@ func pick_up(crate: Crate) -> void:
 	_carry_time = 0.0
 	carried = crate
 	crate.set_carried(true)
+	GameplayFeedback.play_at(self,"pickup",crate.global_position,0.75)
 
 
 func throw() -> void:
@@ -454,6 +462,7 @@ func throw() -> void:
 	crate.set_carried(false)
 	var origin := throw_origin()
 	var launch := throw_velocity()
+	GameplayFeedback.play_at(self,"throw",origin,0.9)
 	crate.global_position = origin
 	PhysicsServer2D.body_set_state(crate.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, origin))
 	crate.linear_velocity = launch
@@ -467,6 +476,7 @@ func set_down() -> void:
 	carried = null
 	crate.set_carried(false)
 	var origin := global_position + Vector2(44 * facing, -24)
+	GameplayFeedback.play_at(self,"land",origin,0.65)
 	crate.global_position = origin
 	PhysicsServer2D.body_set_state(crate.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, origin))
 	crate.linear_velocity = Vector2.ZERO
@@ -538,6 +548,7 @@ func start_spell_cast() -> bool:
 	_casting = true
 	_cast_released = false
 	_cast_facing = facing
+	GameplayFeedback.play_at(self,"spell_charge",global_position+Vector2(30.0*_cast_facing,-66.0),0.9)
 	_sprite.rotation = 0.0
 	AnimationAtlases.select(_sprite, "spell_cast", _cast_facing)
 	_sprite.set_frame_and_progress(0, 0.0)
@@ -554,6 +565,7 @@ func _on_spell_frame_changed() -> void:
 	orb.z_index = 2
 	get_parent().add_child(orb)
 	orb.global_position = origin
+	GameplayFeedback.play_at(self,"spell_launch",origin)
 	moon_spell_cast.emit(origin, _cast_facing)
 
 

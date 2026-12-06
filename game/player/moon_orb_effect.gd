@@ -53,8 +53,15 @@ func _physics_process(delta: float) -> void:
 	_distance += contact
 	if target != null:
 		_accepted = bool(target.call("receive_moonlight"))
+		GameplayFeedback.play_at(self,"spell_hit" if _accepted else "spell_miss",global_position)
 		_impact = true
 	elif not wall.is_empty() or _distance >= MAX_RANGE - 0.01:
+		# Legacy rooms may activate via the cast-release signal: don't add a
+		# misleading failed-rune sound where no projectile targets exist.
+		for node in get_tree().get_nodes_in_group("moon_orb_target"):
+			if node.get_parent()==get_parent():
+				GameplayFeedback.play_at(self,"spell_miss",global_position,0.65,false)
+				break
 		_impact = true
 	queue_redraw()
 

@@ -27,6 +27,7 @@ func update_reveal(player: Player, lit: bool) -> void:
 		queue_redraw()
 	if revealed and global_position.distance_to(player.global_position + Vector2(0,-40)) < 45.0:
 		collected = true
+		GameplayFeedback.play_at(self,"collect",global_position)
 		_config.load(save_path)
 		_config.set_value("watches", watch_id, true)
 		if _config.save(save_path) != OK:

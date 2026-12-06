@@ -25,6 +25,9 @@ func _on_exit() -> void:
 	if is_solved:
 		return
 	is_solved = true
+	var player := get_node_or_null("Player") as Node2D
+	if player != null:
+		GameplayFeedback.play_at(self,"success",player.global_position+Vector2(0,-45))
 	solved.emit()
 
 
