@@ -86,7 +86,7 @@ script = ExtResource("8_player")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("9_hud")
-wing_preview_end = true
+next_room = "res://rooms/moon_lock.tscn"
 
 [node name="EnvironmentArt" type="Node2D" parent="."]
 script = ExtResource("10_art")
