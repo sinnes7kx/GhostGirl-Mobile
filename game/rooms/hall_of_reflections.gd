@@ -15,7 +15,6 @@ var sanctuary_powered := false
 var active_receiver := -1
 var _mirror_angles: Array[float] = [-PI/4, PI/4, PI/4, -PI/4]
 var _visual_time := 0.0
-var _dirty_visual := true
 @onready var player: Player = $Player
 @onready var gate: Gate = $Gate
 @onready var gallery_gate: Gate = $GalleryGate

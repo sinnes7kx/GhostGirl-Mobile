@@ -38,6 +38,11 @@ func _run() -> void:
 	await frames(15)
 	check(room.bounds.size == Vector2i(4200,3000) and p.is_on_floor(), "large four-floor chamber starts grounded")
 	check(not room.first_powered and not gate.is_open, "initial beam misses both receivers")
+	var tiles: Array[Texture2D] = room.get_node("Architecture")._tiles
+	var all_loaded := tiles.size() == 8
+	for tile: Texture2D in tiles:
+		all_loaded = all_loaded and tile != null and tile.get_size() == Vector2(2100,750)
+	check(all_loaded, "eight original architecture tiles imported")
 	room._on_exit()
 	check(not room.is_solved, "unpowered exit cannot complete room")
 	await cast_at(p, Vector2(200,2600), 1)
@@ -67,6 +72,11 @@ func _run() -> void:
 	await cast_at(p, Vector2(400,1900), 1)
 	await frames(240)
 	check(lift.phase < 0.01 and p.global_position.y > 2500.0, "cast on upper lift deck returns rider to sanctuary")
+	await frames(90)
+	check(lift.phase < 0.01, "returned lift stays docked until player leaves or requests ascent")
+	await cast_at(p, Vector2(540,1900), -1)
+	await frames(220)
+	check(lift.phase > 0.99 and absf(p.global_position.y - 1900.0) < 6.0, "upper landing can recall empty lift from below")
 	p.global_position = Vector2(4100,2600)
 	p.velocity = Vector2.ZERO
 	await frames(20)

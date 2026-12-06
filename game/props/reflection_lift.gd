@@ -2,21 +2,24 @@ extends MoonLift
 ## Hall-only bidirectional lift. A spell at either landing calls the deck;
 ## a spell on a docked deck requests the opposite floor. Existing lifts unchanged.
 var _destination := -1
-var _depart_delay := 0.0
+var _auto_board_armed := true
 
 func request_landing(top: bool) -> void:
 	if not powered:
 		return
 	var desired := 1 if top else 0
 	_destination = desired
-	_depart_delay = 0.0
+
 
 func _physics_process(delta: float) -> void:
 	if not powered:
 		return
 	if _state == 0:
-		if _destination == 1 or (_destination == -1 and has_rider()):
+		if not has_rider():
+			_auto_board_armed = true
+		if _destination == 1 or (_destination == -1 and _auto_board_armed and has_rider()):
 			_state = 1
+			_auto_board_armed = false
 			_time = 0.0
 			_destination = -1
 		elif _destination == 0:
@@ -39,6 +42,7 @@ func _physics_process(delta: float) -> void:
 		phase = 1.0 - smoothstep(0.0, 1.0, clampf(_time / TRAVEL, 0.0, 1.0))
 		if _time >= TRAVEL:
 			_state = 0
+			_auto_board_armed = false
 			_time = 0.0
 	position.y = lerpf(lower_y, upper_y, phase)
 	queue_redraw()
