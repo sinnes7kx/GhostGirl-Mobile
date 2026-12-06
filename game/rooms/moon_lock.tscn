@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://props/hidden_watch.gd" id="10"]
 [ext_resource type="Texture2D" path="res://art/clockwork_nave/moon_lock.jpg" id="11"]
 
+[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+
 [node name="MoonLockConservatory" type="Node2D"]
 self_modulate = Color(1,1,1,0)
 script = ExtResource("1")
@@ -116,6 +118,15 @@ position = Vector2(0,0)
 script = ExtResource("9")
 z_index = -1
 
+[node name="Atmosphere" type="CanvasLayer" parent="."]
+script = ExtResource("99_atmos")
+light_world_positions = PackedVector2Array(880,120,1390,125,410,140)
+ray_intensity = 0.38
+ray_spread = 0.18
+smoke_opacity = 0.18
+fog_floor = 970.0
+
 [node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
 script = ExtResource("8")
 next_room = "res://rooms/long_chain.tscn"
