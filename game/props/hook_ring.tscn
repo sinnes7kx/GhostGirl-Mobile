@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/hook_ring.gd" id="1"]
+[ext_resource type="Script" path="res://editor_support/prop_preview.gd" id="2"]
+
+[node name="HookRing" type="Node2D"]
+script = ExtResource("1")
+
+[node name="EditorPreview" type="Node2D" parent="."]
+script = ExtResource("2")
+kind = "hook_ring"
