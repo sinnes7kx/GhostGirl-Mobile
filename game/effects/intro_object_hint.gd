@@ -8,8 +8,19 @@ extends Node2D
 var _elapsed := 0.0
 var _opacity := 0.0
 var completed := false
+var tutorials_enabled := true
 @onready var cargo := get_parent() as Crate
 @onready var player := cargo.get_parent().get_node_or_null("Player") as Player
+
+func _ready() -> void:
+	set_tutorial_enabled(preload("res://ui/menu_preferences.gd").tutorials())
+
+func set_tutorial_enabled(value: bool) -> void:
+	tutorials_enabled = value
+	if not value:
+		_opacity = 0.0
+		queue_redraw()
+	set_process(value and not completed)
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player) or not is_instance_valid(cargo):

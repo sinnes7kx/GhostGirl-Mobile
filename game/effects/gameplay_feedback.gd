@@ -15,6 +15,7 @@ var _bursts: Array[Node2D] = []
 func _ready() -> void:
 	for i in VOICES:
 		var voice := AudioStreamPlayer2D.new()
+		voice.bus = &"SFX"
 		voice.top_level = true
 		voice.max_distance = 1450.0
 		voice.attenuation = 0.7

@@ -107,7 +107,7 @@ var _chain_tick := 0.0
 @export_group("Object Handling")
 @export var pickup_range := PICKUP_RANGE
 @export var throw_impulse := THROW_VELOCITY
-@export_range(1.0,2.0,0.05) var airborne_throw_multiplier := 1.25
+@export_range(0.5,2.0,0.05) var airborne_throw_multiplier := 1.0
 @export var hold_to_drop := HOLD_TO_SET_DOWN
 
 @export_group("Moon Spell")

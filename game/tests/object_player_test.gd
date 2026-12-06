@@ -89,7 +89,7 @@ func _run() -> void:
 	var ground_throw := p.throw_velocity().length()
 	Input.action_press("jump")
 	await frames(8)
-	check(not p.is_on_floor() and p.throw_velocity().length()>ground_throw,"airborne throw has stronger forward launch")
+	check(not p.is_on_floor() and is_equal_approx(p.throw_velocity().length(),ground_throw),"airborne throw no longer receives the extra forward boost")
 	await tap("hand")
 	await frames(19)
 	Input.action_release("jump")
