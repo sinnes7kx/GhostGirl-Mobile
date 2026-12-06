@@ -1,28 +1,88 @@
 extends Node2D
-## Visual-only effect, independent from the character frames.
+## A real swept moonlight projectile. Legacy room seal signals remain at cast
+## release for compatibility; new runes respond only to actual orb contact.
+const SPEED := 800.0
+const MAX_RANGE := 360.0
+const TARGET_RADIUS := 25.0
+const IMPACT_TIME := 0.32
 var direction := 1
+var _distance := 0.0
 var _age := 0.0
-const DURATION := 0.75
+var _impact := false
+var _accepted := false
+var _impact_age := 0.0
 
-func _process(delta: float) -> void:
-	_age += delta
-	position.x += direction * delta * 36.0
-	position.y -= delta * 12.0
-	if _age >= DURATION:
-		queue_free()
-	else:
+func _physics_process(delta: float) -> void:
+	if _impact:
+		_impact_age += delta
+		if _impact_age >= IMPACT_TIME:
+			queue_free()
 		queue_redraw()
+		return
+	_age += delta
+	var axis := Vector2(float(direction),0.0)
+	var start := global_position
+	var step := minf(SPEED * delta, MAX_RANGE - _distance)
+	var finish := start + axis * step
+	var ray := PhysicsRayQueryParameters2D.create(start,finish,1)
+	var wall := get_world_2d().direct_space_state.intersect_ray(ray)
+	var available := step
+	if not wall.is_empty():
+		var wall_point: Vector2 = wall.position
+		available = start.distance_to(wall_point)
+	var target: Node2D = null
+	var contact := available
+	for node in get_tree().get_nodes_in_group("moon_orb_target"):
+		var rune := node as Node2D
+		if not is_instance_valid(rune) or rune.get_parent()!=get_parent() or not rune.is_visible_in_tree():
+			continue
+		if not rune.has_method("receive_moonlight") or not rune.has_method("can_receive_moonlight") or not bool(rune.call("can_receive_moonlight")):
+			continue
+		var offset := rune.global_position - start
+		if absf(offset.y)>TARGET_RADIUS:
+			continue
+		var extent := sqrt(maxf(0.0,TARGET_RADIUS*TARGET_RADIUS-offset.y*offset.y))
+		var along := offset.dot(axis)
+		if along + extent < 0.0:
+			continue
+		var entry := maxf(0.0,along-extent)
+		if entry <= contact and (wall.is_empty() or entry < available):
+			contact = entry
+			target = rune
+	global_position = start + axis * contact
+	_distance += contact
+	if target != null:
+		_accepted = bool(target.call("receive_moonlight"))
+		_impact = true
+	elif not wall.is_empty() or _distance >= MAX_RANGE - 0.01:
+		_impact = true
+	queue_redraw()
 
 func _draw() -> void:
-	var t := clampf(_age / DURATION, 0.0, 1.0)
-	var a := sin(PI * (0.12 + t * 0.88))
-	var r := 8.0 + 5.0 * t
-	for i in range(4, 0, -1):
-		draw_circle(Vector2.ZERO, r + i * 4, Color(0.73, 0.65, 1.0, a * 0.04), true, -1.0, true)
-	draw_circle(Vector2.ZERO, r, Color(0.77, 0.73, 0.96, a * 0.8), true, -1.0, true)
-	draw_circle(Vector2(-2, -3), r * 0.58, Color(0.95, 0.92, 1.0, a * 0.82), true, -1.0, true)
-	draw_arc(Vector2.ZERO, r + 5, 0, TAU, 48, Color(0.95, 0.90, 1.0, a * 0.55), 1.0, true)
-	for i in 10:
-		var theta := TAU * float(i) / 10.0 + t * 2.0
-		var p := Vector2(cos(theta), sin(theta)) * (r + 10 + 24 * t)
-		draw_circle(p, 1.6 * (1.0 - t) + 0.4, Color(0.92, 0.85, 1.0, a * 0.7), true, -1.0, true)
+	var ink := Color("e6ccff")
+	if _impact:
+		var t := clampf(_impact_age/IMPACT_TIME,0.0,1.0)
+		var a := 1.0-t
+		if not _accepted:
+			ink = Color("aaa2bf")
+		draw_circle(Vector2.ZERO,9.0+25.0*t,Color(ink,0.12*a))
+		draw_arc(Vector2.ZERO,8.0+30.0*t,0,TAU,36,Color(ink,a*0.8),2.0,true)
+		for i in 8:
+			var axis := Vector2.from_angle(float(i)*TAU/8.0)
+			var p := axis*(6.0+t*(18.0+float(i%3)*6.0))
+			var side := axis.orthogonal()
+			draw_colored_polygon(PackedVector2Array([p+axis*4.0*a,p+side*2.0*a,p-axis*4.0*a,p-side*2.0*a]),Color(ink,a))
+		return
+	var back := Vector2(-float(direction),0.0)
+	for i in 6:
+		var fraction := float(i)/6.0
+		var p := back*minf(_distance,float(i)*9.0)
+		draw_circle(p,10.0*(1.0-fraction)+1.0,Color(0.65,0.47,0.95,0.10*(1.0-fraction)))
+	for i in range(4,0,-1):
+		draw_circle(Vector2.ZERO,8.0+float(i)*4.0,Color(0.73,0.65,1.0,0.045))
+	draw_circle(Vector2.ZERO,8.0,Color("c7b2f6"))
+	draw_circle(Vector2(-2,-2),5.0,Color("fff1ff"))
+	draw_arc(Vector2.ZERO,12.0,0,TAU,32,Color(ink,0.8),1.2,true)
+	for i in 4:
+		var angle := _age*7.0+float(i)*TAU/4.0
+		draw_circle(Vector2.from_angle(angle)*15.0,1.8,ink)

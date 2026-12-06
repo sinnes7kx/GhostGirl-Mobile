@@ -1,0 +1,46 @@
+extends StaticBody2D
+## Solid once revealed. The brief materialization is purely visual.
+@export var length := 320.0
+var active := false
+var _reveal := 0.0
+var _shape: CollisionShape2D
+
+func _ready() -> void:
+	collision_layer = 1
+	collision_mask = 0
+	_shape = CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(length,28)
+	_shape.shape = rect
+	_shape.position = Vector2(length*0.5,14)
+	_shape.disabled = true
+	add_child(_shape)
+	set_process(false)
+
+func materialize() -> void:
+	if active:
+		return
+	active = true
+	_shape.set_deferred("disabled",false)
+	set_process(true)
+	queue_redraw()
+
+func _process(delta: float) -> void:
+	_reveal = minf(1.0,_reveal+delta*3.0)
+	queue_redraw()
+	if _reveal >= 1.0:
+		set_process(false)
+
+func _draw() -> void:
+	if not active:
+		for x in range(0,int(length),24):
+			draw_line(Vector2(x,5),Vector2(x+10,5),Color(0.62,0.51,0.77,0.18),1.0,true)
+		return
+	draw_rect(Rect2(0,0,length,28),Color("322a48"))
+	draw_rect(Rect2(0,0,length,6),Color("c6b5ec"))
+	for x in range(0,int(length),32):
+		var w := minf(32.0,length-float(x))
+		draw_rect(Rect2(x+1,7,w-2,19),Color("77658f"))
+		draw_line(Vector2(x+3,10),Vector2(x+w-4,24),Color("b5a2d0"),1.0,true)
+	draw_line(Vector2(0,28),Vector2(length,28),Color("9480ba"),2.0,true)
+	draw_rect(Rect2(0,-5,length,10),Color(0.8,0.62,1.0,0.12+0.25*(1.0-_reveal)))
