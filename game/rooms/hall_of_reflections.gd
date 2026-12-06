@@ -13,6 +13,8 @@ var beam := PackedVector2Array()
 var first_powered := false
 var sanctuary_powered := false
 var active_receiver := -1
+var _mirror_angles: Array[float] = [-PI/4, PI/4, PI/4, -PI/4]
+var _visual_time := 0.0
 @onready var player: Player = $Player
 @onready var gate: Gate = $Gate
 @onready var gallery_gate: Gate = $GalleryGate
@@ -21,6 +23,8 @@ var active_receiver := -1
 func _ready() -> void:
 	super._ready()
 	player.moon_spell_cast.connect(_on_spell)
+	# Layer 4 is used exclusively by the optically open walkable grilles.
+	player.collision_mask |= 8
 	for lift: MoonLift in [$EntryLift, $MiddleLift, $CrownLift]:
 		lift.powered = true
 
@@ -37,6 +41,20 @@ func _on_spell(origin: Vector2, direction: int) -> void:
 	if nearest >= 0:
 		orientations[nearest] *= -1
 		queue_redraw()
+		return
+	# The real spell can call either landing or send a docked rider back down.
+	for lift in [$EntryLift, $MiddleLift, $CrownLift]:
+		if absf(origin.x - lift.global_position.x) > 160.0:
+			continue
+		var near_top: bool = absf(player.global_position.y - lift.upper_y) < 20.0
+		var near_bottom: bool = absf(player.global_position.y - lift.lower_y) < 20.0
+		if not near_top and not near_bottom:
+			continue
+		if lift.has_rider() and (lift._state == 0 or lift._state == 2):
+			lift.request_landing(not near_top)
+		else:
+			lift.request_landing(near_top)
+		return
 
 func _physics_process(_delta: float) -> void:
 	_trace_beam()
@@ -47,6 +65,13 @@ func _physics_process(_delta: float) -> void:
 		sanctuary_powered = true
 		gate.set_open(true)
 	watch.update_reveal(player, sanctuary_powered and watch.global_position.distance_to(player.global_position + Vector2(0,-40)) < 165.0)
+
+func _process(delta: float) -> void:
+	_visual_time = fmod(_visual_time + delta, TAU * 10.0)
+	for i in _mirror_angles.size():
+		_mirror_angles[i] = move_toward(_mirror_angles[i], float(orientations[i]) * PI / 4.0, delta * 6.0)
+	# Only the small interactive optical layer redraws; architecture is cached separately.
+	queue_redraw()
 
 func _trace_beam() -> void:
 	var path := PackedVector2Array([SOURCE])
@@ -105,7 +130,7 @@ func _on_exit() -> void:
 
 func puzzle_hint() -> String:
 	if not first_powered:
-		return "Follow the moonlight from the crown gallery to the first brass receiver. Cast at a nearby mirror to turn it."
+		return "Reach the crown gallery. Cast near a brass lift to call it; cast on its deck to change floors. Cast toward a mirror to rotate it."
 	if not sanctuary_powered:
 		return "The first receiver is charged. Redirect the beam through the western mirrors to the lower receiver."
 	return "The sanctuary below is open."
@@ -114,39 +139,40 @@ func watch_count() -> String:
 	return "1/1" if watch.collected else "0/1"
 
 func _draw() -> void:
-	# Provisional geometry-matched architecture; never stretch an old room painting.
-	for i in 30:
-		var t := float(i) / 29.0
-		draw_rect(Rect2(0, t * 3000.0, 4200, 105), Color("302940").lerp(Color("110d18"), t))
-	for floor_y in [500.0,1200.0,1900.0,2600.0]:
-		for x in range(120, 4200, 420):
-			var top := Vector2(float(x), floor_y - 590.0)
-			var left := top + Vector2(-175, 210)
-			var right := top + Vector2(175, 210)
-			var arch := PackedVector2Array([left, top+Vector2(-150,112), top+Vector2(-90,38), top, top+Vector2(90,38), top+Vector2(150,112), right])
-			draw_polyline(arch, Color("71627f"), 9, true)
-			draw_line(left, Vector2(left.x,floor_y), Color("4c405a"), 12, true)
-			draw_line(right, Vector2(right.x,floor_y), Color("4c405a"), 12, true)
-			draw_line(top, Vector2(top.x,floor_y-18), Color("4c405a"), 2, true)
-	for rail in [Vector3(400,1900,2600),Vector3(2100,1200,1900),Vector3(400,500,1200)]:
-		for x in [rail.x-77.0,rail.x+77.0]:
-			draw_line(Vector2(x,rail.y),Vector2(x,rail.z),Color("8b735e"),4,true)
 	if beam.size() >= 2:
-		draw_polyline(beam, Color(0.57,0.44,0.94,0.13), 34, true)
+		draw_polyline(beam, Color(0.57,0.44,0.94,0.09), 44, true)
+		draw_polyline(beam, Color(0.64,0.54,0.96,0.15), 24, true)
 		draw_polyline(beam, Color(0.72,0.62,1.0,0.32), 13, true)
-		draw_polyline(beam, Color("e9e3ff"), 3, true)
+		draw_polyline(beam, Color("e9e3ff"), 2.5, true)
+		for i in range(1, beam.size() - 1):
+			var glow := 5.0 + 1.5 * sin(_visual_time * 4.0 + i)
+			draw_circle(beam[i], glow * 3.0, Color(0.69,0.58,1.0,0.11))
+			draw_circle(beam[i], glow, Color("f0e9ff"))
 	draw_circle(SOURCE,30,Color(0.74,0.65,1.0,0.20))
 	draw_circle(SOURCE,13,Color("eee9ff"))
 	for i in MIRRORS.size():
 		var center: Vector2 = MIRRORS[i]
-		var tangent := Vector2(1.0,float(orientations[i])).normalized()
-		draw_circle(center,40,Color("282132"))
-		draw_arc(center,39,0,TAU,40,Color("b8a077"),3,true)
-		draw_line(center-tangent*MIRROR_HALF,center+tangent*MIRROR_HALF,Color("d9c4a0"),11,true)
-		draw_line(center-tangent*MIRROR_HALF,center+tangent*MIRROR_HALF,Color("dbe6f8"),6,true)
+		var tangent := Vector2.from_angle(_mirror_angles[i])
+		var normal := tangent.orthogonal()
+		var close := center.distance_to(player.global_position + Vector2(0,-66)) < 175.0
+		draw_circle(center,43,Color("17121e"))
+		draw_arc(center,42,0,TAU,48,Color("a78a66"),4,true)
+		draw_arc(center,36,0,TAU,48,Color("51445c"),3,true)
+		for j in 8:
+			var radial := Vector2.from_angle(float(j) * TAU / 8.0)
+			draw_line(center + radial*42.0, center + radial*48.0, Color("bca481"),3,true)
+			draw_circle(center + radial*42.0,2.0,Color("e1cb9f"))
+		var silver := PackedVector2Array([center-tangent*33.0-normal*8.0,center+tangent*33.0-normal*8.0,center+tangent*33.0+normal*8.0,center-tangent*33.0+normal*8.0])
+		draw_colored_polygon(silver,Color("c9cce0"))
+		draw_line(center-tangent*31.0-normal*5.0,center+tangent*31.0-normal*5.0,Color("fff0d6"),2,true)
+		draw_line(center-tangent*31.0+normal*6.0,center+tangent*31.0+normal*6.0,Color("82769d"),3,true)
+		if close:
+			draw_arc(center,49,0,TAU,48,Color(0.8,0.69,1.0,0.55),1.5,true)
 	for i in RECEIVERS.size():
 		var center: Vector2 = RECEIVERS[i]
 		var powered := first_powered if i == 0 else sanctuary_powered
 		draw_circle(center,34,Color(0.65,0.5,1.0,0.23) if powered else Color("262034"))
 		draw_arc(center,24,0,TAU,40,Color("c6aa79"),4,true)
 		draw_circle(center,12,Color("efe5ff") if powered else Color("655779"))
+		if active_receiver == i:
+			draw_arc(center,31.0 + 3.0*sin(_visual_time*4.0),0,TAU,40,Color(0.84,0.74,1.0,0.65),2,true)

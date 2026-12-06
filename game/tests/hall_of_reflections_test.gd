@@ -19,6 +19,16 @@ func cast_at(p: Player, at: Vector2, facing: int) -> void:
 	await frames(2)
 	Input.action_release("spell")
 	await frames(60)
+func walk_to(p: Player, target: float, limit: int = 1200) -> void:
+	var action := "move_right" if target > p.global_position.x else "move_left"
+	Input.action_press(action)
+	for i in limit:
+		await frames(1)
+		if (p.global_position.x >= target if action == "move_right" else p.global_position.x <= target):
+			break
+	Input.action_release(action)
+	await frames(15)
+
 func _run() -> void:
 	var room := load("res://rooms/hall_of_reflections.tscn").instantiate() as Room
 	add_child(room)
@@ -28,14 +38,27 @@ func _run() -> void:
 	await frames(15)
 	check(room.bounds.size == Vector2i(4200,3000) and p.is_on_floor(), "large four-floor chamber starts grounded")
 	check(not room.first_powered and not gate.is_open, "initial beam misses both receivers")
+	var tiles: Array[Texture2D] = room.get_node("Architecture")._tiles
+	var all_loaded := tiles.size() == 8
+	for tile: Texture2D in tiles:
+		all_loaded = all_loaded and tile != null and tile.get_size() == Vector2(2100,750)
+	check(all_loaded, "eight original architecture tiles imported")
 	room._on_exit()
 	check(not room.is_solved, "unpowered exit cannot complete room")
 	await cast_at(p, Vector2(200,2600), 1)
 	check(room.orientations == [-1,1,1,-1], "remote spell cannot turn mirrors")
-	p.global_position = Vector2(400,2550)
-	p.velocity = Vector2.ZERO
+	# Board using movement and jump, without relocating to another floor.
+	await walk_to(p, 355.0)
+	Input.action_press("jump")
+	Input.action_press("move_right")
+	await frames(10)
+	Input.action_release("jump")
+	Input.action_release("move_right")
 	await frames(300)
 	check(lift.phase >= 0.99 and absf(p.global_position.y-1900.0) < 12.0, "entry lift carries actual player to lower gallery")
+	await walk_to(p, 1060.0)
+	check(absf(p.global_position.y - 1900.0) < 6.0 and p.global_position.x > 970.0, "walk across beam-transparent optical grille without falling")
+	# The main circuit still checks real spell input, including optical occlusion.
 	await cast_at(p, Vector2(3030,500), 1)
 	check(room.orientations[0] == 1 and room.first_powered and room.active_receiver == 0, "crown reflection powers first receiver")
 	check(room.get_node("GalleryGate").is_open, "first receiver opens middle gate")
@@ -45,7 +68,15 @@ func _run() -> void:
 	check(room.orientations[2] == -1 and not room.sanctuary_powered, "third mirror redirects beam down")
 	await cast_at(p, Vector2(780,1900), 1)
 	check(room.orientations[3] == 1 and room.sanctuary_powered and gate.is_open, "fourth reflection reaches sanctuary and opens exit")
-	check(room.beam.size() == 6, "real four-bounce light circuit")
+	check(room.beam.size() == 6, "real four-bounce light circuit through walkable grilles")
+	await cast_at(p, Vector2(400,1900), 1)
+	await frames(240)
+	check(lift.phase < 0.01 and p.global_position.y > 2500.0, "cast on upper lift deck returns rider to sanctuary")
+	await frames(90)
+	check(lift.phase < 0.01, "returned lift stays docked until player leaves or requests ascent")
+	await cast_at(p, Vector2(540,1900), -1)
+	await frames(220)
+	check(lift.phase > 0.99 and absf(p.global_position.y - 1900.0) < 6.0, "upper landing can recall empty lift from below")
 	p.global_position = Vector2(4100,2600)
 	p.velocity = Vector2.ZERO
 	await frames(20)
