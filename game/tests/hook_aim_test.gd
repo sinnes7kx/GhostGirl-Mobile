@@ -38,8 +38,8 @@ func _run() -> void:
 	check(p.is_on_floor() and p.candidate==cube,"neutral aim retains nearby target")
 	check(overhead._ring_texture!=null and overhead._chain_texture!=null,"all standalone anchors use imported painted textures")
 	for kind in ["ring","chain"]:
-		var preferred := "res://art/weighed_door/"+kind+"2.png"
-		check(HookRing.art_path(kind)==(preferred if ResourceLoader.exists(preferred) else "res://art/weighed_door/"+kind+".png"),"silver artwork preferred when present: "+kind)
+		var preferred: String = "res://art/weighed_door/"+str(kind)+"2.png"
+		check(HookRing.art_path(kind)==(preferred if ResourceLoader.exists(preferred) else "res://art/weighed_door/"+str(kind)+".png"),"silver artwork preferred when present: "+str(kind))
 	aim_mouse(p,overhead.global_position)
 	await frames(2)
 	check(p.candidate==overhead,"cursor chooses overhead ring instead of nearer cube")
