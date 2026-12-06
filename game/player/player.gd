@@ -10,6 +10,8 @@ const AnimationAtlases = preload("res://player/animation_atlases.gd")
 const MoonOrbEffect = preload("res://player/moon_orb_effect.gd")
 const HookAction = preload("res://player/hook_action_animation.gd")
 var _hook_action := HookAction.new()
+const HookSwing = preload("res://player/hook_swing_animation.gd")
+var _hook_swing := HookSwing.new()
 var _hook_windup := 0.0
 @export var spell_enabled := true  ## Prototype access; individual rooms may lock this ability.
 var _casting := false
@@ -418,6 +420,12 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 		_casting = false
 	if _casting:
 		return
+	if hook_state == Hook.SWINGING and is_instance_valid(hook_target):
+		if _hook_swing.present(_sprite, to_local(hook_target.global_position), velocity, _hook_action.direction, delta):
+			_hook_action.direction = _hook_swing.direction
+			return
+	_hook_swing.reset()
+	_sprite.position = Vector2.ZERO
 	var windup := hook_state == Hook.WINDUP
 	var tethered := hook_state != Hook.IDLE and not windup
 	var pose_direction := facing
@@ -440,6 +448,8 @@ func _draw() -> void:
 	if hook_state == Hook.IDLE or hook_state == Hook.WINDUP:
 		return
 	var from := _hook_action.visual_hand(_sprite, to_local(hand_position()))
+	if hook_state == Hook.SWINGING and _hook_swing.active:
+		from = _hook_swing.grip(_sprite)
 	var to := to_local(hook_tip)
 	var links := int(from.distance_to(to) / 12.0)
 	draw_line(from, to, Color(0.85, 0.72, 0.95, 0.35), 6.0)
@@ -458,6 +468,7 @@ func fade_and_respawn() -> void:
 	_casting = false
 	release_hook(false)
 	_hook_action.cancel()
+	_hook_swing.reset()
 	_animate(0.0)
 	if carried:
 		var crate := carried
