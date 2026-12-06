@@ -6,6 +6,9 @@ extends AnimatableBody2D
 const DECK := preload("res://art/clockwork_nave/clock_deck.png")
 const TRAVEL := 3.6
 const DWELL := 5.0
+@export_range(0.1,30.0,0.1) var travel_seconds := TRAVEL
+@export_range(0.0,60.0,0.1) var dwell_seconds := DWELL
+@export var deck_texture: Texture2D
 var powered := false
 var phase := 0.0
 var _state := 0 # bottom, ascending, top, descending
@@ -42,8 +45,8 @@ func _physics_process(delta: float) -> void:
 				_time = 0.0
 		1:
 			_time += delta
-			phase = smoothstep(0.0, 1.0, clampf(_time / TRAVEL, 0.0, 1.0))
-			if _time >= TRAVEL:
+			phase = smoothstep(0.0, 1.0, clampf(_time / travel_seconds, 0.0, 1.0))
+			if _time >= travel_seconds:
 				_state = 2
 				_time = 0.0
 		2:
@@ -51,18 +54,18 @@ func _physics_process(delta: float) -> void:
 				_time = 0.0
 			else:
 				_time += delta
-			if _time >= DWELL:
+			if _time >= dwell_seconds:
 				_state = 3
 				_time = 0.0
 		3:
 			_time += delta
-			phase = 1.0 - smoothstep(0.0, 1.0, clampf(_time / TRAVEL, 0.0, 1.0))
-			if _time >= TRAVEL:
+			phase = 1.0 - smoothstep(0.0, 1.0, clampf(_time / travel_seconds, 0.0, 1.0))
+			if _time >= travel_seconds:
 				_state = 0
 				_time = 0.0
 	position.y = lerpf(lower_y, upper_y, phase)
 	queue_redraw()
 func _draw() -> void:
-	draw_texture_rect(DECK, Rect2(-75, 0, 150, 28), false)
+	draw_texture_rect(deck_texture if deck_texture!=null else DECK, Rect2(-75, 0, 150, 28), false)
 	var color := Color("d0c0ec") if powered else Color("655a70")
 	draw_arc(Vector2(0, 14), 8, 0, TAU, 24, color, 2, true)

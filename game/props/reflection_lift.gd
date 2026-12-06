@@ -27,8 +27,8 @@ func _physics_process(delta: float) -> void:
 			_destination = -1
 	elif _state == 1:
 		_time += delta
-		phase = smoothstep(0.0, 1.0, clampf(_time / TRAVEL, 0.0, 1.0))
-		if _time >= TRAVEL:
+		phase = smoothstep(0.0, 1.0, clampf(_time / travel_seconds, 0.0, 1.0))
+		if _time >= travel_seconds:
 			_state = 2
 			_time = 0.0
 	elif _state == 2:
@@ -40,8 +40,8 @@ func _physics_process(delta: float) -> void:
 			_destination = -1
 	elif _state == 3:
 		_time += delta
-		phase = 1.0 - smoothstep(0.0, 1.0, clampf(_time / TRAVEL, 0.0, 1.0))
-		if _time >= TRAVEL:
+		phase = 1.0 - smoothstep(0.0, 1.0, clampf(_time / travel_seconds, 0.0, 1.0))
+		if _time >= travel_seconds:
 			_state = 0
 			_auto_board_armed = false
 			_time = 0.0
