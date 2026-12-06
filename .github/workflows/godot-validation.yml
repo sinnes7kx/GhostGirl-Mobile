@@ -40,7 +40,7 @@ jobs:
             echo "::group::$test"
             export XDG_DATA_HOME="$(mktemp -d)"
             export XDG_CONFIG_HOME="$(mktemp -d)"
-            timeout 180s godot --headless --path game --fixed-fps 60 "res://tests/$test.tscn" 2>&1 | tee "$RUNNER_TEMP/$test.log"
+            timeout 180s godot --headless --verbose --path game --fixed-fps 60 "res://tests/$test.tscn" 2>&1 | tee "$RUNNER_TEMP/$test.log"
             if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/$test.log"; then exit 1; fi
             echo "::endgroup::"
           done
