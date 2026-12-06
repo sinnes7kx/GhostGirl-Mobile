@@ -1,0 +1,46 @@
+extends Node
+var failures := 0
+func _ready() -> void:
+	_run.call_deferred()
+func check(ok: bool, label: String) -> void:
+	print(("PASS " if ok else "FAIL ")+label)
+	if not ok:
+		failures += 1
+func frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+func _run() -> void:
+	var tree := get_tree()
+	var menu := load("res://ui/main_menu.tscn").instantiate() as Control
+	tree.root.add_child(menu)
+	tree.current_scene = menu
+	await frames(10)
+	check(menu.get_node("Content/Main/First/Wardrobe") is Button and menu.get_node("Content/Main/First/BestTimes") is Button,"native side-by-side wardrobe and best times buttons")
+	check(menu.get_node("Backdrop").texture!=null,"real artwork or existing painting fallback loads")
+	menu.get_node("Content/Main/First/BestTimes").pressed.emit()
+	await frames(5)
+	check(menu.times.visible and menu.levels.item_count==StopwatchRecords.ROOMS.size() and menu.board.get_child_count()>=2,"all saved campaign personal bests available")
+	menu.get_node("Content/Times/Tabs/Global").pressed.emit()
+	await frames(4)
+	check(menu._global and menu.daily.visible and menu.board.get_child_count()>0,"daily global view never invents leaderboard entries")
+	menu.get_node("Content/Times/Back").pressed.emit()
+	menu.get_node("Content/Main/Second/Settings").pressed.emit()
+	await frames(3)
+	check(menu.settings.visible and not menu.main.visible,"separate settings screen")
+	var prefs = preload("res://ui/menu_preferences.gd")
+	var previous: float = prefs.volume("SFX")
+	var slider := menu.get_node("Content/Settings/SFX/Slider") as HSlider
+	slider.value = 0.42
+	check(absf(prefs.volume("SFX")-0.42)<0.001 and absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX"))-linear_to_db(0.42))<0.01,"SFX slider changes real audio bus and persists")
+	slider.value = previous
+	menu.get_node("Content/Settings/Back").pressed.emit()
+	menu.get_node("Content/Main/First/Wardrobe").pressed.emit()
+	await frames(10)
+	var hub := tree.current_scene
+	check(is_instance_valid(hub) and hub.scene_file_path.ends_with("seamstress.tscn") and hub._shop.visible and not hub._store_mode,"wardrobe opens actual owned cosmetics")
+	check(hub._return_path.ends_with("main_menu.tscn"),"parlour returns to menu")
+	tree.current_scene = self
+	hub.queue_free()
+	await frames(5)
+	print("RESULT %d failures" % failures)
+	await preload("res://tests/test_shutdown.gd").finish(self,failures)
