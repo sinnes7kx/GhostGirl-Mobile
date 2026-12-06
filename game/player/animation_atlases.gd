@@ -8,7 +8,7 @@ const BASELINE := 335.0
 const ART_SCALE := 0.30
 const DIR := "res://art/player/hd/"
 
-static func build() -> SpriteFrames:
+static func build(include_hook_art: bool = true) -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
 	for anim in ["idle", "walk"]:
@@ -18,7 +18,9 @@ static func build() -> SpriteFrames:
 		if legacy:
 			for i in 8:
 				_append(frames, anim, legacy, Rect2(i * OLD_CELL.x, 0, OLD_CELL.x, OLD_CELL.y))
-	for anim in ["hook_idle", "hook_walk", "spell_cast"]:
+	for anim in ["hook_idle", "hook_walk", "spell_cast", "hook_use"]:
+		if anim == "hook_use" and not include_hook_art:
+			continue
 		var path: String = DIR + anim + ".png"
 		if not ResourceLoader.exists(path):
 			continue
@@ -29,11 +31,30 @@ static func build() -> SpriteFrames:
 		for row in 2:
 			var name: String = anim + ("_right" if row == 0 else "_left")
 			frames.add_animation(name)
-			frames.set_animation_loop(name, anim != "spell_cast")
+			frames.set_animation_loop(name, anim in ["hook_idle", "hook_walk"])
 			frames.set_animation_speed(name, 8.0 if anim == "hook_idle" else 12.0)
 			for i in 8:
 				_append(frames, name, tex, Rect2(2 + i * CELL.x, row * CELL.y, CELL.x, CELL.y))
+	_add_hook_fallback(frames)
 	return frames
+
+## Use the existing approved HD poses if the optional full action atlas is absent.
+static func _add_hook_fallback(frames: SpriteFrames) -> void:
+	for suffix in ["_right", "_left"]:
+		var name: String = "hook_use" + suffix
+		var idle: String = "hook_idle" + suffix
+		var cast: String = "spell_cast" + suffix
+		if frames.has_animation(name) or not frames.has_animation(idle) or not frames.has_animation(cast):
+			continue
+		frames.add_animation(name)
+		frames.set_animation_loop(name, false)
+		frames.set_animation_speed(name, 12.0)
+		for index in [0, 1, 2]:
+			frames.add_frame(name, frames.get_frame_texture(idle, index))
+		for index in [2, 3, 5]:
+			frames.add_frame(name, frames.get_frame_texture(cast, index))
+		for index in [6, 7]:
+			frames.add_frame(name, frames.get_frame_texture(idle, index))
 
 static func _append(frames: SpriteFrames, name: String, tex: Texture2D, region: Rect2) -> void:
 	var atlas := AtlasTexture.new()
