@@ -1,0 +1,326 @@
+extends Control
+## Quiet inter-wing hub. Preview is local; it never grants ownership or mutates gameplay.
+const ROOM_ART := "res://art/parlour/attic.jpg"
+const FRAME := Vector2(128, 110)
+const PLANNED_PRICES := {"gg_dress_moth_wing": "€1.99"}
+const GOLD := Color("c4a27e")
+const BONE := Color("e8dfe8")
+var _cos: Node
+var _store: Node
+var _art: Texture2D
+var _ghost: Sprite2D
+var _reflection: Sprite2D
+var _shop: ColorRect
+var _cards: VBoxContainer
+var _status: Label
+var _preview: Label
+var _font := SystemFont.new()
+var _preview_id := ""
+var _preview_color := Color.WHITE
+var _preview_icon: TextureRect
+var _time := 0.0
+var _x := 0.44
+var _target_x := 0.44
+var _walk_frames: Array[AtlasTexture] = []
+var _idle_frames: Array[AtlasTexture] = []
+var _return_path := "res://rooms/weighed_door.tscn"
+
+func _ready() -> void:
+	_cos = get_node("/root/Cosmetics")
+	_store = get_node("/root/Store")
+	_font.font_names = PackedStringArray(["Georgia", "Noto Serif", "DejaVu Serif", "serif"])
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	if ResourceLoader.exists(ROOM_ART):
+		_art = load(ROOM_ART) as Texture2D
+	_idle_frames = _frames("idle")
+	_walk_frames = _frames("walk")
+	_ghost = Sprite2D.new()
+	_ghost.texture = _idle_frames[0]
+	_ghost.flip_h = true
+	add_child(_ghost)
+	_reflection = Sprite2D.new()
+	_reflection.texture = _idle_frames[0]
+	_reflection.modulate = Color(0.8, 0.84, 1.0, 0.28)
+	add_child(_reflection)
+	_build_ui()
+	_cos.collection_changed.connect(_refresh_cards)
+	_cos.equipped_changed.connect(func(_slot: String) -> void: _reset_preview())
+	_reset_preview()
+	resized.connect(func() -> void: _layout_world(); queue_redraw())
+	_layout_world()
+
+func _frames(anim: String) -> Array[AtlasTexture]:
+	var out: Array[AtlasTexture] = []
+	var tex: Texture2D = load("res://art/player/%s_right.png" % anim)
+	for i in 8:
+		var a := AtlasTexture.new()
+		a.atlas = tex
+		a.region = Rect2(Vector2(i * FRAME.x, 0), FRAME)
+		out.append(a)
+	return out
+
+func _layout_world() -> void:
+	var k := maxf(0.25, size.y / 720.0)
+	_ghost.scale = Vector2.ONE * k * 1.15
+	_reflection.scale = Vector2.ONE * k * 0.9
+	_ghost.position = Vector2(size.x * _x, size.y * 0.775 - 53 * k * 1.15)
+	_reflection.position = Vector2(size.x * 0.087, size.y * 0.678 - 53 * k * 0.9)
+
+func _process(delta: float) -> void:
+	_time += delta
+	if not _shop.visible and InputMap.has_action("move_left") and InputMap.has_action("move_right"):
+		var axis := Input.get_axis("move_left", "move_right")
+		if absf(axis) > 0.1:
+			_target_x = clampf(_x + axis * 0.35 * delta, 0.08, 0.91)
+	var moving := absf(_target_x - _x) > 0.001
+	if moving:
+		_ghost.flip_h = _target_x < _x
+		_x = move_toward(_x, _target_x, delta * 0.20)
+	else:
+		_ghost.flip_h = _x > 0.15
+	var frames := _walk_frames if moving else _idle_frames
+	_ghost.texture = frames[int(_time * (12.0 if moving else 8.0)) % 8]
+	_reflection.texture = _ghost.texture
+	_reflection.flip_h = not _ghost.flip_h
+	_ghost.modulate = _preview_color
+	_reflection.modulate = Color(_preview_color.r * 0.8, _preview_color.g * 0.84, _preview_color.b, 0.28)
+	_layout_world()
+
+func _draw() -> void:
+	if _art:
+		draw_texture_rect(_art, Rect2(Vector2.ZERO, size), false)
+		return
+	# Portable fallback while the full painted room is installed separately.
+	draw_rect(Rect2(Vector2.ZERO, size), Color("292331"))
+	var k := size / Vector2(1280,720)
+	draw_set_transform(Vector2.ZERO, 0, k)
+	for i in 18:
+		draw_circle(Vector2(640, 155), 150-i*5, Color(0.60,0.50,0.8,0.025))
+	draw_circle(Vector2(640,155),96,Color("847899"))
+	draw_arc(Vector2(640,155),99,0,TAU,64,GOLD,5,true)
+	draw_line(Vector2(544,155),Vector2(736,155),Color("302636"),7,true)
+	draw_line(Vector2(640,59),Vector2(640,251),Color("302636"),7,true)
+	draw_polyline(PackedVector2Array([Vector2(0,200),Vector2(640,15),Vector2(1280,200)]),Color("594451"),26,true)
+	for y in range(560,720,24):
+		draw_rect(Rect2(0,y,1280,24),Color("44323c") if int(y/24)%2==0 else Color("53404a"))
+		draw_line(Vector2(0,y),Vector2(1280,y),Color("241d29"),2)
+	draw_rect(Rect2(48,180,132,320),Color("6c617f"))
+	draw_rect(Rect2(40,170,148,340),GOLD,false,5)
+	draw_rect(Rect2(235,220,160,290),Color("493641"))
+	draw_rect(Rect2(242,228,70,270),GOLD,false,2)
+	draw_rect(Rect2(320,228,68,270),GOLD,false,2)
+	draw_rect(Rect2(420,448,118,72),Color("573741"))
+	draw_rect(Rect2(420,448,118,72),GOLD,false,3)
+	draw_line(Vector2(420,474),Vector2(538,474),GOLD,3)
+	draw_line(Vector2(919,230),Vector2(919,520),GOLD,5)
+	draw_colored_polygon(PackedVector2Array([Vector2(890,270),Vector2(948,270),Vector2(935,330),Vector2(955,420),Vector2(883,420),Vector2(903,330)]),Color("c3a9a7"))
+	draw_line(Vector2(1010,295),Vector2(1240,295),GOLD,5)
+	for i in 3:
+		var x := 1050.0 + i*75
+		draw_colored_polygon(PackedVector2Array([Vector2(x-18,310),Vector2(x+18,310),Vector2(x+12,350),Vector2(x+33,440),Vector2(x-33,440),Vector2(x-12,350)]),Color(["b1a3bf","93768d","c9b8cb"][i]))
+	draw_set_transform(Vector2.ZERO)
+
+func _label(value: String, px: int = 18) -> Label:
+	var l := Label.new()
+	l.text = value
+	l.add_theme_font_override("font",_font)
+	l.add_theme_font_size_override("font_size",px)
+	l.add_theme_color_override("font_color",BONE)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+func _style(tint: Color = GOLD) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color("1b1624",0.96)
+	s.border_color = tint
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(8)
+	s.set_content_margin_all(12)
+	return s
+
+func _button(value: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.text = value
+	b.custom_minimum_size = Vector2(0,48)
+	b.add_theme_font_override("font",_font)
+	b.add_theme_font_size_override("font_size",19)
+	b.add_theme_stylebox_override("normal",_style())
+	b.pressed.connect(action)
+	return b
+
+func _build_ui() -> void:
+	var ui := MarginContainer.new()
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for edge in ["left","right","top","bottom"]:
+		ui.add_theme_constant_override("margin_"+edge,18)
+	add_child(ui)
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(col)
+	var header := _label("The Seamstress's Parlour",28)
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(header)
+	var sub := _label("I remember what you used to wear.",17)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(sub)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(spacer)
+	var nav := HBoxContainer.new()
+	nav.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_child(nav)
+	nav.add_child(_button("Mirror",func() -> void: _target_x = 0.19; _reset_preview()))
+	nav.add_child(_button("Wardrobe",func() -> void: _open_shop(false)))
+	nav.add_child(_button("Seamstress",func() -> void: _open_shop(true)))
+	nav.add_child(_button("Leave",func() -> void: get_tree().change_scene_to_file(_return_path)))
+	_shop = ColorRect.new()
+	_shop.color = Color("100d17",0.88)
+	_shop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_shop)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for edge in ["left","right","top","bottom"]:
+		margin.add_theme_constant_override("margin_"+edge,24)
+	_shop.add_child(margin)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel",_style())
+	margin.add_child(panel)
+	var body := VBoxContainer.new()
+	panel.add_child(body)
+	var top := HBoxContainer.new()
+	body.add_child(top)
+	var title := _label("The Wardrobe of Memories",26)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	top.add_child(_button("Close",_close_shop))
+	_preview = _label("",17)
+	body.add_child(_preview)
+	var row := HBoxContainer.new()
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(row)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_child(scroll)
+	_cards = VBoxContainer.new()
+	_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cards.add_theme_constant_override("separation",10)
+	scroll.add_child(_cards)
+	_preview_icon = TextureRect.new()
+	_preview_icon.custom_minimum_size = Vector2(180,120)
+	_preview_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_preview_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(_preview_icon)
+	_status = _label("",16)
+	body.add_child(_status)
+	_shop.hide()
+
+var _store_mode := true
+func _open_shop(store_mode: bool) -> void:
+	_store_mode = store_mode
+	_refresh_cards()
+	_shop.show()
+
+func _close_shop() -> void:
+	_shop.hide()
+	_reset_preview()
+
+func _reset_preview() -> void:
+	_preview_id = ""
+	_preview_color = _cos.dress_color()
+	if is_instance_valid(_preview):
+		_preview.text = "Current look · cosmetic only"
+		_preview_icon.texture = _idle_frames[0]
+		_preview_icon.modulate = _preview_color
+
+func _fixed_owned(entry: Dictionary) -> bool:
+	for inst: Dictionary in _cos.owned:
+		if inst.id == entry.id and int(inst.tint) == 0 and int(inst.wear) == 0 and not bool(inst.shimmer):
+			return true
+	return false
+
+func _try_on(entry: Dictionary, tint: int = 0) -> void:
+	_preview_id = entry.id
+	var c := Color(str(entry.tints[tint][1]))
+	_preview_color = Color.WHITE.lerp(c,0.55) if entry.slot == "dress" else _cos.dress_color()
+	_preview.text = "%s · %s · Preview only%s" % [entry.name,entry.tints[tint][0]," (colour preview)" if entry.slot == "dress" else " (item illustration)"]
+	if entry.slot == "dress":
+		_preview_icon.texture = _idle_frames[0]
+		_preview_icon.modulate = _preview_color
+	else:
+		_set_icon(_preview_icon,entry,_preview_color)
+
+func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
+	var path := "res://art/parlour/%s.png" % entry.id
+	if ResourceLoader.exists(path):
+		icon.texture = load(path) as Texture2D
+		icon.modulate = Color.WHITE
+	else:
+		icon.texture = _idle_frames[0] if entry.slot == "dress" else null
+		icon.modulate = tint
+
+func _refresh_cards() -> void:
+	for child in _cards.get_children():
+		_cards.remove_child(child)
+		child.queue_free()
+	if _store_mode:
+		for entry: Dictionary in _store.products():
+			_add_card(entry,-1)
+		_status.text = "Fixed looks only. Billing unavailable · planned prices are not live offers."
+		var restore := _button("Restore purchases (unavailable)",func() -> void: pass)
+		restore.disabled = true
+		_cards.add_child(restore)
+	else:
+		for i in _cos.owned.size():
+			_add_card(_cos.item(_cos.owned[i].id),i)
+		if _cos.owned.is_empty():
+			_cards.add_child(_label("Your memories await. Earn cosmetics by solving puzzles."))
+		_status.text = "Thread: %d · owned cosmetics only" % _cos.thread
+
+func _add_card(entry: Dictionary, index: int) -> void:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel",_style(_cos.TIER_COLORS[int(entry.tier)]))
+	_cards.add_child(card)
+	var row := HBoxContainer.new()
+	card.add_child(row)
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(96,96)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(icon)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(info)
+	var tint := int(_cos.owned[index].tint) if index >= 0 else 0
+	_set_icon(icon,entry,Color.WHITE.lerp(Color(str(entry.tints[tint][1])),0.55))
+	info.add_child(_label(entry.name,21))
+	info.add_child(_label("%s · %s · %s" % [_cos.TIER_NAMES[int(entry.tier)],entry.tints[tint][0],_cos.WEARS[int(_cos.owned[index].wear)] if index >= 0 else "Pristine"],16))
+	var buttons := HBoxContainer.new()
+	info.add_child(buttons)
+	buttons.add_child(_button("Try on",func() -> void: _try_on(entry,tint)))
+	if index >= 0:
+		buttons.add_child(_button("Wear",func() -> void: _cos.equip(index); _reset_preview()))
+	elif _fixed_owned(entry):
+		info.add_child(_label("OWNED",17))
+	else:
+		info.add_child(_label("Planned: %s" % PLANNED_PRICES[entry.sku] if PLANNED_PRICES.has(entry.sku) else "Price pending",16))
+		var buy := _button("Unavailable",func() -> void: pass)
+		buy.disabled = true
+		buttons.add_child(buy)
+
+func _gui_input(event: InputEvent) -> void:
+	if _shop.visible:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.position.y > size.y * 0.62 and event.position.y < size.y * 0.88:
+		_target_x = clampf(event.position.x / maxf(size.x, 1.0), 0.08, 0.91)
+		accept_event()
+	elif event is InputEventScreenTouch and event.pressed and event.position.y > size.y * 0.62 and event.position.y < size.y * 0.88:
+		_target_x = clampf(event.position.x / maxf(size.x, 1.0), 0.08, 0.91)
+		accept_event()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _shop.visible:
+		_close_shop()
+		get_viewport().set_input_as_handled()
