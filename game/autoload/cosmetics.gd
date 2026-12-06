@@ -45,7 +45,10 @@ const CATALOG := [
 const TINT_ODDS := [70.0, 25.0, 5.0]
 const CHAIN_NAMES := ["Polished silver", "Moonlit silver", "Rose-gold silver"]
 const CHAIN_COLORS := [Color.WHITE, Color("c1b6ff"), Color("eab1bf")]
-const HOOK_HEADS := [preload("res://game/art/ui/hook_head.png"), preload("res://game/art/ui/hook_head_wine.png"), preload("res://game/art/ui/hook_head_blush.png")]
+## Autoload scripts are parsed before PNG import on a clean editor checkout.
+## Keep paths as data; resolve imported textures only when gameplay requests them.
+const HOOK_HEAD_PATHS := ["res://art/ui/hook_head.png", "res://art/ui/hook_head_wine.png", "res://art/ui/hook_head_blush.png"]
+var _hook_heads: Dictionary = {}
 
 var owned: Array[Dictionary] = []          ## rolled or bought instances
 var equipped: Dictionary = {}              ## slot -> instance index in `owned`
@@ -232,17 +235,27 @@ func dress_color() -> Color:
 	return Color.WHITE.lerp(Color(hex), 0.55)
 
 
+func _hook_head(index: int) -> Texture2D:
+	var variant := clampi(index, 0, HOOK_HEAD_PATHS.size() - 1)
+	if not _hook_heads.has(variant):
+		var texture := ResourceLoader.load(HOOK_HEAD_PATHS[variant], "Texture2D") as Texture2D
+		if texture != null:
+			_hook_heads[variant] = texture
+		return texture
+	return _hook_heads[variant] as Texture2D
+
+
 ## Both visual components are derived from ONE equipped hook instance.
 ## Old saves and fixed store/crafted items default to polished silver.
 func hook_appearance() -> Dictionary:
 	var index := int(equipped.get("hook", -1))
 	if index < 0 or index >= owned.size():
-		return {"head": HOOK_HEADS[0], "chain": CHAIN_COLORS[0]}
+		return {"head": _hook_head(0), "chain": CHAIN_COLORS[0]}
 	var instance: Dictionary = owned[index]
 	if item(str(instance.id)).get("slot", "") != "hook":
-		return {"head": HOOK_HEADS[0], "chain": CHAIN_COLORS[0]}
+		return {"head": _hook_head(0), "chain": CHAIN_COLORS[0]}
 	return {
-		"head": HOOK_HEADS[clampi(int(instance.get("tint", 0)), 0, HOOK_HEADS.size()-1)],
+		"head": _hook_head(int(instance.get("tint", 0))),
 		"chain": CHAIN_COLORS[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_COLORS.size()-1)]
 	}
 
