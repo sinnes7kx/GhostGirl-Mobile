@@ -45,7 +45,7 @@ const CATALOG := [
 const TINT_ODDS := [70.0, 25.0, 5.0]
 const CHAIN_NAMES := ["Polished silver", "Moonlit silver", "Rose-gold silver"]
 const CHAIN_COLORS := [Color.WHITE, Color("c1b6ff"), Color("eab1bf")]
-const HOOK_HEADS := [preload("res://art/ui/hook_head.png"), preload("res://art/ui/hook_head_wine.png"), preload("res://art/ui/hook_head_blush.png")]
+const HOOK_HEADS := [preload("res://game/art/ui/hook_head.png"), preload("res://game/art/ui/hook_head_wine.png"), preload("res://game/art/ui/hook_head_blush.png")]
 
 var owned: Array[Dictionary] = []          ## rolled or bought instances
 var equipped: Dictionary = {}              ## slot -> instance index in `owned`
