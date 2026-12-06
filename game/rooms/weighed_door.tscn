@@ -13,6 +13,8 @@
 
 [ext_resource type="Texture2D" path="res://art/weighed_door/hall_background.jpg" id="11_hall"]
 
+[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+
 [node name="WeighedDoor" type="Node2D"]
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
@@ -91,7 +93,16 @@ script = ExtResource("3_crate")
 position = Vector2(120, 620)
 script = ExtResource("8_player")
 
+[node name="Atmosphere" type="CanvasLayer" parent="."]
+script = ExtResource("99_atmos")
+light_world_positions = PackedVector2Array(320,120,920,110,1280,130)
+ray_intensity = 0.24
+ray_spread = 0.12
+smoke_opacity = 0.12
+fog_floor = 620.0
+
 [node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
 script = ExtResource("9_hud")
 next_room = "res://rooms/lantern_bride.tscn"
 
