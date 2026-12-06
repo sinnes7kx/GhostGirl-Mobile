@@ -105,4 +105,4 @@ fog_floor = 800.0
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
 script = ExtResource("8")
-wing_preview_end = true
+next_room = "res://rooms/borrowed_light.tscn"
