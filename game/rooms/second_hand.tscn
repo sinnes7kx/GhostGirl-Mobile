@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/second_hand.gd" id="1_room"]
+[ext_resource type="Script" path="res://props/block.gd" id="2_block"]
+[ext_resource type="Script" path="res://props/crate.gd" id="3_crate"]
+[ext_resource type="Script" path="res://props/clock_hand.gd" id="4_hand"]
+[ext_resource type="Script" path="res://props/gate.gd" id="6_gate"]
+[ext_resource type="Script" path="res://props/zone.gd" id="7_zone"]
+[ext_resource type="Script" path="res://player/player.gd" id="8_player"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="9_hud"]
+[ext_resource type="Script" path="res://rooms/second_hand_art.gd" id="10_art"]
+
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/second_hand.jpg" id="11_hall"]
+
+[ext_resource type="Script" path="res://props/hidden_watch.gd" id="12_watch"]
+
+[node name="SecondHand" type="Node2D"]
+self_modulate = Color(1, 1, 1, 0)
+script = ExtResource("1_room")
+room_name = "Second Hand"
+pits = Array[Rect2]([Rect2(740, 610, 420, 210)])
+
+[node name="HallPainting" type="Sprite2D" parent="."]
+z_index = -10
+texture_filter = 2
+texture = ExtResource("11_hall")
+centered = false
+scale = Vector2(0.6666667, 0.6666667)
+
+[node name="WallLeft" type="StaticBody2D" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(-40, -200)
+script = ExtResource("2_block")
+size = Vector2(40, 1020)
+look = 2
+
+[node name="WallRight" type="StaticBody2D" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1600, -200)
+script = ExtResource("2_block")
+size = Vector2(40, 1020)
+look = 2
+
+[node name="FloorLeft" type="StaticBody2D" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(0, 600)
+script = ExtResource("2_block")
+size = Vector2(740, 220)
+
+[node name="FloorRight" type="StaticBody2D" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1160, 600)
+script = ExtResource("2_block")
+size = Vector2(440, 220)
+
+[node name="ClockHand" type="AnimatableBody2D" parent="."]
+position = Vector2(713, 593)
+script = ExtResource("4_hand")
+
+[node name="Socket" type="Node2D" parent="."]
+position = Vector2(680, 600)
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(1510, 600)
+script = ExtResource("6_gate")
+height = 330.0
+
+[node name="Pit" type="Area2D" parent="."]
+position = Vector2(0, 820)
+script = ExtResource("7_zone")
+size = Vector2(1600, 180)
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(1540, 400)
+script = ExtResource("7_zone")
+kind = 1
+size = Vector2(60, 200)
+
+[node name="Crate" type="RigidBody2D" parent="."]
+position = Vector2(225, 578)
+script = ExtResource("3_crate")
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(120, 600)
+script = ExtResource("8_player")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("9_hud")
+wing_preview_end = true
+
+[node name="EnvironmentArt" type="Node2D" parent="."]
+script = ExtResource("10_art")
+
+[node name="HiddenWatch" type="Node2D" parent="."]
+position = Vector2(1330, 560)
+z_index = 2
+script = ExtResource("12_watch")
+watch_id = "second_hand"
