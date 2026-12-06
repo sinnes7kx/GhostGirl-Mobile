@@ -70,6 +70,8 @@ func _run() -> void:
 	check(p.carried == null and room.gear_was_thrown, "real throw released gear")
 	check(room.mechanism_latched and gate.is_open and hand.running, "thrown gear powers clock and unlocks door")
 	check(not gear.is_in_group("carryable") and gear.freeze, "latched gear fixed in socket")
+	await frames(900)
+	check(hand.phase < 0.001, "clock hand waits indefinitely without a rider")
 	# Walk to the platform's left edge, then jump on its deck.
 	Input.action_press("move_right")
 	for i in 200:

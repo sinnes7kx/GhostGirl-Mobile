@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Check scene resources and image headers
         run: python3 game/tests/check_resource_paths.py
+      - name: Validate daily seed generator and leaderboard storage
+        run: python3 -m unittest discover -s server -p 'test_*.py'
       - name: Install Godot 4.5.1 and graphical test dependencies
         shell: bash
         run: |
@@ -36,7 +38,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test; do
+          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test; do
             echo "::group::$test"
             export XDG_DATA_HOME="$(mktemp -d)"
             export XDG_CONFIG_HOME="$(mktemp -d)"

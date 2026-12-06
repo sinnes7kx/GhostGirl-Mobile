@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://daily/daily_room.gd" id="1"]
+[ext_resource type="Script" path="res://props/block.gd" id="2"]
+[ext_resource type="Script" path="res://props/reflection_lift.gd" id="3"]
+[ext_resource type="Script" path="res://props/gate.gd" id="4"]
+[ext_resource type="Script" path="res://props/zone.gd" id="5"]
+[ext_resource type="Script" path="res://player/player.gd" id="6"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="7"]
+
+[node name="DailyMoonCircuit" type="Node2D"]
+script = ExtResource("1")
+room_name = "Daily Moon Circuit"
+bounds = Rect2i(0,0,2600,1500)
+
+[node name="WallLeft" type="StaticBody2D" parent="."]
+position = Vector2(-40,0)
+script = ExtResource("2")
+size = Vector2(40,1500)
+look = 1
+
+[node name="WallRight" type="StaticBody2D" parent="."]
+position = Vector2(2600,0)
+script = ExtResource("2")
+size = Vector2(40,1500)
+look = 1
+
+[node name="Lower" type="StaticBody2D" parent="."]
+position = Vector2(0,1300)
+script = ExtResource("2")
+size = Vector2(2600,200)
+look = 1
+
+[node name="UpperLeft" type="StaticBody2D" parent="."]
+position = Vector2(0,600)
+script = ExtResource("2")
+size = Vector2(325,70)
+look = 1
+
+[node name="UpperRight" type="StaticBody2D" parent="."]
+position = Vector2(475,600)
+script = ExtResource("2")
+size = Vector2(1725,70)
+look = 1
+
+[node name="Lift" type="AnimatableBody2D" parent="."]
+position = Vector2(400,1292)
+script = ExtResource("3")
+lower_y = 1292.0
+upper_y = 600.0
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(2370,1300)
+script = ExtResource("4")
+height = 300.0
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(2470,1100)
+script = ExtResource("5")
+kind = 1
+size = Vector2(90,200)
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(200,1300)
+script = ExtResource("6")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("7")
+wing_preview_end = true

@@ -55,7 +55,7 @@ func _draw() -> void:
 	if not is_instance_valid(room):
 		return
 	var lit := bool(room.get("lower_powered"))
-	var upper := float(room.get("revealed_for")) > 0.0
+	var upper := bool(room.get("upper_powered"))
 	for x in [845.0, 995.0]:
 		draw_line(Vector2(x,360), Vector2(x,970), Color("413443"), 7, true)
 		draw_line(Vector2(x,360), Vector2(x,970), Color("9a806f"), 2, true)

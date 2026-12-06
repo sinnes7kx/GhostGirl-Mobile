@@ -13,8 +13,8 @@ var _title: Label
 var _bar: PanelContainer
 var _pause: Button
 var _room_picker: OptionButton
-const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "The Seamstress's Parlour"]
-const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy", "second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "seamstress"]
+const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "09 · Hall of Reflections", "The Seamstress's Parlour"]
+const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy", "second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "seamstress"]
 var _menu: ColorRect
 var _room: Room
 var _player: Node
@@ -161,6 +161,9 @@ func _build_pause() -> void:
 		_room_picker.add_item(PREVIEW_NAMES[i], i)
 		_room_picker.set_item_disabled(i, not ResourceLoader.exists("res://rooms/" + PREVIEW_PATHS[i] + ".tscn"))
 	col.add_child(_room_picker)
+	var daily := _button("Daily Moon Circuit")
+	daily.pressed.connect(func() -> void: _go_to_room("res://rooms/daily_moon_circuit.tscn"))
+	col.add_child(daily)
 	var open_room := _button("Open selected room")
 	open_room.pressed.connect(_open_selected_room)
 	col.add_child(open_room)
@@ -252,7 +255,9 @@ func _on_solved() -> void:
 	touch.set_process_input(false)
 	if is_instance_valid(_player):
 		_player.set_physics_process(false)
-	if not next_room.is_empty() or wing_preview_end:
+	if _room and _room.has_method("daily_result"):
+		_room.call("daily_result")
+	elif not next_room.is_empty() or wing_preview_end:
 		_show_completion()
 	else:
 		reward.open_chest()
