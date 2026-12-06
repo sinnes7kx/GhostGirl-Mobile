@@ -56,7 +56,7 @@ func _run() -> void:
 			break
 	Input.action_release("move_right")
 	check(first_released and first.is_solved, "Level 1 real swing and exit still solve")
-	check(hud._completion != null and not hud.reward.visible and not hud.touch.visible, "completion uses progression rather than reward roll")
+	check(hud._transitioning and not hud.reward.visible and not hud.touch.visible, "completion uses automatic progression rather than reward roll")
 	first.queue_free()
 	await frames(2)
 	var room := load("res://rooms/lantern_bride.tscn").instantiate() as Room

@@ -55,6 +55,7 @@ func _run() -> void:
 	var local_grip: Vector2 = player._hook_swing.grip(player._sprite)
 	check(local_grip.y < -55.0, "overhead grip is above torso")
 	player.release_hook(true)
+	check(player._hook_cooldown>0.0 and not player.fire_hook(),"short cooldown prevents immediate hook spam")
 	await frames(2)
 	check(player.hook_state == Player.Hook.IDLE and String(player._sprite.animation).begins_with("hook_release_") and player._sprite.position.is_zero_approx() and not player._hook_swing.active, "release enters airborne recovery and clears swing transform")
 	await frames(12)

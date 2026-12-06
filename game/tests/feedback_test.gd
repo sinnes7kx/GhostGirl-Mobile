@@ -24,7 +24,7 @@ func _run() -> void:
 	await frames(2)
 	Input.action_release("spell")
 	await frames(90)
-	check(bank._serial>=before+2,"actual spell input emits charge and launch audio")
+	check(bank._serial>=before+1,"actual spell input emits immediate launch audio")
 	p.global_position = Vector2(700,800)
 	p.velocity = Vector2.ZERO
 	p.facing = 1
@@ -34,7 +34,7 @@ func _run() -> void:
 	await frames(2)
 	Input.action_release("spell")
 	await frames(90)
-	check(room.get_node("RuneOne").active and bank._serial>=before+4,"actual projectile contact emits hit and bridge cues")
+	check(room.get_node("RuneOne").active and bank._serial>=before+3,"actual projectile contact emits hit and bridge cues")
 	before = bank._serial
 	var gate := room.get_node("Gate") as Gate
 	gate.set_open(true)

@@ -27,6 +27,10 @@ var _carry_time := 0.0
 
 @export var spell_enabled := true  ## Prototype access; individual rooms may lock this ability.
 var _casting := false
+const HOOK_COOLDOWN := 0.22
+var _hook_cooldown := 0.0
+var _foot_distance := 0.0
+var _foot_side := false
 var _cast_released := false
 var _cast_facing := 1
 
@@ -149,6 +153,7 @@ func _apply_look() -> void:
 func _physics_process(delta: float) -> void:
 	if _fading:
 		return
+	_hook_cooldown = maxf(0.0,_hook_cooldown-delta)
 	if not is_instance_valid(carried):
 		carried = null
 	var axis := Input.get_axis("move_left", "move_right")
@@ -194,7 +199,16 @@ func _walk(delta: float, axis: float) -> void:
 	if Input.is_action_just_released("jump") and velocity.y < -200.0:
 		velocity.y *= 0.55  # short hop on tap, full hop on hold
 	var fall_speed := velocity.y
+	var before_x := global_position.x
 	move_and_slide()
+	if was_grounded and is_on_floor() and absf(axis)>0.1 and absf(velocity.x)>45.0:
+		_foot_distance += absf(global_position.x-before_x)
+		if _foot_distance>=54.0:
+			_foot_distance = fmod(_foot_distance,54.0)
+			_foot_side = not _foot_side
+			GameplayFeedback.play_at(self,"step_a" if _foot_side else "step_b",global_position,0.65,false)
+	else:
+		_foot_distance = 0.0
 	if not was_grounded and is_on_floor() and fall_speed>190.0:
 		GameplayFeedback.play_at(self,"land",global_position,clampf(fall_speed/650.0,0.35,1.0))
 
@@ -248,7 +262,7 @@ func _update_candidate() -> void:
 
 
 func fire_hook() -> bool:
-	if not is_instance_valid(candidate) or carried != null or hook_state != Hook.IDLE or _fading or _object_phase != ObjectPhase.NONE:
+	if _hook_cooldown>0.0 or not is_instance_valid(candidate) or carried != null or hook_state != Hook.IDLE or _fading or _object_phase != ObjectPhase.NONE:
 		return false
 	_casting = false
 	hook_target = candidate
@@ -306,6 +320,7 @@ func _update_hook(delta: float) -> void:
 			crate.global_position = crate.global_position.move_toward(goal, PULL_SPEED * delta)
 			hook_tip = crate.global_position
 			if crate.global_position.distance_to(goal) < 8.0:
+				_hook_cooldown = HOOK_COOLDOWN
 				hook_state = Hook.IDLE
 				hook_target = null
 				_hook_action.cancel()
@@ -316,6 +331,8 @@ func _update_hook(delta: float) -> void:
 
 
 func release_hook(boost: bool) -> void:
+	if hook_state != Hook.IDLE:
+		_hook_cooldown = HOOK_COOLDOWN
 	if hook_state != Hook.IDLE and not _fading and is_instance_valid(_hook_audio):
 		_hook_audio.cue("release", hand_position())
 	if hook_state == Hook.PULLING and is_instance_valid(hook_target):
@@ -548,15 +565,19 @@ func start_spell_cast() -> bool:
 	_casting = true
 	_cast_released = false
 	_cast_facing = facing
-	GameplayFeedback.play_at(self,"spell_charge",global_position+Vector2(30.0*_cast_facing,-66.0),0.9)
 	_sprite.rotation = 0.0
 	AnimationAtlases.select(_sprite, "spell_cast", _cast_facing)
 	_sprite.set_frame_and_progress(0, 0.0)
+	_release_moon_spell()
 	return true
 
 
 func _on_spell_frame_changed() -> void:
-	if not _casting or _cast_released or not String(_sprite.animation).begins_with("spell_cast_") or _sprite.frame < 4:
+	# Legacy animation signal is retained, but release is input-driven.
+	pass
+
+func _release_moon_spell() -> void:
+	if _cast_released:
 		return
 	_cast_released = true
 	var origin := global_position + Vector2(30.0 * _cast_facing, -66.0)
