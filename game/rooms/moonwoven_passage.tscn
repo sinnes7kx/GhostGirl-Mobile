@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/moonwoven_passage.gd" id="1"]
+[ext_resource type="Script" path="res://props/block.gd" id="2"]
+[ext_resource type="Script" path="res://props/moon_rune.gd" id="3"]
+[ext_resource type="Script" path="res://props/moon_bridge.gd" id="4"]
+[ext_resource type="Script" path="res://props/gate.gd" id="5"]
+[ext_resource type="Script" path="res://props/zone.gd" id="6"]
+[ext_resource type="Script" path="res://player/player.gd" id="7"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="8"]
+[ext_resource type="Script" path="res://props/hidden_watch.gd" id="9"]
+[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="10"]
+
+[node name="MoonwovenPassage" type="Node2D"]
+script = ExtResource("1")
+room_name = "Moonwoven Passage"
+bounds = Rect2i(0,0,2600,1100)
+pits = Array[Rect2]([Rect2(760,800,320,300),Rect2(1620,800,320,300)])
+
+[node name="WallLeft" type="StaticBody2D" parent="."]
+position = Vector2(-40,0)
+script = ExtResource("2")
+size = Vector2(40,1100)
+look = 2
+
+[node name="WallRight" type="StaticBody2D" parent="."]
+position = Vector2(2600,0)
+script = ExtResource("2")
+size = Vector2(40,1100)
+look = 2
+
+[node name="FloorWest" type="StaticBody2D" parent="."]
+position = Vector2(0,800)
+script = ExtResource("2")
+size = Vector2(760,300)
+look = 1
+
+[node name="FloorMiddle" type="StaticBody2D" parent="."]
+position = Vector2(1080,800)
+script = ExtResource("2")
+size = Vector2(540,300)
+look = 1
+
+[node name="FloorEast" type="StaticBody2D" parent="."]
+position = Vector2(1940,800)
+script = ExtResource("2")
+size = Vector2(660,300)
+look = 1
+
+[node name="BridgeOne" type="StaticBody2D" parent="."]
+position = Vector2(760,800)
+script = ExtResource("4")
+length = 320.0
+
+[node name="BridgeTwo" type="StaticBody2D" parent="."]
+position = Vector2(1620,800)
+script = ExtResource("4")
+length = 320.0
+
+[node name="RuneOne" type="Node2D" parent="."]
+position = Vector2(1070,734)
+script = ExtResource("3")
+
+[node name="RuneTwo" type="Node2D" parent="."]
+position = Vector2(1930,734)
+script = ExtResource("3")
+
+[node name="RuneThree" type="Node2D" parent="."]
+position = Vector2(2360,734)
+script = ExtResource("3")
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(2470,800)
+script = ExtResource("5")
+height = 300.0
+
+[node name="Pit" type="Area2D" parent="."]
+position = Vector2(0,1050)
+script = ExtResource("6")
+size = Vector2(2600,150)
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(2510,600)
+script = ExtResource("6")
+kind = 1
+size = Vector2(80,200)
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(200,800)
+script = ExtResource("7")
+
+[node name="HiddenWatch" type="Node2D" parent="."]
+position = Vector2(2410,760)
+script = ExtResource("9")
+watch_id = "moonwoven_passage"
+z_index = 2
+
+[node name="Atmosphere" type="CanvasLayer" parent="."]
+script = ExtResource("10")
+light_world_positions = PackedVector2Array(490,320,1320,320,2170,320)
+ray_intensity = 0.14
+smoke_opacity = 0.06
+fog_floor = 800.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("8")
+wing_preview_end = true

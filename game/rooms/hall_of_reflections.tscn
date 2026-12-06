@@ -196,7 +196,7 @@ fog_floor = 2600.0
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
 script = ExtResource("7")
-wing_preview_end = true
+next_room = "res://rooms/moonwoven_passage.tscn"
 
 [node name="LowerGrille" type="StaticBody2D" parent="."]
 position = Vector2(830,1900)
