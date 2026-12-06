@@ -8,6 +8,7 @@ const ACTIONS := {
 	"jump": [KEY_SPACE, KEY_W, KEY_UP],
 	"hook": [KEY_J, KEY_E],
 	"hand": [KEY_K, KEY_F],
+	"spell": [KEY_L, KEY_Q],
 }
 
 func _enter_tree() -> void:

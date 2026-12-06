@@ -166,6 +166,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(_player) or (_room and _room.is_solved):
 		return
+	touch.spell_enabled = _player.has_method("has_spell_animation") and bool(_player.call("has_spell_animation"))
 	if _player.get("carried") != null:
 		touch.hand_label = "Throw"
 		_hint.text = "Tap the hand to throw · hold to set down"
