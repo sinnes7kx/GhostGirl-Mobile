@@ -40,3 +40,7 @@ textures/canvas_textures/default_texture_filter=1
 [daily]
 
 leaderboard_url=""
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/ghostgirl_builder/plugin.cfg")

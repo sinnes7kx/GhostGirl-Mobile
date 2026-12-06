@@ -20,6 +20,7 @@ const ITEMS := [
 	["Mechanisms","Clock hand","res://props/clock_hand.tscn"],
 	["Mechanisms","Fragile tile","res://props/fragile_tile.tscn"],
 	["Mechanisms","Optical grille","res://props/optical_grille.tscn"],
+	["Scenery","Animated texture / cog","res://props/animated_scenery.tscn"],
 	["Character","Player spawn","res://player/player.tscn"]
 ]
 var dock: VBoxContainer

@@ -31,7 +31,35 @@ func _process(_delta: float) -> void:
 				break
 	if signature!=_last:
 		_last = signature
+		_sync_shape()
 		queue_redraw()
+
+func _sync_shape() -> void:
+	# Preview the same rectangle the runtime script constructs. The generated
+	# shape is local to this instance; no shared prefab resource is modified.
+	var collider := get_parent().get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if collider==null:
+		return
+	var dimensions := Vector2.ZERO
+	var center := Vector2.ZERO
+	match kind:
+		"block", "zone":
+			dimensions = _value("size",Vector2(100,100))
+			center = dimensions*0.5
+		"gate":
+			dimensions = Vector2(30,float(_value("height",220.0)))
+			center = Vector2(0,-dimensions.y*0.5)
+		"pressure_plate":
+			dimensions = Vector2(float(_value("width",120.0)),24)
+			center = Vector2(0,-12)
+		"moon_bridge":
+			dimensions = Vector2(float(_value("length",320.0)),28)
+			center = dimensions*0.5
+	if dimensions.x>0.0 and dimensions.y>0.0:
+		var shape := RectangleShape2D.new()
+		shape.size = dimensions
+		collider.shape = shape
+		collider.position = center
 
 func _texture(path: String) -> Texture2D:
 	if not _textures.has(path):
