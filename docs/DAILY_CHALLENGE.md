@@ -19,3 +19,5 @@ The server verifies the circuit solution and elapsed wall-clock time, not charac
 Cross-language fixtures for all three tiers, 730 actual calendar-date solutions, SQLite ranking/replay tests, a real localhost HTTP start/finish/board round-trip, and a Godot Mastery traversal using ordinary player inputs from spawn to exit are included. Public hosting and authoritative movement verification remain outstanding.
 
 Daily lifts use explicit spell-controlled departures: crossing or standing on a dock does not start travel. Cast beside a landing to recall its deck or while aboard to travel. Campaign lifts retain their existing behavior. The full-input Mastery fixture checks valid casting positions and verifies that the first dock crossing does not change floors.
+
+The entrance elevator deck is flush with the ground floor in a shallow recessed dock, rather than forming an eight-unit step. A solid catch floor below the deck prevents falls into an empty shaft; a normal jump can leave that recess. The traversal fixture explicitly verifies that the player reaches the far side of the dock on foot.

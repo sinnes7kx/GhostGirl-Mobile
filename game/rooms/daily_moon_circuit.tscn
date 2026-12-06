@@ -25,10 +25,22 @@ script = ExtResource("2")
 size = Vector2(40,2050)
 look = 1
 
-[node name="Lower" type="StaticBody2D" parent="."]
+[node name="LowerWest" type="StaticBody2D" parent="."]
 position = Vector2(0,1300)
 script = ExtResource("2")
-size = Vector2(2600,200)
+size = Vector2(325,200)
+look = 1
+
+[node name="LowerEast" type="StaticBody2D" parent="."]
+position = Vector2(475,1300)
+script = ExtResource("2")
+size = Vector2(2125,200)
+look = 1
+
+[node name="LowerDockCatch" type="StaticBody2D" parent="."]
+position = Vector2(325,1332)
+script = ExtResource("2")
+size = Vector2(150,168)
 look = 1
 
 [node name="UpperLeft" type="StaticBody2D" parent="."]
@@ -44,9 +56,9 @@ size = Vector2(1650,70)
 look = 1
 
 [node name="Lift" type="AnimatableBody2D" parent="."]
-position = Vector2(400,1292)
+position = Vector2(400,1300)
 script = ExtResource("3")
-lower_y = 1292.0
+lower_y = 1300.0
 upper_y = 600.0
 auto_depart_on_board = false
 
