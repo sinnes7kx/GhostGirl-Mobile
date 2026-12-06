@@ -1,0 +1,44 @@
+extends Node
+## Owns the fixture separately from the active game scene, so real scene
+## replacement exercises the same restart and completion code as players.
+var failures := 0
+func _ready() -> void:
+	_run.call_deferred()
+func check(ok: bool,label: String) -> void:
+	print(("PASS " if ok else "FAIL ")+label)
+	if not ok:
+		failures += 1
+func frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+func _run() -> void:
+	var tree := get_tree()
+	var room := load("res://rooms/weighed_door.tscn").instantiate() as Room
+	tree.root.add_child(room)
+	tree.current_scene = room
+	await frames(20)
+	var hud = room.get_node("HUD")
+	check(hud._restart is Button and not hud._restart.disabled,"visible one-tap restart button")
+	var old_id := room.get_instance_id()
+	room.get_node("Crate").position.x += 120
+	hud._restart.pressed.emit()
+	await frames(20)
+	room = tree.current_scene as Room
+	check(is_instance_valid(room) and room.get_instance_id()!=old_id and room.scene_file_path.ends_with("weighed_door.tscn"),"restart reloads actual room immediately")
+	check(absf(room.get_node("Crate").position.x-404.0)<8.0 and not room.is_solved,"restart resets puzzle objects")
+	hud = room.get_node("HUD")
+	check(hud.completion_destination().ends_with("lantern_bride.tscn"),"campaign uses configured next room")
+	room._on_exit()
+	check(hud._transitioning and hud._fade.visible and not hud.reward.visible,"completion starts veil without reward or continue prompt")
+	await frames(65)
+	room = tree.current_scene as Room
+	check(is_instance_valid(room) and room.scene_file_path.ends_with("lantern_bride.tscn"),"campaign advances automatically after fade")
+	if is_instance_valid(room):
+		var next_hud = room.get_node("HUD")
+		next_hud.next_room = ""
+		check(next_hud.completion_destination().ends_with("seamstress.tscn"),"last room routes to parlour instead of modal")
+		tree.current_scene = self
+		room.queue_free()
+	await frames(35)
+	print("RESULT %d failures" % failures)
+	await preload("res://tests/test_shutdown.gd").finish(self,failures)
