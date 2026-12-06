@@ -12,6 +12,8 @@ const HookAction = preload("res://player/hook_action_animation.gd")
 var _hook_action := HookAction.new()
 const HookSwing = preload("res://player/hook_swing_animation.gd")
 var _hook_swing := HookSwing.new()
+const AirAnimation = preload("res://player/air_animation.gd")
+var _air := AirAnimation.new()
 var _hook_windup := 0.0
 const ObjectAnimation = preload("res://player/object_animation.gd")
 enum ObjectPhase { NONE, PICKUP, DROP, THROW }
@@ -151,6 +153,7 @@ func _physics_process(delta: float) -> void:
 	_update_candidate()
 	if Input.is_action_just_pressed("spell") and absf(axis) <= 0.1:
 		start_spell_cast()
+	_air.update(delta, is_on_floor(), hook_state != Hook.IDLE or carried != null or _object_phase != ObjectPhase.NONE or _casting)
 	_animate(axis, delta)
 	_update_carry_and_arc()
 	queue_redraw()
@@ -224,6 +227,7 @@ func fire_hook() -> bool:
 	hook_tip = hand_position()
 	hook_state = Hook.WINDUP
 	_hook_windup = 0.0
+	_air.release_time = AirAnimation.RELEASE_DURATION
 	_hook_action.begin(facing)
 	return true
 
@@ -275,6 +279,9 @@ func release_hook(boost: bool) -> void:
 		(hook_target as Crate).stop_pull()
 	if hook_state == Hook.SWINGING and boost:
 		velocity.y += RELEASE_BOOST
+		if not _fading:
+			_air.begin_release(_hook_swing.direction if _hook_swing.active else facing)
+			_hook_action.cancel()
 	_released_frame = Engine.get_physics_frames()
 	hook_state = Hook.IDLE
 	hook_target = null
@@ -542,6 +549,8 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 			return
 	_hook_swing.reset()
 	_sprite.position = Vector2.ZERO
+	if not _fading and hook_state == Hook.IDLE and carried == null and _air.releasing() and _air.present(_sprite, velocity, facing):
+		return
 	var windup := hook_state == Hook.WINDUP
 	var tethered := hook_state != Hook.IDLE and not windup
 	var pose_direction := facing
@@ -550,6 +559,8 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 		pose_direction = _hook_action.direction if absf(dx) < 12.0 else (1 if dx > 0.0 else -1)
 	if _hook_action.update(_sprite, windup, tethered, _hook_windup, pose_direction, delta, carried != null):
 		_sprite.rotation = clampf(velocity.x / 2500.0, -0.3, 0.3) if hook_state == Hook.SWINGING else 0.0
+		return
+	if not _fading and hook_state == Hook.IDLE and carried == null and _air.present(_sprite, velocity, facing):
 		return
 	var walking := absf(velocity.x) > 30.0 and is_on_floor()
 	var base := "walk" if walking else "idle"
@@ -581,6 +592,7 @@ func fade_and_respawn() -> void:
 	if _fading:
 		return
 	_fading = true
+	_air.reset()
 	_cancel_object_action()
 	_casting = false
 	release_hook(false)
