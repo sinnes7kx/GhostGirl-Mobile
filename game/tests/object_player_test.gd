@@ -55,7 +55,7 @@ func _run() -> void:
 	await frames(15)
 	check(p._sprite.frame == 0, "carry returns to stationary pose")
 	var predicted := p.throw_origin()
-	check(predicted.x < p.global_position.x and p.find_children("*","Line2D",true,false).filter(func(n: Node) -> bool: return n.name=="ThrowArc").is_empty(), "left throw origin preserved without trajectory preview")
+	check(predicted.x < p.global_position.x and p.find_children("*","Line2D",true,false).is_empty(), "left throw origin preserved without trajectory preview")
 	await tap("hand")
 	check(p._object_phase == Player.ObjectPhase.THROW and p.carried == c, "throw windup retains object")
 	await frames(9)
