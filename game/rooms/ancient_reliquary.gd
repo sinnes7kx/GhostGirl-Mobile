@@ -63,6 +63,7 @@ func _physics_process(_delta: float) -> void:
 	if gate.is_open!=open:
 		gate.set_open(open)
 	$Catapult.powered = upper_live and seal_released
+	$CargoCatapult.powered = lift_released
 	var high := player.is_on_floor() and absf(player.global_position.y-430.0)<8.0
 	watch.update_reveal(player,high and upper_live and seal_released)
 
@@ -74,7 +75,7 @@ func puzzle_hint() -> String:
 	if not lift_released:
 		return "Set the weight on the first socket. Its light awakens the lift seal."
 	if not _b_live:
-		return "The lift remembers its release. Move the same weight to the other socket."
+		return "The lift remembers its release. Cast from a distance at the loaded catapult, or carry the weight to the other socket."
 	if not seal_released:
 		return "Recall the lift with moonlight and awaken the upper seal."
 	return "The exit is open. The old alcove above the gallery holds a secret."

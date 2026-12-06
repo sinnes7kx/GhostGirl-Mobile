@@ -140,6 +140,15 @@ script = ExtResource("9")
 [node name="Catapult" parent="." instance=ExtResource("15")]
 position = Vector2(490,650)
 launch_velocity = Vector2(320,-900)
+launch_cargo = false
+powered = false
+z_index = 1
+
+[node name="CargoCatapult" parent="." instance=ExtResource("15")]
+position = Vector2(700,1300)
+width = 124.0
+launch_players = false
+cargo_launch_velocity = Vector2(470,-420)
 powered = false
 z_index = 1
 
