@@ -17,11 +17,17 @@ func update_watch(player: Player, lantern: Crate) -> void:
 	if collected:
 		return
 	var lit := lantern.modulate.a > 0.95 and global_position.distance_to(lantern.global_position) <= light_range
+	update_reveal(player, lit)
+
+func update_reveal(player: Player, lit: bool) -> void:
+	if collected:
+		return
 	if lit != revealed:
 		revealed = lit
 		queue_redraw()
 	if revealed and global_position.distance_to(player.global_position + Vector2(0,-40)) < 45.0:
 		collected = true
+		_config.load(save_path)
 		_config.set_value("watches", watch_id, true)
 		if _config.save(save_path) != OK:
 			push_warning("Could not save pocket watch collection")
