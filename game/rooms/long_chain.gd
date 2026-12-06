@@ -1,5 +1,5 @@
 extends Room
-## Finale greybox: transport a counterweight, swing east, ascend, then swing west.
+## Wing finale: transport a counterweight, swing east, ascend, then swing west.
 const REVEAL_SECONDS := 6.0
 @onready var player: Player = $Player
 @onready var plate: PressurePlate = $Plate
@@ -68,7 +68,6 @@ func _physics_process(delta: float) -> void:
 	if player.position.y > 700.0 and not tether:
 		_upper_attached = false
 	watch.update_reveal(player, lower_crossed and watch.global_position.distance_to(player.global_position + Vector2(0,-40)) < 150.0)
-	queue_redraw()
 
 func _on_exit() -> void:
 	if counterweight_ready and lower_crossed and upper_crossed and gate.is_open:
@@ -79,35 +78,17 @@ func puzzle_hint() -> String:
 		return "Send the counterweight to the brass plate across the lower gap."
 	if not lower_crossed:
 		return "Follow the counterweight. Swing to the east bank."
+	if lift.has_rider() and lift.phase < 0.999:
+		return "Ride the lift to the upper gallery."
 	if player.position.y > 700.0:
 		return "The lift is powered. Hop onto its deck to reach the upper gallery."
 	if not upper_crossed:
+		if player.hook_target == upper_ring and player.hook_state != Player.Hook.IDLE:
+			return ""
+		if revealed_for > 0.0:
+			return "The upper ring is revealed. Swing west."
 		return "Face left at the moon seal. Reveal the upper ring and swing back west."
 	return "The west door is open."
 
 func watch_count() -> String:
 	return "1/1" if watch.collected else "0/1"
-
-func _draw() -> void:
-	# Intentional greybox: colliders are authored as separate, editable scene nodes.
-	draw_rect(Rect2(0,0,1600,1080), Color("252331"))
-	for y in [390.0,850.0]:
-		draw_line(Vector2(0,y),Vector2(1600,y),Color("4b4256"),1.0)
-	for key in ["LowerWest", "LowerEast", "UpperWest", "UpperEast", "UpperAlcove"]:
-		var floor_node := get_node_or_null(key) as Node2D
-		if floor_node == null:
-			continue
-		var dimensions: Vector2 = floor_node.get("size")
-		var r := Rect2(floor_node.position,dimensions)
-		draw_rect(r,Color("484453"))
-		for x in range(0,int(dimensions.x),40):
-			if (x / 40) % 2 == 0:
-				draw_rect(Rect2(r.position+Vector2(x,0),Vector2(minf(40,dimensions.x-x),20)),Color("8c8390"))
-		draw_line(r.position,r.position+Vector2(dimensions.x,0),Color("c7bdc8"),2.0)
-	for x in [1385.0,1535.0]:
-		draw_line(Vector2(x,345),Vector2(x,850),Color("76685d"),3.0,true)
-	var seal: Vector2 = $MoonSeal.position
-	var ink := Color("e4d7ff") if revealed_for > 0.0 else Color("aa9bbb")
-	draw_circle(seal,24,Color("373046"))
-	draw_arc(seal,24,0,TAU,48,Color("bca580"),2,true)
-	draw_arc(seal,13,PI*0.4,PI*1.7,32,ink,3,true)

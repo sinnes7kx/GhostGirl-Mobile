@@ -15,3 +15,8 @@ Original bell-tower painting: vertical stained-glass lancets, suspended bells, b
 
 ## Verification
 Godot 4.5.1: `godot --headless --path game --fixed-fps 60 res://tests/long_chain_test.tscn` after import. 17 checks passed, including full input-driven pickup, throw, east swing, lift, cast, expiry/recast, west swing, exit, watch and replay. The 19 Moon-lock checks also passed. Local fixture uses real player, crate, lift, hook, gate, plate, HUD and watch scripts with simplified Room/Block/Zone and stub cosmetics/reward services; no full untouched repository or phone test. The branch deliberately leaves final art and wing reward pending.
+
+## Painted bell-tower update
+Original 1536×1024 painted bell-tower background, independent gallery surfaces using shared carved-stone material, textured counterweight, brass anchors, receiver, moving gate, lift rails and subtle drifting motes. The background is a separate Sprite2D. Upper camera limits allow the revealed anchor to stay below the HUD; the hint is suppressed during the return swing. No collision dimensions, player animation assets or movement constants changed. The new environment presentation uses shared prop textures; the wing reward is still pending.
+
+Godot 4.5.1 OpenGL Compatibility input-driven run: 17/17 finale checks passed, and 19/19 Moon-lock regression checks passed headlessly in the existing fixture. To reproduce screenshots, set `GHOST_GIRL_CAPTURE_DIR` to an existing writable directory and run `res://tests/long_chain_test.tscn` with the graphical renderer and `--fixed-fps 60`. The Overview is an alternate zoomed-out test camera; the other four images use the gameplay camera. Full untouched repository and physical phone tests remain outstanding.

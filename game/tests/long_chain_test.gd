@@ -1,5 +1,17 @@
 extends Node
 var failures := 0
+var _captured_swing := false
+var _captured_lift := false
+
+func capture(label: String) -> void:
+	var folder := OS.get_environment("GHOST_GIRL_CAPTURE_DIR")
+	if folder.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var result := get_viewport().get_texture().get_image().save_png(folder.path_join("GhostGirl_LongChain_"+label+".png"))
+	if result != OK:
+		push_warning("Capture failed: "+label)
+
 func _ready() -> void:
 	_run.call_deferred()
 func check(ok: bool, label: String) -> void:
@@ -29,6 +41,9 @@ func swing(p: Player, direction: int, ring: HookRing, landing: float) -> bool:
 	var released := false
 	for i in 400:
 		await frames(1)
+		if direction < 0 and not _captured_swing and p.hook_state == Player.Hook.SWINGING and absf(p.position.x-ring.position.x) < 70.0:
+			_captured_swing = true
+			await capture("UpperSwing")
 		if not released and p.hook_state == Player.Hook.SWINGING and p.hook_target == ring and (p.position.x-ring.position.x)*direction > 50 and p.velocity.x*direction > 0:
 			await tap("jump")
 			released = true
@@ -39,7 +54,7 @@ func swing(p: Player, direction: int, ring: HookRing, landing: float) -> bool:
 	return released
 func _run() -> void:
 	var previous := load("res://rooms/moon_lock.tscn").instantiate() as Room
-	check(previous.get_node("HUD").next_room == "res://rooms/long_chain.tscn", "Level 5 connects to finale greybox")
+	check(previous.get_node("HUD").next_room == "res://rooms/long_chain.tscn", "Level 5 connects to painted finale")
 	previous.free()
 	var room := load("res://rooms/long_chain.tscn").instantiate() as Room
 	var watch := room.get_node("HiddenWatch")
@@ -53,6 +68,7 @@ func _run() -> void:
 	var high := room.get_node("UpperRing") as HookRing
 	await frames(15)
 	check(p.is_on_floor() and not lift.powered and not high.visible, "starts on lower west; lift and upper ring dormant")
+	await capture("LowerGallery")
 	room._on_exit()
 	check(not room.is_solved, "cannot bypass finale circuit")
 	await move_to(p,245)
@@ -85,12 +101,16 @@ func _run() -> void:
 	for i in 420:
 		if lift.phase >= 0.999:
 			break
+		if not _captured_lift and lift.phase > 0.45:
+			_captured_lift = true
+			await capture("LiftRide")
 		await frames(1)
 	print("lift ",p.position," deck ",lift.position)
 	check(lift.phase >= 0.999 and p.is_on_floor() and p.position.y < 400, "ride to upper floor")
 	await move_to(p,1210)
 	await tap("spell")
 	await frames(50)
+	await capture("MoonSeal")
 	print("cast ",p.position," reveal ",room.revealed_for)
 	check(high.visible and room.revealed_for > 0, "left-facing spell reveals return anchor")
 	await frames(410)
@@ -104,7 +124,7 @@ func _run() -> void:
 	print("upper crossing ",p.position)
 	check(released and room.upper_crossed and room.get_node("Gate").is_open, "reverse swing opens upper west exit")
 	await move_to(p,60)
-	check(room.is_solved, "real exit solves greybox")
+	check(room.is_solved, "real exit solves painted finale")
 	var save_path: String = watch.save_path
 	room.queue_free()
 	await frames(2)
@@ -114,6 +134,18 @@ func _run() -> void:
 	await frames(10)
 	check(not replay.counterweight_ready and not replay.lower_crossed and not replay.upper_crossed and not replay.get_node("MoonLift").powered and not replay.get_node("Gate").is_open, "replay resets finale mechanisms")
 	check(replay.get_node("HiddenWatch").collected, "watch persists across replay")
+	if not OS.get_environment("GHOST_GIRL_CAPTURE_DIR").is_empty() and DisplayServer.get_name() != "headless":
+		# An engine-rendered level overview, not the normal follow camera.
+		var rp: Player = replay.get_node("Player")
+		rp._cam.enabled = false
+		replay.get_node("HUD").hide()
+		var overview := Camera2D.new()
+		overview.position = Vector2(800,490)
+		overview.zoom = Vector2(0.60,0.60)
+		replay.add_child(overview)
+		overview.make_current()
+		await frames(5)
+		await capture("Overview")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	print("RESULT %d failures" % failures)
 	get_tree().quit(failures)
