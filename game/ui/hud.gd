@@ -1,42 +1,188 @@
 extends CanvasLayer
-## Room HUD: title, a one-line hint, touch controls and the Memory Chest.
+## Quiet, safe-area aware mobile HUD. No changes to the puzzle controller.
 
 var touch: TouchControls
 var reward: RewardPanel
 var _hint: Label
-
+var _title: Label
+var _bar: PanelContainer
+var _pause: Button
+var _menu: ColorRect
+var _room: Room
+var _player: Node
+var _font := SystemFont.new()
+var _settings := ConfigFile.new()
+const SETTINGS_PATH := "user://mobile_controls.cfg"
 
 func _ready() -> void:
-	var room := get_parent() as Room
-	var top := Label.new()
-	top.text = room.room_name if room else ""
-	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	top.position.y = 14
-	top.add_theme_font_size_override("font_size", 26)
-	top.add_theme_color_override("font_color", Color("e8dccd"))
-	top.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	add_child(top)
-
-	_hint = Label.new()
-	_hint.text = "The crate is out of reach… but the Rose Hook isn't.   (Keys: A/D move · Space jump · J hook · K throw, hold K to set down)"
-	_hint.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_hint.position.y = 52
-	_hint.add_theme_font_size_override("font_size", 16)
-	_hint.add_theme_color_override("font_color", Color("b8a9c9"))
-	add_child(_hint)
-
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_room = get_parent() as Room
+	_player = get_parent().get_node_or_null("Player")
+	_font.font_names = PackedStringArray(["Georgia", "Noto Serif", "DejaVu Serif", "serif"])
 	touch = TouchControls.new()
 	add_child(touch)
+	_settings.load(SETTINGS_PATH)
+	touch.configure(bool(_settings.get_value("touch", "mirrored", false)), float(_settings.get_value("touch", "size", 1.0)), float(_settings.get_value("touch", "opacity", 0.35)))
+	_bar = PanelContainer.new()
+	_bar.add_theme_stylebox_override("panel", _panel(Color("15121e", 0.88)))
+	add_child(_bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	_bar.add_child(row)
+	_pause = _button("Ⅱ", 24)
+	_pause.custom_minimum_size = Vector2(88, 52)
+	_pause.pressed.connect(_open_pause)
+	row.add_child(_pause)
+	_title = _label(_room.room_name if _room else "Ghost Girl", 23)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_title)
+	# Reserve balanced space; do not invent a watch count before collection exists.
+	var spacer := Control.new()
+	spacer.custom_minimum_size.x = 88
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(spacer)
+	_hint = _label("The Rose Hook reaches what her hands cannot.", 17)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(_hint)
+	_build_pause()
 	reward = RewardPanel.new()
+	reward.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(reward)
 	reward.closed.connect(func() -> void: get_tree().reload_current_scene())
-	if room:
-		room.solved.connect(_on_solved)
+	if _room:
+		_room.solved.connect(_on_solved)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
 
+func _label(value: String, size_px: int) -> Label:
+	var l := Label.new()
+	l.text = value
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_override("font", _font)
+	l.add_theme_font_size_override("font_size", size_px)
+	l.add_theme_color_override("font_color", Color("e8dccd"))
+	return l
+
+func _panel(fill: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fill
+	s.set_border_width_all(1)
+	s.border_color = Color("9c8496")
+	s.set_corner_radius_all(7)
+	s.content_margin_left = 12
+	s.content_margin_right = 12
+	s.content_margin_top = 6
+	s.content_margin_bottom = 6
+	return s
+
+func _button(value: String, size_px: int = 20) -> Button:
+	var b := Button.new()
+	b.text = value
+	b.custom_minimum_size.y = 48
+	b.add_theme_font_override("font", _font)
+	b.add_theme_font_size_override("font_size", size_px)
+	b.add_theme_stylebox_override("normal", _panel(Color("2e2738", 0.9)))
+	b.add_theme_stylebox_override("hover", _panel(Color("4a354e", 0.95)))
+	b.add_theme_stylebox_override("pressed", _panel(Color("68344b")))
+	return b
+
+func _layout() -> void:
+	var r := touch._safe_rect()
+	_bar.position = r.position + Vector2(12, 8)
+	_bar.size = Vector2(maxf(100, r.size.x - 24), 64)
+	_hint.position = r.position + Vector2(22, 82)
+	_hint.size = Vector2(maxf(100, r.size.x - 44), 44)
+
+func _build_pause() -> void:
+	_menu = ColorRect.new()
+	_menu.color = Color("13101a", 0.84)
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_menu)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = 330
+	panel.add_theme_stylebox_override("panel", _panel(Color("211c2b")))
+	center.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	panel.add_child(col)
+	var title := _label("A moment of stillness", 25)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(title)
+	var resume := _button("Resume")
+	resume.pressed.connect(_close_pause)
+	col.add_child(resume)
+	var mirror := CheckButton.new()
+	mirror.text = "Left-handed layout"
+	mirror.button_pressed = touch.mirrored
+	mirror.toggled.connect(func(v: bool) -> void: touch.configure(v, touch.control_size, touch.idle_opacity); _save_settings())
+	col.add_child(mirror)
+	_add_slider(col, "Button size", 0.92, 1.2, touch.control_size, func(v: float) -> void: touch.configure(touch.mirrored, v, touch.idle_opacity); _save_settings())
+	_add_slider(col, "Idle opacity", 0.35, 1.0, touch.idle_opacity, func(v: float) -> void: touch.configure(touch.mirrored, touch.control_size, v); _save_settings())
+	_menu.hide()
+
+func _add_slider(col: VBoxContainer, title: String, low: float, high: float, value: float, changed: Callable) -> void:
+	col.add_child(_label(title, 18))
+	var slider := HSlider.new()
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = 0.01
+	slider.value = value
+	slider.custom_minimum_size.y = 32
+	slider.value_changed.connect(changed)
+	col.add_child(slider)
+
+func _save_settings() -> void:
+	_settings.set_value("touch", "mirrored", touch.mirrored)
+	_settings.set_value("touch", "size", touch.control_size)
+	_settings.set_value("touch", "opacity", touch.idle_opacity)
+	_settings.save(SETTINGS_PATH)
+
+func _open_pause() -> void:
+	if _room and _room.is_solved:
+		return
+	touch.release_all()
+	touch.hide()
+	_menu.show()
+	get_tree().paused = true
+
+func _close_pause() -> void:
+	get_tree().paused = false
+	_menu.hide()
+	touch.show()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+		if _menu.visible:
+			_close_pause()
+		else:
+			_open_pause()
+		get_viewport().set_input_as_handled()
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(_player) or (_room and _room.is_solved):
+		return
+	if _player.get("carried") != null:
+		touch.hand_label = "Throw"
+		_hint.text = "Tap the hand to throw · hold to set down"
+	else:
+		touch.hand_label = "Hand"
+		var candidate: Variant = _player.get("candidate")
+		if candidate is HookRing:
+			_hint.text = "Latch onto the ring · jump to release"
+		elif candidate is Crate:
+			_hint.text = "Use the Rose Hook to pull the crate"
+		else:
+			_hint.text = "Follow the light"
 
 func _on_solved() -> void:
 	_hint.hide()
+	_pause.disabled = true
+	touch.release_all()
 	touch.hide()
 	touch.set_process_input(false)
 	reward.open_chest()
