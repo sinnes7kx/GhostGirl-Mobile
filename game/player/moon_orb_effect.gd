@@ -73,12 +73,12 @@ func _draw() -> void:
 		if not _accepted:
 			ink = Color("aaa2bf")
 		draw_circle(Vector2.ZERO,9.0+25.0*t,Color(ink,0.12*a))
-		draw_arc(Vector2.ZERO,8.0+30.0*t,0,TAU,36,Color(ink,a*0.8),2.0,true)
-		for i in 8:
-			var axis := Vector2.from_angle(float(i)*TAU/8.0)
+		draw_arc(Vector2.ZERO,8.0+30.0*t,0,TAU,36,Color(ink,a*0.42),1.2,true)
+		for i in 5:
+			var axis := Vector2.from_angle(float(i)*TAU/5.0)
 			var p := axis*(6.0+t*(18.0+float(i%3)*6.0))
 			var side := axis.orthogonal()
-			draw_colored_polygon(PackedVector2Array([p+axis*4.0*a,p+side*2.0*a,p-axis*4.0*a,p-side*2.0*a]),Color(ink,a))
+			draw_colored_polygon(PackedVector2Array([p+axis*4.0*a,p+side*2.0*a,p-axis*4.0*a,p-side*2.0*a]),Color(ink,a*0.52))
 		return
 	var back := Vector2(-float(direction),0.0)
 	for i in 6:

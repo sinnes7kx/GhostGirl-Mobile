@@ -1,0 +1,4 @@
+# Quiet presentation and surface materials
+The Hall of Reflections replaces the flat repeated SVG strips with continuous original architecture assembled from three new 256×256 raster material maps (masonry, carved stone, night glass), actual painted floor and lantern prop textures, layered arched stone surrounds, mullions and brass trim. Floor collisions, optical routes and room coordinates are unchanged. Materials are original procedural raster textures, not photographed or hand-painted full-scene artwork. The old SVG files remain unused. This is a material-based art pass, not a claim of final painterly quality. Full-screen playtesting remains required.
+
+Gameplay sound gains are lowered by roughly 7–12 dB, including the chain cues, with smaller, faster-fading and less opaque particles. No timing or logic changes.
