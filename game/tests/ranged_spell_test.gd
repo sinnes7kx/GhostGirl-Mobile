@@ -1,4 +1,5 @@
 extends Node
+const Orb = preload("res://player/moon_orb_effect.gd")
 var failures := 0
 func _ready() -> void:
 	_run.call_deferred()
@@ -37,7 +38,25 @@ func _run() -> void:
 	await frames(2)
 	Input.action_release("spell")
 	check(not room.lower_powered,"legacy seal waits for projectile impact")
-	await frames(90)
+	var orb: Node2D
+	for child in room.get_children():
+		if child.get_script()==Orb:
+			orb = child
+			break
+	check(is_instance_valid(orb),"real spell creates redesigned projectile")
+	await frames(9)
+	check(is_instance_valid(orb) and orb._trail.size()>=4 and orb._trail.size()<=Orb.MAX_TRAIL_POINTS,"bounded trail records actual flight")
+	if is_instance_valid(orb) and orb._trail.size()>=2:
+		check(orb._trail.back().distance_to(orb.global_position)<0.1 and orb._life(0)<orb._life(orb._trail.size()-1),"trail follows projectile and fades toward tail")
+	for i in 80:
+		if not is_instance_valid(orb) or orb._impact:
+			break
+		await frames(1)
+	check(is_instance_valid(orb) and orb._accepted and orb._impact,"confirmed hit enters distinct impact effect")
+	await frames(19)
+	check(is_instance_valid(orb) and orb._trail.is_empty(),"afterglow remains while trail dissipates")
+	await frames(40)
+	check(not is_instance_valid(orb),"spell effect frees itself after impact")
 	check(room.lower_powered and room.get_node("MoonLift").powered,"legacy seal activates from more than 350 units away")
 	check(not room.upper_powered,"distant shot preserves separate upper seal prerequisite")
 	var target := MoonTarget.new()

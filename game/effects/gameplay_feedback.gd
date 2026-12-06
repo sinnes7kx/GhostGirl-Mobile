@@ -2,7 +2,7 @@ class_name GameplayFeedback
 extends Node2D
 ## Player-owned spatial voice pool: bounded, no persistent autoload resources.
 const Burst = preload("res://effects/feedback_burst.gd")
-const LEVELS := {"spell_charge":-23.0,"spell_launch":-19.0,"spell_hit":-19.0,"spell_miss":-28.0,"plate":-23.0,"gate":-21.0,"bridge":-21.0,"support":-20.0,"land":-29.0,"throw":-23.0,"pickup":-24.0,"success":-18.0,"collect":-20.0,"step_a":-32.0,"step_b":-33.0}
+const LEVELS := {"spell_charge":-23.0,"spell_launch":-18.0,"spell_hit":-16.5,"spell_miss":-29.0,"plate":-23.0,"gate":-21.0,"bridge":-21.0,"support":-20.0,"land":-29.0,"throw":-23.0,"pickup":-24.0,"success":-18.0,"collect":-20.0,"step_a":-32.0,"step_b":-33.0}
 const VOICES := 8
 const MAX_BURSTS := 12
 @export var gain_db := 0.0
