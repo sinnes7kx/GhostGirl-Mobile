@@ -60,7 +60,11 @@ var hook_tip := Vector2.ZERO           ## global position of the rose head
 var rope_length := 0.0
 var rope_target_length := 0.0
 var carried: Crate = null
-var candidate: Node2D = null          ## the glowing auto-target
+var candidate: Node2D = null          ## the glowing aim-selected target
+const MOUSE_AIM_CONE := 38.0
+const PAD_AIM_CONE := 52.0
+var _mouse_aim_active := false
+var _mouse_aim_screen := Vector2.ZERO
 var spawn_point := Vector2.ZERO
 var _hand_down_time := -1.0
 var _sprite: AnimatedSprite2D
@@ -265,22 +269,58 @@ func _swing(delta: float, axis: float) -> void:
 
 # ---------------------------------------------------------------------------- Rose Hook
 
-## Picks the best hook target in range: in line of sight, preferring the facing side.
-func _update_candidate() -> void:
+## Mouse input is measured in viewport coordinates and converted through the
+## current camera transform every tick, including camera movement and zoom.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and event.device>=0 and not OS.has_feature("mobile") and not Controls.hook_pad_active:
+		_mouse_aim_active = true
+		_mouse_aim_screen = event.position
+
+func _aim_direction() -> Vector2:
+	if Controls.hook_pad_active:
+		return Controls.hook_pad_aim
+	if _mouse_aim_active and not OS.has_feature("mobile"):
+		var point := get_canvas_transform().affine_inverse()*_mouse_aim_screen
+		var offset := point-hand_position()
+		if offset.length_squared()>4.0:
+			return offset.normalized()
+	return Vector2.ZERO
+
+func _select_hook_target(aim: Vector2,cone_degrees: float) -> Node2D:
 	var best: Node2D = null
 	var best_score := INF
+	var origin := hand_position()
+	var directed := not aim.is_zero_approx()
+	var min_dot := cos(deg_to_rad(cone_degrees))
+	for node in get_tree().get_nodes_in_group("hook_target"):
+		var target := node as Node2D
+		if not is_instance_valid(target) or not target.is_visible_in_tree() or target.get_parent()!=get_parent():
+			continue
+		var offset := target.global_position-origin
+		var distance := offset.length()
+		if distance>HOOK_RANGE or distance<1.0 or not _clear_line(origin,target):
+			continue
+		var score: float
+		if directed:
+			var alignment := aim.normalized().dot(offset/distance)
+			if alignment<min_dot:
+				continue
+			# Angular accuracy dominates distance; slight assist makes touch
+			# aiming forgiving without snapping to a target behind the player.
+			score = acos(clampf(alignment,-1.0,1.0))*600.0+distance*0.22
+		else:
+			score = distance+(0.0 if signf(offset.x)==facing or absf(offset.x)<24.0 else 400.0)
+		if score<best_score:
+			best_score = score
+			best = target
+	return best
+
+## Resolve the current aim before firing. Windup and flight keep that target,
+## regardless of later mouse or joystick movement.
+func _update_candidate() -> void:
+	var best: Node2D = null
 	if hook_state == Hook.IDLE and carried == null:
-		for node in get_tree().get_nodes_in_group("hook_target"):
-			var target := node as Node2D
-			if target == null or not target.is_visible_in_tree():
-				continue
-			var offset := target.global_position - hand_position()
-			if offset.length() > HOOK_RANGE or not _clear_line(hand_position(), target):
-				continue
-			var score := offset.length() + (0.0 if signf(offset.x) == facing or absf(offset.x) < 24.0 else 400.0)
-			if score < best_score:
-				best_score = score
-				best = target
+		best = _select_hook_target(_aim_direction(),PAD_AIM_CONE if Controls.hook_pad_active else MOUSE_AIM_CONE)
 	if best != candidate:
 		if is_instance_valid(candidate):
 			candidate.set("highlighted", false)
@@ -683,7 +723,23 @@ func _update_hook_trail() -> void:
 func _draw() -> void:
 	if hook_state != Hook.IDLE and hook_state != Hook.WINDUP:
 		_draw_hook_tether()
+	elif hook_state == Hook.IDLE and carried == null and not _fading:
+		_draw_hook_aim()
 	_draw_hook_impact()
+
+func _draw_hook_aim() -> void:
+	var aim := _aim_direction()
+	if aim.is_zero_approx():
+		return
+	var origin := to_local(hand_position())
+	var ink := Color(0.94,0.82,0.97,0.42) if is_instance_valid(candidate) else Color(0.75,0.68,0.82,0.20)
+	# Short, quiet aim ticks rather than a full-screen laser or reticle.
+	for i in 3:
+		var distance := 26.0+float(i)*12.0
+		draw_line(origin+aim*distance,origin+aim*(distance+4.0),ink,1.3,true)
+	if is_instance_valid(candidate):
+		var target := to_local(candidate.global_position)
+		draw_arc(target,23.0,0.0,TAU,32,Color(ink,0.48),1.0,true)
 
 
 func _draw_hook_tether() -> void:

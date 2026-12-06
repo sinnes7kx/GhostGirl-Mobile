@@ -3,6 +3,9 @@ extends Node
 ## Keyboard is for desktop testing; touch drives the same actions (ui/touch_controls.gd).
 
 var parlour_return_path := ""
+# Full 2D movement-pad direction. Neutral retains accessible auto-targeting.
+var hook_pad_aim := Vector2.ZERO
+var hook_pad_active := false
 
 const ACTIONS := {
 	"move_left": [KEY_A, KEY_LEFT],

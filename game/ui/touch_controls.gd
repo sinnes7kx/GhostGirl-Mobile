@@ -163,6 +163,8 @@ func _touch_up(index: int) -> void:
 	queue_redraw()
 
 func _release_move() -> void:
+	Controls.hook_pad_aim = Vector2.ZERO
+	Controls.hook_pad_active = false
 	for action in ["move_left", "move_right"]:
 		if InputMap.has_action(action):
 			Input.action_release(action)
@@ -179,8 +181,12 @@ func release_all() -> void:
 
 func _apply_pad() -> void:
 	var k := _scale()
-	var dx := clampf(_pad_pos.x - _pad_origin.x, -PAD_RADIUS * k, PAD_RADIUS * k)
+	var displacement := (_pad_pos - _pad_origin).limit_length(PAD_RADIUS*k)
+	var dx := displacement.x
 	_release_move()
+	Controls.hook_pad_active = _pad_finger != -1
+	if displacement.length() >= DEAD_ZONE*k:
+		Controls.hook_pad_aim = displacement.normalized()
 	if absf(dx) >= DEAD_ZONE * k:
 		var action := "move_right" if dx > 0.0 else "move_left"
 		if InputMap.has_action(action):
@@ -215,8 +221,8 @@ func _refresh_art() -> void:
 	var r := _safe_rect()
 	var origin := _pad_origin if _pad_finger != -1 else Vector2(r.end.x - 138*k if mirrored else r.position.x + 138*k, r.end.y - 115*k)
 	_place_art(_pad_art, origin, PAD_RADIUS*k, a * 0.60, _pad_finger != -1)
-	var offset := clampf(_pad_pos.x-_pad_origin.x,-PAD_RADIUS*k*0.65,PAD_RADIUS*k*0.65) if _pad_finger != -1 else 0.0
-	_place_art(_knob_art, origin+Vector2(offset,0), 27*k, a * 0.86, _pad_finger != -1)
+	var offset := (_pad_pos-_pad_origin).limit_length(PAD_RADIUS*k*0.65) if _pad_finger != -1 else Vector2.ZERO
+	_place_art(_knob_art, origin+offset, 27*k, a * 0.86, _pad_finger != -1)
 	var centers := _buttons()
 	for action: String in centers:
 		var locked := action == "spell" and (not spell_enabled or not InputMap.has_action("spell"))
