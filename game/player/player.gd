@@ -66,6 +66,15 @@ var _cam: Camera2D
 var _swing_time := 0.0
 var _released_frame := -1
 
+# Presentation only: bounded world-space trail and one short burst per confirmed latch.
+const HOOK_TRAIL_LIMIT := 6
+const HOOK_IMPACT_DURATION := 0.32
+var _hook_trail: Array[Vector2] = []
+var _hook_impact_origin := Vector2.ZERO
+var _hook_impact_direction := Vector2.RIGHT
+var _hook_impact_left := 0.0
+var _hook_fx_clock := 0.0
+
 
 func _ready() -> void:
 	spawn_point = global_position
@@ -148,7 +157,10 @@ func _physics_process(delta: float) -> void:
 		_:
 			_walk(delta, axis)
 
+	_hook_impact_left = maxf(0.0, _hook_impact_left - delta)
+	_hook_fx_clock = fmod(_hook_fx_clock + delta, 8.0)
 	_update_hook(delta)
+	_update_hook_trail()
 	_update_object_action(delta)
 	_update_hand()
 	_update_candidate()
@@ -246,13 +258,20 @@ func _update_hook(delta: float) -> void:
 					release_hook(false)
 					return
 				hook_tip = hand_position()
+				_hook_trail.clear()
 				hook_state = Hook.FLYING
 		Hook.FLYING:
 			if not is_instance_valid(hook_target):
 				release_hook(false)
 				return
+			var previous_tip := hook_tip
 			hook_tip = hook_tip.move_toward(hook_target.global_position, HOOK_SPEED * delta)
 			if hook_tip.distance_to(hook_target.global_position) < 2.0:
+				_hook_impact_origin = hook_tip
+				_hook_impact_direction = (hook_tip - previous_tip).normalized()
+				if _hook_impact_direction.is_zero_approx():
+					_hook_impact_direction = Vector2(float(facing), 0.0)
+				_hook_impact_left = HOOK_IMPACT_DURATION
 				if hook_target is Crate:
 					hook_state = Hook.PULLING
 					(hook_target as Crate).start_pull()
@@ -572,9 +591,23 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 	_sprite.rotation = clampf(velocity.x / 2500.0, -0.3, 0.3) if hook_state == Hook.SWINGING else 0.0
 
 
-func _draw() -> void:
-	if hook_state == Hook.IDLE or hook_state == Hook.WINDUP:
+func _update_hook_trail() -> void:
+	if hook_state != Hook.FLYING:
+		_hook_trail.clear()
 		return
+	if _hook_trail.is_empty() or _hook_trail.back().distance_to(hook_tip) >= 5.0:
+		_hook_trail.append(hook_tip)
+		if _hook_trail.size() > HOOK_TRAIL_LIMIT:
+			_hook_trail.pop_front()
+
+
+func _draw() -> void:
+	if hook_state != Hook.IDLE and hook_state != Hook.WINDUP:
+		_draw_hook_tether()
+	_draw_hook_impact()
+
+
+func _draw_hook_tether() -> void:
 	var from := _hook_action.visual_hand(_sprite, to_local(hand_position()))
 	if hook_state == Hook.SWINGING and _hook_swing.active:
 		from = _hook_swing.grip(_sprite)
@@ -586,19 +619,45 @@ func _draw() -> void:
 	var head: Texture2D = appearance.head
 	var chain_tint: Color = appearance.chain
 	var chain: Texture2D = preload("res://art/ui/chain.png")
-	var angle := (to-from).angle()
-	# Texture-backed links; the low-alpha light beneath them is visual only.
-	draw_line(from, to, Color(chain_tint, 0.15), 8.0, true)
+	var angle := (to - from).angle()
+	# Short, tapered flight trail. No persistent glow rope.
+	for i in range(1, _hook_trail.size()):
+		var strength := float(i) / float(HOOK_TRAIL_LIMIT)
+		draw_line(to_local(_hook_trail[i - 1]), to_local(_hook_trail[i]), Color(chain_tint.lerp(Color.WHITE, 0.4), strength * 0.26), 1.0 + strength * 2.0, true)
+	# Keep the original painted metal strip; a moving specular tint gives it depth.
+	draw_line(from, to, Color(0.07, 0.04, 0.10, 0.65), 2.0, true)
 	draw_set_transform(from, angle)
 	var segment := 34.0
 	for k in ceili(distance / segment):
 		var length := minf(segment, distance - float(k) * segment)
 		var src := Rect2(0, 0, chain.get_width() * length / segment, chain.get_height())
-		draw_texture_rect_region(chain, Rect2(float(k)*segment, -4.5, length, 9.0), src, chain_tint)
+		var glint := pow(maxf(0.0, cos(float(k) * 1.17 - _hook_fx_clock * TAU)), 6.0)
+		var metal := chain_tint.lerp(Color.WHITE, 0.28 * glint)
+		draw_texture_rect_region(chain, Rect2(float(k) * segment, -4.5, length, 9.0), src, metal)
 	draw_set_transform(to, angle)
-	draw_texture_rect(head, Rect2(-31.0, -14.0, 35.0, 28.0), false)
+	if head != null:
+		draw_texture_rect(head, Rect2(-31.0, -14.0, 35.0, 28.0), false)
 	draw_set_transform(Vector2.ZERO)
 
+
+func _draw_hook_impact() -> void:
+	if _hook_impact_left <= 0.0:
+		return
+	var life := _hook_impact_left / HOOK_IMPACT_DURATION
+	var age := 1.0 - life
+	var origin := to_local(_hook_impact_origin)
+	var tint: Color = Cosmetics.hook_appearance().chain
+	# A brief silver ring and eight small rose-petal shapes fan away from contact.
+	draw_arc(origin, 5.0 + age * 23.0, 0.0, TAU, 24, Color(tint.lerp(Color.WHITE, 0.6), life * 0.65), 1.5, true)
+	for i in 8:
+		var angle := (-_hook_impact_direction).angle() + (float(i) / 7.0 - 0.5) * 2.7
+		var axis := Vector2.from_angle(angle)
+		var side := axis.orthogonal()
+		var p := origin + axis * (4.0 + age * (22.0 + float(i % 3) * 9.0)) + Vector2(0.0, age * age * 11.0)
+		var size := 3.2 * life
+		var petal := PackedVector2Array([p + axis * size * 1.6, p + side * size * 0.65, p - axis * size, p - side * size * 0.65])
+		var color := Color("d990b4") if i % 2 == 0 else tint.lerp(Color.WHITE, 0.55)
+		draw_colored_polygon(petal, Color(color, life * 0.82))
 
 
 ## Pit fall: a soft fade and reform at the spawn point. No lives, no game over.
@@ -612,6 +671,8 @@ func fade_and_respawn() -> void:
 	release_hook(false)
 	_hook_action.cancel()
 	_hook_swing.reset()
+	_hook_trail.clear()
+	_hook_impact_left = 0.0
 	_animate(0.0)
 	if carried:
 		var crate := carried
