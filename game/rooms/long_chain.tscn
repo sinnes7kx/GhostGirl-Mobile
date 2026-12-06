@@ -2,15 +2,15 @@
 
 [ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
 [ext_resource type="Script" path="res://rooms/long_chain.gd" id="1"]
-[ext_resource type="Script" path="res://props/block.gd" id="2"]
-[ext_resource type="Script" path="res://props/crate.gd" id="3"]
-[ext_resource type="Script" path="res://props/hook_ring.gd" id="4"]
-[ext_resource type="Script" path="res://props/pressure_plate.gd" id="5"]
-[ext_resource type="Script" path="res://props/moon_lift.gd" id="6"]
-[ext_resource type="Script" path="res://props/gate.gd" id="7"]
-[ext_resource type="Script" path="res://props/zone.gd" id="8"]
-[ext_resource type="Script" path="res://player/player.gd" id="9"]
-[ext_resource type="Script" path="res://props/hidden_watch.gd" id="10"]
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://props/crate.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://props/moon_lift.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://props/gate.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://props/zone.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="10"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="11"]
 
 [ext_resource type="Texture2D" path="res://art/clockwork_nave/long_chain.jpg" id="12"]
@@ -37,103 +37,86 @@ expand_mode = 1
 stretch_mode = 6
 modulate = Color(0.74,0.72,0.80,1)
 
-[node name="WallLeft" type="StaticBody2D" parent="."]
+[node name="WallLeft" parent="." instance=ExtResource("2")]
 position = Vector2(-40,-100)
 self_modulate = Color(1,1,1,0)
-script = ExtResource("2")
 size = Vector2(40,1300)
 look = 1
 
-[node name="WallRight" type="StaticBody2D" parent="."]
+[node name="WallRight" parent="." instance=ExtResource("2")]
 position = Vector2(1600,-100)
 self_modulate = Color(1,1,1,0)
-script = ExtResource("2")
 size = Vector2(40,1300)
 look = 1
 
-[node name="LowerWest" type="StaticBody2D" parent="."]
+[node name="LowerWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,850)
 self_modulate = Color(1,1,1,0)
-script = ExtResource("2")
 size = Vector2(760,230)
 look = 1
 
-[node name="LowerEast" type="StaticBody2D" parent="."]
+[node name="LowerEast" parent="." instance=ExtResource("2")]
 position = Vector2(1060,850)
 self_modulate = Color(1,1,1,0)
-script = ExtResource("2")
 size = Vector2(540,230)
 look = 1
 
-[node name="UpperWest" type="StaticBody2D" parent="."]
+[node name="UpperWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,390)
 self_modulate = Color(1,1,1,0)
-script = ExtResource("2")
 size = Vector2(760,75)
 look = 1
 
-[node name="UpperEast" type="StaticBody2D" parent="."]
+[node name="UpperEast" parent="." instance=ExtResource("2")]
 position = Vector2(1060,390)
 self_modulate = Color(1,1,1,0)
-script = ExtResource("2")
 size = Vector2(325,75)
 look = 1
 
-[node name="UpperAlcove" type="StaticBody2D" parent="."]
+[node name="UpperAlcove" parent="." instance=ExtResource("2")]
 position = Vector2(1535,390)
 self_modulate = Color(1,1,1,0)
-script = ExtResource("2")
 size = Vector2(65,75)
 look = 1
 
-[node name="Crate" type="RigidBody2D" parent="."]
+[node name="Crate" parent="." instance=ExtResource("3")]
 position = Vector2(300,828)
-script = ExtResource("3")
 
-[node name="LowerRing" type="Node2D" parent="."]
+[node name="LowerRing" parent="." instance=ExtResource("4")]
 position = Vector2(910,530)
-script = ExtResource("4")
 chain_length = 140.0
 
-[node name="UpperRing" type="Node2D" parent="."]
+[node name="UpperRing" parent="." instance=ExtResource("4")]
 position = Vector2(910,70)
-script = ExtResource("4")
 chain_length = 70.0
 
-[node name="Plate" type="Area2D" parent="."]
+[node name="Plate" parent="." instance=ExtResource("5")]
 position = Vector2(1240,850)
-script = ExtResource("5")
 width = 180.0
 
-[node name="MoonLift" type="AnimatableBody2D" parent="."]
+[node name="MoonLift" parent="." instance=ExtResource("6")]
 position = Vector2(1460,842)
-script = ExtResource("6")
 lower_y = 842.0
 upper_y = 390.0
 
-[node name="Gate" type="StaticBody2D" parent="."]
+[node name="Gate" parent="." instance=ExtResource("7")]
 position = Vector2(190,390)
-script = ExtResource("7")
 height = 220.0
 
-[node name="Exit" type="Area2D" parent="."]
+[node name="Exit" parent="." instance=ExtResource("8")]
 position = Vector2(0,180)
-script = ExtResource("8")
 kind = 1
 size = Vector2(110,210)
 
-[node name="Pit" type="Area2D" parent="."]
+[node name="Pit" parent="." instance=ExtResource("8")]
 position = Vector2(0,1080)
-script = ExtResource("8")
 size = Vector2(1600,160)
 
-[node name="Player" type="CharacterBody2D" parent="."]
+[node name="Player" parent="." instance=ExtResource("9")]
 position = Vector2(120,850)
-script = ExtResource("9")
 
-[node name="HiddenWatch" type="Node2D" parent="."]
+[node name="HiddenWatch" parent="." instance=ExtResource("10")]
 position = Vector2(1325,810)
-script = ExtResource("10")
 watch_id = "the_long_chain"
 z_index = 2
 

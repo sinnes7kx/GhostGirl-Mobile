@@ -1,18 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://rooms/borrowed_light.gd" id="1"]
-[ext_resource type="Script" path="res://props/block.gd" id="2"]
-[ext_resource type="Script" path="res://props/reflection_lift.gd" id="3"]
-[ext_resource type="Script" path="res://props/moon_bridge.gd" id="4"]
-[ext_resource type="Script" path="res://props/moon_router.gd" id="5"]
-[ext_resource type="Script" path="res://props/moon_rune.gd" id="6"]
-[ext_resource type="Script" path="res://props/crate.gd" id="7"]
-[ext_resource type="Script" path="res://props/pressure_plate.gd" id="8"]
-[ext_resource type="Script" path="res://props/gate.gd" id="9"]
-[ext_resource type="Script" path="res://props/zone.gd" id="10"]
-[ext_resource type="Script" path="res://player/player.gd" id="11"]
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://props/reflection_lift.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://props/moon_bridge.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://props/moon_router.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://props/moon_rune.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://props/crate.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://props/gate.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://props/zone.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="11"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="12"]
-[ext_resource type="Script" path="res://props/hidden_watch.gd" id="13"]
+[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="13"]
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="14"]
 
 [node name="BorrowedLight" type="Node2D"]
@@ -20,129 +20,106 @@ script = ExtResource("1")
 room_name = "Cathedral of Borrowed Light"
 bounds = Rect2i(0,0,3000,2450)
 
-[node name="WallLeft" type="StaticBody2D" parent="."]
+[node name="WallLeft" parent="." instance=ExtResource("2")]
 position = Vector2(-40,0)
-script = ExtResource("2")
 size = Vector2(40,2450)
 look = 2
 
-[node name="WallRight" type="StaticBody2D" parent="."]
+[node name="WallRight" parent="." instance=ExtResource("2")]
 position = Vector2(3000,0)
-script = ExtResource("2")
 size = Vector2(40,2450)
 look = 2
 
-[node name="Ceiling" type="StaticBody2D" parent="."]
+[node name="Ceiling" parent="." instance=ExtResource("2")]
 position = Vector2(0,-40)
-script = ExtResource("2")
 size = Vector2(3000,40)
 look = 2
 
-[node name="SourceFloor" type="StaticBody2D" parent="."]
+[node name="SourceFloor" parent="." instance=ExtResource("2")]
 position = Vector2(0,2200)
-script = ExtResource("2")
 size = Vector2(3000,250)
 look = 1
 
-[node name="GalleryWest" type="StaticBody2D" parent="."]
+[node name="GalleryWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,1500)
-script = ExtResource("2")
 size = Vector2(325,70)
 look = 1
 
-[node name="GalleryCenter" type="StaticBody2D" parent="."]
+[node name="GalleryCenter" parent="." instance=ExtResource("2")]
 position = Vector2(475,1500)
-script = ExtResource("2")
 size = Vector2(550,70)
 look = 1
 
-[node name="GalleryNear" type="StaticBody2D" parent="."]
+[node name="GalleryNear" parent="." instance=ExtResource("2")]
 position = Vector2(1175,1500)
-script = ExtResource("2")
 size = Vector2(275,70)
 look = 1
 
-[node name="GalleryEast" type="StaticBody2D" parent="."]
+[node name="GalleryEast" parent="." instance=ExtResource("2")]
 position = Vector2(1810,1500)
-script = ExtResource("2")
 size = Vector2(1190,70)
 look = 1
 
-[node name="CrownWest" type="StaticBody2D" parent="."]
+[node name="CrownWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,800)
-script = ExtResource("2")
 size = Vector2(1025,70)
 look = 1
 
-[node name="CrownNear" type="StaticBody2D" parent="."]
+[node name="CrownNear" parent="." instance=ExtResource("2")]
 position = Vector2(1175,800)
-script = ExtResource("2")
 size = Vector2(275,70)
 look = 1
 
-[node name="CrownEast" type="StaticBody2D" parent="."]
+[node name="CrownEast" parent="." instance=ExtResource("2")]
 position = Vector2(1810,800)
-script = ExtResource("2")
 size = Vector2(1190,70)
 look = 1
 
-[node name="EntryLift" type="AnimatableBody2D" parent="."]
+[node name="EntryLift" parent="." instance=ExtResource("3")]
 position = Vector2(400,2192)
-script = ExtResource("3")
 lower_y = 2192.0
 upper_y = 1500.0
 
-[node name="CrownLift" type="AnimatableBody2D" parent="."]
+[node name="CrownLift" parent="." instance=ExtResource("3")]
 position = Vector2(1100,1492)
-script = ExtResource("3")
 lower_y = 1492.0
 upper_y = 800.0
 
-[node name="UpperBridge" type="StaticBody2D" parent="."]
+[node name="UpperBridge" parent="." instance=ExtResource("4")]
 position = Vector2(1450,800)
-script = ExtResource("4")
 length = 360.0
 
-[node name="LowerBridge" type="StaticBody2D" parent="."]
+[node name="LowerBridge" parent="." instance=ExtResource("4")]
 position = Vector2(1450,1500)
-script = ExtResource("4")
 length = 360.0
 
-[node name="Router" type="Node2D" parent="."]
+[node name="Router" parent="." instance=ExtResource("5")]
 position = Vector2(1450,2134)
-script = ExtResource("5")
 
-[node name="GalleryReceiver" type="Node2D" parent="."]
+[node name="GalleryReceiver" parent="." instance=ExtResource("6")]
 position = Vector2(2300,1434)
-script = ExtResource("6")
 
-[node name="Counterweight" type="RigidBody2D" parent="."]
+[node name="Counterweight" parent="." instance=ExtResource("7")]
 position = Vector2(2250,778)
-script = ExtResource("7")
 
-[node name="Plate" type="Area2D" parent="."]
+[node name="Plate" parent="." instance=ExtResource("8")]
 position = Vector2(1300,800)
-script = ExtResource("8")
 width = 130.0
 
-[node name="Gate" type="StaticBody2D" parent="."]
+[node name="Gate" parent="." instance=ExtResource("9")]
 position = Vector2(2700,800)
-script = ExtResource("9")
 height = 300.0
 
-[node name="Exit" type="Area2D" parent="."]
+[node name="Exit" parent="." instance=ExtResource("10")]
 position = Vector2(2820,600)
-script = ExtResource("10")
 kind = 1
 size = Vector2(100,200)
 
-[node name="Player" type="CharacterBody2D" parent="."]
+[node name="Player" parent="." instance=ExtResource("11")]
 position = Vector2(200,2200)
-script = ExtResource("11")
 
-[node name="HiddenWatch" type="Node2D" parent="."]
+[node name="HiddenWatch" parent="." instance=ExtResource("13")]
 position = Vector2(2500,760)
-script = ExtResource("13")
 watch_id = "borrowed_light"
 z_index = 2
 

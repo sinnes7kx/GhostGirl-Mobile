@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://daily/daily_room.gd" id="1"]
-[ext_resource type="Script" path="res://props/block.gd" id="2"]
-[ext_resource type="Script" path="res://props/reflection_lift.gd" id="3"]
-[ext_resource type="Script" path="res://props/gate.gd" id="4"]
-[ext_resource type="Script" path="res://props/zone.gd" id="5"]
-[ext_resource type="Script" path="res://player/player.gd" id="6"]
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://props/reflection_lift.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://props/gate.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://props/zone.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="6"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="7"]
 
 [node name="DailyMoonCircuit" type="Node2D"]
@@ -13,96 +13,81 @@ script = ExtResource("1")
 room_name = "Daily Moon Circuit"
 bounds = Rect2i(0,-550,2600,2050)
 
-[node name="WallLeft" type="StaticBody2D" parent="."]
+[node name="WallLeft" parent="." instance=ExtResource("2")]
 position = Vector2(-40,-550)
-script = ExtResource("2")
 size = Vector2(40,2050)
 look = 1
 
-[node name="WallRight" type="StaticBody2D" parent="."]
+[node name="WallRight" parent="." instance=ExtResource("2")]
 position = Vector2(2600,-550)
-script = ExtResource("2")
 size = Vector2(40,2050)
 look = 1
 
-[node name="LowerWest" type="StaticBody2D" parent="."]
+[node name="LowerWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,1300)
-script = ExtResource("2")
 size = Vector2(325,200)
 look = 1
 
-[node name="LowerEast" type="StaticBody2D" parent="."]
+[node name="LowerEast" parent="." instance=ExtResource("2")]
 position = Vector2(475,1300)
-script = ExtResource("2")
 size = Vector2(2125,200)
 look = 1
 
-[node name="LowerDockCatch" type="StaticBody2D" parent="."]
+[node name="LowerDockCatch" parent="." instance=ExtResource("2")]
 position = Vector2(325,1332)
-script = ExtResource("2")
 size = Vector2(150,168)
 look = 1
 
-[node name="UpperLeft" type="StaticBody2D" parent="."]
+[node name="UpperLeft" parent="." instance=ExtResource("2")]
 position = Vector2(0,600)
-script = ExtResource("2")
 size = Vector2(325,70)
 look = 1
 
-[node name="UpperRight" type="StaticBody2D" parent="."]
+[node name="UpperRight" parent="." instance=ExtResource("2")]
 position = Vector2(475,600)
-script = ExtResource("2")
 size = Vector2(1650,70)
 look = 1
 
-[node name="Lift" type="AnimatableBody2D" parent="."]
+[node name="Lift" parent="." instance=ExtResource("3")]
 position = Vector2(400,1300)
-script = ExtResource("3")
 lower_y = 1300.0
 upper_y = 600.0
 auto_depart_on_board = false
 
-[node name="Gate" type="StaticBody2D" parent="."]
+[node name="Gate" parent="." instance=ExtResource("4")]
 position = Vector2(2370,1300)
-script = ExtResource("4")
 height = 700.0
 
-[node name="Exit" type="Area2D" parent="."]
+[node name="Exit" parent="." instance=ExtResource("5")]
 position = Vector2(2470,1100)
-script = ExtResource("5")
 kind = 1
 size = Vector2(90,200)
 
-[node name="Player" type="CharacterBody2D" parent="."]
+[node name="Player" parent="." instance=ExtResource("6")]
 position = Vector2(200,1300)
-script = ExtResource("6")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
 script = ExtResource("7")
 wing_preview_end = true
 
-[node name="MiddleEastBank" type="StaticBody2D" parent="."]
+[node name="MiddleEastBank" parent="." instance=ExtResource("2")]
 position = Vector2(2275,600)
-script = ExtResource("2")
 size = Vector2(325,70)
 look = 1
 
-[node name="CrownWest" type="StaticBody2D" parent="."]
+[node name="CrownWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,-100)
-script = ExtResource("2")
 size = Vector2(2125,70)
 look = 1
 
-[node name="CrownEast" type="StaticBody2D" parent="."]
+[node name="CrownEast" parent="." instance=ExtResource("2")]
 position = Vector2(2275,-100)
-script = ExtResource("2")
 size = Vector2(325,70)
 look = 1
 
-[node name="UpperLift" type="AnimatableBody2D" parent="."]
+[node name="UpperLift" parent="." instance=ExtResource("3")]
 position = Vector2(2200,592)
-script = ExtResource("3")
 lower_y = 592.0
 upper_y = -100.0
 auto_depart_on_board = false
