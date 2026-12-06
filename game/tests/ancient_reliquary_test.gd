@@ -51,9 +51,11 @@ func _run() -> void:
 	await frames(900)
 	check(room.lift_released and lift.phase<0.01,"lift remains released and docked indefinitely")
 	check(launcher.powered and launcher.can_receive_moonlight(),"settled cube arms cargo catapult")
+	p.spell_range = 360.0
 	await stand(p,Vector2(150,1300))
 	await cast()
 	check(launcher.cargo_launches==0,"out-of-range spell cannot launch cargo")
+	p.spell_range = 720.0
 	await stand(p,Vector2(510,1300),-1)
 	await cast()
 	check(launcher.cargo_launches==0,"wrong-facing spell cannot launch cargo")
@@ -86,9 +88,9 @@ func _run() -> void:
 	await cast()
 	await frames(240)
 	check(lift.phase>0.99 and absf(p.position.y-650.0)<8.0,"actual spell transports rider")
-	await stand(p,Vector2(490,650))
+	await stand(p,Vector2(490,650),-1)
 	await cast()
-	check(cat.launches==0,"unpowered catapult stays still")
+	check(cat.launches==0 and not room.seal_released,"unpowered catapult stays still")
 	await stand(p,Vector2(1000,650))
 	await cast()
 	check(room.seal_released and gate.is_open and not room.route_qualified,"normal puzzle opens exit independently of secret")

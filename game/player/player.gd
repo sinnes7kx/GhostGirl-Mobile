@@ -111,9 +111,14 @@ var _chain_tick := 0.0
 @export var hold_to_drop := HOLD_TO_SET_DOWN
 
 @export_group("Moon Spell")
-@export_range(1.0,2000.0,1.0) var spell_range := 360.0
+@export_range(1.0,2000.0,1.0) var spell_range := 720.0
 @export_range(1.0,6000.0,1.0) var spell_speed := 800.0
 @export_range(1.0,100.0,1.0) var spell_hit_radius := 25.0
+@export var directional_spell_aim := true
+@export var spell_color := Color("c6afff")
+@export_range(0.1,0.6,0.01) var spell_trail_seconds := 0.26
+@export_range(0.25,2.0,0.05) var spell_effect_scale := 1.0
+@export_range(0.0,1.0,0.05) var spell_glow_strength := 0.85
 @export_group("Presentation")
 @export var visual_scale := Vector2.ONE
 @export_range(-40.0,12.0,0.5) var effects_gain_db := 0.0
@@ -696,20 +701,39 @@ func _on_spell_frame_changed() -> void:
 	# Legacy animation signal is retained, but release is input-driven.
 	pass
 
+func _spell_aim(origin: Vector2) -> Vector2:
+	if Controls.hook_pad_active:
+		return Controls.hook_pad_aim
+	if _mouse_aim_active and not OS.has_feature("mobile"):
+		var cursor := get_canvas_transform().affine_inverse()*_mouse_aim_screen
+		return (cursor-origin).normalized()
+	return Vector2.ZERO
+
 func _release_moon_spell() -> void:
 	if _cast_released:
 		return
 	_cast_released = true
 	var origin := global_position + Vector2(30.0 * _cast_facing, -66.0)
+	# A boarded lift/clock has a direct control; no stray projectile is
+	# emitted when changing floors. Remote calls always require a hit.
+	if get_parent().has_method("try_boarded_spell") and bool(get_parent().call("try_boarded_spell")):
+		GameplayFeedback.play_at(self,"spell_launch",origin)
+		return
 	var orb := MoonOrbEffect.new()
 	orb.direction = _cast_facing
+	var aim := _spell_aim(origin) if directional_spell_aim else Vector2.ZERO
+	orb.aim_axis = aim if not aim.is_zero_approx() else Vector2(float(_cast_facing),0.0)
 	orb.flight_speed = spell_speed
 	orb.travel_range = spell_range
 	orb.hit_radius = spell_hit_radius
+	orb.moon_tint = spell_color
+	orb.trail_seconds = spell_trail_seconds
+	orb.effect_scale = spell_effect_scale
+	orb.glow_strength = spell_glow_strength
 	orb.z_index = 2
 	get_parent().add_child(orb)
 	orb.global_position = origin
-	GameplayFeedback.play_at(self,"spell_launch",origin)
+	GameplayFeedback.play_at(self,"spell_launch",origin,1.0,false)
 	moon_spell_cast.emit(origin, _cast_facing)
 
 

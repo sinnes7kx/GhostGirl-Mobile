@@ -14,7 +14,10 @@ var _attached := false
 func _ready() -> void:
 	super._ready()
 	ring.remove_from_group("hook_target")
-	player.moon_spell_cast.connect(_on_spell)
+	add_spell_target($LowerSeal.position,_activate_seal.bind(0),_seal_available.bind(0))
+	add_spell_target($WestSeal.position,_activate_seal.bind(1),_seal_available.bind(1))
+	add_spell_target($EastSeal.position,_activate_seal.bind(2),_seal_available.bind(2))
+	add_spell_target($UpperSeal.position,_activate_seal.bind(3),_seal_available.bind(3))
 	player.faded.connect(_reset_route)
 
 func _reset_route() -> void:
@@ -30,25 +33,30 @@ func _reset_route() -> void:
 	if gate.is_open:
 		gate.set_open(false)
 
-func _hits(origin: Vector2, direction: int, seal: Node2D) -> bool:
-	var offset := seal.global_position - origin
-	return offset.length() <= 145.0 and absf(offset.y) <= 65.0 and offset.x * direction >= -12.0
-
-func _on_spell(origin: Vector2, direction: int) -> void:
+func _seal_available(index: int) -> bool:
 	if is_solved:
-		return
-	if not entry_powered and _hits(origin, direction, $LowerSeal):
-		entry_powered = true
-		$EntryLift.powered = true
-	elif entry_powered and stage == 0 and _hits(origin, direction, $WestSeal):
-		stage = 1
-	elif stage == 3 and _hits(origin, direction, $EastSeal) and player.hook_state == Player.Hook.IDLE:
-		stage = 4
-		ring.remove_from_group("hook_target")
-		ring.highlighted = false
-	elif stage == 5 and _hits(origin, direction, $UpperSeal):
-		stage = 6
-		gate.set_open(true)
+		return false
+	match index:
+		0: return not entry_powered
+		1: return entry_powered and stage == 0
+		2: return stage == 3 and player.hook_state == Player.Hook.IDLE
+		3: return stage == 5
+	return false
+
+func _activate_seal(index: int) -> void:
+	match index:
+		0:
+			entry_powered = true
+			$EntryLift.powered = true
+		1:
+			stage = 1
+		2:
+			stage = 4
+			ring.remove_from_group("hook_target")
+			ring.highlighted = false
+		3:
+			stage = 6
+			gate.set_open(true)
 
 func _physics_process(delta: float) -> void:
 	if is_solved:

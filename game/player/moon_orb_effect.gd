@@ -1,14 +1,28 @@
 extends Node2D
-## A real swept moonlight projectile. Legacy room seal signals remain at cast
-## release for compatibility; new runes respond only to actual orb contact.
+## All ranged mechanisms respond only to actual swept projectile contact.
 const SPEED := 800.0
-const MAX_RANGE := 360.0
+const MAX_RANGE := 720.0
 const TARGET_RADIUS := 25.0
-const IMPACT_TIME := 0.32
+const IMPACT_TIME := 0.64
+const GLOW := preload("res://art/effects/moon_glow.tres")
+const MAX_TRAIL_POINTS := 36
+@export var moon_tint := Color("c6afff")
+@export_range(0.1,0.6,0.01) var trail_seconds := 0.26
+@export_range(0.25,2.0,0.05) var effect_scale := 1.0
+@export_range(0.0,1.0,0.05) var glow_strength := 0.85
+var _trail: Array[Vector2] = []
+var _trail_age: Array[float] = []
+var _launch_point := Vector2.ZERO
+var _launch_set := false
+var _visual_age := 0.0
 @export var flight_speed := SPEED
 @export var travel_range := MAX_RANGE
 @export var hit_radius := TARGET_RADIUS
 var direction := 1
+var aim_axis := Vector2.ZERO
+
+func _axis() -> Vector2:
+	return aim_axis.normalized() if not aim_axis.is_zero_approx() else Vector2(float(direction),0.0)
 var _distance := 0.0
 var _age := 0.0
 var _impact := false
@@ -16,6 +30,16 @@ var _accepted := false
 var _impact_age := 0.0
 
 func _physics_process(delta: float) -> void:
+	_visual_age += delta
+	if not _launch_set:
+		_launch_point = global_position
+		_launch_set = true
+		_record_trail(global_position)
+	for i in range(_trail_age.size()-1,-1,-1):
+		_trail_age[i] += delta
+		if _trail_age[i]>=trail_seconds:
+			_trail_age.remove_at(i)
+			_trail.remove_at(i)
 	if _impact:
 		_impact_age += delta
 		if _impact_age >= IMPACT_TIME:
@@ -23,7 +47,7 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	_age += delta
-	var axis := Vector2(float(direction),0.0)
+	var axis := _axis()
 	var start := global_position
 	var step := minf(flight_speed * delta, travel_range - _distance)
 	var finish := start + axis * step
@@ -45,9 +69,10 @@ func _physics_process(delta: float) -> void:
 		if rune.has_method("moonlight_target_position"):
 			aim = rune.call("moonlight_target_position")
 		var offset := aim - start
-		if absf(offset.y)>hit_radius:
+		var lateral := offset.dot(axis.orthogonal())
+		if absf(lateral)>hit_radius:
 			continue
-		var extent := sqrt(maxf(0.0,hit_radius*hit_radius-offset.y*offset.y))
+		var extent := sqrt(maxf(0.0,hit_radius*hit_radius-lateral*lateral))
 		var along := offset.dot(axis)
 		if along + extent < 0.0:
 			continue
@@ -57,9 +82,10 @@ func _physics_process(delta: float) -> void:
 			target = rune
 	global_position = start + axis * contact
 	_distance += contact
+	_record_trail(global_position)
 	if target != null:
 		_accepted = bool(target.call("receive_moonlight"))
-		GameplayFeedback.play_at(self,"spell_hit" if _accepted else "spell_miss",global_position)
+		GameplayFeedback.play_at(self,"spell_hit" if _accepted else "spell_miss",global_position,1.0,false)
 		_impact = true
 	elif not wall.is_empty() or _distance >= travel_range - 0.01:
 		# Legacy rooms may activate via the cast-release signal: don't add a
@@ -71,36 +97,94 @@ func _physics_process(delta: float) -> void:
 		_impact = true
 	queue_redraw()
 
-func _draw() -> void:
-	var ink := Color("e6ccff")
-	if _impact:
-		var t := clampf(_impact_age/IMPACT_TIME,0.0,1.0)
-		var a := 1.0-t
-		if not _accepted:
-			ink = Color("aaa2bf")
-		if _accepted:
-			# Soft, layered moon-white bloom, stronger only on a real hit.
-			for i in range(5,0,-1):
-				draw_circle(Vector2.ZERO,7.0+float(i)*7.0+22.0*t,Color(ink,0.033*a*a))
-			draw_circle(Vector2.ZERO,5.0+8.0*t,Color("fff0ff",0.48*a*a))
-		draw_circle(Vector2.ZERO,9.0+25.0*t,Color(ink,0.12*a))
-		draw_arc(Vector2.ZERO,8.0+30.0*t,0,TAU,36,Color(ink,a*0.42),1.2,true)
-		for i in 5:
-			var axis := Vector2.from_angle(float(i)*TAU/5.0)
-			var p := axis*(6.0+t*(18.0+float(i%3)*6.0))
-			var side := axis.orthogonal()
-			draw_colored_polygon(PackedVector2Array([p+axis*4.0*a,p+side*2.0*a,p-axis*4.0*a,p-side*2.0*a]),Color(ink,a*0.52))
+# Cosmetic samples track the actual swept projectile, not a projected path.
+func _record_trail(at: Vector2) -> void:
+	if not _trail.is_empty() and _trail.back().distance_squared_to(at)<0.04:
 		return
-	var back := Vector2(-float(direction),0.0)
-	for i in 9:
-		var fraction := float(i)/9.0
-		var p := back*minf(_distance,float(i)*9.0)
-		draw_circle(p,10.0*(1.0-fraction)+1.0,Color(0.65,0.47,0.95,0.10*(1.0-fraction)))
-	for i in range(4,0,-1):
-		draw_circle(Vector2.ZERO,8.0+float(i)*4.0,Color(0.73,0.65,1.0,0.045))
-	draw_circle(Vector2.ZERO,8.0,Color("c7b2f6"))
-	draw_circle(Vector2(-2,-2),5.0,Color("fff1ff"))
-	draw_arc(Vector2.ZERO,12.0,0,TAU,32,Color(ink,0.8),1.2,true)
-	for i in 4:
-		var angle := _age*7.0+float(i)*TAU/4.0
-		draw_circle(Vector2.from_angle(angle)*15.0,1.8,ink)
+	_trail.append(at)
+	_trail_age.append(0.0)
+	if _trail.size()>MAX_TRAIL_POINTS:
+		_trail.pop_front()
+		_trail_age.pop_front()
+
+func _life(index: int) -> float:
+	var t := clampf(1.0-_trail_age[index]/trail_seconds,0.0,1.0)
+	return t*t
+
+func _glow(at: Vector2, dimensions: Vector2, tint: Color, strength: float) -> void:
+	draw_texture_rect(GLOW,Rect2(at-dimensions*0.5,dimensions),false,Color(tint,clampf(strength*glow_strength,0.0,1.0)))
+
+func _ribbon(width: float,tint: Color,opacity: float) -> void:
+	var normal := _axis().orthogonal()
+	for i in range(_trail.size()-1):
+		var a := to_local(_trail[i])
+		var b := to_local(_trail[i+1])
+		var fa := _life(i)
+		var fb := _life(i+1)
+		var wa := width*sqrt(fa)*effect_scale
+		var wb := width*sqrt(fb)*effect_scale
+		var ca := Color(tint,opacity*fa*glow_strength)
+		var cb := Color(tint,opacity*fb*glow_strength)
+		# Two gradient strips: soft center and transparent outer edges.
+		draw_polygon(PackedVector2Array([a,a+normal*wa,b+normal*wb,b]),PackedColorArray([ca,Color(tint,0),Color(tint,0),cb]))
+		draw_polygon(PackedVector2Array([a-normal*wa,a,b,b-normal*wb]),PackedColorArray([Color(tint,0),ca,cb,Color(tint,0)]))
+
+func _draw_trail() -> void:
+	if _trail.size()<2:
+		return
+	_ribbon(24.0,moon_tint,0.16)
+	_ribbon(11.0,moon_tint,0.40)
+	_ribbon(3.2,Color("f1e9ff"),0.84)
+	# Sparse, suspended stardust with a slow outward drift.
+	for i in range(0,_trail.size(),3):
+		var life := _life(i)
+		var side := sin(float(i)*2.399+_visual_age*3.0)*11.0*(1.0-life)
+		var at := to_local(_trail[i])+_axis().orthogonal()*side*effect_scale
+		_glow(at,Vector2.ONE*(6.0+5.0*life)*effect_scale,moon_tint,life*0.56)
+
+func _draw_launch() -> void:
+	if not _launch_set or _visual_age>0.24:
+		return
+	var t := _visual_age/0.24
+	var life := (1.0-t)*(1.0-t)
+	var at := to_local(_launch_point)
+	_glow(at,Vector2.ONE*(46.0+38.0*t)*effect_scale,moon_tint,0.42*life)
+	draw_arc(at,(9.0+23.0*t)*effect_scale,0.0,TAU,48,Color("eee3ff",0.26*life*glow_strength),1.2,true)
+
+func _draw_impact() -> void:
+	var t := clampf(_impact_age/IMPACT_TIME,0.0,1.0)
+	var life := (1.0-t)*(1.0-t)
+	var spread := 1.0-exp(-t*5.0)
+	var ink := moon_tint if _accepted else Color("aaa2bf")
+	var scale_fx := effect_scale*(1.0 if _accepted else 0.48)
+	_glow(Vector2.ZERO,Vector2.ONE*(75.0+140.0*spread)*scale_fx,ink,(0.68 if _accepted else 0.27)*life)
+	_glow(Vector2.ZERO,Vector2.ONE*(28.0+38.0*spread)*scale_fx,Color("fff4ff"),(0.93 if _accepted else 0.36)*life)
+	if _accepted:
+		# A broad pulse with a fine silver rim, then a smaller echo.
+		var radius := (9.0+53.0*spread)*scale_fx
+		draw_arc(Vector2.ZERO,radius,0.0,TAU,64,Color(ink,0.16*life*glow_strength),5.0,true)
+		draw_arc(Vector2.ZERO,radius,0.0,TAU,64,Color("f4eaff",0.65*life*glow_strength),1.35,true)
+		draw_arc(Vector2.ZERO,(6.0+30.0*spread)*scale_fx,0.0,TAU,48,Color(ink,0.34*life*glow_strength),1.0,true)
+	for i in (12 if _accepted else 5):
+		var angle := float(i)*2.399963
+		var axis := Vector2.from_angle(angle)
+		var distance := (8.0+spread*(28.0+float(i%4)*10.0))*scale_fx
+		var at := axis*distance+Vector2(0,-12.0*t*t)*scale_fx
+		var mote := (4.0+float(i%3)*2.0)*scale_fx
+		_glow(at,Vector2.ONE*mote*2.7,ink,0.60*life)
+		_glow(at,Vector2.ONE*mote,Color("fff1ff"),0.92*life)
+
+func _draw() -> void:
+	_draw_trail()
+	_draw_launch()
+	if _impact:
+		_draw_impact()
+		return
+	# Elongated luminous wisp, pearl-white center and cool violet penumbra.
+	draw_set_transform(Vector2.ZERO,_axis().angle())
+	var pulse := 0.94+0.06*sin(_age*11.0)
+	_glow(Vector2(-4,0)*effect_scale,Vector2(72,49)*effect_scale,moon_tint,0.75*pulse)
+	_glow(Vector2(-2,0)*effect_scale,Vector2(39,23)*effect_scale,moon_tint,0.95)
+	_glow(Vector2(2,0)*effect_scale,Vector2(22,13)*effect_scale,Color("fff3ff"),1.0)
+	_glow(Vector2(4,0)*effect_scale,Vector2(10,8)*effect_scale,Color.WHITE,1.0)
+	draw_set_transform(Vector2.ZERO)

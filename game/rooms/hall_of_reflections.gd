@@ -5,7 +5,6 @@ extends Room
 const SOURCE := Vector2(1400, 420)
 const MIRRORS := [Vector2(3150,420), Vector2(3150,1120), Vector2(900,1120), Vector2(900,1820)]
 const RECEIVERS := [Vector2(3800,1120), Vector2(2700,1820)]
-const CAST_RANGE := 145.0
 const MIRROR_HALF := 31.0
 const RAY_LENGTH := 6500.0
 const PRISM_CRADLE := Vector2(2450,1878)
@@ -29,40 +28,17 @@ var _visual_time := 0.0
 
 func _ready() -> void:
 	super._ready()
-	player.moon_spell_cast.connect(_on_spell)
+	for i in MIRRORS.size():
+		add_spell_target(MIRRORS[i],_turn_mirror.bind(i),func() -> bool: return not is_solved)
 	# Layer 4 is used exclusively by the optically open walkable grilles.
 	player.collision_mask |= 8
 	for lift: MoonLift in [$EntryLift, $MiddleLift, $CrownLift]:
 		lift.powered = true
+		add_lift_receivers(lift)
 
-func _on_spell(origin: Vector2, direction: int) -> void:
-	if is_solved:
-		return
-	var nearest := -1
-	var best := CAST_RANGE
-	for i in MIRRORS.size():
-		var offset: Vector2 = MIRRORS[i] - origin
-		if absf(offset.y) <= 65.0 and offset.x * direction >= -12.0 and offset.length() <= best:
-			nearest = i
-			best = offset.length()
-	if nearest >= 0:
-		orientations[nearest] *= -1
-		GameplayFeedback.play_at(self,"plate",origin,0.7)
-		queue_redraw()
-		return
-	# The real spell can call either landing or send a docked rider back down.
-	for lift in [$EntryLift, $MiddleLift, $CrownLift]:
-		if absf(origin.x - lift.global_position.x) > 160.0:
-			continue
-		var near_top: bool = absf(player.global_position.y - lift.upper_y) < 20.0
-		var near_bottom: bool = absf(player.global_position.y - lift.lower_y) < 20.0
-		if not near_top and not near_bottom:
-			continue
-		if lift.has_rider() and (lift._state == 0 or lift._state == 2):
-			lift.request_landing(not near_top)
-		else:
-			lift.request_landing(near_top)
-		return
+func _turn_mirror(index: int) -> void:
+	orientations[index] *= -1
+	queue_redraw()
 
 func _physics_process(_delta: float) -> void:
 	_recover_prism_if_lost()
@@ -166,7 +142,7 @@ func _on_exit() -> void:
 
 func puzzle_hint() -> String:
 	if not first_powered:
-		return "Reach the crown gallery. Cast near a brass lift to call it; cast on its deck to change floors. Cast toward a mirror to rotate it."
+		return "Reach the crown gallery. Shoot a landing crystal to call its lift; cast on the deck to change floors. Cast toward a mirror to rotate it."
 	if not sanctuary_powered:
 		return "The first receiver is charged. Bring the crystal from the eastern alcove to its brass cradle, and redirect moonlight through it."
 	return "The sanctuary below is open."

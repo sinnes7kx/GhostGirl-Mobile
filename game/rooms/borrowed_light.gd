@@ -17,9 +17,9 @@ func _ready() -> void:
 	super._ready()
 	$Router.route_changed.connect(_route_changed)
 	$GalleryReceiver.illuminated.connect(_receiver_hit)
-	player.moon_spell_cast.connect(_call_lift)
 	for deck: MoonLift in [$EntryLift,$CrownLift]:
 		deck.powered = true
+		add_lift_receivers(deck)
 	_apply_circuit()
 
 func _route_changed(upper: bool) -> void:
@@ -41,16 +41,6 @@ func _apply_circuit() -> void:
 	if gate.is_open != open:
 		gate.set_open(open)
 	queue_redraw()
-
-func _call_lift(origin: Vector2,_direction: int) -> void:
-	for deck in [$EntryLift,$CrownLift]:
-		if absf(origin.x-deck.global_position.x)>160.0:
-			continue
-		var top: bool = absf(player.global_position.y-deck.upper_y)<20.0
-		var bottom: bool = absf(player.global_position.y-deck.lower_y)<20.0
-		if top or bottom:
-			deck.request_landing(not top if deck.has_rider() else top)
-			return
 
 func _physics_process(_delta: float) -> void:
 	if is_solved:
