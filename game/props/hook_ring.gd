@@ -3,6 +3,8 @@ extends Node2D
 ## A brass ring on a chain from the ceiling. The Rose Hook latches here to swing.
 
 @export var chain_length := 260.0
+@export var ring_texture: Texture2D
+@export var chain_texture: Texture2D
 var highlighted := false:
 	set(v):
 		highlighted = v
@@ -21,8 +23,8 @@ static func art_path(kind: String) -> String:
 
 func _ready() -> void:
 	add_to_group("hook_target")
-	_ring_texture = load(art_path("ring")) as Texture2D
-	_chain_texture = load(art_path("chain")) as Texture2D
+	_ring_texture = ring_texture if ring_texture!=null else load(art_path("ring")) as Texture2D
+	_chain_texture = chain_texture if chain_texture!=null else load(art_path("chain")) as Texture2D
 	queue_redraw()
 
 

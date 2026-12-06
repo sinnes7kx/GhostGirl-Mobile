@@ -12,12 +12,15 @@ enum Kind { KILL, EXIT }
 
 func _ready() -> void:
 	collision_mask = 2 | 4
-	var shape := CollisionShape2D.new()
+	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape==null:
+		shape = CollisionShape2D.new()
+		shape.name = "CollisionShape2D"
+		add_child(shape)
 	var rect := RectangleShape2D.new()
 	rect.size = size
 	shape.shape = rect
 	shape.position = size / 2.0
-	add_child(shape)
 	body_entered.connect(_on_body)
 
 

@@ -4,10 +4,12 @@ extends Room
 @onready var gate: Gate = $Gate
 @onready var receiver: Node2D = $Receiver
 @onready var player: Player = $Player
-const LIGHT_RADIUS := 105.0
+@export var receiver_radius := 105.0
+@export var receiver_height_tolerance := 48.0
+@export var receiver_settle_speed := 45.0
 var _lit := false
 var _return_pending := false
-const RECOVERY_X := 1390.0
+@export var lantern_recovery_x := 1390.0
 @onready var watch: Node2D = $HiddenWatch
 
 func _physics_process(_delta: float) -> void:
@@ -19,7 +21,7 @@ func _physics_process(_delta: float) -> void:
 		_return_lantern.call_deferred()
 	watch.update_watch(player, lantern)
 	var offset := lantern.global_position - receiver.global_position
-	var lit := not lantern.freeze and lantern.modulate.a > 0.95 and absf(offset.x) <= LIGHT_RADIUS and absf(offset.y) <= 48.0 and lantern.linear_velocity.length() < 45.0
+	var lit := not lantern.freeze and lantern.modulate.a > 0.95 and absf(offset.x) <= receiver_radius and absf(offset.y) <= receiver_height_tolerance and lantern.linear_velocity.length() < receiver_settle_speed
 	_lit = lit
 	# Allow retreat from the exit side if light goes out while the player is there.
 	var should_open := lit or player.global_position.x > gate.global_position.x + 8.0
@@ -30,7 +32,7 @@ func _return_lantern() -> void:
 	_return_pending = false
 	if lantern.freeze or lantern.global_position.x <= gate.global_position.x + 8.0:
 		return
-	var safe := Vector2(RECOVERY_X, receiver.global_position.y - Crate.SIZE * 0.5 - 2.0)
+	var safe := Vector2(lantern_recovery_x, receiver.global_position.y - Crate.SIZE * 0.5 - 2.0)
 	PhysicsServer2D.body_set_state(lantern.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, safe))
 	lantern.global_position = safe
 	lantern.linear_velocity = Vector2.ZERO

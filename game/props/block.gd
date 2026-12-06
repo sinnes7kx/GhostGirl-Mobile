@@ -14,6 +14,14 @@ enum Look { CHECKER, STONE, WALL }
 		look = v
 		queue_redraw()
 
+@export var surface_texture: Texture2D:
+	set(value):
+		surface_texture = value
+		queue_redraw()
+@export var texture_tint := Color.WHITE:
+	set(value):
+		texture_tint = value
+		queue_redraw()
 var _shape: CollisionShape2D
 
 
@@ -25,8 +33,11 @@ func _rebuild() -> void:
 	if not is_inside_tree():
 		return
 	if _shape == null:
-		_shape = CollisionShape2D.new()
-		add_child(_shape)
+		_shape = get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if _shape==null:
+			_shape = CollisionShape2D.new()
+			_shape.name = "CollisionShape2D"
+			add_child(_shape)
 	var rect := RectangleShape2D.new()
 	rect.size = size
 	_shape.shape = rect
@@ -35,6 +46,9 @@ func _rebuild() -> void:
 
 
 func _draw() -> void:
+	if surface_texture!=null:
+		draw_texture_rect(surface_texture,Rect2(Vector2.ZERO,size),false,texture_tint)
+		return
 	match look:
 		Look.CHECKER:
 			draw_rect(Rect2(Vector2.ZERO, size), Color("2b2630"))

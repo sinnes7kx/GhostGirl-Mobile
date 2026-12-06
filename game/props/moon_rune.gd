@@ -2,12 +2,20 @@ extends Node2D
 ## Permanent, one-use puzzle rune. No timers and no resource cost.
 signal illuminated
 var active := false
-var unlocked := true
+@export var unlocked := true
 var _bloom := 0.0
 
 func _ready() -> void:
 	add_to_group("moon_orb_target")
 	set_process(false)
+
+func unlock() -> void:
+	unlocked = true
+	queue_redraw()
+
+func lock() -> void:
+	unlocked = false
+	queue_redraw()
 
 func can_receive_moonlight() -> bool:
 	return unlocked and not active
