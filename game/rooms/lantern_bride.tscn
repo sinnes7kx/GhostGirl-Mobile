@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/lantern_bride.gd" id="1_room"]
+[ext_resource type="Script" path="res://props/block.gd" id="2_block"]
+[ext_resource type="Script" path="res://props/crate.gd" id="3_crate"]
+[ext_resource type="Script" path="res://props/hook_ring.gd" id="4_ring"]
+[ext_resource type="Script" path="res://props/gate.gd" id="6_gate"]
+[ext_resource type="Script" path="res://props/zone.gd" id="7_zone"]
+[ext_resource type="Script" path="res://player/player.gd" id="8_player"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="9_hud"]
+[ext_resource type="Script" path="res://rooms/chapel_art.gd" id="10_art"]
+
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/lantern_bride.jpg" id="11_hall"]
+
+[ext_resource type="Script" path="res://props/hidden_watch.gd" id="12_watch"]
+
+[node name="LanternBride" type="Node2D"]
+self_modulate = Color(1, 1, 1, 0)
+script = ExtResource("1_room")
+room_name = "Lantern Bride"
+pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
+
+[node name="HallPainting" type="Sprite2D" parent="."]
+z_index = -10
+texture_filter = 2
+texture = ExtResource("11_hall")
+centered = false
+scale = Vector2(0.6666667, 0.6666667)
+
+[node name="WallLeft" type="StaticBody2D" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(-40, -200)
+script = ExtResource("2_block")
+size = Vector2(40, 1020)
+look = 2
+
+[node name="WallRight" type="StaticBody2D" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1600, -200)
+script = ExtResource("2_block")
+size = Vector2(40, 1020)
+look = 2
+
+[node name="FloorLeft" type="StaticBody2D" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(0, 620)
+script = ExtResource("2_block")
+size = Vector2(760, 200)
+
+[node name="FloorRight" type="StaticBody2D" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1060, 620)
+script = ExtResource("2_block")
+size = Vector2(540, 200)
+
+[node name="Ring" type="Node2D" parent="."]
+position = Vector2(910, 300)
+script = ExtResource("4_ring")
+chain_length = 300.0
+
+[node name="Receiver" type="Node2D" parent="."]
+position = Vector2(1240, 620)
+
+[node name="Gate" type="StaticBody2D" parent="."]
+position = Vector2(1510, 620)
+script = ExtResource("6_gate")
+height = 310.0
+
+[node name="Pit" type="Area2D" parent="."]
+position = Vector2(700, 760)
+script = ExtResource("7_zone")
+size = Vector2(420, 120)
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(1540, 420)
+script = ExtResource("7_zone")
+kind = 1
+size = Vector2(60, 200)
+
+[node name="Crate" type="RigidBody2D" parent="."]
+position = Vector2(365, 598)
+script = ExtResource("3_crate")
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(120, 620)
+script = ExtResource("8_player")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("9_hud")
+wing_preview_end = true
+
+[node name="EnvironmentArt" type="Node2D" parent="."]
+script = ExtResource("10_art")
+lantern_room = true
+
+[node name="HiddenWatch" type="Node2D" parent="."]
+position = Vector2(145, 580)
+z_index = 2
+script = ExtResource("12_watch")

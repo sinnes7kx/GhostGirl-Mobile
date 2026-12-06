@@ -1,6 +1,11 @@
 extends CanvasLayer
 ## Quiet, safe-area aware mobile HUD. No changes to the puzzle controller.
 
+@export_file("*.tscn") var next_room := ""
+@export var wing_preview_end := false
+var _completion: CenterContainer
+var _watch_counter: Label
+
 var touch: TouchControls
 var reward: RewardPanel
 var _hint: Label
@@ -38,10 +43,10 @@ func _ready() -> void:
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_title)
 	# Reserve balanced space; do not invent a watch count before collection exists.
-	var spacer := Control.new()
-	spacer.custom_minimum_size.x = 88
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(spacer)
+	_watch_counter = _label("", 18)
+	_watch_counter.custom_minimum_size.x = 88
+	_watch_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(_watch_counter)
 	_hint = _label("The Rose Hook reaches what her hands cannot.", 17)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -180,10 +185,50 @@ func _process(_delta: float) -> void:
 		else:
 			_hint.text = "Follow the light"
 
+	if _room and _room.has_method("watch_count"):
+		_watch_counter.text = "◷ " + str(_room.call("watch_count"))
+	if _room and _room.has_method("puzzle_hint"):
+		_hint.text = str(_room.call("puzzle_hint"))
+
 func _on_solved() -> void:
 	_hint.hide()
 	_pause.disabled = true
 	touch.release_all()
 	touch.hide()
 	touch.set_process_input(false)
-	reward.open_chest()
+	if is_instance_valid(_player):
+		_player.set_physics_process(false)
+	if not next_room.is_empty() or wing_preview_end:
+		_show_completion()
+	else:
+		reward.open_chest()
+
+
+func _show_completion() -> void:
+	_completion = CenterContainer.new()
+	_completion.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_completion)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", _panel(Color("211c2b", 0.96)))
+	panel.custom_minimum_size.x = 340
+	_completion.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14)
+	panel.add_child(column)
+	var heading := _label("The way is open", 26)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(heading)
+	if not next_room.is_empty():
+		var advance := _button("Continue")
+		advance.pressed.connect(func() -> void: get_tree().change_scene_to_file(next_room))
+		column.add_child(advance)
+	else:
+		var message := _label("More rooms are being prepared.", 18)
+		message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(message)
+		var parlour := _button("Visit the Parlour")
+		parlour.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://rooms/seamstress.tscn"))
+		column.add_child(parlour)
+	var replay := _button("Replay room")
+	replay.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	column.add_child(replay)
