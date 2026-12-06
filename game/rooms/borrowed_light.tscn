@@ -156,4 +156,4 @@ fog_floor = 2200.0
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
 script = ExtResource("12")
-wing_preview_end = true
+next_room = "res://rooms/ancient_reliquary.tscn"

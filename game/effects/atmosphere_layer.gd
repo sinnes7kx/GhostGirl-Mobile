@@ -6,6 +6,9 @@ extends CanvasLayer
 @export_range(0.02, 0.4) var ray_spread := 0.15
 @export_range(0.0, 0.4) var smoke_opacity := 0.16
 @export var fog_floor := 620.0
+## World-space mist vents. X/Y = source, Z = direction (-1/+1).
+@export var mist_sources: Array[Vector3] = []
+@export_range(0.0,0.3) var seep_opacity := 0.16
 @export var smoke_tint := Color(0.62, 0.62, 0.72, 1.0)
 @export var ray_tint := Color(0.78, 0.72, 0.94, 1.0)
 @export var enabled := true
@@ -32,6 +35,13 @@ func _ready() -> void:
 	_smoke.set_shader_parameter("opacity", smoke_opacity)
 	_smoke.set_shader_parameter("smoke_tint", smoke_tint)
 	_smoke.set_shader_parameter("fog_floor", fog_floor)
+	_smoke.set_shader_parameter("seep_opacity", seep_opacity)
+	for i in 3:
+		var source := Vector4.ZERO
+		if i<mist_sources.size():
+			var vent := mist_sources[i]
+			source = Vector4(vent.x,vent.y,signf(vent.z),1.0)
+		_smoke.set_shader_parameter("seep_%d" % (i+1),source)
 	_rays = _overlay(RAYS)
 	_rays.set_shader_parameter("intensity", ray_intensity)
 	_rays.set_shader_parameter("spread", ray_spread)

@@ -129,9 +129,24 @@ func _ready() -> void:
 	_apply_look()
 
 
+var _camera_art_bounds := Rect2i()
+var _camera_requested_zoom := 1.0
+
+func _fit_camera_to_art() -> void:
+	if not is_instance_valid(_cam) or not _camera_art_bounds.has_area():
+		return
+	var viewport_size := get_viewport_rect().size
+	var minimum := maxf(viewport_size.x/float(_camera_art_bounds.size.x),viewport_size.y/float(_camera_art_bounds.size.y))
+	_cam.zoom = Vector2.ONE * maxf(_camera_requested_zoom,minimum)
+	_cam.reset_smoothing()
+
 func set_camera_limits(rect: Rect2i, zoom_factor: float = 1.0) -> void:
 	var cam := _cam
-	cam.zoom = Vector2.ONE * zoom_factor
+	_camera_art_bounds = rect
+	_camera_requested_zoom = zoom_factor
+	if not get_viewport().size_changed.is_connected(_fit_camera_to_art):
+		get_viewport().size_changed.connect(_fit_camera_to_art)
+	_fit_camera_to_art()
 	cam.limit_left = rect.position.x
 	cam.limit_top = rect.position.y
 	cam.limit_right = rect.end.x
@@ -166,6 +181,7 @@ func _physics_process(delta: float) -> void:
 		release_hook(false)
 	match hook_state:
 		Hook.SWINGING:
+			_catapult_active = false
 			_swing(delta, axis)
 		_:
 			_walk(delta, axis)
@@ -189,18 +205,32 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+var _catapult_active := false
+
+## Launch through the ordinary swept character movement, never teleport.
+func launch_from_catapult(impulse: Vector2) -> bool:
+	if not is_on_floor() or _fading or hook_state != Hook.IDLE or carried != null or _object_phase != ObjectPhase.NONE:
+		return false
+	_catapult_active = true
+	velocity = impulse
+	_casting = false
+	return true
+
 func _walk(delta: float, axis: float) -> void:
 	var was_grounded := is_on_floor()
 	var g := GRAVITY_UP if velocity.y < 0.0 else GRAVITY_DOWN
 	velocity.y = minf(velocity.y + g * delta, 1400.0)
-	velocity.x = move_toward(velocity.x, axis * SPEED, ACCEL * delta)
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
-	if Input.is_action_just_released("jump") and velocity.y < -200.0:
-		velocity.y *= 0.55  # short hop on tap, full hop on hold
+	if not _catapult_active:
+		velocity.x = move_toward(velocity.x, axis * SPEED, ACCEL * delta)
+		if Input.is_action_just_pressed("jump") and is_on_floor():
+			velocity.y = JUMP_VELOCITY
+		if Input.is_action_just_released("jump") and velocity.y < -200.0:
+			velocity.y *= 0.55  # short hop on tap, full hop on hold
 	var fall_speed := velocity.y
 	var before_x := global_position.x
 	move_and_slide()
+	if _catapult_active and (is_on_floor() or is_on_wall() or is_on_ceiling()):
+		_catapult_active = false
 	if was_grounded and is_on_floor() and absf(axis)>0.1 and absf(velocity.x)>45.0:
 		_foot_distance += absf(global_position.x-before_x)
 		if _foot_distance>=54.0:
@@ -711,6 +741,7 @@ func _draw_hook_impact() -> void:
 
 ## Pit fall: a soft fade and reform at the spawn point. No lives, no game over.
 func fade_and_respawn() -> void:
+	_catapult_active = false
 	if _fading:
 		return
 	_fading = true

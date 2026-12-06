@@ -38,7 +38,10 @@ func _physics_process(delta: float) -> void:
 			continue
 		if not rune.has_method("receive_moonlight") or not rune.has_method("can_receive_moonlight") or not bool(rune.call("can_receive_moonlight")):
 			continue
-		var offset := rune.global_position - start
+		var aim := rune.global_position
+		if rune.has_method("moonlight_target_position"):
+			aim = rune.call("moonlight_target_position")
+		var offset := aim - start
 		if absf(offset.y)>TARGET_RADIUS:
 			continue
 		var extent := sqrt(maxf(0.0,TARGET_RADIUS*TARGET_RADIUS-offset.y*offset.y))

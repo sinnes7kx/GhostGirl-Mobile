@@ -35,7 +35,7 @@ func _run() -> void:
 	hub._refresh_display()
 	hub._refresh_record_rows()
 	check(hub._display_pieces[3].visible and hub._display_pieces[3].texture!=null,"earned trophy appears in chosen hub display slot")
-	check(hub._decoration_pieces[1].visible and hub._record_rows.get_child_count()==13,"hub has saved decorations and all eleven room records")
+	check(hub._decoration_pieces[1].visible and hub._record_rows.get_child_count()==14,"hub has saved decorations and all twelve room records")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)

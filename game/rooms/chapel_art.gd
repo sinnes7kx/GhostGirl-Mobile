@@ -35,11 +35,11 @@ func _ready() -> void:
 		_receiver = _room.get_node("Receiver") as Node2D
 		_plate_sprite = _sprite(_receiver, ART + "plate.png", Vector2(-50,-10), Vector2(100,16))
 		var veil := ColorRect.new()
-		veil.size = Vector2(1600,820)
+		veil.size = Vector2(1600,1000)
 		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		veil.z_index = 5
 		var shader := Shader.new()
-		shader.code = "shader_type canvas_item; uniform vec2 lamp=vec2(0.0); void fragment(){vec2 p=UV*vec2(1600.0,820.0); float dark=smoothstep(1000.0,1170.0,p.x)*0.82; float lit=1.0-smoothstep(90.0,330.0,distance(p,lamp)); COLOR=vec4(0.025,0.017,0.04,dark*(1.0-lit));}"
+		shader.code = "shader_type canvas_item; uniform vec2 lamp=vec2(0.0); void fragment(){vec2 p=UV*vec2(1600.0,1000.0); float dark=smoothstep(1000.0,1170.0,p.x)*0.82; float lit=1.0-smoothstep(90.0,330.0,distance(p,lamp)); COLOR=vec4(0.025,0.017,0.04,dark*(1.0-lit));}"
 		_veil = ShaderMaterial.new()
 		_veil.shader = shader
 		veil.material = _veil

@@ -11,7 +11,7 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="9_hud"]
 [ext_resource type="Script" path="res://rooms/chapel_art.gd" id="10_art"]
 
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/lantern_bride_aligned.jpg" id="11_hall"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/lantern_bride.jpg" id="11_hall"]
 
 [ext_resource type="Script" path="res://props/hidden_watch.gd" id="12_watch"]
 
@@ -22,7 +22,7 @@ self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
 room_name = "Lantern Bride"
 bounds = Rect2i(0,0,1600,820)
-camera_bounds = Rect2i(0,0,1600,820)
+camera_bounds = Rect2i(0,180,1600,820)
 camera_zoom = 1.0
 pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
 
@@ -30,9 +30,9 @@ pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
 material = ExtResource("world_grade")
 z_index = -10
 texture_filter = 2
-offset_top = 0.0
+offset_top = 180.0
 offset_right = 1600.0
-offset_bottom = 820.0
+offset_bottom = 1000.0
 mouse_filter = 2
 texture = ExtResource("11_hall")
 expand_mode = 1
@@ -103,6 +103,8 @@ ray_intensity = 0.1
 ray_spread = 0.12
 smoke_opacity = 0.06
 fog_floor = 620.0
+mist_sources = Array[Vector3]([Vector3(0,550,1), Vector3(1070,590,-1), Vector3(1600,540,-1)])
+seep_opacity = 0.18
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2

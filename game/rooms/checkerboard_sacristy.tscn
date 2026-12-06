@@ -13,7 +13,7 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="9_hud"]
 [ext_resource type="Script" path="res://rooms/sacristy_art.gd" id="10_art"]
 
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/checkerboard_sacristy_aligned.jpg" id="11_hall"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/checkerboard_sacristy.jpg" id="11_hall"]
 
 [ext_resource type="Script" path="res://props/hidden_watch.gd" id="13_watch"]
 
@@ -107,6 +107,8 @@ ray_intensity = 0.27
 ray_spread = 0.14
 smoke_opacity = 0.15
 fog_floor = 620.0
+mist_sources = Array[Vector3]([Vector3(0,550,1), Vector3(760,590,1), Vector3(1600,540,-1)])
+seep_opacity = 0.18
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2

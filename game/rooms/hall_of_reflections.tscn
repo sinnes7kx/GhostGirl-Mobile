@@ -192,6 +192,8 @@ light_world_positions = PackedVector2Array(1400,420,3150,1120,900,1820)
 ray_intensity = 0.10
 smoke_opacity = 0.05
 fog_floor = 2600.0
+mist_sources = Array[Vector3]([Vector3(0,2530,1), Vector3(4200,1830,-1), Vector3(0,1120,1)])
+seep_opacity = 0.18
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
