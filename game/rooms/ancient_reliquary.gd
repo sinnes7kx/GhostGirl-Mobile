@@ -10,7 +10,7 @@ var _b_live := false
 @onready var cargo: Crate = $Counterweight
 @onready var a: PressurePlate = $SocketA
 @onready var b: PressurePlate = $SocketB
-@onready var lift: MoonLift = $Lift
+@onready var lift = $Lift
 @onready var gate: Gate = $Gate
 @onready var watch: Node2D = $HiddenWatch
 
@@ -34,8 +34,8 @@ func _release_seal() -> void:
 func _call_lift(origin: Vector2,_direction: int) -> void:
 	if not lift_released or absf(origin.x-lift.position.x)>145.0:
 		return
-	var top := absf(player.position.y-lift.upper_y)<20.0
-	var bottom := absf(player.position.y-lift.lower_y)<20.0
+	var top: bool = absf(player.position.y-lift.upper_y)<20.0
+	var bottom: bool = absf(player.position.y-lift.lower_y)<20.0
 	if top or bottom:
 		lift.request_landing(not top if lift.has_rider() else top)
 
@@ -62,6 +62,7 @@ func _physics_process(_delta: float) -> void:
 	var open := seal_released and upper_live
 	if gate.is_open!=open:
 		gate.set_open(open)
+	$Catapult.powered = upper_live and seal_released
 	var high := player.is_on_floor() and absf(player.global_position.y-430.0)<8.0
 	watch.update_reveal(player,high and upper_live and seal_released)
 

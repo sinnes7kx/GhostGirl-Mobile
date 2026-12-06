@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://rooms/ancient_reliquary_art.gd" id="13"]
 [ext_resource type="Script" path="res://effects/reliquary_motes.gd" id="14"]
 
+[ext_resource type="PackedScene" path="res://props/moon_catapult.tscn" id="15"]
+
 [node name="AncientReliquary" type="Node2D"]
 script = ExtResource("1")
 room_name = "Reliquary of Echoes"
@@ -135,6 +137,12 @@ size = Vector2(120,200)
 position = Vector2(150,1300)
 script = ExtResource("9")
 
+[node name="Catapult" parent="." instance=ExtResource("15")]
+position = Vector2(490,650)
+launch_velocity = Vector2(320,-900)
+powered = false
+z_index = 1
+
 [node name="HiddenWatch" type="Node2D" parent="."]
 position = Vector2(850,390)
 script = ExtResource("11")
@@ -155,6 +163,8 @@ light_world_positions = PackedVector2Array(185,957,870,937,1410,1012,200,347,106
 ray_intensity = 0.12
 smoke_opacity = 0.08
 fog_floor = 1300.0
+mist_sources = Array[Vector3]([Vector3(0,1240,1), Vector3(1600,585,-1), Vector3(0,570,1)])
+seep_opacity = 0.18
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2

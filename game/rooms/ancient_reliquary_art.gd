@@ -20,7 +20,7 @@ var _clock := 0.0
 var _room: Node2D
 
 func _ready() -> void:
-	_room = get_parent()
+	_room = get_parent() as Node2D
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_stone = load("res://art/reflections/masonry.png") as Texture2D
 	_carved = load("res://art/reflections/carved_stone.png") as Texture2D
