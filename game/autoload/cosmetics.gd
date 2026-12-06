@@ -20,6 +20,10 @@ const WEAR_ODDS := [40.0, 30.0, 20.0, 10.0]
 const THREAD_PER_DUPLICATE := [1, 2, 4, 10, 25]
 const THREAD_COST := [5, 10, 25, 80, 200]
 const SAVE_PATH := "user://wardrobe.json"
+const WATCH_SAVE_PATH := "user://clockwork_watches.cfg"
+const SECRET_HOOK := "hook_keeper_of_hours"
+# Actual persistent collectible IDs, not room file names or timed trophies.
+const SECRET_WATCH_IDS := ["weighed_door","lantern_bride","checkerboard_sacristy","second_hand","moon_lock_conservatory","the_long_chain","falling_weight","wandering_anchor","hall_of_reflections","moonwoven_passage","borrowed_light","ancient_reliquary"]
 
 ## Catalog. `tints` are palette variants; the first is the common one, later ones are rarer.
 ## `sku` is the platform product id when the store sells this exact item (fixed tint, Pristine).
@@ -38,6 +42,8 @@ const CATALOG := [
 		"tints": [["Silver", "e6e0ff"], ["Violet", "a99be0"], ["Eclipse", "ff9a6a"]], "sku": ""},
 	{"id": "dress_stained_glass", "name": "Stained-glass Dress", "slot": "dress", "tier": Tier.MOONLIT,
 		"tints": [["Cathedral", "b9adf0"], ["Rose window", "f08aa5"], ["Emerald", "8fd0b0"]], "sku": ""},
+	{"id": "hook_keeper_of_hours", "name": "Keeper of Hours", "slot": "hook", "tier": Tier.ETERNAL,
+		"tints": [["Moonstone and antique gold", "e4d8c6"]], "sku": "", "secret": true},
 	{"id": "companion_midnight_watch", "name": "Midnight Watch Companion", "slot": "companion", "tier": Tier.ETERNAL,
 		"tints": [["Brass", "e3c47e"], ["Silver", "dcdce8"], ["Blackened", "4a4040"]], "sku": ""},
 ]
@@ -49,6 +55,7 @@ const CHAIN_COLORS := [Color.WHITE, Color("c1b6ff"), Color("eab1bf")]
 ## Keep paths as data; resolve imported textures only when gameplay requests them.
 const HOOK_HEAD_PATHS := ["res://art/ui/hook_head.png", "res://art/ui/hook_head_wine.png", "res://art/ui/hook_head_blush.png"]
 var _hook_heads: Dictionary = {}
+var _secret_head: Texture2D
 
 var owned: Array[Dictionary] = []          ## rolled or bought instances
 var equipped: Dictionary = {}              ## slot -> instance index in `owned`
@@ -61,6 +68,7 @@ var save_path := SAVE_PATH                 ## tests point this elsewhere
 
 func _ready() -> void:
 	load_game()
+	check_secret_watch_reward()
 
 
 # ---------------------------------------------------------------------------- catalog
@@ -75,7 +83,7 @@ func item(id: String) -> Dictionary:
 func items_of_tier(tier: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for entry: Dictionary in CATALOG:
-		if entry.tier == tier:
+		if entry.tier == tier and not entry.get("secret",false):
 			out.append(entry)
 	return out
 
@@ -140,7 +148,7 @@ func roll(rng: RandomNumberGenerator = null) -> Dictionary:
 ## Spend Thread to make a specific item the player has already seen (any of its tints at Pristine).
 func craft(id: String, tint: int) -> bool:
 	var entry := item(id)
-	if entry.is_empty() or not has_seen(id) or thread < THREAD_COST[entry.tier]:
+	if entry.is_empty() or entry.get("secret",false) or not has_seen(id) or thread < THREAD_COST[entry.tier]:
 		return false
 	var instance := {"id": id, "tier": entry.tier, "tint": tint, "wear": 0, "shimmer": false,
 		"source": "crafted", "roll_seed": 0}
@@ -168,6 +176,23 @@ func grant_purchase(sku: String) -> bool:
 			return true
 	return false
 
+
+## Silent, deterministic collection reward. Existing completed saves qualify too.
+func check_secret_watch_reward(watch_path: String = WATCH_SAVE_PATH) -> bool:
+	if has_seen(SECRET_HOOK):
+		return false
+	var watches := ConfigFile.new()
+	if watches.load(watch_path)!=OK:
+		return false
+	for id in SECRET_WATCH_IDS:
+		if watches.get_value("watches",id,false)!=true:
+			return false
+	var instance := {"id":SECRET_HOOK,"tier":Tier.ETERNAL,"tint":0,"wear":0,"shimmer":false,"chain_variant":2,"source":"secret_collection","roll_seed":0}
+	instance["code"] = roll_code(instance)
+	owned.append(instance)
+	save_game()
+	collection_changed.emit()
+	return true
 
 func has_seen(id: String) -> bool:
 	for inst: Dictionary in owned:
@@ -245,6 +270,35 @@ func _hook_head(index: int) -> Texture2D:
 	return _hook_heads[variant] as Texture2D
 
 
+## Preserve the approved painted silhouette and alpha; give the secret skin
+## a moonstone rose and antique-gold metal, cached on first use after import.
+func secret_hook_texture() -> Texture2D:
+	if _secret_head!=null:
+		return _secret_head
+	var base := _hook_head(0)
+	if base==null:
+		return null
+	var pixels := base.get_image()
+	if pixels.is_compressed() and pixels.decompress()!=OK:
+		return base
+	pixels.convert(Image.FORMAT_RGBA8)
+	for y in pixels.get_height():
+		for x in pixels.get_width():
+			var p := pixels.get_pixel(x,y)
+			if p.a<=0.0:
+				continue
+			var lum := p.r*0.299+p.g*0.587+p.b*0.114
+			var rose := p.r>p.g*1.14 and p.r>p.b*1.02 and p.s>0.15
+			var tint := Color("b8b0e8") if rose else Color("e6c181")
+			var low := Color("292338") if rose else Color("332735")
+			var high := Color("f4edff") if rose else Color("fff3dc")
+			var recolor := low.lerp(tint,clampf(lum*1.65,0.0,1.0))
+			recolor = recolor.lerp(high,smoothstep(0.58,1.0,lum))
+			recolor.a = p.a
+			pixels.set_pixel(x,y,recolor)
+	_secret_head = ImageTexture.create_from_image(pixels)
+	return _secret_head
+
 ## Both visual components are derived from ONE equipped hook instance.
 ## Old saves and fixed store/crafted items default to polished silver.
 func hook_appearance() -> Dictionary:
@@ -254,6 +308,8 @@ func hook_appearance() -> Dictionary:
 	var instance: Dictionary = owned[index]
 	if item(str(instance.id)).get("slot", "") != "hook":
 		return {"head": _hook_head(0), "chain": CHAIN_COLORS[0]}
+	if instance.id == SECRET_HOOK:
+		return {"head":secret_hook_texture(),"chain":Color("e5c692")}
 	return {
 		"head": _hook_head(int(instance.get("tint", 0))),
 		"chain": CHAIN_COLORS[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_COLORS.size()-1)]

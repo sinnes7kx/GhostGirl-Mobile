@@ -9,7 +9,6 @@ var _fade_tween: Tween
 var _transitioning := false
 var _attempt_started_ms := 0
 var _records: StopwatchRecords
-var _watch_counter: Label
 
 var touch: TouchControls
 var reward: RewardPanel
@@ -75,22 +74,13 @@ func _ready() -> void:
 	var right_space := Control.new()
 	right_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right_space)
-	# Reserve balanced space; do not invent a watch count before collection exists.
-	_watch_counter = _label("", 18)
-	_watch_counter.custom_minimum_size.x = 48
-	_watch_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var watches := HBoxContainer.new()
-	watches.custom_minimum_size.x = 160
-	watches.alignment = BoxContainer.ALIGNMENT_END
-	var watch_icon := TextureRect.new()
-	watch_icon.texture = GOTHIC.WATCH
-	watch_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	watch_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	watch_icon.custom_minimum_size = Vector2(40,40)
-	watch_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	watches.add_child(watch_icon)
-	watches.add_child(_watch_counter)
-	row.add_child(watches)
+	# An invisible balancing spacer preserves the centered title, without
+	# revealing the existence, number or collection state of hidden watches.
+	var balance := Control.new()
+	balance.name = "TitleBalance"
+	balance.custom_minimum_size.x = 160
+	balance.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(balance)
 	_hint = _label("The Rose Hook reaches what her hands cannot.", 17)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -236,15 +226,19 @@ func _close_pause() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_R:
+		var viewport := get_viewport()
+		if is_instance_valid(viewport):
+			viewport.set_input_as_handled()
 		_restart_room()
-		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		if _menu.visible:
 			_close_pause()
 		else:
 			_open_pause()
-		get_viewport().set_input_as_handled()
+		var viewport := get_viewport()
+		if is_instance_valid(viewport):
+			viewport.set_input_as_handled()
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(_player) or (_room and _room.is_solved):
@@ -263,8 +257,6 @@ func _process(_delta: float) -> void:
 		else:
 			_hint.text = "Follow the light"
 
-	if _room and _room.has_method("watch_count"):
-		_watch_counter.text = str(_room.call("watch_count"))
 	if _room and _room.has_method("puzzle_hint"):
 		_hint.text = str(_room.call("puzzle_hint"))
 

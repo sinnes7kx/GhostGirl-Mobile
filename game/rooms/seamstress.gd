@@ -279,6 +279,10 @@ func _try_on(entry: Dictionary, tint: int = 0) -> void:
 		_set_icon(_preview_icon,entry,_preview_color)
 
 func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
+	if entry.id == _cos.SECRET_HOOK:
+		icon.texture = _cos.secret_hook_texture()
+		icon.modulate = Color.WHITE
+		return
 	var path := "res://art/parlour/%s.png" % entry.id
 	if ResourceLoader.exists(path):
 		icon.texture = load(path) as Texture2D
@@ -350,7 +354,9 @@ func _gui_input(event: InputEvent) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and _shop.visible:
 		_close_shop()
-		get_viewport().set_input_as_handled()
+		var viewport := get_viewport()
+		if is_instance_valid(viewport):
+			viewport.set_input_as_handled()
 
 # ---------------------------------------------------------------------------- personal trophy cabinet
 func _build_display() -> void:
@@ -476,7 +482,7 @@ func _refresh_record_rows() -> void:
 		info.add_child(_label(StopwatchRecords.NAMES[i],20))
 		var description := "Best  %s  ·  Route  %s" % [StopwatchRecords.format_time(int(data.best)),StopwatchRecords.format_time(int(data.route_best))]
 		info.add_child(_label(description,16))
-		var trophy := _label(StopwatchRecords.TIERS[tier]+" Stopwatch" if tier>=0 else "Secret route not completed",16)
+		var trophy := _label(StopwatchRecords.TIERS[tier]+" Stopwatch" if tier>=0 else "—",16)
 		if tier>=0:
 			trophy.add_theme_color_override("font_color",StopwatchRecords.COLORS[tier])
 		info.add_child(trophy)

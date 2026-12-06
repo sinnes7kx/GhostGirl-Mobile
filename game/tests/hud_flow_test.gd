@@ -19,9 +19,14 @@ func _run() -> void:
 	await frames(20)
 	var hud = room.get_node("HUD")
 	check(hud._restart is Button and not hud._restart.disabled,"visible one-tap restart button")
+	check(hud._bar.find_children("*","TextureRect",true,false).is_empty(),"HUD shows no hidden stopwatch icon")
+	check(hud._bar.find_children("*","Label",true,false).size()==1,"only room title, no secret count")
 	var old_id := room.get_instance_id()
 	room.get_node("Crate").position.x += 120
-	hud._restart.pressed.emit()
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_R
+	key.pressed = true
+	hud._unhandled_key_input(key)
 	await frames(20)
 	room = tree.current_scene as Room
 	check(is_instance_valid(room) and room.get_instance_id()!=old_id and room.scene_file_path.ends_with("weighed_door.tscn"),"restart reloads actual room immediately")

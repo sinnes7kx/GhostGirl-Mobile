@@ -10,6 +10,7 @@ var highlighted := false:
 		highlighted = v
 		queue_redraw()
 var _home := Vector2.ZERO
+var _respawning := false
 
 
 func _ready() -> void:
@@ -58,6 +59,9 @@ func _set_held(on: bool) -> void:
 
 ## Fell into a pit: return to where the room placed it, so the room never soft-locks.
 func respawn() -> void:
+	if _respawning:
+		return
+	_respawning = true
 	call_deferred("set_carried", false)  # called from a physics callback
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, 0.2)
@@ -66,6 +70,7 @@ func respawn() -> void:
 		global_position = _home
 		linear_velocity = Vector2.ZERO)
 	tw.tween_property(self, "modulate:a", 1.0, 0.3)
+	tw.tween_callback(func() -> void: _respawning = false)
 
 
 func _draw() -> void:

@@ -23,6 +23,9 @@ func _ready() -> void:
 
 func _on_body(body: Node) -> void:
 	if kind == Kind.KILL and body.has_method("respawn"):
-		body.call("respawn")
+		# Area2D body_entered runs during physics query flushing. Respawn
+		# may release a held crate or a pulled rigid body; defer the entire
+		# operation, not individual freeze/collision properties.
+		body.call_deferred("respawn")
 	elif kind == Kind.EXIT and body is Player:
 		player_entered.emit()

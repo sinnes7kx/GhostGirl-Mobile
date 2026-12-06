@@ -47,6 +47,8 @@ func update_reveal(player: Player, lit: bool) -> void:
 		_config.set_value("watches", watch_id, true)
 		if _config.save(save_path) != OK:
 			push_warning("Could not save pocket watch collection")
+		elif save_path == SAVE_PATH:
+			Cosmetics.check_secret_watch_reward()
 		hide()
 
 func _draw() -> void:

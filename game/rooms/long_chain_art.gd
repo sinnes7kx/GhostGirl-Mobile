@@ -71,8 +71,8 @@ func _sprite(parent: Node2D,path: String,p: Vector2,dimensions: Vector2,layer: i
 
 func _ring(ring: HookRing) -> Sprite2D:
 	for y in range(-int(ring.chain_length),-20,46):
-		_sprite(ring,ART+"chain.png",Vector2(-5,y),Vector2(10,48))
-	return _sprite(ring,ART+"ring.png",Vector2(-21,-22),Vector2(42,44),1)
+		_sprite(ring,HookRing.art_path("chain"),Vector2(-5,y),Vector2(10,48))
+	return _sprite(ring,HookRing.art_path("ring"),Vector2(-21,-22),Vector2(42,44),1)
 
 func _process(delta: float) -> void:
 	age += delta
