@@ -4,6 +4,14 @@ extends CharacterBody2D
 ## Builds its own children so the room scene stays a plain list of nodes.
 
 signal faded  ## fell into a pit; the room respawns her
+signal moon_spell_cast(origin: Vector2, direction: int)
+
+const AnimationAtlases = preload("res://player/animation_atlases.gd")
+const MoonOrbEffect = preload("res://player/moon_orb_effect.gd")
+@export var spell_enabled := true  ## Prototype access; individual rooms may lock this ability.
+var _casting := false
+var _cast_released := false
+var _cast_facing := 1
 
 const SPEED := 260.0
 const ACCEL := 2200.0
@@ -60,7 +68,9 @@ func _ready() -> void:
 	_sprite.offset = Vector2(0, -52)      # feet of the art sit on y = 0
 	_sprite.scale = Vector2(0.92, 0.92)
 	add_child(_sprite)
-	_sprite.play("idle")
+	_sprite.frame_changed.connect(_on_spell_frame_changed)
+	_sprite.animation_finished.connect(_on_spell_animation_finished)
+	AnimationAtlases.select(_sprite, "hook_idle", facing)
 
 	_arc = Line2D.new()
 	_arc.top_level = true
@@ -91,18 +101,7 @@ func set_camera_limits(rect: Rect2i) -> void:
 
 
 func _build_frames() -> SpriteFrames:
-	var frames := SpriteFrames.new()
-	frames.remove_animation("default")
-	for anim: String in ["idle", "walk"]:
-		var tex: Texture2D = load("res://art/player/%s_right.png" % anim)
-		frames.add_animation(anim)
-		frames.set_animation_speed(anim, 8.0 if anim == "idle" else 12.0)
-		for i in 8:
-			var atlas := AtlasTexture.new()
-			atlas.atlas = tex
-			atlas.region = Rect2(i * FRAME.x, 0, FRAME.x, FRAME.y)
-			frames.add_frame(anim, atlas)
-	return frames
+	return AnimationAtlases.build()
 
 
 func _apply_look() -> void:
@@ -116,6 +115,8 @@ func _physics_process(delta: float) -> void:
 	if _fading:
 		return
 	var axis := Input.get_axis("move_left", "move_right")
+	if _casting and (absf(axis) > 0.1 or not is_on_floor() or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("hook") or Input.is_action_just_pressed("hand")):
+		_casting = false
 	if absf(axis) > 0.1:
 		facing = signi(int(signf(axis)))
 
@@ -129,6 +130,8 @@ func _physics_process(delta: float) -> void:
 	_update_hand()
 	_update_candidate()
 	_update_carry_and_arc()
+	if Input.is_action_just_pressed("spell") and absf(axis) <= 0.1:
+		start_spell_cast()
 	_animate(axis)
 	queue_redraw()
 
@@ -352,12 +355,52 @@ func _update_carry_and_arc() -> void:
 
 # ---------------------------------------------------------------------------- visuals
 
-func _animate(axis: float) -> void:
-	_sprite.flip_h = facing < 0
-	var anim := "walk" if absf(velocity.x) > 30.0 and is_on_floor() else "idle"
-	if _sprite.animation != anim:
-		_sprite.play(anim)
-	_sprite.speed_scale = clampf(absf(velocity.x) / SPEED, 0.6, 1.2) if anim == "walk" else 1.0
+func has_spell_animation() -> bool:
+	return spell_enabled and is_instance_valid(_sprite) and _sprite.sprite_frames.has_animation("spell_cast_right") and _sprite.sprite_frames.has_animation("spell_cast_left")
+
+
+func start_spell_cast() -> bool:
+	if not has_spell_animation() or _fading or _casting or carried != null or hook_state != Hook.IDLE or not is_on_floor() or absf(velocity.x) > 30.0:
+		return false
+	_casting = true
+	_cast_released = false
+	_cast_facing = facing
+	_sprite.rotation = 0.0
+	AnimationAtlases.select(_sprite, "spell_cast", _cast_facing)
+	_sprite.set_frame_and_progress(0, 0.0)
+	return true
+
+
+func _on_spell_frame_changed() -> void:
+	if not _casting or _cast_released or not String(_sprite.animation).begins_with("spell_cast_") or _sprite.frame < 4:
+		return
+	_cast_released = true
+	var origin := global_position + Vector2(30.0 * _cast_facing, -66.0)
+	var orb := MoonOrbEffect.new()
+	orb.direction = _cast_facing
+	orb.z_index = 2
+	get_parent().add_child(orb)
+	orb.global_position = origin
+	moon_spell_cast.emit(origin, _cast_facing)
+
+
+func _on_spell_animation_finished() -> void:
+	if _casting and String(_sprite.animation).begins_with("spell_cast_"):
+		_casting = false
+		_animate(0.0)
+
+
+func _animate(_axis: float) -> void:
+	if _casting and (carried != null or hook_state != Hook.IDLE):
+		_casting = false
+	if _casting:
+		return
+	var walking := absf(velocity.x) > 30.0 and is_on_floor()
+	var base := "walk" if walking else "idle"
+	if hook_state == Hook.IDLE and carried == null:
+		base = "hook_walk" if walking else "hook_idle"
+	var speed := clampf(absf(velocity.x) / SPEED, 0.6, 1.2) if walking else 1.0
+	AnimationAtlases.select(_sprite, base, facing, speed)
 	_sprite.rotation = clampf(velocity.x / 2500.0, -0.3, 0.3) if hook_state == Hook.SWINGING else 0.0
 
 
@@ -380,7 +423,9 @@ func fade_and_respawn() -> void:
 	if _fading:
 		return
 	_fading = true
+	_casting = false
 	release_hook(false)
+	_animate(0.0)
 	if carried:
 		var crate := carried
 		carried = null
