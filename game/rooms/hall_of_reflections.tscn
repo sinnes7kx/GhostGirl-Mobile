@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://rooms/reflections_architecture.gd" id="10"]
 [ext_resource type="Script" path="res://props/optical_grille.gd" id="11"]
 
+[ext_resource type="Script" path="res://props/moon_prism.gd" id="12"]
+
 [node name="HallOfReflections" type="Node2D"]
 script = ExtResource("1")
 room_name = "Hall of Reflections"
@@ -211,3 +213,13 @@ script = ExtResource("11")
 [node name="CrownGrille" type="StaticBody2D" parent="."]
 position = Vector2(3080,500)
 script = ExtResource("11")
+
+[node name="PrismGate" type="StaticBody2D" parent="."]
+position = Vector2(3200,1900)
+script = ExtResource("4")
+height = 220.0
+
+[node name="MoonPrism" type="RigidBody2D" parent="."]
+position = Vector2(3450,1878)
+script = ExtResource("12")
+z_index = 1

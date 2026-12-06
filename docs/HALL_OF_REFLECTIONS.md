@@ -28,3 +28,6 @@ variation. These are not recorded foley. Final listening and mix tuning are pend
 
 ## Traversal and art pass
 Hall-only elevators can be recalled by casting at either landing and sent down by casting while on the upper deck. Optical grilles are solid to the player but not the beam. The architecture uses eight original 2100×750 SVG tiles, textured masonry and animated silver mirror mechanisms; this is a layered illustrated pass, not final hand-painted environment art. The extended test walks across a grille and checks a descending lift in addition to the prior circuit tests. Full traversal and visual quality remain manual checks.
+
+## Crystal circuit
+The first light receiver opens the lower eastern crystal alcove. A physical rose-cut prism must be picked up, carried or hook-pulled and placed in the lower brass cradle. The final reflected ray must pass through its elevated facet while it is settled and unheld; an unfiltered beam cannot open the sanctuary. A pink-white transmitted beam indicates success. A crystal dropped out of the lower gallery returns to its original accessible alcove, and the final unlock stays latched. New tests cover loss recovery, pickup, walking while carrying, hold-to-set-down and the final optical dependency.
