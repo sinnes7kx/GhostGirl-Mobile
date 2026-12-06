@@ -11,6 +11,7 @@ const ITEMS := [
 	["Mechanisms","Pressure plate","res://props/pressure_plate.tscn"],
 	["Mechanisms","Gate","res://props/gate.tscn"],
 	["Mechanisms","Moon rune","res://props/moon_rune.tscn"],
+	["Mechanisms","Repeatable spell receiver","res://props/moon_target.tscn"],
 	["Mechanisms","Moon bridge","res://props/moon_bridge.tscn"],
 	["Mechanisms","Energy router","res://props/moon_router.tscn"],
 	["Mechanisms","Lift","res://props/moon_lift.tscn"],

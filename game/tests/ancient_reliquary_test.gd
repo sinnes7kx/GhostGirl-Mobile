@@ -51,9 +51,11 @@ func _run() -> void:
 	await frames(900)
 	check(room.lift_released and lift.phase<0.01,"lift remains released and docked indefinitely")
 	check(launcher.powered and launcher.can_receive_moonlight(),"settled cube arms cargo catapult")
+	p.spell_range = 360.0
 	await stand(p,Vector2(150,1300))
 	await cast()
 	check(launcher.cargo_launches==0,"out-of-range spell cannot launch cargo")
+	p.spell_range = 720.0
 	await stand(p,Vector2(510,1300),-1)
 	await cast()
 	check(launcher.cargo_launches==0,"wrong-facing spell cannot launch cargo")

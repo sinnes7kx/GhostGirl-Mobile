@@ -1,7 +1,6 @@
 extends Room
 ## Two separate moonlight circuits: the lower one powers a lift; the upper one
-## permanently reveals the Rose Hook anchor. Neither can be triggered remotely.
-const CAST_RANGE := 145.0
+## permanently reveals the Rose Hook anchor. Both require projectile contact.
 @onready var player: Player = $Player
 @onready var lift: MoonLift = $MoonLift
 @onready var ring: HookRing = $Ring
@@ -16,20 +15,19 @@ var _attached := false
 func _ready() -> void:
 	super._ready()
 	ring.hide()
-	player.moon_spell_cast.connect(_on_moon_spell)
-func _on_moon_spell(origin: Vector2, direction: int) -> void:
-	if is_solved:
-		return
-	if _hits_sigil(origin, direction, lower_sigil.global_position):
-		lower_powered = true
-		lift.powered = true
-	elif lower_powered and _hits_sigil(origin, direction, upper_sigil.global_position):
-		upper_powered = true
-		ring.show()
+	add_spell_target(lower_sigil.position,_power_lower,func() -> bool: return not is_solved and not lower_powered)
+	add_spell_target(upper_sigil.position,_power_upper,func() -> bool: return not is_solved and lower_powered and not upper_powered)
+
+func _power_lower() -> void:
+	lower_powered = true
+	lift.powered = true
 	queue_redraw()
-func _hits_sigil(origin: Vector2, direction: int, target: Vector2) -> bool:
-	var offset := target - origin
-	return offset.length() <= CAST_RANGE and absf(offset.y) <= 65.0 and offset.x * direction >= -12.0
+
+func _power_upper() -> void:
+	upper_powered = true
+	ring.show()
+	queue_redraw()
+
 func _physics_process(_delta: float) -> void:
 	if is_solved:
 		return

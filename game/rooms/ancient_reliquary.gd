@@ -20,7 +20,7 @@ func _ready() -> void:
 	$ExitSeal.unlocked = false
 	$LiftSeal.illuminated.connect(_release_lift)
 	$ExitSeal.illuminated.connect(_release_seal)
-	player.moon_spell_cast.connect(_call_lift)
+	add_lift_receivers(lift)
 
 func _release_lift() -> void:
 	if _a_live:
@@ -30,14 +30,6 @@ func _release_lift() -> void:
 func _release_seal() -> void:
 	if _b_live and lift_released:
 		seal_released = true
-
-func _call_lift(origin: Vector2,_direction: int) -> void:
-	if not lift_released or absf(origin.x-lift.position.x)>145.0:
-		return
-	var top: bool = absf(player.position.y-lift.upper_y)<20.0
-	var bottom: bool = absf(player.position.y-lift.lower_y)<20.0
-	if top or bottom:
-		lift.request_landing(not top if lift.has_rider() else top)
 
 func _socket_live(socket: PressurePlate) -> bool:
 	return socket.pressed and not cargo.freeze and not _recovering and cargo.modulate.a>0.95 and cargo.linear_velocity.length()<35.0 and absf(cargo.global_position.x-socket.global_position.x)<55.0 and absf(cargo.global_position.y-(socket.global_position.y-22.0))<12.0

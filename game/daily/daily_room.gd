@@ -12,6 +12,7 @@ var minimum := 4
 var masks: Array[int] = []
 var stations: Array[Vector2] = []
 var moves: Array[int] = []
+var _relay_targets: Array[MoonTarget] = []
 var started := false
 var started_ms := 0
 var elapsed_ms := 0
@@ -36,8 +37,9 @@ var _busy := false
 func _ready() -> void:
 	super._ready()
 	room_name = "Daily Moon Circuit"
-	player.moon_spell_cast.connect(_on_spell)
 	lift.powered = true
+	add_lift_receivers(lift)
+	add_lift_receivers(upper_lift)
 	_http = HTTPRequest.new()
 	_http.timeout = 8.0
 	_http.body_size_limit = 65536
@@ -70,6 +72,13 @@ func _apply_seed(value: int) -> void:
 	upper_lift.powered = int(spec.count) > 8
 	masks.assign(spec.masks)
 	stations.assign(spec.positions)
+	for old in _relay_targets:
+		old.enabled = false
+		old.remove_from_group("moon_orb_target")
+		old.queue_free()
+	_relay_targets.clear()
+	for i in stations.size():
+		_relay_targets.append(add_spell_target(stations[i],_toggle_relay.bind(i),func() -> bool: return started and not is_solved))
 	moves.clear()
 	queue_redraw()
 
@@ -228,25 +237,11 @@ func _begin_online() -> void:
 	_apply_seed(server_seed)
 	_begin()
 
-func _on_spell(origin: Vector2,direction: int) -> void:
-	if not started or is_solved:
-		return
-	for i in stations.size():
-		var offset := stations[i]-origin
-		if offset.length()<=145.0 and absf(offset.y)<=65.0 and offset.x*direction>=-12.0:
-			state ^= masks[i]
-			moves.append(i)
-			gate.set_open(state==full)
-			queue_redraw()
-			return
-	for deck in [lift,upper_lift]:
-		if not deck.powered or absf(origin.x-deck.position.x)>=160.0:
-			continue
-		var top: bool = absf(player.position.y-deck.upper_y)<20.0
-		var bottom: bool = absf(player.position.y-deck.lower_y)<20.0
-		if top or bottom:
-			deck.request_landing(not top if deck.has_rider() else top)
-			return
+func _toggle_relay(index: int) -> void:
+	state ^= masks[index]
+	moves.append(index)
+	gate.set_open(state==full)
+	queue_redraw()
 
 func _on_exit() -> void:
 	if started and state==full and gate.is_open:
@@ -280,7 +275,7 @@ func _format_time(ms: int) -> String:
 	return "%d:%06.3f" % [floori(seconds/60.0),fmod(seconds,60.0)]
 
 func puzzle_hint() -> String:
-	return "%s · Light all %d relays. Each spell toggles the numbered relays on its plaque. Cast at a lift landing to recall it, or while aboard to change floors." % [Generator.NAMES[tier],stations.size()]
+	return "%s · Light all %d relays. Each spell toggles the numbered relays on its plaque. Shoot a lift landing crystal to recall it, or while aboard to change floors." % [Generator.NAMES[tier],stations.size()]
 
 func watch_count() -> String:
 	var count := 0

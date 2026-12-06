@@ -31,6 +31,48 @@ func _ready() -> void:
 	if exit:
 		exit.player_entered.connect(_on_exit)
 
+## Register a repeatable spell receiver at a visible world-space mechanism.
+func add_spell_target(at: Vector2,action: Callable,condition: Callable = Callable(),marker: bool = false) -> MoonTarget:
+	var target := MoonTarget.new()
+	target.position = at
+	target.action = action
+	target.condition = condition
+	target.show_marker = marker
+	target.z_index = 1
+	add_child(target)
+	return target
+
+func _lift_available(deck: MoonLift,top: bool) -> bool:
+	return not is_solved and deck.powered and not deck.has_rider() and (deck.phase<0.01 if top else deck.phase>0.99)
+
+func _call_remote_lift(deck: MoonLift,top: bool) -> void:
+	deck.call("request_landing",top)
+
+func add_lift_receivers(deck: MoonLift) -> void:
+	# Two fixed landing crystals; they do not follow the moving elevator.
+	for top in [false,true]:
+		var y: float = deck.upper_y if top else deck.lower_y
+		add_spell_target(Vector2(deck.position.x,y-66.0),_call_remote_lift.bind(deck,top),_lift_available.bind(deck,top),true)
+
+func _clock_available(hand: ClockHand,right: bool) -> bool:
+	return not is_solved and hand.running and not hand._moving and not hand.has_rider() and (hand.phase<0.01 if right else hand.phase>0.99)
+
+func add_clock_receivers(hand: ClockHand) -> void:
+	for right in [false,true]:
+		add_spell_target(hand.point_at(1.0 if right else 0.0)+Vector2(0,-66),hand.request_bank.bind(right),_clock_available.bind(hand,right),true)
+
+func try_boarded_spell() -> bool:
+	if is_solved:
+		return false
+	for child in get_children():
+		if child is MoonLift and child.has_method("request_landing") and child.powered and child.has_rider():
+			if child.phase<0.01 or child.phase>0.99:
+				child.call("request_landing",child.phase<0.5)
+				return true
+		elif child is ClockHand and child.running and child.has_rider() and not child._moving:
+			child.request_bank(child.phase<0.5)
+			return true
+	return false
 
 func _on_exit() -> void:
 	if is_solved:

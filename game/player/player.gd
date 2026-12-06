@@ -111,9 +111,10 @@ var _chain_tick := 0.0
 @export var hold_to_drop := HOLD_TO_SET_DOWN
 
 @export_group("Moon Spell")
-@export_range(1.0,2000.0,1.0) var spell_range := 360.0
+@export_range(1.0,2000.0,1.0) var spell_range := 720.0
 @export_range(1.0,6000.0,1.0) var spell_speed := 800.0
 @export_range(1.0,100.0,1.0) var spell_hit_radius := 25.0
+@export var directional_spell_aim := true
 @export_group("Presentation")
 @export var visual_scale := Vector2.ONE
 @export_range(-40.0,12.0,0.5) var effects_gain_db := 0.0
@@ -701,8 +702,15 @@ func _release_moon_spell() -> void:
 		return
 	_cast_released = true
 	var origin := global_position + Vector2(30.0 * _cast_facing, -66.0)
+	# A boarded lift/clock has a direct control; no stray projectile is
+	# emitted when changing floors. Remote calls always require a hit.
+	if get_parent().has_method("try_boarded_spell") and bool(get_parent().call("try_boarded_spell")):
+		GameplayFeedback.play_at(self,"spell_launch",origin)
+		return
 	var orb := MoonOrbEffect.new()
 	orb.direction = _cast_facing
+	var aim := _aim_direction() if directional_spell_aim else Vector2.ZERO
+	orb.aim_axis = aim if not aim.is_zero_approx() else Vector2(float(_cast_facing),0.0)
 	orb.flight_speed = spell_speed
 	orb.travel_range = spell_range
 	orb.hit_radius = spell_hit_radius

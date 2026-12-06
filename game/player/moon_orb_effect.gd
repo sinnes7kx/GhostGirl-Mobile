@@ -1,14 +1,17 @@
 extends Node2D
-## A real swept moonlight projectile. Legacy room seal signals remain at cast
-## release for compatibility; new runes respond only to actual orb contact.
+## All ranged mechanisms respond only to actual swept projectile contact.
 const SPEED := 800.0
-const MAX_RANGE := 360.0
+const MAX_RANGE := 720.0
 const TARGET_RADIUS := 25.0
 const IMPACT_TIME := 0.32
 @export var flight_speed := SPEED
 @export var travel_range := MAX_RANGE
 @export var hit_radius := TARGET_RADIUS
 var direction := 1
+var aim_axis := Vector2.ZERO
+
+func _axis() -> Vector2:
+	return aim_axis.normalized() if not aim_axis.is_zero_approx() else Vector2(float(direction),0.0)
 var _distance := 0.0
 var _age := 0.0
 var _impact := false
@@ -23,7 +26,7 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	_age += delta
-	var axis := Vector2(float(direction),0.0)
+	var axis := _axis()
 	var start := global_position
 	var step := minf(flight_speed * delta, travel_range - _distance)
 	var finish := start + axis * step
@@ -45,9 +48,10 @@ func _physics_process(delta: float) -> void:
 		if rune.has_method("moonlight_target_position"):
 			aim = rune.call("moonlight_target_position")
 		var offset := aim - start
-		if absf(offset.y)>hit_radius:
+		var lateral := offset.dot(axis.orthogonal())
+		if absf(lateral)>hit_radius:
 			continue
-		var extent := sqrt(maxf(0.0,hit_radius*hit_radius-offset.y*offset.y))
+		var extent := sqrt(maxf(0.0,hit_radius*hit_radius-lateral*lateral))
 		var along := offset.dot(axis)
 		if along + extent < 0.0:
 			continue
@@ -91,7 +95,7 @@ func _draw() -> void:
 			var side := axis.orthogonal()
 			draw_colored_polygon(PackedVector2Array([p+axis*4.0*a,p+side*2.0*a,p-axis*4.0*a,p-side*2.0*a]),Color(ink,a*0.52))
 		return
-	var back := Vector2(-float(direction),0.0)
+	var back := -_axis()
 	for i in 9:
 		var fraction := float(i)/9.0
 		var p := back*minf(_distance,float(i)*9.0)

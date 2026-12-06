@@ -18,18 +18,16 @@ var _upper_attached := false
 func _ready() -> void:
 	super._ready()
 	upper_ring.hide()
-	player.moon_spell_cast.connect(_on_moon_spell)
+	add_spell_target($MoonSeal.position,_reveal_upper,func() -> bool: return not is_solved and lower_crossed and counterweight_ready and not upper_revealed)
 	player.faded.connect(_on_faded)
 
 func _on_faded() -> void:
 	_lower_attached = false
 	_upper_attached = false
 
-func _on_moon_spell(origin: Vector2, direction: int) -> void:
-	var offset: Vector2 = $MoonSeal.global_position - origin
-	if not is_solved and lower_crossed and counterweight_ready and offset.length() <= 145.0 and absf(offset.y) <= 65.0 and offset.x * direction >= -12.0:
-		upper_revealed = true
-		upper_ring.show()
+func _reveal_upper() -> void:
+	upper_revealed = true
+	upper_ring.show()
 
 func _physics_process(_delta: float) -> void:
 	if is_solved:

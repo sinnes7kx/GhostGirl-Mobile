@@ -13,17 +13,7 @@ var _rode_hand := false
 
 func _ready() -> void:
 	super._ready()
-	player.moon_spell_cast.connect(_call_hand)
-
-func _call_hand(_origin: Vector2, _direction: int) -> void:
-	if not mechanism_latched or hand._moving:
-		return
-	if hand.has_rider():
-		hand.request_bank(hand.phase < 0.5)
-	elif player.global_position.x < 740.0 and player.global_position.x > 560.0:
-		hand.request_bank(false)
-	elif player.global_position.x > 1160.0 and player.global_position.x < 1350.0:
-		hand.request_bank(true)
+	add_clock_receivers(hand)
 
 func _physics_process(delta: float) -> void:
 	if is_solved:
@@ -63,7 +53,7 @@ func puzzle_hint() -> String:
 			return "Throw the gear into the brass socket. Follow the dotted arc."
 		return "The clock has lost a gear. Bring its missing piece to the socket."
 	if player.global_position.x < 1160.0:
-		return "The hand waits for you. Cast near the bank to recall it, then board."
+		return "The hand waits for you. Shoot the bank crystal to recall it, then board."
 	return "The doorway is open." if _rode_hand else "Ride the minute hand through its arc first."
 
 func watch_count() -> String:
