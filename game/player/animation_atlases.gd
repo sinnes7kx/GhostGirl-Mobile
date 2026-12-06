@@ -18,7 +18,7 @@ static func build(include_hook_art: bool = true) -> SpriteFrames:
 		if legacy:
 			for i in 8:
 				_append(frames, anim, legacy, Rect2(i * OLD_CELL.x, 0, OLD_CELL.x, OLD_CELL.y))
-	for anim in ["hook_idle", "hook_walk", "spell_cast", "hook_use", "hook_swing", "object_pickup", "object_carry", "object_throw"]:
+	for anim in ["hook_idle", "hook_walk", "spell_cast", "hook_use", "hook_swing", "object_pickup", "object_carry", "object_throw", "hook_jump", "hook_release"]:
 		if anim == "hook_use" and not include_hook_art:
 			continue
 		var path: String = DIR + anim + ".png"

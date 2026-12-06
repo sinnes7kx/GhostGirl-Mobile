@@ -47,9 +47,9 @@ func _run() -> void:
 	check(local_grip.y < -55.0, "overhead grip is above torso")
 	player.release_hook(true)
 	await frames(2)
-	check(player.hook_state == Player.Hook.IDLE and player._sprite.frame >= 6 and player._sprite.position.is_zero_approx() and not player._hook_swing.active, "release enters recovery and clears swing transform")
+	check(player.hook_state == Player.Hook.IDLE and String(player._sprite.animation).begins_with("hook_release_") and player._sprite.position.is_zero_approx() and not player._hook_swing.active, "release enters airborne recovery and clears swing transform")
 	await frames(12)
-	check(String(player._sprite.animation).begins_with("hook_idle_") or String(player._sprite.animation).begins_with("hook_walk_"), "locomotion resumes")
+	check(String(player._sprite.animation).begins_with("hook_idle_") or String(player._sprite.animation).begins_with("hook_walk_") or String(player._sprite.animation).begins_with("hook_release_") or String(player._sprite.animation).begins_with("hook_jump_"), "airborne locomotion or release continues")
 	ring.queue_free()
 	player.global_position = Vector2(500, 620)
 	player.velocity = Vector2.ZERO
