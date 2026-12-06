@@ -51,4 +51,4 @@ func _run() -> void:
 	await frames(20)
 	check(room.is_solved, "actual exit completes reflected circuit")
 	print("RESULT %d failures" % failures)
-	get_tree().quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)

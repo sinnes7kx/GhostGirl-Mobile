@@ -151,4 +151,4 @@ func _run() -> void:
 		OS.delay_msec(10)
 	check(not is_instance_valid(room), "completed room released before shutdown")
 	print("RESULT %d failures" % failures)
-	get_tree().quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)

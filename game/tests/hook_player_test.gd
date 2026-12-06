@@ -77,4 +77,4 @@ func _run() -> void:
 	await frames(8)
 	check(player.carried == null, "set-down still works")
 	print("RESULT %d failures" % failures)
-	get_tree().quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)

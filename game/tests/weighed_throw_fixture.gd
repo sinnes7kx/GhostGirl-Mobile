@@ -49,4 +49,4 @@ func _run() -> void:
 	var ok := plate.pressed and gate.is_open and absf(c.global_position.y-598.0)<5.0
 	print(("PASS " if ok else "FAIL ") + "Level 1 gap throw lands on real plate and opens gate")
 	print("RESULT ",ok)
-	get_tree().quit(0 if ok else 1)
+	await preload("res://tests/test_shutdown.gd").finish(self, 0 if ok else 1)

@@ -15,7 +15,7 @@ func _run() -> void:
 	var tex := load("res://art/weighed_door/hall_background.jpg") as Texture2D
 	check(tex != null and tex.get_size() == Vector2(2400,1230), "original hall texture imports")
 	if tex == null:
-		get_tree().quit(1)
+		await preload("res://tests/test_shutdown.gd").finish(self, 1)
 		return
 	var picture := Sprite2D.new()
 	picture.texture = tex
@@ -69,4 +69,4 @@ func _run() -> void:
 		off.save_png(capture.path_join("Atmosphere_Off.png"))
 		on.save_png(capture.path_join("Atmosphere_On.png"))
 	print("RESULT %d failures" % failures)
-	get_tree().quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)

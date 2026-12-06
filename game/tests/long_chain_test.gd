@@ -148,4 +148,4 @@ func _run() -> void:
 		await capture("Overview")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	print("RESULT %d failures" % failures)
-	get_tree().quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)

@@ -85,4 +85,4 @@ func _run() -> void:
 	await frames(55)
 	check(p.carried == null and p._object_phase == Player.ObjectPhase.NONE and not p._fading, "respawn cleans carried body and animation")
 	print("RESULT %d failures" % failures)
-	get_tree().quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)

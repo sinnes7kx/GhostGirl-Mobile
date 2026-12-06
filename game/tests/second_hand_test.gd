@@ -123,4 +123,4 @@ func _run() -> void:
 	check(replay.get_node("HiddenWatch").collected, "watch persists on replay")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://second_hand_test_watch.cfg"))
 	print("RESULT %d failures" % failures)
-	get_tree().quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)

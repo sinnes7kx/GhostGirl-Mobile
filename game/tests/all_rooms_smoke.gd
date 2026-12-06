@@ -48,4 +48,4 @@ func _run() -> void:
 		instance.queue_free()
 		await get_tree().process_frame
 	print("RESULT %d failures" % failures)
-	get_tree().quit(1 if failures > 0 else 0)
+	await preload("res://tests/test_shutdown.gd").finish(self, 1 if failures > 0 else 0)
