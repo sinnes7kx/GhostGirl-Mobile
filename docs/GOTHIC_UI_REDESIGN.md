@@ -1,0 +1,14 @@
+# Gothic UI and mood pass
+
+## Implemented
+Fifteen PNG assets extracted, cleaned and alpha-masked from the user's approved concept sheets. Engraved glass controls are TextureRects, not procedural circles/line icons. Pause, completion, memory chest and Parlour buttons/panels use texture-backed styles; the top HUD has a separate title plaque, pause and watch. Native settings toggles and text remain functional. Skill hit diameters are 96 px at default scale, 106 for the hook (10.4% larger); original touch logic, safe areas and idle fade are retained. The hook's blade remains bright silver with a deep rose accent. The moving head and chain use separate textured art, and a single equipped hook instance supplies both its head tint and independently rolled chain_variant. Old saves, crafted and fixed store items default to silver chain. No stats or physics changes. Idle/walk and some action atlas frames still contain baked-in original hook artwork; a later character art pass must separate or mask those frames for full cosmetic consistency.
+
+A shared CanvasItem palette material grades eight painted backdrops at saturation 1.30, gamma-darkening exponent 1.08 and subtle vignette 0.08. This is an art-direction starting point, not a literal interpretation of a particular image editor's +100 saturation slider. The existing rays, mist and decorative cogs are retained. Wandering Anchor still needs original observatory artwork. Existing room collision geometry and player movement are unchanged.
+
+Puzzle hints are now an opt-in pause setting; they are off by default, stored in the existing mobile-controls config. Development room navigation remains accessible. This does not redesign the puzzle geometry.
+
+## Testing
+Godot 4.5.1 OpenGL Compatibility isolated UI fixture: 11/11 assertions passed, no resource leak errors on final run. The actual touch_controls.gd, gothic_theme.gd and world_palette.gdshader source hashes match the committed versions, and the fixture loaded the final PNGs and original Level 1 painting. Tested duplicate finger hold, release, simultaneous movement/jump, mirrored layout, hidden controls release, locked spell, texture use and rendered palette changes. The screenshot is a fixture with the original background, not a full playable room capture. Added repository test res://tests/textured_ui_test.tscn for actual project UI and cosmetic resolution; not run against a clean complete checkout. Full player tether rendering, menus, save/roll integration and physical-phone performance still require verification. This PR is draft.
+
+## Next production pass
+After visual validation: separate VFX/SFX update for chain launch and latch, rose petal impact, moon cast, magical seals, gate movement, ambience, cloth, footsteps and landing. Use short restrained cues with volume control. Then redesign puzzles as described in PUZZLE_REDESIGN.md.

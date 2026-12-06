@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
 [ext_resource type="Script" path="res://rooms/second_hand.gd" id="1_room"]
 [ext_resource type="Script" path="res://props/block.gd" id="2_block"]
 [ext_resource type="Script" path="res://props/crate.gd" id="3_crate"]
@@ -50,6 +51,7 @@ room_name = "Second Hand"
 pits = Array[Rect2]([Rect2(740, 610, 420, 210)])
 
 [node name="HallPainting" type="TextureRect" parent="."]
+material = ExtResource("world_grade")
 z_index = -10
 texture_filter = 2
 offset_top = 0.0

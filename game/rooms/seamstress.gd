@@ -141,13 +141,11 @@ func _label(value: String, px: int = 18) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
-func _style(tint: Color = GOLD) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color("1b1624",0.96)
-	s.border_color = tint
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(8)
-	s.set_content_margin_all(12)
+const GOTHIC := preload("res://ui/gothic_theme.gd")
+
+func _style(tint: Color = GOLD) -> StyleBoxTexture:
+	var s := GOTHIC.style(GOTHIC.PANEL, 22.0, 22.0, Color.WHITE.lerp(tint, 0.25))
+	s.set_content_margin_all(15)
 	return s
 
 func _button(value: String, action: Callable) -> Button:
@@ -156,7 +154,7 @@ func _button(value: String, action: Callable) -> Button:
 	b.custom_minimum_size = Vector2(0,48)
 	b.add_theme_font_override("font",_font)
 	b.add_theme_font_size_override("font_size",19)
-	b.add_theme_stylebox_override("normal",_style())
+	GOTHIC.apply_button(b)
 	b.pressed.connect(action)
 	return b
 

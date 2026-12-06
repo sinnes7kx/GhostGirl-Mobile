@@ -20,6 +20,8 @@ var _room: Room
 var _player: Node
 var _font := SystemFont.new()
 var _settings := ConfigFile.new()
+const GOTHIC := preload("res://ui/gothic_theme.gd")
+var _show_hints := false
 const SETTINGS_PATH := "user://mobile_controls.cfg"
 
 func _ready() -> void:
@@ -30,30 +32,57 @@ func _ready() -> void:
 	touch = TouchControls.new()
 	add_child(touch)
 	_settings.load(SETTINGS_PATH)
+	_show_hints = bool(_settings.get_value("touch", "show_hints", false))
 	touch.configure(bool(_settings.get_value("touch", "mirrored", false)), float(_settings.get_value("touch", "size", 1.0)), float(_settings.get_value("touch", "opacity", 0.35)))
 	_bar = PanelContainer.new()
-	_bar.add_theme_stylebox_override("panel", _panel(Color("15121e", 0.88)))
+	_bar.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	add_child(_bar)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_bar.add_child(row)
-	_pause = _button("Ⅱ", 24)
-	_pause.custom_minimum_size = Vector2(88, 52)
+	_pause = _button("", 24)
+	_pause.icon = GOTHIC.PAUSE
+	_pause.expand_icon = true
+	_pause.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pause.add_theme_constant_override("icon_max_width", 48)
+	for state in ["normal","hover","pressed","disabled","focus"]:
+		_pause.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_pause.custom_minimum_size = Vector2(96, 56)
 	_pause.pressed.connect(_open_pause)
 	row.add_child(_pause)
 	_title = _label(_room.room_name if _room else "Ghost Girl", 23)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(_title)
+	var left_space := Control.new()
+	left_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(left_space)
+	var title_plate := PanelContainer.new()
+	title_plate.custom_minimum_size = Vector2(370, 56)
+	title_plate.add_theme_stylebox_override("panel", GOTHIC.style(GOTHIC.TITLE, 55.0, 12.0))
+	row.add_child(title_plate)
+	title_plate.add_child(_title)
+	var right_space := Control.new()
+	right_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(right_space)
 	# Reserve balanced space; do not invent a watch count before collection exists.
 	_watch_counter = _label("", 18)
-	_watch_counter.custom_minimum_size.x = 88
+	_watch_counter.custom_minimum_size.x = 48
 	_watch_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	row.add_child(_watch_counter)
+	var watches := HBoxContainer.new()
+	watches.custom_minimum_size.x = 96
+	var watch_icon := TextureRect.new()
+	watch_icon.texture = GOTHIC.WATCH
+	watch_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	watch_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	watch_icon.custom_minimum_size = Vector2(40,40)
+	watch_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	watches.add_child(watch_icon)
+	watches.add_child(_watch_counter)
+	row.add_child(watches)
 	_hint = _label("The Rose Hook reaches what her hands cannot.", 17)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_hint)
+	_hint.visible = _show_hints
 	_build_pause()
 	reward = RewardPanel.new()
 	reward.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -73,17 +102,8 @@ func _label(value: String, size_px: int) -> Label:
 	l.add_theme_color_override("font_color", Color("e8dccd"))
 	return l
 
-func _panel(fill: Color) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = fill
-	s.set_border_width_all(1)
-	s.border_color = Color("9c8496")
-	s.set_corner_radius_all(7)
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 6
-	s.content_margin_bottom = 6
-	return s
+func _panel(_fill: Color) -> StyleBoxTexture:
+	return GOTHIC.panel()
 
 func _button(value: String, size_px: int = 20) -> Button:
 	var b := Button.new()
@@ -91,9 +111,7 @@ func _button(value: String, size_px: int = 20) -> Button:
 	b.custom_minimum_size.y = 48
 	b.add_theme_font_override("font", _font)
 	b.add_theme_font_size_override("font_size", size_px)
-	b.add_theme_stylebox_override("normal", _panel(Color("2e2738", 0.9)))
-	b.add_theme_stylebox_override("hover", _panel(Color("4a354e", 0.95)))
-	b.add_theme_stylebox_override("pressed", _panel(Color("68344b")))
+	GOTHIC.apply_button(b)
 	return b
 
 func _layout() -> void:
@@ -105,7 +123,7 @@ func _layout() -> void:
 
 func _build_pause() -> void:
 	_menu = ColorRect.new()
-	_menu.color = Color("13101a", 0.84)
+	_menu.color = Color("13101a", 0.66)
 	_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_menu)
 	var center := CenterContainer.new()
@@ -129,6 +147,11 @@ func _build_pause() -> void:
 	mirror.button_pressed = touch.mirrored
 	mirror.toggled.connect(func(v: bool) -> void: touch.configure(v, touch.control_size, touch.idle_opacity); _save_settings())
 	col.add_child(mirror)
+	var hints := CheckButton.new()
+	hints.text = "Puzzle hints"
+	hints.button_pressed = _show_hints
+	hints.toggled.connect(func(v: bool) -> void: _show_hints = v; _hint.visible = v; _save_settings())
+	col.add_child(hints)
 	_add_slider(col, "Button size", 0.92, 1.2, touch.control_size, func(v: float) -> void: touch.configure(touch.mirrored, v, touch.idle_opacity); _save_settings())
 	_add_slider(col, "Idle opacity", 0.35, 1.0, touch.idle_opacity, func(v: float) -> void: touch.configure(touch.mirrored, touch.control_size, v); _save_settings())
 	col.add_child(_label("Room preview · development", 16))
@@ -175,6 +198,7 @@ func _save_settings() -> void:
 	_settings.set_value("touch", "mirrored", touch.mirrored)
 	_settings.set_value("touch", "size", touch.control_size)
 	_settings.set_value("touch", "opacity", touch.idle_opacity)
+	_settings.set_value("touch", "show_hints", _show_hints)
 	_settings.save(SETTINGS_PATH)
 
 func _open_pause() -> void:
@@ -216,7 +240,7 @@ func _process(_delta: float) -> void:
 			_hint.text = "Follow the light"
 
 	if _room and _room.has_method("watch_count"):
-		_watch_counter.text = "◷ " + str(_room.call("watch_count"))
+		_watch_counter.text = str(_room.call("watch_count"))
 	if _room and _room.has_method("puzzle_hint"):
 		_hint.text = str(_room.call("puzzle_hint"))
 

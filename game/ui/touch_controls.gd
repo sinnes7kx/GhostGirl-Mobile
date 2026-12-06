@@ -5,8 +5,11 @@ extends Control
 const BUTTON_RADIUS := 48.0
 const PAD_RADIUS := 74.0
 const DEAD_ZONE := 14.0
-const PALE := Color("e8dccd")
-const SILVER := Color("b7aecb")
+const ART := "res://art/ui/"
+var _art_nodes: Dictionary = {}
+var _pad_art: TextureRect
+var _knob_art: TextureRect
+var _context: Label
 var mirrored := false
 var control_size := 1.0
 var idle_opacity := 0.35
@@ -24,6 +27,19 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	get_viewport().size_changed.connect(_layout_changed)
 	visibility_changed.connect(_on_visibility)
+	_pad_art = _make_art("pad")
+	_knob_art = _make_art("knob")
+	for action in ["hook", "jump", "hand", "spell"]:
+		_art_nodes[action] = _make_art(action)
+	_context = Label.new()
+	_context.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_context.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_context.add_theme_font_size_override("font_size", 14)
+	_context.add_theme_color_override("font_color", Color("e9dfed"))
+	_context.add_theme_color_override("font_shadow_color", Color(0.05, 0.03, 0.07, 0.9))
+	_context.add_theme_constant_override("shadow_offset_y", 2)
+	add_child(_context)
+	_refresh_art()
 
 func _layout_changed() -> void:
 	release_all()
@@ -79,14 +95,14 @@ func _buttons() -> Dictionary:
 	return result
 
 func _radius(action: String) -> float:
-	return (58.0 if action == "hook" else BUTTON_RADIUS) * _scale()
+	return (53.0 if action == "hook" else BUTTON_RADIUS) * _scale()
 
 func _process(delta: float) -> void:
 	if _pad_finger != -1 or not _button_fingers.is_empty():
 		_idle = 0.0
 	else:
 		_idle += delta
-	queue_redraw()
+	_refresh_art()
 
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
@@ -171,64 +187,41 @@ func _apply_pad() -> void:
 			Input.action_press(action, clampf(absf(dx) / (PAD_RADIUS * k) * 1.3, 0.0, 1.0))
 	queue_redraw()
 
-func _glass(c: Vector2, r: float, rose: bool, active: bool, a: float) -> void:
-	var metal := Color("e4b7ca") if rose else SILVER
-	var fill := Color("6d243c") if rose else Color("3b344a")
-	draw_circle(c + Vector2(0, 3), r + 2, Color(0.03, 0.02, 0.05, a * 0.42), true, -1.0, true)
-	draw_circle(c, r, Color(fill.lightened(0.18) if active else fill, a * 0.62), true, -1.0, true)
-	draw_arc(c, r, 0, TAU, 64, Color(metal, a * 0.9), 2.2, true)
-	draw_arc(c, r - 5, 0, TAU, 64, Color(metal, a * 0.32), 1.0, true)
-	draw_arc(c, r - 9, PI * 1.1, PI * 1.85, 24, Color(PALE, a * 0.38), 2.0, true)
-	for side in [-1.0, 1.0]:
-		var p := c + Vector2(0, side * (r - 5))
-		draw_polyline(PackedVector2Array([p+Vector2(-5,0),p+Vector2(0,-4),p+Vector2(5,0),p+Vector2(0,4),p+Vector2(-5,0)]), Color(metal, a * 0.85), 1.4, true)
+# The renderer uses authored PNG textures, never procedural UI geometry.
+func _make_art(name_of_texture: String) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = load(ART + name_of_texture + ".png") as Texture2D
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rect)
+	return rect
 
-func _draw() -> void:
-	if not is_inside_tree():
+func _place_art(rect: TextureRect, center: Vector2, radius: float, opacity: float, active: bool = false) -> void:
+	rect.size = Vector2.ONE * radius * 2.0
+	rect.position = center - rect.size * 0.5
+	rect.modulate = Color(1.18, 1.10, 1.18, opacity) if active else Color(1.0, 1.0, 1.0, opacity)
+	if active:
+		rect.scale = Vector2(0.96, 0.96)
+	else:
+		rect.scale = Vector2.ONE
+	rect.pivot_offset = rect.size * 0.5
+
+func _refresh_art() -> void:
+	if not is_instance_valid(_pad_art):
 		return
 	var k := _scale()
 	var a := lerpf(1.0, idle_opacity, clampf((_idle-3.0)*2.0, 0.0, 1.0))
 	var r := _safe_rect()
 	var origin := _pad_origin if _pad_finger != -1 else Vector2(r.end.x - 138*k if mirrored else r.position.x + 138*k, r.end.y - 115*k)
-	_glass(origin, PAD_RADIUS*k, false, _pad_finger != -1, a * 0.72)
+	_place_art(_pad_art, origin, PAD_RADIUS*k, a * 0.60, _pad_finger != -1)
 	var offset := clampf(_pad_pos.x-_pad_origin.x,-PAD_RADIUS*k*0.65,PAD_RADIUS*k*0.65) if _pad_finger != -1 else 0.0
-	draw_circle(origin+Vector2(offset,0), 27*k, Color(SILVER,a*0.32), true,-1.0,true)
+	_place_art(_knob_art, origin+Vector2(offset,0), 27*k, a * 0.86, _pad_finger != -1)
 	var centers := _buttons()
 	for action: String in centers:
-		var c: Vector2 = centers[action]
 		var locked := action == "spell" and (not spell_enabled or not InputMap.has_action("spell"))
-		var alpha := a * (0.50 if locked else 1.0)
-		_glass(c, _radius(action), action == "hook", _button_fingers.values().has(action), alpha)
-		draw_set_transform(c, 0, Vector2(k,k))
-		var ink := Color(PALE, alpha)
-		match action:
-			"hook":
-				draw_line(Vector2(0,5),Vector2(0,28),Color("a69883",alpha),2,true)
-				for i in 5:
-					var angle := TAU*float(i)/5.0
-					var p := Vector2(cos(angle),sin(angle))*9 + Vector2(0,-6)
-					draw_circle(p,12,Color("9b4560",alpha),true,-1.0,true)
-					draw_arc(p,10,angle,angle+PI*1.35,20,Color("e2a4b4",alpha),1.4,true)
-				draw_arc(Vector2(0,-6),7,0,TAU*0.85,24,ink,1.3,true)
-			"jump":
-				draw_polyline(PackedVector2Array([Vector2(-17,-2),Vector2(0,-20),Vector2(17,-2)]),ink,4,true)
-				draw_line(Vector2(0,-18),Vector2(0,19),ink,4,true)
-			"hand":
-				for i in 4:
-					draw_line(Vector2(-12+i*8,9),Vector2(-12+i*8,-18+absi(i-1)*4),ink,4,true)
-				draw_arc(Vector2(0,5),14,0,PI,24,ink,3,true)
-				if hand_label == "Throw":
-					draw_line(Vector2(17,-15),Vector2(27,-23),ink,2,true)
-			"spell":
-				var pts := PackedVector2Array()
-				for i in 25:
-					var t := PI*0.5 + PI*float(i)/24.0
-					pts.append(Vector2(cos(t),sin(t))*20)
-				for i in 25:
-					var t := -PI*0.5 - PI*float(i)/24.0
-					pts.append(Vector2(cos(t)*9,sin(t)*20))
-				draw_colored_polygon(pts,ink)
-				if locked:
-					draw_rect(Rect2(10,11,12,10),ink,false,1.5)
-					draw_arc(Vector2(16,11),4,PI,TAU,12,ink,1.5,true)
-		draw_set_transform(Vector2.ZERO)
+		_place_art(_art_nodes[action] as TextureRect, centers[action], _radius(action), a * (0.42 if locked else 0.88), _button_fingers.values().has(action))
+	_context.text = "Throw" if hand_label == "Throw" else ""
+	_context.size = Vector2(90*k, 22*k)
+	_context.position = (centers["hand"] as Vector2) + Vector2(-45*k, 49*k)
+	_context.modulate.a = a
