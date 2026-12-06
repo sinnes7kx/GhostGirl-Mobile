@@ -34,7 +34,7 @@ static func tier_for(room: String,ms: int) -> int:
 static func format_time(ms: int) -> String:
 	if ms<=0:
 		return "—"
-	return "%d:%06.3f" % [ms/60000,float(ms%60000)/1000.0]
+	return "%d:%06.3f" % [floori(float(ms)/60000.0),float(ms%60000)/1000.0]
 
 static func texture_for(tier: int) -> Texture2D:
 	if tier<0 or tier>=TIERS.size():

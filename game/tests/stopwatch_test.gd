@@ -28,6 +28,14 @@ func _run() -> void:
 	for tier in 4:
 		var texture := StopwatchRecords.texture_for(tier)
 		check(texture!=null and texture.get_width()>0,"imported "+StopwatchRecords.TIERS[tier]+" stopwatch artwork")
+	var hub := load("res://rooms/seamstress.tscn").instantiate() as Control
+	add_child(hub)
+	await get_tree().process_frame
+	hub._records = reloaded
+	hub._refresh_display()
+	hub._refresh_record_rows()
+	check(hub._display_pieces[3].visible and hub._display_pieces[3].texture!=null,"earned trophy appears in chosen hub display slot")
+	check(hub._decoration_pieces[1].visible and hub._record_rows.get_child_count()==13,"hub has saved decorations and all eleven room records")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)
