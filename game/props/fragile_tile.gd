@@ -22,7 +22,7 @@ func _ready() -> void:
 		fallback.fill(Color("514653"))
 		_sprite.texture = ImageTexture.create_from_image(fallback)
 	_sprite.centered = false
-	_sprite.position = Vector2(0, -32)
+	_sprite.position = Vector2(0, -84) if _sprite.texture.get_height() == 192 else Vector2(0, -32)
 	_sprite.scale = Vector2(2.0/3.0, 2.0/3.0)
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_sprite)

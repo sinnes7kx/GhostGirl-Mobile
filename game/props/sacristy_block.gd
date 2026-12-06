@@ -22,7 +22,7 @@ func _physics_process(delta: float) -> void:
 	if not latched and is_instance_valid(player):
 		var dx := global_position.x - player.global_position.x
 		var axis := Input.get_axis("move_left", "move_right")
-		if absf(dx) >= size.x / 2.0 and absf(dx) <= size.x / 2.0 + 26.0 and absf(player.global_position.y-global_position.y) < 16.0 and axis * dx > 0.0:
+		if absf(dx) >= size.x / 2.0 - 1.0 and absf(dx) <= size.x / 2.0 + 26.0 and absf(player.global_position.y-global_position.y) < 16.0 and axis * dx > 0.0:
 			velocity.x = signf(axis) * push_speed
 	velocity.y = minf(velocity.y + 980.0 * delta, 1100.0)
 	move_and_slide()
