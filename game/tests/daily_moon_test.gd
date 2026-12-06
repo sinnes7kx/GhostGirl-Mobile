@@ -47,7 +47,10 @@ func board_from_left(p: Player,deck: MoonLift) -> void:
 			break
 	Input.action_release("jump")
 	Input.action_release("move_right")
-	await frames(330)
+	await frames(90)
+	check(deck.has_rider() and deck.phase<0.01,"daily lift waits at lower dock while boarded")
+	await cast()
+	await frames(270)
 
 func solve_floor(p: Player,room: Room,answer: Array[int],first: int,last: int) -> void:
 	for index in answer:
@@ -61,6 +64,11 @@ func solve_floor(p: Player,room: Room,answer: Array[int],first: int,last: int) -
 			Input.action_release("move_right")
 			await frames(15)
 		var before: int = room.moves.size()
+		var origin := p.global_position+Vector2(30.0*p.facing,-66.0)
+		var offset := station-origin
+		var ready := p.is_on_floor() and absf(p.velocity.x)<=30.0 and offset.length()<=145.0 and absf(offset.y)<=65.0 and offset.x*p.facing>=-12.0
+		print("relay ",index+1," player ",p.position," target ",station," facing ",p.facing," grounded ",p.is_on_floor()," velocity ",p.velocity," offset ",offset)
+		check(ready,"walk reaches valid casting position for relay %d" % (index+1))
 		await cast()
 		check(room.moves.size()==before+1 and room.moves.back()==index,"walk and cast at relay %d" % (index+1))
 
@@ -116,6 +124,7 @@ func _run() -> void:
 	var answer := solve(G.build(20261207))
 	await frames(15)
 	await solve_floor(p,room,answer,0,4)
+	check(lower.phase<0.01 and absf(p.position.y-1300.0)<8.0,"crossing the dock does not unintentionally change floors")
 	await board_from_left(p,lower)
 	check(lower.phase>=0.99 and absf(p.position.y-600.0)<8.0,"normal movement boards first lift")
 	await solve_floor(p,room,answer,4,8)

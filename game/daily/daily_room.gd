@@ -280,7 +280,7 @@ func _format_time(ms: int) -> String:
 	return "%d:%06.3f" % [floori(seconds/60.0),fmod(seconds,60.0)]
 
 func puzzle_hint() -> String:
-	return "%s · Light all %d relays. Each spell toggles the numbered relays on its plaque. Cast near either lift to recall it." % [Generator.NAMES[tier],stations.size()]
+	return "%s · Light all %d relays. Each spell toggles the numbered relays on its plaque. Cast at a lift landing to recall it, or while aboard to change floors." % [Generator.NAMES[tier],stations.size()]
 
 func watch_count() -> String:
 	var count := 0

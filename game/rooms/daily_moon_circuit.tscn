@@ -48,6 +48,7 @@ position = Vector2(400,1292)
 script = ExtResource("3")
 lower_y = 1292.0
 upper_y = 600.0
+auto_depart_on_board = false
 
 [node name="Gate" type="StaticBody2D" parent="."]
 position = Vector2(2370,1300)
@@ -92,3 +93,4 @@ position = Vector2(2200,592)
 script = ExtResource("3")
 lower_y = 592.0
 upper_y = -100.0
+auto_depart_on_board = false

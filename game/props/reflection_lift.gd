@@ -1,6 +1,7 @@
 extends MoonLift
 ## Hall-only bidirectional lift. A spell at either landing calls the deck;
 ## a spell on a docked deck requests the opposite floor. Existing lifts unchanged.
+@export var auto_depart_on_board := true
 var _destination := -1
 var _auto_board_armed := true
 
@@ -17,7 +18,7 @@ func _physics_process(delta: float) -> void:
 	if _state == 0:
 		if not has_rider():
 			_auto_board_armed = true
-		if _destination == 1 or (_destination == -1 and _auto_board_armed and has_rider()):
+		if _destination == 1 or (_destination == -1 and auto_depart_on_board and _auto_board_armed and has_rider()):
 			_state = 1
 			_auto_board_armed = false
 			_time = 0.0

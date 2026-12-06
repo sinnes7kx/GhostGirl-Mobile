@@ -17,3 +17,5 @@ The server verifies the circuit solution and elapsed wall-clock time, not charac
 
 ## Validation
 Cross-language fixtures for all three tiers, 730 actual calendar-date solutions, SQLite ranking/replay tests, a real localhost HTTP start/finish/board round-trip, and a Godot Mastery traversal using ordinary player inputs from spawn to exit are included. Public hosting and authoritative movement verification remain outstanding.
+
+Daily lifts use explicit spell-controlled departures: crossing or standing on a dock does not start travel. Cast beside a landing to recall its deck or while aboard to travel. Campaign lifts retain their existing behavior. The full-input Mastery fixture checks valid casting positions and verifies that the first dock crossing does not change floors.
