@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
 [ext_resource type="Script" path="res://rooms/falling_weight.gd" id="1"]
 [ext_resource type="Script" path="res://props/block.gd" id="2"]
 [ext_resource type="Script" path="res://props/crate.gd" id="3"]
@@ -24,6 +25,7 @@ bounds = Rect2i(0,0,1600,1080)
 self_modulate = Color(1,1,1,0)
 
 [node name="ArchivePainting" type="TextureRect" parent="."]
+material = ExtResource("world_grade")
 z_index = -10
 texture_filter = 2
 offset_top = 0.0

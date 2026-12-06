@@ -43,6 +43,12 @@ const CATALOG := [
 ]
 ## Tint odds by index: the first tint is common, the last is rare.
 const TINT_ODDS := [70.0, 25.0, 5.0]
+const CHAIN_NAMES := ["Polished silver", "Moonlit silver", "Rose-gold silver"]
+const CHAIN_COLORS := [Color.WHITE, Color("c1b6ff"), Color("eab1bf")]
+## Autoload scripts are parsed before PNG import on a clean editor checkout.
+## Keep paths as data; resolve imported textures only when gameplay requests them.
+const HOOK_HEAD_PATHS := ["res://art/ui/hook_head.png", "res://art/ui/hook_head_wine.png", "res://art/ui/hook_head_blush.png"]
+var _hook_heads: Dictionary = {}
 
 var owned: Array[Dictionary] = []          ## rolled or bought instances
 var equipped: Dictionary = {}              ## slot -> instance index in `owned`
@@ -113,6 +119,8 @@ func roll(rng: RandomNumberGenerator = null) -> Dictionary:
 		"id": entry.id, "tier": tier, "tint": tint, "wear": wear, "shimmer": shimmer,
 		"source": "earned", "roll_seed": rng.randi(),
 	}
+	if entry.slot == "hook":
+		instance["chain_variant"] = _weighted(rng, TINT_ODDS)
 	instance["code"] = roll_code(instance)
 
 	total_rolls += 1
@@ -171,7 +179,7 @@ func has_seen(id: String) -> bool:
 func _owns_same_look(instance: Dictionary) -> bool:
 	for inst: Dictionary in owned:
 		if inst.id == instance.id and inst.tint == instance.tint and inst.wear == instance.wear \
-				and inst.shimmer == instance.shimmer:
+				and inst.shimmer == instance.shimmer and int(inst.get("chain_variant", 0)) == int(instance.get("chain_variant", 0)):
 			return true
 	return false
 
@@ -191,8 +199,11 @@ static func _weighted(rng: RandomNumberGenerator, weights: Array) -> int:
 ## A shareable fingerprint, e.g. RC-7F3A-ROSE-T1W2S. Not an ownership token.
 static func roll_code(instance: Dictionary) -> String:
 	var hash_part := ("%s|%d|%d|%d" % [instance.id, instance.tint, instance.wear, int(instance.shimmer)]).md5_text().substr(0, 4).to_upper()
-	return "RC-%s-%s-T%dW%d%s" % [hash_part, TIER_NAMES[instance.tier].to_upper(), instance.tint, instance.wear,
+	var code := "RC-%s-%s-T%dW%d%s" % [hash_part, TIER_NAMES[instance.tier].to_upper(), instance.tint, instance.wear,
 		"S" if instance.shimmer else ""]
+	if instance.has("chain_variant"):
+		code += "-C%d" % int(instance.chain_variant)
+	return code
 
 
 # ---------------------------------------------------------------------------- equip / look
@@ -209,7 +220,10 @@ func equip(index: int) -> void:
 func describe(instance: Dictionary) -> String:
 	var entry := item(instance.id)
 	var tint_name: String = entry.tints[instance.tint][0]
-	return "%s · %s · %s%s" % [entry.name, tint_name, WEARS[instance.wear], " · Shimmer" if instance.shimmer else ""]
+	var result := "%s · %s · %s%s" % [entry.name, tint_name, WEARS[instance.wear], " · Shimmer" if instance.shimmer else ""]
+	if entry.slot == "hook":
+		result += " · " + CHAIN_NAMES[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_NAMES.size()-1)]
+	return result
 
 
 ## The colour the player sprite is tinted with for the equipped dress (the prototype's visible proof).
@@ -219,6 +233,31 @@ func dress_color() -> Color:
 	var inst: Dictionary = owned[equipped.dress]
 	var hex: String = item(inst.id).tints[inst.tint][1]
 	return Color.WHITE.lerp(Color(hex), 0.55)
+
+
+func _hook_head(index: int) -> Texture2D:
+	var variant := clampi(index, 0, HOOK_HEAD_PATHS.size() - 1)
+	if not _hook_heads.has(variant):
+		var texture := ResourceLoader.load(HOOK_HEAD_PATHS[variant], "Texture2D") as Texture2D
+		if texture != null:
+			_hook_heads[variant] = texture
+		return texture
+	return _hook_heads[variant] as Texture2D
+
+
+## Both visual components are derived from ONE equipped hook instance.
+## Old saves and fixed store/crafted items default to polished silver.
+func hook_appearance() -> Dictionary:
+	var index := int(equipped.get("hook", -1))
+	if index < 0 or index >= owned.size():
+		return {"head": _hook_head(0), "chain": CHAIN_COLORS[0]}
+	var instance: Dictionary = owned[index]
+	if item(str(instance.id)).get("slot", "") != "hook":
+		return {"head": _hook_head(0), "chain": CHAIN_COLORS[0]}
+	return {
+		"head": _hook_head(int(instance.get("tint", 0))),
+		"chain": CHAIN_COLORS[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_COLORS.size()-1)]
+	}
 
 
 # ---------------------------------------------------------------------------- save
@@ -248,6 +287,8 @@ func load_game() -> void:
 			continue
 		for key in ["tier", "tint", "wear", "roll_seed"]:
 			inst[key] = int(inst[key])
+		if inst.has("chain_variant"):
+			inst["chain_variant"] = clampi(int(inst.chain_variant), 0, CHAIN_NAMES.size()-1)
 		owned.append(inst)
 	for slot: String in data.equipped:
 		var idx := int(data.equipped[slot])

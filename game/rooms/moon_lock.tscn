@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
 [ext_resource type="Script" path="res://rooms/moon_lock.gd" id="1"]
 [ext_resource type="Script" path="res://props/block.gd" id="2"]
 [ext_resource type="Script" path="res://props/moon_lift.gd" id="3"]
@@ -21,6 +22,7 @@ room_name = "Moon-lock Conservatory"
 bounds = Rect2i(0,0,1800,1080)
 
 [node name="ConservatoryPainting" type="TextureRect" parent="."]
+material = ExtResource("world_grade")
 z_index = -10
 texture_filter = 2
 offset_top = 0.0

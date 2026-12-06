@@ -3,6 +3,7 @@ extends PanelContainer
 ## Memory Chest: shows the odds first, then rolls once and reveals the cosmetic honestly.
 
 signal closed
+const GOTHIC := preload("res://ui/gothic_theme.gd")
 
 var _body: VBoxContainer
 var _result: Dictionary = {}
@@ -11,12 +12,7 @@ var _result: Dictionary = {}
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_CENTER)
 	custom_minimum_size = Vector2(560, 0)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("15111a", 0.96)
-	style.border_color = Color("b89a7a")
-	style.set_border_width_all(2)
-	style.set_content_margin_all(28)
-	add_theme_stylebox_override("panel", style)
+	add_theme_stylebox_override("panel", GOTHIC.panel())
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 10)
 	add_child(_body)
@@ -46,7 +42,7 @@ func _reveal() -> void:
 	_line("Roll code  %s" % _result.code, Color("b8a9c9"))
 	if _result.duplicate:
 		_line("Already in your wardrobe: +%d Thread (now %d)." % [Cosmetics.THREAD_PER_DUPLICATE[tier], Cosmetics.thread], Color("cfc3dc"))
-	elif Cosmetics.item(_result.id).slot == "dress":
+	elif Cosmetics.item(_result.id).slot in ["dress", "hook"]:
 		_button("Wear now", _wear)
 	_button("Visit the Parlour", func() -> void: get_tree().change_scene_to_file("res://rooms/seamstress.tscn"))
 	_button("Play the room again", func() -> void: closed.emit())
@@ -84,6 +80,7 @@ func _button(text: String, action: Callable) -> void:
 	b.text = text
 	b.custom_minimum_size = Vector2(0, 64)
 	b.add_theme_font_size_override("font_size", 22)
+	GOTHIC.apply_button(b)
 	b.pressed.connect(action)
 	_body.add_child(b)
 

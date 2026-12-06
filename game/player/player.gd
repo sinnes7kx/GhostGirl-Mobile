@@ -579,13 +579,26 @@ func _draw() -> void:
 	if hook_state == Hook.SWINGING and _hook_swing.active:
 		from = _hook_swing.grip(_sprite)
 	var to := to_local(hook_tip)
-	var links := int(from.distance_to(to) / 12.0)
-	draw_line(from, to, Color(0.85, 0.72, 0.95, 0.35), 6.0)
-	for i in links + 1:
-		var t := float(i) / maxf(1.0, links)
-		draw_circle(from.lerp(to, t), 2.6, Color(0.92, 0.85, 1.0, 0.9))
-	draw_circle(to, 9.0, Color("8e1f3a"))
-	draw_circle(to, 5.0, Color("e0466e"))
+	var distance := from.distance_to(to)
+	if distance < 1.0:
+		return
+	var appearance: Dictionary = Cosmetics.hook_appearance()
+	var head: Texture2D = appearance.head
+	var chain_tint: Color = appearance.chain
+	var chain: Texture2D = preload("res://art/ui/chain.png")
+	var angle := (to-from).angle()
+	# Texture-backed links; the low-alpha light beneath them is visual only.
+	draw_line(from, to, Color(chain_tint, 0.15), 8.0, true)
+	draw_set_transform(from, angle)
+	var segment := 34.0
+	for k in ceili(distance / segment):
+		var length := minf(segment, distance - float(k) * segment)
+		var src := Rect2(0, 0, chain.get_width() * length / segment, chain.get_height())
+		draw_texture_rect_region(chain, Rect2(float(k)*segment, -4.5, length, 9.0), src, chain_tint)
+	draw_set_transform(to, angle)
+	draw_texture_rect(head, Rect2(-31.0, -14.0, 35.0, 28.0), false)
+	draw_set_transform(Vector2.ZERO)
+
 
 
 ## Pit fall: a soft fade and reform at the spawn point. No lives, no game over.
