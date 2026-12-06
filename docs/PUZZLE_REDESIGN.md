@@ -18,3 +18,8 @@ The first wing should teach a mechanic in a safe situation, then require a secon
 - All failure modes have a recoverable state or a clearly accessible reset.
 - Each room is tested with actual player controls, including missed throws, falling, re-entry and replay.
 - Add final paintings, collision-registered floors and masks only after playable geometry is validated; art, moving objects, foreground layers and architecture stay separate.
+
+## Design rules (approved)
+- Campaign puzzles have no expiring reveals, countdown gates, disappearing required routes, or time-limited solutions. Moving mechanisms must wait at docks and have a recall/retry route. Movement animations and settling checks are presentation/physics, not puzzle deadlines.
+- Increase difficulty through dependencies, spatial reasoning, reuse of objects, and alternative configurations, not tighter input windows. Every mandatory state must be recoverable or resettable.
+- Daily challenges are separate optional speedruns. A timer only ranks successful completions; it never affects puzzle logic. UTC defines the global daily seed. Use a deterministic solvable generator and a server-side leaderboard; do not claim client-reported movement is cheat-proof.

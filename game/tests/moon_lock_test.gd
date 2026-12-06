@@ -76,11 +76,9 @@ func _run() -> void:
 	await move_to(p,1065)
 	print("upper seal from ",p.position)
 	await cast()
-	check(room.upper_powered and ring.visible and room.revealed_for > 0, "actual second cast reveals hook ring")
-	await frames(410)
-	check(not ring.visible and room.revealed_for <= 0, "unattached ring expires")
-	await cast()
-	check(ring.visible, "recast restores route")
+	check(room.upper_powered and ring.visible, "actual second cast reveals hook ring")
+	await frames(900)
+	check(ring.visible and room.upper_powered, "revealed ring remains available after 15 seconds")
 	await move_to(p,1150)
 	await frames(2)
 	check(p.candidate == ring, "revealed ring becomes normal hook target")
@@ -89,14 +87,12 @@ func _run() -> void:
 	Input.action_release("hook")
 	Input.action_press("move_right")
 	var released := false
-	var tested_expiry := false
+	var tested_latch := false
 	for i in 400:
 		await frames(1)
-		if not tested_expiry and p.hook_state == Player.Hook.SWINGING:
-			room.revealed_for = 0.0
-			await frames(1)
-			check(ring.visible and p.hook_state == Player.Hook.SWINGING, "expiry does not sever an attached tether")
-			tested_expiry = true
+		if not tested_latch and p.hook_state == Player.Hook.SWINGING:
+			check(ring.visible, "permanently revealed ring remains visible while attached")
+			tested_latch = true
 		if not released and p.hook_state == Player.Hook.SWINGING and p.position.x > 1390 and p.velocity.x > 0:
 			Input.action_press("jump")
 			await frames(1)
@@ -106,7 +102,7 @@ func _run() -> void:
 			break
 	Input.action_release("move_right")
 	print("exit ",p.position," released ",released," crossed ",room.crossed_with_hook)
-	check(tested_expiry, "expiry scenario exercised")
+	check(tested_latch, "permanent anchor latch exercised")
 	check(released and room.crossed_with_hook and gate.is_open, "actual hook release reaches upper east bank and opens gate")
 	check(room.is_solved, "actual exit completes room")
 	room.queue_free()

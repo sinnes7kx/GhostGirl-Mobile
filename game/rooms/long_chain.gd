@@ -1,6 +1,5 @@
 extends Room
 ## Wing finale: transport a counterweight, swing east, ascend, then swing west.
-const REVEAL_SECONDS := 6.0
 @onready var player: Player = $Player
 @onready var plate: PressurePlate = $Plate
 @onready var weight: Crate = $Crate
@@ -12,7 +11,7 @@ const REVEAL_SECONDS := 6.0
 var counterweight_ready := false
 var lower_crossed := false
 var upper_crossed := false
-var revealed_for := 0.0
+var upper_revealed := false
 var _lower_attached := false
 var _upper_attached := false
 
@@ -29,10 +28,10 @@ func _on_faded() -> void:
 func _on_moon_spell(origin: Vector2, direction: int) -> void:
 	var offset: Vector2 = $MoonSeal.global_position - origin
 	if not is_solved and lower_crossed and counterweight_ready and offset.length() <= 145.0 and absf(offset.y) <= 65.0 and offset.x * direction >= -12.0:
-		revealed_for = REVEAL_SECONDS
+		upper_revealed = true
 		upper_ring.show()
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if is_solved:
 		return
 	if not counterweight_ready and plate.pressed and not weight.freeze and weight.linear_velocity.length() < 45.0 and absf(weight.position.x - plate.position.x) <= 100.0:
@@ -58,9 +57,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		if not lower_ring.is_in_group("hook_target"):
 			lower_ring.add_to_group("hook_target")
-	revealed_for = maxf(0.0, revealed_for - delta)
 	var tether := player.hook_target == upper_ring and player.hook_state != Player.Hook.IDLE
-	upper_ring.visible = revealed_for > 0.0 or tether
+	upper_ring.visible = upper_revealed or tether
 	if _upper_attached and player.is_on_floor() and player.position.x <= 760.0 and absf(player.position.y - 390.0) < 8.0:
 		upper_crossed = true
 		if not gate.is_open:
@@ -85,7 +83,7 @@ func puzzle_hint() -> String:
 	if not upper_crossed:
 		if player.hook_target == upper_ring and player.hook_state != Player.Hook.IDLE:
 			return ""
-		if revealed_for > 0.0:
+		if upper_revealed:
 			return "The upper ring is revealed. Swing west."
 		return "Face left at the moon seal. Reveal the upper ring and swing back west."
 	return "The west door is open."

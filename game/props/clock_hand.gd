@@ -13,6 +13,9 @@ const PERIOD := 2.0 * (DWELL + CROSS)
 var running := false
 var elapsed := 0.0
 var phase := 0.0
+var _destination := -1
+var _moving := false
+@onready var player: Player = get_parent().get_node("Player")
 
 func _ready() -> void:
 	collision_layer = 1
@@ -31,18 +34,32 @@ func point_at(fraction: float) -> Vector2:
 	var angle := lerpf(START, FINISH, fraction)
 	return pivot + Vector2(cos(angle), sin(angle)) * radius
 
+func has_rider() -> bool:
+	return player.is_on_floor() and absf(player.global_position.x-global_position.x)<48.0 and absf(player.global_position.y-global_position.y)<4.0
+
+func request_bank(right: bool) -> void:
+	if running:
+		_destination = 1 if right else 0
+
 func _physics_process(delta: float) -> void:
 	if not running:
 		return
-	elapsed = fposmod(elapsed + delta, PERIOD)
-	if elapsed < DWELL:
-		phase = 0.0
-	elif elapsed < DWELL + CROSS:
-		phase = smoothstep(0.0, 1.0, (elapsed - DWELL) / CROSS)
-	elif elapsed < 2.0 * DWELL + CROSS:
-		phase = 1.0
-	else:
-		phase = 1.0 - smoothstep(0.0, 1.0, (elapsed - 2.0 * DWELL - CROSS) / CROSS)
+	if not _moving:
+		if _destination == -1 and phase < 0.001 and has_rider():
+			_destination = 1
+		if _destination != -1 and absf(float(_destination)-phase)>0.001:
+			_moving = true
+			elapsed = 0.0
+		else:
+			_destination = -1
+	if _moving:
+		elapsed += delta
+		var progress := smoothstep(0.0,1.0,clampf(elapsed/CROSS,0.0,1.0))
+		phase = progress if _destination == 1 else 1.0-progress
+		if elapsed >= CROSS:
+			phase = float(_destination)
+			_destination = -1
+			_moving = false
 	position = point_at(phase)
 	queue_redraw()
 

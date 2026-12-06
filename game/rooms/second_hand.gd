@@ -1,5 +1,5 @@
 extends Room
-## A thrown gear powers the clock. The minute hand shuttles on its upper arc.
+## A thrown gear powers the clock. The minute hand waits until boarded or called.
 @onready var gear: Crate = $Crate
 @onready var hand: ClockHand = $ClockHand
 @onready var gate: Gate = $Gate
@@ -10,6 +10,20 @@ var mechanism_latched := false
 var gear_was_thrown := false
 var _settled := 0.0
 var _rode_hand := false
+
+func _ready() -> void:
+	super._ready()
+	player.moon_spell_cast.connect(_call_hand)
+
+func _call_hand(_origin: Vector2, _direction: int) -> void:
+	if not mechanism_latched or hand._moving:
+		return
+	if hand.has_rider():
+		hand.request_bank(hand.phase < 0.5)
+	elif player.global_position.x < 740.0 and player.global_position.x > 560.0:
+		hand.request_bank(false)
+	elif player.global_position.x > 1160.0 and player.global_position.x < 1350.0:
+		hand.request_bank(true)
 
 func _physics_process(delta: float) -> void:
 	if is_solved:
@@ -49,7 +63,7 @@ func puzzle_hint() -> String:
 			return "Throw the gear into the brass socket. Follow the dotted arc."
 		return "The clock has lost a gear. Bring its missing piece to the socket."
 	if player.global_position.x < 1160.0:
-		return "Hop onto the minute hand at the bank. Ride it to the far ledge."
+		return "The hand waits for you. Cast near the bank to recall it, then board."
 	return "The doorway is open." if _rode_hand else "Ride the minute hand through its arc first."
 
 func watch_count() -> String:
