@@ -23,6 +23,13 @@ func _ready() -> void:
 	shape.one_way_collision = true
 	add_child(shape)
 	position.y = lower_y
+func reset_to_bottom() -> void:
+	powered = false
+	phase = 0.0
+	_state = 0
+	_time = 0.0
+	position.y = lower_y
+	queue_redraw()
 func has_rider() -> bool:
 	return player.is_on_floor() and absf(player.global_position.x - global_position.x) < 70.0 and absf(player.global_position.y - global_position.y) < 4.0
 func _physics_process(delta: float) -> void:
