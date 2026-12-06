@@ -28,8 +28,8 @@ func _ready() -> void:
 			s.scale = Vector2(w, minf(dimensions.y, 100.0)) / STONE.get_size()
 			floor_node.add_child(s)
 	for y in range(-int(ring.chain_length), -20, 46):
-		_sprite(ring, ART + "chain.png", Vector2(-5,y), Vector2(10,48))
-	ring_art = _sprite(ring, ART + "ring.png", Vector2(-21,-22), Vector2(42,44))
+		_sprite(ring, HookRing.art_path("chain"), Vector2(-5,y), Vector2(10,48))
+	ring_art = _sprite(ring, HookRing.art_path("ring"), Vector2(-21,-22), Vector2(42,44))
 	bars = _sprite(gate, ART + "gate_bars.png", Vector2(-56,-gate.height), Vector2(112,gate.height))
 	bars.region_enabled = true
 	bars.region_rect = Rect2(Vector2.ZERO, bars.texture.get_size())
