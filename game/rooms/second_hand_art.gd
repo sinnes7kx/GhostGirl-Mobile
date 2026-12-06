@@ -8,16 +8,10 @@ var bars: Sprite2D
 var cog: Sprite2D
 var receiver: Sprite2D
 var doorway: Sprite2D
-var _cog_age := 0.0
-var _cog_materials: Array[ShaderMaterial] = []
-const COG_SPEEDS := [0.18, -0.23, 0.12]
 func _ready() -> void:
 	room = get_parent() as Node2D
 	gate = room.get_node("Gate") as Gate
 	gear = room.get_node("Crate") as Crate
-	for i in 3:
-		var wheel := room.get_node("BackgroundCog%d" % i) as TextureRect
-		_cog_materials.append(wheel.material as ShaderMaterial)
 	gate.self_modulate.a = 0.0
 	doorway = _sprite(self, WING + "clock_doorway.png", Vector2(1468,226), Vector2(120,340), -1)
 	doorway.modulate.a = 0.0
@@ -39,7 +33,7 @@ func _sprite(parent: Node2D,path: String,pos: Vector2,dimensions: Vector2,layer:
 	s.z_index = layer
 	parent.add_child(s)
 	return s
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	var tex_size := bars.texture.get_size()
 	var progress := clampf(gate._lift / maxf(gate.height-20.0,1.0),0.0,1.0)
 	var cut := minf(progress*tex_size.y,tex_size.y-1.0)
@@ -47,9 +41,5 @@ func _process(delta: float) -> void:
 	bars.visible = progress < 0.999
 	doorway.modulate.a = progress
 	var latched := bool(room.get("mechanism_latched"))
-	if latched:
-		_cog_age += delta
-		for i in _cog_materials.size():
-			_cog_materials[i].set_shader_parameter("angle", fposmod(_cog_age * COG_SPEEDS[i], TAU))
 	receiver.modulate = Color(1.35,1.18,0.9) if latched else Color.WHITE
 	cog.modulate = Color(1.25,1.12,1.3) if gear.highlighted else Color.WHITE

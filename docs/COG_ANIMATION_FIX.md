@@ -1,0 +1,7 @@
+# Continuous decorative cog motion
+
+PR #19 was merged, but second_hand_art.gd only advanced cog angles once mechanism_latched was true. The earlier isolated test explicitly set angles and therefore did not exercise the startup condition. This fix uses shader TIME and independent angular speeds (+0.32, -0.41, +0.24 rad/s) and phase offsets. The decorative cogs animate immediately, independent of the clock puzzle. The rideable hand still requires the missing gear. Fixed masks, geometry, original artwork and collision code are unchanged. Shader TIME is also usable in editor material previews and continues during a gameplay pause; that is intentional for ambient animation.
+
+Godot 4.5.1 OpenGL Compatibility isolated graphical fixture with the exact revised shader and original cog textures, using the scene's new speed/phase values: 12/12 checks passed, including automatic movement of all three wheels (919, 731, 576 sampled pixel changes respectively), zero changes outside the cog rectangles. No manual angle updates or puzzle input. Added a repository regression scene that reads the actual room's serialized materials and measures motion without running the room's puzzle logic; this exact full-checkout test has not yet been executed. Full-project and smartphone verification remain outstanding.
+
+Run the new regression after import with a graphical display: godot --path game --rendering-method gl_compatibility --fixed-fps 60 res://tests/background_cogs_test.tscn
