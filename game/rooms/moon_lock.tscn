@@ -118,4 +118,4 @@ z_index = -1
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("8")
-wing_preview_end = true
+next_room = "res://rooms/long_chain.tscn"
