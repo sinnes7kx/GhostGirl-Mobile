@@ -16,9 +16,14 @@
 
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
 
+[ext_resource type="Script" path="res://props/hidden_watch.gd" id="12_watch"]
+
 [node name="WeighedDoor" type="Node2D"]
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
+bounds = Rect2i(0,0,1600,820)
+camera_bounds = Rect2i(0,0,1600,820)
+camera_zoom = 1.0
 pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
 
 [node name="HallPainting" type="TextureRect" parent="."]
@@ -114,3 +119,15 @@ next_room = "res://rooms/lantern_bride.tscn"
 
 [node name="EnvironmentArt" type="Node2D" parent="."]
 script = ExtResource("10_art")
+
+[node name="SecretRing" type="Node2D" parent="."]
+position = Vector2(300,120)
+script = ExtResource("4_ring")
+chain_length = 110.0
+
+[node name="HiddenWatch" type="Node2D" parent="."]
+position = Vector2(520,300)
+script = ExtResource("12_watch")
+watch_id = "weighed_door"
+high_ledge_route = true
+z_index = 2

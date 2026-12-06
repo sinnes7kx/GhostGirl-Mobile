@@ -114,7 +114,7 @@ func _run() -> void:
 			break
 	Input.action_release("move_right")
 	check(watch.collected, "pocket watch collected on far shore")
-	check(room.is_solved and room.get_node("HUD")._completion != null, "actual exit and completion")
+	check(room.is_solved and room.get_node("HUD")._transitioning and not room.get_node("HUD").reward.visible, "automatic progression without a prompt")
 	room.queue_free()
 	await frames(2)
 	var replay := load("res://rooms/second_hand.tscn").instantiate() as Room

@@ -1,0 +1,84 @@
+class_name GameplayFeedback
+extends Node2D
+## Player-owned spatial voice pool: bounded, no persistent autoload resources.
+const Burst = preload("res://effects/feedback_burst.gd")
+const LEVELS := {"spell_charge":-23.0,"spell_launch":-19.0,"spell_hit":-19.0,"spell_miss":-28.0,"plate":-23.0,"gate":-21.0,"bridge":-21.0,"support":-20.0,"land":-29.0,"throw":-23.0,"pickup":-24.0,"success":-18.0,"collect":-20.0,"step_a":-32.0,"step_b":-33.0}
+const VOICES := 8
+const MAX_BURSTS := 12
+var _voices: Array[AudioStreamPlayer2D] = []
+var _streams: Dictionary = {}
+var _serial := 0
+var _bursts: Array[Node2D] = []
+
+func _ready() -> void:
+	for i in VOICES:
+		var voice := AudioStreamPlayer2D.new()
+		voice.top_level = true
+		voice.max_distance = 1450.0
+		voice.attenuation = 0.7
+		voice.tree_exiting.connect(voice.stop)
+		add_child(voice)
+		_voices.append(voice)
+
+static func play_at(source: Node,kind: String,origin: Vector2,strength: float = 1.0,visual: bool = true) -> void:
+	# Player, room, and direct room children share one bank. Fixture players
+	# need not have the literal name Player.
+	var bank := source.get_node_or_null("GameplayFeedback") as GameplayFeedback
+	if bank == null:
+		for child in source.get_children():
+			bank = child.get_node_or_null("GameplayFeedback") as GameplayFeedback
+			if bank != null:
+				break
+	if bank == null and source.get_parent()!=null:
+		for sibling in source.get_parent().get_children():
+			bank = sibling.get_node_or_null("GameplayFeedback") as GameplayFeedback
+			if bank != null:
+				break
+	if is_instance_valid(bank):
+		bank.trigger(kind,origin,strength,visual)
+
+func trigger(kind: String,origin: Vector2,strength: float = 1.0,visual: bool = true) -> void:
+	if not LEVELS.has(kind) or _voices.is_empty():
+		return
+	if not _streams.has(kind):
+		_streams[kind] = load("res://audio/feedback_"+kind+".wav") as AudioStream
+	var stream := _streams[kind] as AudioStream
+	if stream == null:
+		return
+	var slot := _serial % VOICES
+	for i in VOICES:
+		if not _voices[i].playing:
+			slot = i
+			break
+	_serial += 1
+	var voice := _voices[slot]
+	voice.stop()
+	voice.stream = stream
+	voice.global_position = origin
+	voice.volume_db = float(LEVELS[kind])+linear_to_db(clampf(strength,0.2,1.0))
+	voice.pitch_scale = 0.98+float(_serial%5)*0.01
+	voice.play()
+	if visual:
+		for i in range(_bursts.size()-1,-1,-1):
+			if not is_instance_valid(_bursts[i]):
+				_bursts.remove_at(i)
+		if _bursts.size()>=MAX_BURSTS:
+			var oldest := _bursts.pop_front() as Node2D
+			oldest.queue_free()
+		var burst := Burst.new()
+		burst.kind = kind
+		burst.strength = strength
+		burst.top_level = true
+		burst.z_index = 5
+		add_child(burst)
+		burst.global_position = origin
+		_bursts.append(burst)
+
+func _exit_tree() -> void:
+	for voice in _voices:
+		if is_instance_valid(voice):
+			voice.stop()
+			voice.stream = null
+	_voices.clear()
+	_streams.clear()
+	_bursts.clear()

@@ -1,7 +1,7 @@
 extends Node
 ## Run against the actual project and autoloads, not stub services.
 const ROOMS := ["weighed_door", "lantern_bride", "checkerboard_sacristy",
-	"second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage"]
+	"second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage", "borrowed_light"]
 const ATLASES := ["hook_idle", "hook_walk", "spell_cast", "hook_use", "hook_swing",
 	"object_pickup", "object_carry", "object_throw", "hook_jump", "hook_release"]
 var failures := 0
@@ -32,6 +32,10 @@ func _run() -> void:
 		var atmosphere := room.get_node_or_null("Atmosphere") as CanvasLayer
 		var hud := room.get_node_or_null("HUD") as CanvasLayer
 		check(player != null and player.is_on_floor(), name_of_room + " player starts grounded")
+		var painting := room.get_node_or_null("HallPainting") as TextureRect
+		if painting != null:
+			var camera_rect: Rect2i = room.camera_bounds if room.camera_bounds.has_area() else room.bounds
+			check(Rect2(camera_rect).encloses(painting.get_rect()),name_of_room + " camera bounds include full aligned painting")
 		check(atmosphere != null and hud != null and atmosphere.layer < hud.layer, name_of_room + " atmosphere below HUD")
 		if hud != null and i + 1 < ROOMS.size():
 			check(hud.get("next_room") == "res://rooms/" + ROOMS[i + 1] + ".tscn", name_of_room + " next room exists")

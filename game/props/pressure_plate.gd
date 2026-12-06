@@ -28,6 +28,7 @@ func _refresh() -> void:
 			now = true
 	if now != pressed:
 		pressed = now
+		GameplayFeedback.play_at(self,"plate",global_position,0.85 if pressed else 0.45)
 		changed.emit(pressed)
 		queue_redraw()
 

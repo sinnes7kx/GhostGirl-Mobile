@@ -24,6 +24,12 @@ var _target_x := 0.44
 var _walk_frames: Array[AtlasTexture] = []
 var _idle_frames: Array[AtlasTexture] = []
 var _return_path := "res://rooms/weighed_door.tscn"
+var _records: StopwatchRecords
+var _record_panel: ColorRect
+var _record_rows: VBoxContainer
+var _display_pieces: Array[Sprite2D] = []
+var _decoration_pieces: Array[Sprite2D] = []
+var _display_backing: NinePatchRect
 
 func _ready() -> void:
 	_cos = get_node("/root/Cosmetics")
@@ -45,7 +51,11 @@ func _ready() -> void:
 	_reflection.texture = _idle_frames[0]
 	_reflection.modulate = Color(0.8, 0.84, 1.0, 0.28)
 	add_child(_reflection)
+	_records = StopwatchRecords.new()
+	_build_display()
 	_build_ui()
+	_build_records_panel()
+	_refresh_display()
 	_cos.collection_changed.connect(_refresh_cards)
 	_cos.equipped_changed.connect(func(_slot: String) -> void: _reset_preview())
 	_reset_preview()
@@ -77,10 +87,15 @@ func _layout_world() -> void:
 	_reflection.scale = Vector2.ONE * k * 0.9
 	_ghost.position = art_rect.position + Vector2(art_rect.size.x * _x, art_rect.size.y * 0.775 - 53 * k * 1.15)
 	_reflection.position = art_rect.position + Vector2(art_rect.size.x * 0.087, art_rect.size.y * 0.678 - 53 * k * 0.9)
+	_layout_display(art_rect)
 
 func _process(delta: float) -> void:
 	_time += delta
-	if not _shop.visible and InputMap.has_action("move_left") and InputMap.has_action("move_right"):
+	# The optional clockwork ornament moves like the nave's background cogs.
+	for i in _decoration_pieces.size():
+		var piece := _decoration_pieces[i]
+		piece.rotation = _time*0.19*(1.0 if i==0 else -1.0) if _records.decoration(i)==2 else 0.0
+	if not _shop.visible and not _record_panel.visible and InputMap.has_action("move_left") and InputMap.has_action("move_right"):
 		var axis := Input.get_axis("move_left", "move_right")
 		if absf(axis) > 0.1:
 			_target_x = clampf(_x + axis * 0.35 * delta, 0.08, 0.91)
@@ -183,6 +198,7 @@ func _build_ui() -> void:
 	col.add_child(nav)
 	nav.add_child(_button("Mirror",func() -> void: _target_x = 0.19; _reset_preview()))
 	nav.add_child(_button("Wardrobe",func() -> void: _open_shop(false)))
+	nav.add_child(_button("Stopwatches",_open_records))
 	nav.add_child(_button("Seamstress",func() -> void: _open_shop(true)))
 	nav.add_child(_button("Leave",func() -> void: get_tree().change_scene_to_file(_return_path)))
 	_shop = ColorRect.new()
@@ -335,3 +351,152 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and _shop.visible:
 		_close_shop()
 		get_viewport().set_input_as_handled()
+
+# ---------------------------------------------------------------------------- personal trophy cabinet
+func _build_display() -> void:
+	_display_backing = NinePatchRect.new()
+	_display_backing.texture = load("res://art/ui/panel.png") as Texture2D
+	_display_backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]:
+		_display_backing.set_patch_margin(side,24)
+	_display_backing.modulate = Color(0.82,0.74,0.89,0.88)
+	add_child(_display_backing)
+	for i in StopwatchRecords.DISPLAY_SLOTS:
+		var piece := Sprite2D.new()
+		add_child(piece)
+		_display_pieces.append(piece)
+	for i in 2:
+		var piece := Sprite2D.new()
+		add_child(piece)
+		_decoration_pieces.append(piece)
+
+func _layout_display(rect: Rect2) -> void:
+	if not is_instance_valid(_display_backing):
+		return
+	var k := maxf(0.25,rect.size.y/720.0)
+	var center := rect.position+rect.size*Vector2(0.70,0.40)
+	_display_backing.position = center-Vector2(112,86)*k
+	_display_backing.size = Vector2(224,172)*k
+	for i in _display_pieces.size():
+		var piece := _display_pieces[i]
+		piece.position = center+Vector2(float(i%3-1)*65.0, -40.0 if i<3 else 37.0)*k
+		piece.scale = Vector2.ONE*0.43*k
+	for i in _decoration_pieces.size():
+		var piece := _decoration_pieces[i]
+		piece.position = rect.position+rect.size*Vector2(0.58+0.25*float(i),0.66)
+		if piece.texture!=null:
+			piece.scale = Vector2.ONE*(65.0*k/maxf(1.0,maxf(piece.texture.get_width(),piece.texture.get_height())))
+
+func _refresh_display() -> void:
+	var rooms := _records.displayed_rooms()
+	var any := false
+	for i in _display_pieces.size():
+		var piece := _display_pieces[i]
+		piece.texture = StopwatchRecords.texture_for(int(_records.entry(rooms[i]).tier))
+		piece.visible = piece.texture!=null
+		any = any or piece.visible
+	_display_backing.visible = any
+	for i in _decoration_pieces.size():
+		var id := _records.decoration(i)
+		var piece := _decoration_pieces[i]
+		piece.texture = null if id==0 else load(StopwatchRecords.DECOR_PATHS[id]) as Texture2D
+		piece.visible = piece.texture!=null
+	_layout_display(_paint_rect())
+
+func _build_records_panel() -> void:
+	_record_panel = ColorRect.new()
+	_record_panel.color = Color("100d17",0.9)
+	_record_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_record_panel)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for edge in ["left","right","top","bottom"]:
+		margin.add_theme_constant_override("margin_"+edge,18)
+	_record_panel.add_child(margin)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel",_style())
+	margin.add_child(panel)
+	var col := VBoxContainer.new()
+	panel.add_child(col)
+	var title_row := HBoxContainer.new()
+	col.add_child(title_row)
+	var title := _label("The Cabinet of Time",26)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_row.add_child(title)
+	title_row.add_child(_button("Close",func() -> void: _record_panel.hide()))
+	col.add_child(_label("Personal bests · optional route stopwatches · decorate your parlour",16))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(scroll)
+	_record_rows = VBoxContainer.new()
+	_record_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_record_rows.add_theme_constant_override("separation",8)
+	scroll.add_child(_record_rows)
+	_record_panel.hide()
+
+func _open_records() -> void:
+	_records = StopwatchRecords.new()
+	_refresh_record_rows()
+	_record_panel.show()
+
+func _refresh_record_rows() -> void:
+	for child in _record_rows.get_children():
+		_record_rows.remove_child(child)
+		child.queue_free()
+	for i in 2:
+		var row := HBoxContainer.new()
+		_record_rows.add_child(row)
+		row.add_child(_label("Decoration %d" % (i+1),18))
+		var choice := OptionButton.new()
+		choice.custom_minimum_size = Vector2(200,44)
+		for name_of_decoration in StopwatchRecords.DECORATIONS:
+			choice.add_item(name_of_decoration)
+		choice.select(_records.decoration(i))
+		choice.item_selected.connect(func(value: int) -> void: _records.set_decoration(i,value); _refresh_display())
+		row.add_child(choice)
+	for i in StopwatchRecords.ROOMS.size():
+		var room: String = StopwatchRecords.ROOMS[i]
+		var data := _records.entry(room)
+		var tier: int = data.tier
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel",_style(StopwatchRecords.COLORS[tier] if tier>=0 else Color("8d829d")))
+		_record_rows.add_child(card)
+		var row := HBoxContainer.new()
+		card.add_child(row)
+		var icon := TextureRect.new()
+		icon.custom_minimum_size = Vector2(58,64)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture = StopwatchRecords.texture_for(tier)
+		row.add_child(icon)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		info.add_child(_label(StopwatchRecords.NAMES[i],20))
+		var description := "Best  %s  ·  Route  %s" % [StopwatchRecords.format_time(int(data.best)),StopwatchRecords.format_time(int(data.route_best))]
+		info.add_child(_label(description,16))
+		var trophy := _label(StopwatchRecords.TIERS[tier]+" Stopwatch" if tier>=0 else "Secret route not completed",16)
+		if tier>=0:
+			trophy.add_theme_color_override("font_color",StopwatchRecords.COLORS[tier])
+		info.add_child(trophy)
+		var display := OptionButton.new()
+		display.custom_minimum_size = Vector2(124,48)
+		display.add_item("Not displayed")
+		for slot in StopwatchRecords.DISPLAY_SLOTS:
+			display.add_item("Display %d" % (slot+1))
+		display.disabled = tier<0
+		display.select(_records.displayed_rooms().find(room)+1)
+		display.item_selected.connect(func(slot: int) -> void: _place_trophy(room,slot))
+		row.add_child(display)
+		row.add_child(_button("Replay",func() -> void: get_tree().change_scene_to_file("res://rooms/"+room+".tscn")))
+
+func _place_trophy(room: String,choice: int) -> void:
+	if choice==0:
+		var old := _records.displayed_rooms().find(room)
+		if old>=0:
+			_records.place("",old)
+	else:
+		_records.place(room,choice-1)
+	_refresh_display()
+	_refresh_record_rows.call_deferred()

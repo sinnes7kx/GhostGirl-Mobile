@@ -98,7 +98,7 @@ func _run() -> void:
 			break
 	Input.action_release("move_right")
 	check(room.is_solved, "real exit solves Level 3")
-	check(room.get_node("HUD")._completion != null, "completion panel shown")
+	check(room.get_node("HUD")._transitioning and not room.get_node("HUD").reward.visible, "automatic progression without a prompt")
 	room.queue_free()
 	await frames(2)
 	var replay := load("res://rooms/checkerboard_sacristy.tscn").instantiate() as Room

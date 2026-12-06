@@ -22,6 +22,8 @@ func _ready() -> void:
 
 
 func set_open(open: bool) -> void:
+	if is_open != open:
+		GameplayFeedback.play_at(self,"gate",global_position+Vector2(0,-height*0.5),1.0 if open else 0.7)
 	is_open = open
 	_shape.set_deferred("disabled", open)
 	var tw := create_tween()

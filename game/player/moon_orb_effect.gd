@@ -53,8 +53,15 @@ func _physics_process(delta: float) -> void:
 	_distance += contact
 	if target != null:
 		_accepted = bool(target.call("receive_moonlight"))
+		GameplayFeedback.play_at(self,"spell_hit" if _accepted else "spell_miss",global_position)
 		_impact = true
 	elif not wall.is_empty() or _distance >= MAX_RANGE - 0.01:
+		# Legacy rooms may activate via the cast-release signal: don't add a
+		# misleading failed-rune sound where no projectile targets exist.
+		for node in get_tree().get_nodes_in_group("moon_orb_target"):
+			if node.get_parent()==get_parent():
+				GameplayFeedback.play_at(self,"spell_miss",global_position,0.65,false)
+				break
 		_impact = true
 	queue_redraw()
 
@@ -65,17 +72,22 @@ func _draw() -> void:
 		var a := 1.0-t
 		if not _accepted:
 			ink = Color("aaa2bf")
+		if _accepted:
+			# Soft, layered moon-white bloom, stronger only on a real hit.
+			for i in range(5,0,-1):
+				draw_circle(Vector2.ZERO,7.0+float(i)*7.0+22.0*t,Color(ink,0.033*a*a))
+			draw_circle(Vector2.ZERO,5.0+8.0*t,Color("fff0ff",0.48*a*a))
 		draw_circle(Vector2.ZERO,9.0+25.0*t,Color(ink,0.12*a))
-		draw_arc(Vector2.ZERO,8.0+30.0*t,0,TAU,36,Color(ink,a*0.8),2.0,true)
-		for i in 8:
-			var axis := Vector2.from_angle(float(i)*TAU/8.0)
+		draw_arc(Vector2.ZERO,8.0+30.0*t,0,TAU,36,Color(ink,a*0.42),1.2,true)
+		for i in 5:
+			var axis := Vector2.from_angle(float(i)*TAU/5.0)
 			var p := axis*(6.0+t*(18.0+float(i%3)*6.0))
 			var side := axis.orthogonal()
-			draw_colored_polygon(PackedVector2Array([p+axis*4.0*a,p+side*2.0*a,p-axis*4.0*a,p-side*2.0*a]),Color(ink,a))
+			draw_colored_polygon(PackedVector2Array([p+axis*4.0*a,p+side*2.0*a,p-axis*4.0*a,p-side*2.0*a]),Color(ink,a*0.52))
 		return
 	var back := Vector2(-float(direction),0.0)
-	for i in 6:
-		var fraction := float(i)/6.0
+	for i in 9:
+		var fraction := float(i)/9.0
 		var p := back*minf(_distance,float(i)*9.0)
 		draw_circle(p,10.0*(1.0-fraction)+1.0,Color(0.65,0.47,0.95,0.10*(1.0-fraction)))
 	for i in range(4,0,-1):

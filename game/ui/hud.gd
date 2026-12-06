@@ -3,7 +3,12 @@ extends CanvasLayer
 
 @export_file("*.tscn") var next_room := ""
 @export var wing_preview_end := false
-var _completion: CenterContainer
+var _restart: Button
+var _fade: ColorRect
+var _fade_tween: Tween
+var _transitioning := false
+var _attempt_started_ms := 0
+var _records: StopwatchRecords
 var _watch_counter: Label
 
 var touch: TouchControls
@@ -13,8 +18,8 @@ var _title: Label
 var _bar: PanelContainer
 var _pause: Button
 var _room_picker: OptionButton
-const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "09 · Hall of Reflections", "10 · Moonwoven Passage", "The Seamstress's Parlour"]
-const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy", "second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage", "seamstress"]
+const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "09 · Hall of Reflections", "10 · Moonwoven Passage", "11 · Cathedral of Borrowed Light", "The Seamstress's Parlour"]
+const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy", "second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage", "borrowed_light", "seamstress"]
 var _menu: ColorRect
 var _room: Room
 var _player: Node
@@ -27,6 +32,8 @@ const SETTINGS_PATH := "user://mobile_controls.cfg"
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_room = get_parent() as Room
+	_attempt_started_ms = Time.get_ticks_msec()
+	_records = StopwatchRecords.new()
 	_player = get_parent().get_node_or_null("Player")
 	_font.font_names = PackedStringArray(["Georgia", "Noto Serif", "DejaVu Serif", "serif"])
 	touch = TouchControls.new()
@@ -50,6 +57,11 @@ func _ready() -> void:
 	_pause.custom_minimum_size = Vector2(96, 56)
 	_pause.pressed.connect(_open_pause)
 	row.add_child(_pause)
+	_restart = _button("↻", 29)
+	_restart.custom_minimum_size = Vector2(52,52)
+	_restart.tooltip_text = "Restart room (R)"
+	_restart.pressed.connect(_restart_room)
+	row.add_child(_restart)
 	_title = _label(_room.room_name if _room else "Ghost Girl", 23)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var left_space := Control.new()
@@ -68,7 +80,8 @@ func _ready() -> void:
 	_watch_counter.custom_minimum_size.x = 48
 	_watch_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var watches := HBoxContainer.new()
-	watches.custom_minimum_size.x = 96
+	watches.custom_minimum_size.x = 160
+	watches.alignment = BoxContainer.ALIGNMENT_END
 	var watch_icon := TextureRect.new()
 	watch_icon.texture = GOTHIC.WATCH
 	watch_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -92,6 +105,7 @@ func _ready() -> void:
 		_room.solved.connect(_on_solved)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	_build_fade()
 
 func _label(value: String, size_px: int) -> Label:
 	var l := Label.new()
@@ -142,6 +156,9 @@ func _build_pause() -> void:
 	var resume := _button("Resume")
 	resume.pressed.connect(_close_pause)
 	col.add_child(resume)
+	var restart := _button("Restart room")
+	restart.pressed.connect(_restart_room)
+	col.add_child(restart)
 	var mirror := CheckButton.new()
 	mirror.text = "Left-handed layout"
 	mirror.button_pressed = touch.mirrored
@@ -205,7 +222,7 @@ func _save_settings() -> void:
 	_settings.save(SETTINGS_PATH)
 
 func _open_pause() -> void:
-	if _room and _room.is_solved:
+	if _transitioning or (_room and _room.is_solved):
 		return
 	touch.release_all()
 	touch.hide()
@@ -218,6 +235,10 @@ func _close_pause() -> void:
 	touch.show()
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_R:
+		_restart_room()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		if _menu.visible:
 			_close_pause()
@@ -247,7 +268,39 @@ func _process(_delta: float) -> void:
 	if _room and _room.has_method("puzzle_hint"):
 		_hint.text = str(_room.call("puzzle_hint"))
 
+func _build_fade() -> void:
+	_fade = ColorRect.new()
+	_fade.name = "RoomVeil"
+	_fade.color = Color("17121e")
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fade)
+	_fade.modulate.a = 0.88
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade,"modulate:a",0.0,0.44).set_trans(Tween.TRANS_SINE)
+	_fade_tween.tween_callback(_fade.hide)
+
+func _restart_room() -> void:
+	if _transitioning or not is_instance_valid(_room):
+		return
+	# Scene fixtures own their test tree; never reload a test runner.
+	if get_tree().current_scene != _room:
+		return
+	_transitioning = true
+	_restart.disabled = true
+	_pause.disabled = true
+	touch.release_all()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+func completion_destination() -> String:
+	if not next_room.is_empty() and ResourceLoader.exists(next_room):
+		return next_room
+	return "res://rooms/seamstress.tscn"
+
 func _on_solved() -> void:
+	if _transitioning:
+		return
 	_hint.hide()
 	_pause.disabled = true
 	touch.release_all()
@@ -255,39 +308,22 @@ func _on_solved() -> void:
 	touch.set_process_input(false)
 	if is_instance_valid(_player):
 		_player.set_physics_process(false)
+	# Daily mode is not campaign progression: retain its time/result screen.
 	if _room and _room.has_method("daily_result"):
 		_room.call("daily_result")
-	elif not next_room.is_empty() or wing_preview_end:
-		_show_completion()
-	else:
-		reward.open_chest()
-
-
-func _show_completion() -> void:
-	_completion = CenterContainer.new()
-	_completion.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_completion)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _panel(Color("211c2b", 0.96)))
-	panel.custom_minimum_size.x = 340
-	_completion.add_child(panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 14)
-	panel.add_child(column)
-	var heading := _label("The way is open", 26)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(heading)
-	if not next_room.is_empty():
-		var advance := _button("Continue")
-		advance.pressed.connect(func() -> void: get_tree().change_scene_to_file(next_room))
-		column.add_child(advance)
-	else:
-		var message := _label("More rooms are being prepared.", 18)
-		message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		column.add_child(message)
-		var parlour := _button("Visit the Parlour")
-		parlour.pressed.connect(func() -> void: _go_to_room("res://rooms/seamstress.tscn"))
-		column.add_child(parlour)
-	var replay := _button("Replay room")
-	replay.pressed.connect(func() -> void: get_tree().reload_current_scene())
-	column.add_child(replay)
+		return
+	_transitioning = true
+	_restart.disabled = true
+	if get_tree().current_scene != _room:
+		return
+	var room_id := _room.scene_file_path.get_file().get_basename()
+	_records.record_clear(room_id,maxi(1,Time.get_ticks_msec()-_attempt_started_ms),_room.route_qualified)
+	# Room emits its soft completion cue exactly once. Allow it to ring
+	# out beneath a quiet dark-violet veil, then load the next room.
+	if _fade_tween and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_fade.show()
+	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade,"modulate:a",1.0,0.68).set_trans(Tween.TRANS_SINE)
+	_fade_tween.tween_callback(func() -> void: _go_to_room(completion_destination()))

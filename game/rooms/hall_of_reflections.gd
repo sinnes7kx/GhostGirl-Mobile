@@ -47,6 +47,7 @@ func _on_spell(origin: Vector2, direction: int) -> void:
 			best = offset.length()
 	if nearest >= 0:
 		orientations[nearest] *= -1
+		GameplayFeedback.play_at(self,"plate",origin,0.7)
 		queue_redraw()
 		return
 	# The real spell can call either landing or send a docked rider back down.

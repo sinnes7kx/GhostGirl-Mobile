@@ -2,6 +2,7 @@ extends StaticBody2D
 ## Solid once revealed. The brief materialization is purely visual.
 @export var length := 320.0
 var active := false
+var mechanically_supported := false
 var _reveal := 0.0
 var _shape: CollisionShape2D
 
@@ -18,11 +19,23 @@ func _ready() -> void:
 	set_process(false)
 
 func materialize() -> void:
-	if active:
+	set_powered(true)
+
+func set_powered(powered: bool) -> void:
+	var desired := powered or mechanically_supported
+	if active == desired:
 		return
-	active = true
-	_shape.set_deferred("disabled",false)
-	set_process(true)
+	active = desired
+	GameplayFeedback.play_at(self,"bridge" if active else "spell_miss",global_position+Vector2(length*0.5,0),0.9)
+	_reveal = 0.0
+	_shape.set_deferred("disabled",not active)
+	set_process(active)
+	queue_redraw()
+
+func install_support() -> void:
+	mechanically_supported = true
+	GameplayFeedback.play_at(self,"support",global_position+Vector2(length*0.5,0))
+	set_powered(true)
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -37,10 +50,16 @@ func _draw() -> void:
 			draw_line(Vector2(x,5),Vector2(x+10,5),Color(0.62,0.51,0.77,0.18),1.0,true)
 		return
 	draw_rect(Rect2(0,0,length,28),Color("322a48"))
-	draw_rect(Rect2(0,0,length,6),Color("c6b5ec"))
+	draw_rect(Rect2(0,0,length,6),Color("d4b481") if mechanically_supported else Color("c6b5ec"))
 	for x in range(0,int(length),32):
 		var w := minf(32.0,length-float(x))
 		draw_rect(Rect2(x+1,7,w-2,19),Color("77658f"))
 		draw_line(Vector2(x+3,10),Vector2(x+w-4,24),Color("b5a2d0"),1.0,true)
 	draw_line(Vector2(0,28),Vector2(length,28),Color("9480ba"),2.0,true)
-	draw_rect(Rect2(0,-5,length,10),Color(0.8,0.62,1.0,0.12+0.25*(1.0-_reveal)))
+	if mechanically_supported:
+		for x in range(0,int(length),64):
+			var end := minf(float(x)+64.0,length)
+			draw_line(Vector2(x,28),Vector2((float(x)+end)*0.5,50),Color("b79a71"),4,true)
+			draw_line(Vector2((float(x)+end)*0.5,50),Vector2(end,28),Color("b79a71"),4,true)
+	else:
+		draw_rect(Rect2(0,-5,length,10),Color(0.8,0.62,1.0,0.12+0.25*(1.0-_reveal)))

@@ -38,11 +38,12 @@ func _run() -> void:
 	await frames(15)
 	check(room.bounds.size == Vector2i(4200,3000) and p.is_on_floor(), "large four-floor chamber starts grounded")
 	check(not room.first_powered and not gate.is_open, "initial beam misses both receivers")
-	var tiles: Array[Texture2D] = room.get_node("Architecture")._tiles
-	var all_loaded := tiles.size() == 8
-	for tile: Texture2D in tiles:
-		all_loaded = all_loaded and tile != null and tile.get_size() == Vector2(2100,750)
-	check(all_loaded, "eight original architecture tiles imported")
+	var materials: Array[Texture2D] = room.get_node("Architecture")._materials
+	var all_loaded := materials.size()==3
+	for material in materials:
+		all_loaded = all_loaded and material!=null and material.get_size()==Vector2(256,256)
+	check(all_loaded,"three original raster architecture materials imported")
+	check(room.get_node("Architecture")._stone!=null and room.get_node("Architecture")._lantern!=null,"painted floor and lantern textures imported")
 	room._on_exit()
 	check(not room.is_solved, "unpowered exit cannot complete room")
 	await cast_at(p, Vector2(200,2600), 1)

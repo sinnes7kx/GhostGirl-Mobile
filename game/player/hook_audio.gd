@@ -2,7 +2,7 @@ extends Node2D
 ## Six reusable spatial voices. Imported clips are loaded only after editor import.
 ## No gameplay timing, global RNG, or per-frame audio allocations.
 const NAMES := ["windup", "launch", "latch", "pull", "release", "tension"]
-const VOLUMES := [-12.0, -7.0, -5.0, -8.0, -9.0, -15.0]
+const VOLUMES := [-20.0, -17.0, -15.0, -18.0, -18.0, -25.0]
 var _voices: Dictionary = {}
 var _serial := 0
 
