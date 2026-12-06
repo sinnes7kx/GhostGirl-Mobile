@@ -9,12 +9,14 @@ const DWELL := 5.0
 @export_range(0.1,30.0,0.1) var travel_seconds := TRAVEL
 @export_range(0.0,60.0,0.1) var dwell_seconds := DWELL
 @export var deck_texture: Texture2D
+@export var initially_powered := false
 var powered := false
 var phase := 0.0
 var _state := 0 # bottom, ascending, top, descending
 var _time := 0.0
 @onready var player: Player = get_parent().get_node("Player")
 func _ready() -> void:
+	powered = initially_powered
 	collision_layer = 1
 	collision_mask = 0
 	sync_to_physics = false
@@ -26,6 +28,14 @@ func _ready() -> void:
 	shape.one_way_collision = true
 	add_child(shape)
 	position.y = lower_y
+func enable_lift() -> void:
+	powered = true
+	queue_redraw()
+
+func disable_lift() -> void:
+	powered = false
+	queue_redraw()
+
 func reset_to_bottom() -> void:
 	powered = false
 	phase = 0.0

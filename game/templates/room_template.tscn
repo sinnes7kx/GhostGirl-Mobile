@@ -9,6 +9,7 @@
 
 [node name="CustomRoom" type="Node2D"]
 script = ExtResource("1")
+self_modulate = Color(1,1,1,0)
 room_name = "New Room"
 bounds = Rect2i(0,0,1600,900)
 

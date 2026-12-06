@@ -115,33 +115,49 @@ var _chain_tick := 0.0
 @export_range(1.0,6000.0,1.0) var spell_speed := 800.0
 @export_range(1.0,100.0,1.0) var spell_hit_radius := 25.0
 @export_group("Presentation")
-@export var character_scale := Vector2(0.92,0.92)
+@export var visual_scale := Vector2.ONE
+@export_range(-40.0,12.0,0.5) var effects_gain_db := 0.0
+@export_range(-40.0,12.0,0.5) var hook_gain_db := 0.0
+@export var show_feedback_particles := true
 @export var camera_follow_offset := Vector2(0,-90)
 @export_range(0.1,30.0,0.1) var camera_smoothing := 6.0
 
 func _ready() -> void:
 	spawn_point = global_position
 	_hook_audio = HookAudio.new()
+	_hook_audio.gain_db = hook_gain_db
 	add_child(_hook_audio)
 	var feedback := GameplayFeedback.new()
 	feedback.name = "GameplayFeedback"
+	feedback.gain_db = effects_gain_db
+	feedback.particles_enabled = show_feedback_particles
 	add_child(feedback)
 	collision_layer = 2
 	collision_mask = 1
 	floor_snap_length = 6.0
-	var shape := CollisionShape2D.new()
-	var capsule := CapsuleShape2D.new()
-	capsule.radius = 16
-	capsule.height = 80
-	shape.shape = capsule
-	shape.position = Vector2(0, -40)
-	add_child(shape)
+	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape==null:
+		shape = CollisionShape2D.new()
+		var capsule := CapsuleShape2D.new()
+		capsule.radius = 16
+		capsule.height = 80
+		shape.shape = capsule
+		shape.position = Vector2(0,-40)
+		add_child(shape)
 
-	_sprite = AnimatedSprite2D.new()
+	var visuals := get_node_or_null("Visuals") as Node2D
+	if visuals==null:
+		visuals = Node2D.new()
+		visuals.name = "Visuals"
+		add_child(visuals)
+	visuals.scale = visual_scale
+	_sprite = visuals.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if _sprite==null:
+		_sprite = AnimatedSprite2D.new()
+		visuals.add_child(_sprite)
 	_sprite.sprite_frames = _build_frames()
-	_sprite.offset = Vector2(0, -52)      # feet of the art sit on y = 0
-	_sprite.scale = character_scale
-	add_child(_sprite)
+	_sprite.offset = Vector2(0,-52)
+	_sprite.scale = Vector2(0.92,0.92)
 	_sprite.frame_changed.connect(_on_spell_frame_changed)
 	_sprite.animation_finished.connect(_on_spell_animation_finished)
 	AnimationAtlases.select(_sprite, "hook_idle", facing)
@@ -153,12 +169,14 @@ func _ready() -> void:
 	_arc.texture_mode = Line2D.LINE_TEXTURE_NONE
 	add_child(_arc)
 
-	var cam := Camera2D.new()
+	var cam := get_node_or_null("Camera2D") as Camera2D
+	if cam==null:
+		cam = Camera2D.new()
+		add_child(cam)
 	_cam = cam
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = camera_smoothing
 	cam.position = camera_follow_offset  # not offset: Camera2D limits ignore offset
-	add_child(cam)
 	cam.make_current()
 
 	Cosmetics.equipped_changed.connect(func(_slot: String) -> void: _apply_look())
