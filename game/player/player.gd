@@ -10,7 +10,19 @@ const AnimationAtlases = preload("res://player/animation_atlases.gd")
 const MoonOrbEffect = preload("res://player/moon_orb_effect.gd")
 const HookAction = preload("res://player/hook_action_animation.gd")
 var _hook_action := HookAction.new()
+const HookSwing = preload("res://player/hook_swing_animation.gd")
+var _hook_swing := HookSwing.new()
 var _hook_windup := 0.0
+const ObjectAnimation = preload("res://player/object_animation.gd")
+enum ObjectPhase { NONE, PICKUP, DROP, THROW }
+var _object_phase := ObjectPhase.NONE
+var _object_time := 0.0
+var _object_frame := 0
+var _object_facing := 1
+var _object_start := Vector2.ZERO
+var _object_released := false
+var _carry_time := 0.0
+
 @export var spell_enabled := true  ## Prototype access; individual rooms may lock this ability.
 var _casting := false
 var _cast_released := false
@@ -117,10 +129,12 @@ func _apply_look() -> void:
 func _physics_process(delta: float) -> void:
 	if _fading:
 		return
+	if not is_instance_valid(carried):
+		carried = null
 	var axis := Input.get_axis("move_left", "move_right")
 	if _casting and (absf(axis) > 0.1 or not is_on_floor() or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("hook") or Input.is_action_just_pressed("hand")):
 		_casting = false
-	if absf(axis) > 0.1:
+	if absf(axis) > 0.1 and _object_phase == ObjectPhase.NONE:
 		facing = signi(int(signf(axis)))
 
 	if hook_state != Hook.IDLE and not is_instance_valid(hook_target):
@@ -132,12 +146,13 @@ func _physics_process(delta: float) -> void:
 			_walk(delta, axis)
 
 	_update_hook(delta)
+	_update_object_action(delta)
 	_update_hand()
 	_update_candidate()
-	_update_carry_and_arc()
 	if Input.is_action_just_pressed("spell") and absf(axis) <= 0.1:
 		start_spell_cast()
 	_animate(axis, delta)
+	_update_carry_and_arc()
 	queue_redraw()
 
 
@@ -201,7 +216,7 @@ func _update_candidate() -> void:
 
 
 func fire_hook() -> bool:
-	if not is_instance_valid(candidate) or carried != null or hook_state != Hook.IDLE or _fading:
+	if not is_instance_valid(candidate) or carried != null or hook_state != Hook.IDLE or _fading or _object_phase != ObjectPhase.NONE:
 		return false
 	_casting = false
 	hook_target = candidate
@@ -243,7 +258,7 @@ func _update_hook(delta: float) -> void:
 					rope_target_length = clampf(rope_length * 0.85, 160.0, 260.0)
 		Hook.PULLING:
 			var crate := hook_target as Crate
-			var goal := global_position + CARRY_OFFSET
+			var goal := global_position + _carry_rest_offset()
 			crate.global_position = crate.global_position.move_toward(goal, PULL_SPEED * delta)
 			hook_tip = crate.global_position
 			if crate.global_position.distance_to(goal) < 8.0:
@@ -286,23 +301,23 @@ func _clear_line(from: Vector2, target: Node2D) -> bool:
 # ---------------------------------------------------------------------------- carry and throw
 
 func _update_hand() -> void:
-	if hook_state != Hook.IDLE:
+	if hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE:
 		return
 	if Input.is_action_just_pressed("hand"):
 		_hand_down_time = 0.0
 		if carried == null:
 			var crate := _nearest_crate()
 			if crate:
-				pick_up(crate)
+				_begin_pickup(crate)
 				_hand_down_time = -1.0  # this press was the pick-up
 	elif _hand_down_time >= 0.0 and Input.is_action_pressed("hand"):
 		_hand_down_time += get_physics_process_delta_time()
 		if _hand_down_time >= HOLD_TO_SET_DOWN and carried:
-			set_down()
+			_begin_release(ObjectPhase.DROP)
 			_hand_down_time = -1.0
 	elif _hand_down_time >= 0.0 and not Input.is_action_pressed("hand"):
 		if carried:
-			throw()
+			_begin_release(ObjectPhase.THROW)
 		_hand_down_time = -1.0
 
 
@@ -316,7 +331,74 @@ func _nearest_crate() -> Crate:
 	return best
 
 
+func _carry_rest_offset() -> Vector2:
+	return ObjectAnimation.offset_for("object_carry", 0, facing) if ObjectAnimation.has_art(_sprite) else CARRY_OFFSET
+
+
+func _begin_pickup(crate: Crate) -> void:
+	if not is_instance_valid(crate) or carried != null:
+		return
+	facing = 1 if crate.global_position.x >= global_position.x else -1
+	_object_start = crate.global_position
+	pick_up(crate)
+	if ObjectAnimation.has_art(_sprite):
+		_begin_object_action(ObjectPhase.PICKUP)
+
+
+func _begin_release(phase: int) -> void:
+	if not is_instance_valid(carried):
+		return
+	if not ObjectAnimation.has_art(_sprite):
+		if phase == ObjectPhase.THROW:
+			throw()
+		else:
+			set_down()
+		return
+	_begin_object_action(phase)
+
+
+func _begin_object_action(phase: int) -> void:
+	_hook_action.cancel()
+	_casting = false
+	_object_phase = phase
+	_object_time = 0.0
+	_object_frame = 7 if phase == ObjectPhase.DROP else 0
+	_object_facing = facing
+	_object_released = false
+
+
+func _cancel_object_action() -> void:
+	_object_phase = ObjectPhase.NONE
+	_object_time = 0.0
+	_object_released = false
+	_hand_down_time = -1.0
+
+
+func _update_object_action(delta: float) -> void:
+	if _object_phase == ObjectPhase.NONE:
+		return
+	if not _object_released and not is_instance_valid(carried):
+		carried = null
+		_cancel_object_action()
+		return
+	_object_time += delta
+	var chronological := clampi(int(_object_time * ObjectAnimation.FPS), 0, 7)
+	_object_frame = 7 - chronological if _object_phase == ObjectPhase.DROP else chronological
+	if not _object_released and chronological >= ObjectAnimation.RELEASE_FRAME:
+		if _object_phase == ObjectPhase.THROW:
+			_object_released = true
+			throw()
+		elif _object_phase == ObjectPhase.DROP:
+			_object_released = true
+			set_down()
+	if _object_time >= 8.0 / ObjectAnimation.FPS:
+		_cancel_object_action()
+
+
 func pick_up(crate: Crate) -> void:
+	if not is_instance_valid(crate) or carried != null:
+		return
+	_carry_time = 0.0
 	carried = crate
 	crate.set_carried(true)
 
@@ -327,8 +409,12 @@ func throw() -> void:
 	var crate := carried
 	carried = null
 	crate.set_carried(false)
-	crate.global_position = throw_origin()
-	crate.linear_velocity = throw_velocity()
+	var origin := throw_origin()
+	var launch := throw_velocity()
+	crate.global_position = origin
+	PhysicsServer2D.body_set_state(crate.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, origin))
+	crate.linear_velocity = launch
+	PhysicsServer2D.body_set_state(crate.get_rid(), PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY, launch)
 
 
 func set_down() -> void:
@@ -337,11 +423,16 @@ func set_down() -> void:
 	var crate := carried
 	carried = null
 	crate.set_carried(false)
-	crate.global_position = global_position + Vector2(44 * facing, -24)
+	var origin := global_position + Vector2(44 * facing, -24)
+	crate.global_position = origin
+	PhysicsServer2D.body_set_state(crate.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, origin))
 	crate.linear_velocity = Vector2.ZERO
+	PhysicsServer2D.body_set_state(crate.get_rid(), PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY, Vector2.ZERO)
 
 
 func throw_origin() -> Vector2:
+	if ObjectAnimation.has_art(_sprite):
+		return global_position + ObjectAnimation.offset_for("object_throw", ObjectAnimation.RELEASE_FRAME, facing)
 	return global_position + CARRY_OFFSET + Vector2(10 * facing, 0)
 
 
@@ -353,7 +444,23 @@ func _update_carry_and_arc() -> void:
 	_arc.clear_points()
 	if carried == null:
 		return
-	carried.global_position = global_position + CARRY_OFFSET
+	var position_offset := _carry_rest_offset()
+	if ObjectAnimation.has_art(_sprite):
+		if _object_phase == ObjectPhase.PICKUP:
+			position_offset = ObjectAnimation.offset_for("object_pickup", _object_frame, _object_facing)
+			var blend := clampf((_object_time * ObjectAnimation.FPS - 2.0) / 2.0, 0.0, 1.0)
+			carried.global_position = _object_start.lerp(global_position + position_offset, blend)
+			return
+		elif _object_phase == ObjectPhase.DROP:
+			position_offset = ObjectAnimation.offset_for("object_pickup", _object_frame, _object_facing)
+			var blend := clampf((_object_time * ObjectAnimation.FPS - 2.0) / 2.0, 0.0, 1.0)
+			carried.global_position = (global_position + position_offset).lerp(global_position + Vector2(44 * _object_facing, -24), blend)
+			return
+		elif _object_phase == ObjectPhase.THROW:
+			position_offset = ObjectAnimation.offset_for("object_throw", _object_frame, _object_facing)
+		else:
+			position_offset = ObjectAnimation.offset_for("object_carry", _object_frame, facing)
+	carried.global_position = global_position + position_offset
 	# Same ballistic formula the physics engine uses (no damping on crates).
 	var g: float = ProjectSettings.get_setting("physics/2d/default_gravity") * carried.gravity_scale
 	var p := throw_origin()
@@ -382,7 +489,7 @@ func has_spell_animation() -> bool:
 
 
 func start_spell_cast() -> bool:
-	if not has_spell_animation() or _fading or _casting or carried != null or hook_state != Hook.IDLE or not is_on_floor() or absf(velocity.x) > 30.0:
+	if not has_spell_animation() or _fading or _casting or carried != null or hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE or not is_on_floor() or absf(velocity.x) > 30.0:
 		return false
 	_hook_action.cancel()
 	_casting = true
@@ -418,6 +525,23 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 		_casting = false
 	if _casting:
 		return
+	if ObjectAnimation.has_art(_sprite) and hook_state == Hook.IDLE:
+		if _object_phase != ObjectPhase.NONE:
+			var base := "object_throw" if _object_phase == ObjectPhase.THROW else "object_pickup"
+			ObjectAnimation.pose(_sprite, base, _object_frame, _object_facing)
+			return
+		if carried != null:
+			var walking := absf(velocity.x) > 30.0 and is_on_floor()
+			_carry_time = _carry_time + delta * clampf(absf(velocity.x) / SPEED, 0.6, 1.2) if walking else 0.0
+			_object_frame = int(_carry_time * 12.0) % 8
+			ObjectAnimation.pose(_sprite, "object_carry", _object_frame, facing)
+			return
+	if hook_state == Hook.SWINGING and is_instance_valid(hook_target):
+		if _hook_swing.present(_sprite, to_local(hook_target.global_position), velocity, _hook_action.direction, delta):
+			_hook_action.direction = _hook_swing.direction
+			return
+	_hook_swing.reset()
+	_sprite.position = Vector2.ZERO
 	var windup := hook_state == Hook.WINDUP
 	var tethered := hook_state != Hook.IDLE and not windup
 	var pose_direction := facing
@@ -440,6 +564,8 @@ func _draw() -> void:
 	if hook_state == Hook.IDLE or hook_state == Hook.WINDUP:
 		return
 	var from := _hook_action.visual_hand(_sprite, to_local(hand_position()))
+	if hook_state == Hook.SWINGING and _hook_swing.active:
+		from = _hook_swing.grip(_sprite)
 	var to := to_local(hook_tip)
 	var links := int(from.distance_to(to) / 12.0)
 	draw_line(from, to, Color(0.85, 0.72, 0.95, 0.35), 6.0)
@@ -455,15 +581,18 @@ func fade_and_respawn() -> void:
 	if _fading:
 		return
 	_fading = true
+	_cancel_object_action()
 	_casting = false
 	release_hook(false)
 	_hook_action.cancel()
+	_hook_swing.reset()
 	_animate(0.0)
 	if carried:
 		var crate := carried
 		carried = null
 		crate.set_carried(false)
 		crate.respawn()
+	_animate(0.0)
 	faded.emit()
 	var tw := create_tween()
 	tw.tween_property(_sprite, "modulate:a", 0.0, 0.35)
