@@ -23,8 +23,14 @@ func _run() -> void:
 	Input.action_press("spell")
 	await frames(2)
 	Input.action_release("spell")
+	check(p._cast_released and bank._serial>=before+1,"actual spell releases on first input tick")
 	await frames(90)
-	check(bank._serial>=before+1,"actual spell input emits immediate launch audio")
+	before = bank._serial
+	Input.action_press("move_right")
+	await frames(45)
+	Input.action_release("move_right")
+	await frames(12)
+	check(bank._serial>before and bank._foot_side,"ground movement emits alternating quiet footsteps")
 	p.global_position = Vector2(700,800)
 	p.velocity = Vector2.ZERO
 	p.facing = 1

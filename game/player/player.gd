@@ -181,7 +181,7 @@ func _physics_process(delta: float) -> void:
 	_update_object_action(delta)
 	_update_hand()
 	_update_candidate()
-	if Input.is_action_just_pressed("spell") and absf(axis) <= 0.1:
+	if Input.is_action_just_pressed("spell"):
 		start_spell_cast()
 	_air.update(delta, is_on_floor(), hook_state != Hook.IDLE or carried != null or _object_phase != ObjectPhase.NONE or _casting)
 	_animate(axis, delta)
@@ -559,7 +559,7 @@ func has_spell_animation() -> bool:
 
 
 func start_spell_cast() -> bool:
-	if not has_spell_animation() or _fading or _casting or carried != null or hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE or not is_on_floor() or absf(velocity.x) > 30.0:
+	if not has_spell_animation() or _fading or _casting or carried != null or hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE or not is_on_floor():
 		return false
 	_hook_action.cancel()
 	_casting = true

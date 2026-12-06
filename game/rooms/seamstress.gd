@@ -91,6 +91,10 @@ func _layout_world() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	# The optional clockwork ornament moves like the nave's background cogs.
+	for i in _decoration_pieces.size():
+		var piece := _decoration_pieces[i]
+		piece.rotation = _time*0.19*(1.0 if i==0 else -1.0) if _records.decoration(i)==2 else 0.0
 	if not _shop.visible and not _record_panel.visible and InputMap.has_action("move_left") and InputMap.has_action("move_right"):
 		var axis := Input.get_axis("move_left", "move_right")
 		if absf(axis) > 0.1:
