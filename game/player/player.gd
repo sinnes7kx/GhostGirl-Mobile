@@ -697,6 +697,14 @@ func _on_spell_frame_changed() -> void:
 	# Legacy animation signal is retained, but release is input-driven.
 	pass
 
+func _spell_aim(origin: Vector2) -> Vector2:
+	if Controls.hook_pad_active:
+		return Controls.hook_pad_aim
+	if _mouse_aim_active and not OS.has_feature("mobile"):
+		var cursor := get_canvas_transform().affine_inverse()*_mouse_aim_screen
+		return (cursor-origin).normalized()
+	return Vector2.ZERO
+
 func _release_moon_spell() -> void:
 	if _cast_released:
 		return
@@ -709,7 +717,7 @@ func _release_moon_spell() -> void:
 		return
 	var orb := MoonOrbEffect.new()
 	orb.direction = _cast_facing
-	var aim := _aim_direction() if directional_spell_aim else Vector2.ZERO
+	var aim := _spell_aim(origin) if directional_spell_aim else Vector2.ZERO
 	orb.aim_axis = aim if not aim.is_zero_approx() else Vector2(float(_cast_facing),0.0)
 	orb.flight_speed = spell_speed
 	orb.travel_range = spell_range
