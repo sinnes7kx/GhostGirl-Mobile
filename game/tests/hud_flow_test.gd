@@ -21,6 +21,17 @@ func _run() -> void:
 	check(hud._restart is Button and not hud._restart.disabled,"visible one-tap restart button")
 	check(hud._bar.find_children("*","TextureRect",true,false).is_empty(),"HUD shows no hidden stopwatch icon")
 	check(hud._bar.find_children("*","Label",true,false).size()==1,"only room title, no secret count")
+	check(hud._title_plate.custom_minimum_size.x>370.0 and hud._title_plate.custom_minimum_size.y<56.0,"wider thinner silver title")
+	check(hud._title_plate.material is ShaderMaterial and hud._title_intro.is_valid(),"opening title gleam is active")
+	var hint = room.get_node("Crate/IntroHint")
+	check(hint._opacity==0.0,"first-room hint does not appear immediately")
+	await frames(330)
+	check(hint._opacity>0.5,"delayed purple corner hint appears")
+	var player := room.get_node("Player") as Player
+	player.pick_up(room.get_node("Crate") as Crate)
+	await frames(60)
+	check(hint.completed and hint._opacity==0.0,"hint clears after object interaction")
+	check(float(hud._title_material.get_shader_parameter("gleam"))==0.0,"title gleam finishes without repeating")
 	var old_id := room.get_instance_id()
 	room.get_node("Crate").position.x += 120
 	var key := InputEventKey.new()

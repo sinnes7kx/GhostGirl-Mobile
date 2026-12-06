@@ -18,6 +18,8 @@
 
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="12_watch"]
 
+[ext_resource type="Script" path="res://effects/intro_object_hint.gd" id="13_hint"]
+
 [node name="WeighedDoor" type="Node2D"]
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
@@ -117,3 +119,7 @@ position = Vector2(520,300)
 watch_id = "weighed_door"
 high_ledge_route = true
 z_index = 2
+
+[node name="IntroHint" type="Node2D" parent="Crate"]
+z_index = 7
+script = ExtResource("13_hint")

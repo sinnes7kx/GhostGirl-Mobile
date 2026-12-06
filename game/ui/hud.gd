@@ -3,6 +3,13 @@ extends CanvasLayer
 
 @export_file("*.tscn") var next_room := ""
 @export var wing_preview_end := false
+@export_group("Level Title")
+@export var title_width := 520.0
+@export var title_height := 46.0
+@export var title_font: Font
+@export_range(16,44,1) var title_font_size := 28
+@export_range(0.0,1.0,0.05) var title_flash_strength := 0.65
+@export_range(0.2,3.0,0.05) var title_flash_seconds := 1.15
 @export_group("Transitions")
 @export_range(0.05,3.0,0.01) var fade_in_seconds := 0.44
 @export_range(0.05,3.0,0.01) var fade_out_seconds := 0.68
@@ -18,6 +25,10 @@ var touch: TouchControls
 var reward: RewardPanel
 var _hint: Label
 var _title: Label
+var _title_plate: PanelContainer
+var _title_material: ShaderMaterial
+var _title_intro: Tween
+var _title_serif := SystemFont.new()
 var _bar: PanelContainer
 var _pause: Button
 var _room_picker: OptionButton
@@ -65,16 +76,35 @@ func _ready() -> void:
 	_restart.tooltip_text = "Restart room (R)"
 	_restart.pressed.connect(_restart_room)
 	row.add_child(_restart)
-	_title = _label(_room.room_name if _room else "Ghost Girl", 23)
+	_title = _label(_room.room_name if _room else "Ghost Girl", title_font_size)
+	_title_serif.font_names = PackedStringArray(["Cormorant Garamond","Garamond","Georgia","Noto Serif","DejaVu Serif","serif"])
+	_title_serif.font_italic = true
+	_title.add_theme_font_override("font",title_font if title_font!=null else _title_serif)
+	_title.add_theme_color_override("font_color",Color("f1eefa"))
+	_title.add_theme_color_override("font_shadow_color",Color("211b2e"))
+	_title.add_theme_constant_override("shadow_offset_y",2)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var left_space := Control.new()
 	left_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(left_space)
-	var title_plate := PanelContainer.new()
-	title_plate.custom_minimum_size = Vector2(370, 56)
-	title_plate.add_theme_stylebox_override("panel", GOTHIC.style(GOTHIC.TITLE, 55.0, 12.0))
-	row.add_child(title_plate)
-	title_plate.add_child(_title)
+	_title_plate = PanelContainer.new()
+	_title_plate.name = "SilverTitle"
+	_title_plate.custom_minimum_size = Vector2(title_width,title_height)
+	_title_plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_title_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var title_style := GOTHIC.style(GOTHIC.TITLE,55.0,12.0)
+	title_style.content_margin_left = 48.0
+	title_style.content_margin_right = 48.0
+	title_style.content_margin_top = 2.0
+	title_style.content_margin_bottom = 2.0
+	_title_plate.add_theme_stylebox_override("panel",title_style)
+	_title_material = ShaderMaterial.new()
+	_title_material.shader = preload("res://ui/silver_title.gdshader")
+	_title_plate.material = _title_material
+	row.add_child(_title_plate)
+	_title_plate.add_child(_title)
 	var right_space := Control.new()
 	right_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right_space)
@@ -100,6 +130,17 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	_build_fade()
+	_play_title_intro()
+
+func _play_title_intro() -> void:
+	_title_intro = create_tween()
+	_title_intro.tween_interval(fade_in_seconds*0.55)
+	_title_intro.tween_method(_title_sweep,-0.5,1.5,title_flash_seconds).set_trans(Tween.TRANS_SINE)
+	_title_intro.tween_callback(func() -> void: _title_material.set_shader_parameter("gleam",0.0))
+
+func _title_sweep(value: float) -> void:
+	_title_material.set_shader_parameter("sweep",value)
+	_title_material.set_shader_parameter("gleam",title_flash_strength*sin(clampf((value+0.5)/2.0,0.0,1.0)*PI))
 
 func _label(value: String, size_px: int) -> Label:
 	var l := Label.new()
@@ -124,6 +165,8 @@ func _button(value: String, size_px: int = 20) -> Button:
 
 func _layout() -> void:
 	var r := touch._safe_rect()
+	_title_plate.custom_minimum_size.x = clampf(r.size.x-376.0,200.0,title_width)
+	_title.add_theme_font_size_override("font_size",clampi(int(title_font_size*minf(1.0,_title_plate.custom_minimum_size.x/maxf(1.0,title_width))),16,title_font_size))
 	_bar.position = r.position + Vector2(12, 8)
 	_bar.size = Vector2(maxf(100, r.size.x - 24), 64)
 	_hint.position = r.position + Vector2(22, 82)
