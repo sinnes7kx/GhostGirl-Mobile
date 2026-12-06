@@ -6,10 +6,13 @@ const MENU := "res://ui/main_menu.tscn"
 const HUB := "res://rooms/seamstress.tscn"
 const DAILY := "res://rooms/daily_moon_circuit.tscn"
 @export var background_texture: Texture2D
+@export var records_background: Texture2D
 @export var records_portrait: Texture2D
 @export var settings_frame: Texture2D
 @export var interface_font: Font
 var _face: Font
+var _main_art: Texture2D
+var _records_art: Texture2D
 var _records: StopwatchRecords
 var _request: HTTPRequest
 var _global := false
@@ -25,9 +28,10 @@ var _request_pending := false
 func _ready() -> void:
 	_face = interface_font if interface_font!=null else ART.font()
 	_records = StopwatchRecords.new()
-	$Backdrop.texture = background_texture if background_texture!=null else ART.backdrop("main_backdrop")
-	var portrait := records_portrait if records_portrait!=null else ART.texture("records_portrait")
-	$RecordPortrait.texture = portrait
+	_main_art = background_texture if background_texture!=null else ART.backdrop("main_backdrop")
+	_records_art = records_background if records_background!=null else ART.texture("records_backdrop")
+	$Backdrop.texture = _main_art
+	$RecordPortrait.texture = records_portrait
 	var frame := settings_frame if settings_frame!=null else ART.texture("settings_frame")
 	$SettingsFrame.texture = frame
 	$RecordPortrait.hide()
@@ -79,7 +83,8 @@ func _page(page: Control) -> void:
 	main.visible = page==main
 	settings.visible = page==settings
 	times.visible = page==times
-	$RecordPortrait.visible = page==times and $RecordPortrait.texture!=null
+	$Backdrop.texture = _records_art if page==times and _records_art!=null else _main_art
+	$RecordPortrait.visible = page==times and records_portrait!=null
 	$SettingsFrame.visible = page==settings and $SettingsFrame.texture!=null
 
 func _home() -> void:

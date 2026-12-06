@@ -37,6 +37,7 @@ const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy"
 var _menu: ColorRect
 var _pause_home: VBoxContainer
 var _pause_settings: VBoxContainer
+var _pause_settings_frame: TextureRect
 const MENU_ART := preload("res://ui/menu_art.gd")
 const PREFS := preload("res://ui/menu_preferences.gd")
 var _room: Room
@@ -190,6 +191,17 @@ func _build_pause() -> void:
 		painting.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		painting.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_menu.add_child(painting)
+	_pause_settings_frame = TextureRect.new()
+	_pause_settings_frame.texture = MENU_ART.texture("settings_frame")
+	_pause_settings_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_pause_settings_frame.stretch_mode = TextureRect.STRETCH_SCALE
+	_pause_settings_frame.anchor_left = 0.37 if art!=null else 0.22
+	_pause_settings_frame.anchor_right = 0.96 if art!=null else 0.78
+	_pause_settings_frame.anchor_top = 0.045
+	_pause_settings_frame.anchor_bottom = 0.955
+	_pause_settings_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pause_settings_frame.hide()
+	_menu.add_child(_pause_settings_frame)
 	var area := MarginContainer.new()
 	area.anchor_left = 0.39 if art!=null else 0.24
 	area.anchor_right = 0.94 if art!=null else 0.76
@@ -283,10 +295,12 @@ func _pause_button(parent: Container,text: String,action: Callable) -> void:
 func _show_pause_home() -> void:
 	_pause_home.show()
 	_pause_settings.hide()
+	_pause_settings_frame.hide()
 
 func _show_pause_settings() -> void:
 	_pause_home.hide()
 	_pause_settings.show()
+	_pause_settings_frame.visible = _pause_settings_frame.texture!=null
 
 func _open_parlour(mode: String) -> void:
 	Controls.parlour_entry_mode = mode
