@@ -1,0 +1,51 @@
+extends Node
+## Run against the actual project and autoloads, not stub services.
+const ROOMS := ["weighed_door", "lantern_bride", "checkerboard_sacristy",
+	"second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor"]
+const ATLASES := ["hook_idle", "hook_walk", "spell_cast", "hook_use", "hook_swing",
+	"object_pickup", "object_carry", "object_throw", "hook_jump", "hook_release"]
+var failures := 0
+
+func check(ok: bool, label: String) -> void:
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		failures += 1
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	for atlas in ATLASES:
+		var texture := load("res://art/player/hd/" + atlas + ".png") as Texture2D
+		check(texture != null and texture.get_size() == Vector2(2172, 724), "HD atlas " + atlas)
+	for i in ROOMS.size():
+		var name_of_room: String = ROOMS[i]
+		var packed := load("res://rooms/" + name_of_room + ".tscn") as PackedScene
+		check(packed != null, "load " + name_of_room)
+		if packed == null:
+			continue
+		var room := packed.instantiate()
+		add_child(room)
+		for frame in 20:
+			await get_tree().physics_frame
+		var player := room.get_node_or_null("Player") as Player
+		var atmosphere := room.get_node_or_null("Atmosphere") as CanvasLayer
+		var hud := room.get_node_or_null("HUD") as CanvasLayer
+		check(player != null and player.is_on_floor(), name_of_room + " player starts grounded")
+		check(atmosphere != null and hud != null and atmosphere.layer < hud.layer, name_of_room + " atmosphere below HUD")
+		if hud != null and i + 1 < ROOMS.size():
+			check(hud.get("next_room") == "res://rooms/" + ROOMS[i + 1] + ".tscn", name_of_room + " next room exists")
+		room.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	var parlour := load("res://rooms/seamstress.tscn") as PackedScene
+	check(parlour != null, "load Seamstress Parlour")
+	if parlour != null:
+		var instance := parlour.instantiate()
+		add_child(instance)
+		for frame in 5:
+			await get_tree().process_frame
+		instance.queue_free()
+		await get_tree().process_frame
+	print("RESULT %d failures" % failures)
+	get_tree().quit(1 if failures > 0 else 0)
