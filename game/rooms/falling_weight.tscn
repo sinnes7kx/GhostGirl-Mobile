@@ -15,6 +15,8 @@
 
 [ext_resource type="Texture2D" path="res://art/clockwork_nave/falling_weight.jpg" id="13_paint"]
 
+[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+
 [node name="FallingWeight" type="Node2D"]
 script = ExtResource("1")
 room_name = "The Falling Weight"
@@ -93,7 +95,16 @@ script = ExtResource("10")
 watch_id = "falling_weight"
 z_index = 2
 
+[node name="Atmosphere" type="CanvasLayer" parent="."]
+script = ExtResource("99_atmos")
+light_world_positions = PackedVector2Array(350,125,910,110,1430,120)
+ray_intensity = 0.33
+ray_spread = 0.16
+smoke_opacity = 0.16
+fog_floor = 850.0
+
 [node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
 script = ExtResource("11")
 next_room = "res://rooms/wandering_anchor.tscn"
 

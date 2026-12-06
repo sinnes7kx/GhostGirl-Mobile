@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="11"]
 [ext_resource type="Script" path="res://rooms/wing_two_layout_art.gd" id="12"]
 
+[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+
 [node name="WanderingAnchor" type="Node2D"]
 script = ExtResource("1")
 room_name = "The Wandering Anchor"
@@ -80,7 +82,16 @@ script = ExtResource("10")
 watch_id = "wandering_anchor"
 z_index = 2
 
+[node name="Atmosphere" type="CanvasLayer" parent="."]
+script = ExtResource("99_atmos")
+light_world_positions = PackedVector2Array(410,-40,960,-40,1490,-40)
+ray_intensity = 0.32
+ray_spread = 0.16
+smoke_opacity = 0.16
+fog_floor = 1080.0
+
 [node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
 script = ExtResource("11")
 wing_preview_end = true
 
