@@ -11,24 +11,36 @@
 [node name="DailyMoonCircuit" type="Node2D"]
 script = ExtResource("1")
 room_name = "Daily Moon Circuit"
-bounds = Rect2i(0,0,2600,1500)
+bounds = Rect2i(0,-550,2600,2050)
 
 [node name="WallLeft" type="StaticBody2D" parent="."]
-position = Vector2(-40,0)
+position = Vector2(-40,-550)
 script = ExtResource("2")
-size = Vector2(40,1500)
+size = Vector2(40,2050)
 look = 1
 
 [node name="WallRight" type="StaticBody2D" parent="."]
-position = Vector2(2600,0)
+position = Vector2(2600,-550)
 script = ExtResource("2")
-size = Vector2(40,1500)
+size = Vector2(40,2050)
 look = 1
 
-[node name="Lower" type="StaticBody2D" parent="."]
+[node name="LowerWest" type="StaticBody2D" parent="."]
 position = Vector2(0,1300)
 script = ExtResource("2")
-size = Vector2(2600,200)
+size = Vector2(325,200)
+look = 1
+
+[node name="LowerEast" type="StaticBody2D" parent="."]
+position = Vector2(475,1300)
+script = ExtResource("2")
+size = Vector2(2125,200)
+look = 1
+
+[node name="LowerDockCatch" type="StaticBody2D" parent="."]
+position = Vector2(325,1332)
+script = ExtResource("2")
+size = Vector2(150,168)
 look = 1
 
 [node name="UpperLeft" type="StaticBody2D" parent="."]
@@ -40,19 +52,20 @@ look = 1
 [node name="UpperRight" type="StaticBody2D" parent="."]
 position = Vector2(475,600)
 script = ExtResource("2")
-size = Vector2(1725,70)
+size = Vector2(1650,70)
 look = 1
 
 [node name="Lift" type="AnimatableBody2D" parent="."]
-position = Vector2(400,1292)
+position = Vector2(400,1300)
 script = ExtResource("3")
-lower_y = 1292.0
+lower_y = 1300.0
 upper_y = 600.0
+auto_depart_on_board = false
 
 [node name="Gate" type="StaticBody2D" parent="."]
 position = Vector2(2370,1300)
 script = ExtResource("4")
-height = 300.0
+height = 700.0
 
 [node name="Exit" type="Area2D" parent="."]
 position = Vector2(2470,1100)
@@ -68,3 +81,28 @@ script = ExtResource("6")
 layer = 2
 script = ExtResource("7")
 wing_preview_end = true
+
+[node name="MiddleEastBank" type="StaticBody2D" parent="."]
+position = Vector2(2275,600)
+script = ExtResource("2")
+size = Vector2(325,70)
+look = 1
+
+[node name="CrownWest" type="StaticBody2D" parent="."]
+position = Vector2(0,-100)
+script = ExtResource("2")
+size = Vector2(2125,70)
+look = 1
+
+[node name="CrownEast" type="StaticBody2D" parent="."]
+position = Vector2(2275,-100)
+script = ExtResource("2")
+size = Vector2(325,70)
+look = 1
+
+[node name="UpperLift" type="AnimatableBody2D" parent="."]
+position = Vector2(2200,592)
+script = ExtResource("3")
+lower_y = 592.0
+upper_y = -100.0
+auto_depart_on_board = false
