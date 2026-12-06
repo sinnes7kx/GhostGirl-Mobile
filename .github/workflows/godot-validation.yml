@@ -1,0 +1,54 @@
+name: Godot clean-checkout validation
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  godot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GODOT_SILENCE_ROOT_WARNING: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check scene resources and image headers
+        run: python3 game/tests/check_resource_paths.py
+      - name: Install Godot 4.5.1 and graphical test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          curl --fail --location --retry 3 'https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip' -o "$RUNNER_TEMP/godot.zip"
+          echo "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd  $RUNNER_TEMP/godot.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          ln -s "$RUNNER_TEMP/godot/Godot_v4.5.1-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Import every project asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 180s godot --headless --editor --path game --import --quit 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/import.log"; then exit 1; fi
+      - name: Run real project scene and puzzle tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test; do
+            echo "::group::$test"
+            export XDG_DATA_HOME="$(mktemp -d)"
+            export XDG_CONFIG_HOME="$(mktemp -d)"
+            timeout 180s godot --headless --path game --fixed-fps 60 "res://tests/$test.tscn" 2>&1 | tee "$RUNNER_TEMP/$test.log"
+            if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/$test.log"; then exit 1; fi
+            echo "::endgroup::"
+          done
+      - name: Compile shaders and compare actual rendered pixels
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          timeout 120s xvfb-run -a -s '-screen 0 1600x900x24' godot --path game --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/atmosphere_test.tscn 2>&1 | tee "$RUNNER_TEMP/atmosphere.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/atmosphere.log"; then exit 1; fi
