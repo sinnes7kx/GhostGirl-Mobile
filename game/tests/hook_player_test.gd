@@ -36,12 +36,17 @@ func _run() -> void:
 	check(player.hook_state == Player.Hook.WINDUP and player._sprite.animation == "hook_use_right" and player._sprite.frame < 3, "windup uses actual right action atlas")
 	await frames(10)
 	check(player.hook_state == Player.Hook.FLYING and player._sprite.frame >= 3, "flight starts after windup")
+	check(player._hook_trail.size() > 0 and player._hook_trail.size() <= Player.HOOK_TRAIL_LIMIT, "flight trail is bounded")
 	for i in 45:
 		if player.hook_state == Player.Hook.SWINGING:
 			break
 		await frames(1)
 	check(player.hook_state == Player.Hook.SWINGING, "hook latches onto ring")
+	check(player._hook_impact_left > 0.0 and player._hook_impact_origin.distance_to(ring.global_position) < 2.0, "confirmed contact produces world-space impact")
+	check(player._hook_trail.is_empty(), "flight trail clears on latch")
+	var impact_before: float = player._hook_impact_left
 	await frames(9)
+	check(player._hook_impact_left < impact_before, "sustained latch does not retrigger burst")
 	check(player.hook_state == Player.Hook.SWINGING and String(player._sprite.animation).begins_with("hook_swing_") and player._hook_swing.active, "swing uses dedicated overhead art")
 	var local_grip: Vector2 = player._hook_swing.grip(player._sprite)
 	check(local_grip.y < -55.0, "overhead grip is above torso")
@@ -50,6 +55,7 @@ func _run() -> void:
 	check(player.hook_state == Player.Hook.IDLE and String(player._sprite.animation).begins_with("hook_release_") and player._sprite.position.is_zero_approx() and not player._hook_swing.active, "release enters airborne recovery and clears swing transform")
 	await frames(12)
 	check(String(player._sprite.animation).begins_with("hook_idle_") or String(player._sprite.animation).begins_with("hook_walk_") or String(player._sprite.animation).begins_with("hook_release_") or String(player._sprite.animation).begins_with("hook_jump_"), "airborne locomotion or release continues")
+	check(is_zero_approx(player._hook_impact_left), "impact expires after release")
 	ring.queue_free()
 	player.global_position = Vector2(500, 620)
 	player.velocity = Vector2.ZERO
