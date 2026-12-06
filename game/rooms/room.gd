@@ -10,6 +10,17 @@ signal solved
 @export var camera_bounds := Rect2i()
 @export_range(0.75, 2.0) var camera_zoom := 1.0
 var is_solved := false
+## Reset on every scene attempt; previous collections cannot qualify a run.
+var route_qualified := false
+
+func qualify_route() -> void:
+	route_qualified = true
+
+func watch_count() -> String:
+	var watch := get_node_or_null("HiddenWatch")
+	if watch == null:
+		return ""
+	return "1/1" if bool(watch.get("collected")) else "0/1"
 
 
 func _ready() -> void:

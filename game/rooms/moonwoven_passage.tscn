@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://props/hidden_watch.gd" id="9"]
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="10"]
 
+[ext_resource type="Script" path="res://props/hook_ring.gd" id="11_ring"]
+
 [node name="MoonwovenPassage" type="Node2D"]
 script = ExtResource("1")
 room_name = "Moonwoven Passage"
@@ -93,6 +95,7 @@ script = ExtResource("7")
 position = Vector2(2410,760)
 script = ExtResource("9")
 watch_id = "moonwoven_passage"
+qualifies_for_trophy = false
 z_index = 2
 
 [node name="Atmosphere" type="CanvasLayer" parent="."]
@@ -106,3 +109,8 @@ fog_floor = 800.0
 layer = 2
 script = ExtResource("8")
 next_room = "res://rooms/borrowed_light.tscn"
+
+[node name="ShortcutRing" type="Node2D" parent="."]
+position = Vector2(1780,480)
+script = ExtResource("11_ring")
+chain_length = 170.0

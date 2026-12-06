@@ -4,6 +4,9 @@ const SAVE_PATH := "user://clockwork_watches.cfg"
 @export var watch_id := "lantern_bride"
 @export var save_path := SAVE_PATH
 @export var light_range := 145.0
+@export var qualifies_for_trophy := true
+@export var high_ledge_route := false
+var visited_this_run := false
 var collected := false
 var revealed := false
 var _config := ConfigFile.new()
@@ -12,14 +15,26 @@ func _ready() -> void:
 	_config.load(save_path)
 	collected = bool(_config.get_value("watches", watch_id, false))
 	visible = not collected
+	set_physics_process(high_ledge_route)
+
+func _physics_process(_delta: float) -> void:
+	var player := get_parent().get_node_or_null("Player") as Player
+	if player != null:
+		var high := player.is_on_floor() and absf(player.global_position.y-(global_position.y+40.0))<8.0
+		update_reveal(player,high)
 
 func update_watch(player: Player, lantern: Crate) -> void:
-	if collected:
-		return
 	var lit := lantern.modulate.a > 0.95 and global_position.distance_to(lantern.global_position) <= light_range
 	update_reveal(player, lit)
 
 func update_reveal(player: Player, lit: bool) -> void:
+	if lit and not visited_this_run and global_position.distance_to(player.global_position+Vector2(0,-40))<45.0:
+		visited_this_run = true
+		if qualifies_for_trophy and get_parent() is Room:
+			(get_parent() as Room).qualify_route()
+		# Revisiting a previously collected secret still earns route credit.
+		if collected:
+			GameplayFeedback.play_at(self,"collect",global_position,0.65)
 	if collected:
 		return
 	if lit != revealed:

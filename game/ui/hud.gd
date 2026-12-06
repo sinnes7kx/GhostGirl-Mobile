@@ -7,6 +7,8 @@ var _restart: Button
 var _fade: ColorRect
 var _fade_tween: Tween
 var _transitioning := false
+var _attempt_started_ms := 0
+var _records: StopwatchRecords
 var _watch_counter: Label
 
 var touch: TouchControls
@@ -30,6 +32,8 @@ const SETTINGS_PATH := "user://mobile_controls.cfg"
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_room = get_parent() as Room
+	_attempt_started_ms = Time.get_ticks_msec()
+	_records = StopwatchRecords.new()
 	_player = get_parent().get_node_or_null("Player")
 	_font.font_names = PackedStringArray(["Georgia", "Noto Serif", "DejaVu Serif", "serif"])
 	touch = TouchControls.new()
@@ -312,6 +316,8 @@ func _on_solved() -> void:
 	_restart.disabled = true
 	if get_tree().current_scene != _room:
 		return
+	var room_id := _room.scene_file_path.get_file().get_basename()
+	_records.record_clear(room_id,maxi(1,Time.get_ticks_msec()-_attempt_started_ms),_room.route_qualified)
 	# Room emits its soft completion cue exactly once. Allow it to ring
 	# out beneath a quiet dark-violet veil, then load the next room.
 	if _fade_tween and _fade_tween.is_valid():
