@@ -1,0 +1,40 @@
+class_name Gate
+extends StaticBody2D
+## A portcullis that rises while its plate is pressed. Position is the gate's bottom centre.
+
+@export var plate: NodePath
+@export var height := 220.0
+var is_open := false
+var _shape: CollisionShape2D
+var _lift := 0.0
+
+
+func _ready() -> void:
+	_shape = CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(30, height)
+	_shape.shape = rect
+	_shape.position = Vector2(0, -height / 2.0)
+	add_child(_shape)
+	var p := get_node_or_null(plate) as PressurePlate
+	if p:
+		p.changed.connect(set_open)
+
+
+func set_open(open: bool) -> void:
+	is_open = open
+	_shape.set_deferred("disabled", open)
+	var tw := create_tween()
+	tw.tween_property(self, "_lift", height - 20.0 if open else 0.0, 0.6).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_method(func(_v: float) -> void: queue_redraw(), 0.0, 1.0, 0.6)
+
+
+func _draw() -> void:
+	var top := -height - _lift
+	var r := Rect2(-15, top, 30, height)
+	draw_rect(r, Color("2a2430"))
+	for x in [-7.0, 0.0, 7.0]:
+		draw_line(Vector2(x, top), Vector2(x, top + height), Color("8a7c96"), 2.0)
+	for y in [0.25, 0.65]:
+		draw_line(Vector2(-15, top + height * y), Vector2(15, top + height * y), Color("c9a96e"), 3.0)
+	draw_rect(r, Color("8a7c96"), false, 2.0)

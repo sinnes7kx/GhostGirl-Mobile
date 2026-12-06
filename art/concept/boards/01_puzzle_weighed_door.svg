@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#2a2233"/><stop offset="1" stop-color="#0d0a10"/>
+    </radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d2640"/><stop offset="1" stop-color="#16121c"/>
+    </linearGradient>
+    <pattern id="checker" width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect width="40" height="40" fill="#2b2630"/><rect width="20" height="20" fill="#4a4452"/><rect x="20" y="20" width="20" height="20" fill="#4a4452"/>
+    </pattern>
+    <pattern id="stone" width="60" height="30" patternUnits="userSpaceOnUse">
+      <rect width="60" height="30" fill="#3a3441"/><path d="M0 0H60M0 15H60M30 0V15M0 15V30M60 15V30" stroke="#262129" stroke-width="2"/>
+    </pattern>
+    <radialGradient id="glow"><stop offset="0" stop-color="#f3c7e0" stop-opacity=".9"/><stop offset="1" stop-color="#f3c7e0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="moon"><stop offset="0" stop-color="#f4f0ff"/><stop offset=".7" stop-color="#cfc6e8"/><stop offset="1" stop-color="#cfc6e8" stop-opacity="0"/></radialGradient>
+    <symbol id="room" viewBox="0 0 740 380" width="740" height="380">
+      <rect width="740" height="380" fill="url(#sky)"/>
+      <circle cx="640" cy="60" r="38" fill="url(#moon)"/>
+      <path d="M0 240 L40 240 40 180 60 160 80 180 80 240 160 240 160 200 175 170 190 200 190 240 300 240 300 150 320 120 340 150 340 240 740 240 740 260 0 260Z" fill="#1d1824" opacity=".9"/>
+      <g fill="none" stroke="#3b3346" stroke-width="10"><path d="M40 320V250A40 40 0 0 1 120 250V320"/><path d="M560 320V250A40 40 0 0 1 640 250V320"/></g>
+      <rect x="0" y="320" width="420" height="60" fill="url(#checker)"/>
+      <rect x="540" y="320" width="200" height="60" fill="url(#checker)"/>
+      <rect x="420" y="330" width="120" height="50" fill="#07050a"/>
+      <path d="M420 380 L432 350 444 380 456 352 468 380 480 350 492 380 504 352 516 380 528 350 540 380Z" fill="#2a2030"/>
+      <rect x="240" y="150" width="130" height="24" fill="url(#stone)" stroke="#57505f" stroke-width="2"/>
+      <path d="M480 0V86" stroke="#6b5f78" stroke-width="3" stroke-dasharray="6 4"/>
+      <circle cx="480" cy="104" r="18" fill="none" stroke="#c9a96e" stroke-width="5"/>
+      <circle cx="480" cy="104" r="28" fill="url(#glow)" opacity=".5"/>
+      <rect x="590" y="313" width="70" height="8" rx="2" fill="#7a6a52" stroke="#c9a96e" stroke-width="2"/>
+      <g fill="#8e1f3a"><circle cx="18" cy="312" r="7"/><circle cx="30" cy="316" r="5"/><circle cx="728" cy="312" r="6"/></g>
+    </symbol>
+    <symbol id="crate" viewBox="0 0 44 44" width="44" height="44">
+      <rect x="1" y="1" width="42" height="42" rx="3" fill="#6d6170" stroke="#d8cfe0" stroke-width="2"/>
+      <path d="M22 9 C27 9 27 16 22 18 C17 16 17 9 22 9Z M22 26 C27 28 27 35 22 35 C17 35 17 28 22 26Z M9 22 C9 17 16 17 18 22 C16 27 9 27 9 22Z M35 22 C35 27 28 27 26 22 C28 17 35 17 35 22Z" fill="#3b3140"/>
+    </symbol>
+    <symbol id="gateDown" viewBox="0 0 30 140" width="30" height="140">
+      <rect width="30" height="140" fill="#2a2430" stroke="#8a7c96" stroke-width="2"/>
+      <path d="M8 0V140M15 0V140M22 0V140" stroke="#8a7c96" stroke-width="2"/><path d="M0 30H30M0 80H30" stroke="#c9a96e" stroke-width="3"/>
+    </symbol>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect x="16" y="16" width="1568" height="968" fill="none" stroke="#b89a7a" stroke-width="2"/>
+  <rect x="26" y="26" width="1548" height="948" fill="none" stroke="#b89a7a" stroke-width="1" opacity=".5"/>
+  <text x="800" y="78" text-anchor="middle" font-family="Georgia" font-size="46" fill="#e8dccd" letter-spacing="3">GHOST GIRL — THE WEIGHED DOOR</text>
+  <text x="800" y="112" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="20" fill="#b8a9c9">Puzzle storyboard · first playable room · Rose Hook + carry + throw + swing</text>
+
+  <!-- Panel 1 -->
+  <g transform="translate(40,126)">
+    <use xlink:href="#room"/>
+    <use xlink:href="#crate" x="300" y="106"/>
+    <use xlink:href="#gateDown" x="690" y="180"/>
+    <image xlink:href="../parts/girl_idle_r.png" x="80" y="200" width="141" height="121"/>
+    <path d="M182 268 Q250 180 312 132" fill="none" stroke="#d9b8e6" stroke-width="3" stroke-dasharray="7 5"/>
+    <circle cx="312" cy="132" r="16" fill="url(#glow)"/>
+    <path d="M300 180 L262 236" stroke="#f0d0e0" stroke-width="4"/>
+    <path d="M262 236 l2 -16 m-2 16 l14 -8" stroke="#f0d0e0" stroke-width="4" fill="none"/>
+    <rect width="740" height="380" fill="none" stroke="#b89a7a" stroke-width="2"/>
+  </g>
+  <g font-family="Georgia" fill="#e8dccd"><circle cx="70" cy="530" r="16" fill="none" stroke="#b89a7a" stroke-width="2"/><text x="70" y="536" text-anchor="middle" font-size="18">1</text>
+  <text x="96" y="536" font-size="22" letter-spacing="2">HOOK &amp; PULL THE CRATE DOWN</text></g>
+
+  <!-- Panel 2 -->
+  <g transform="translate(820,126)">
+    <use xlink:href="#room"/>
+    <use xlink:href="#gateDown" x="690" y="180"/>
+    <image xlink:href="../parts/girl_walk_r.png" x="290" y="200" width="141" height="121"/>
+    <use xlink:href="#crate" x="352" y="176"/>
+    <path d="M396 190 Q520 40 622 300" fill="none" stroke="#f3e6ff" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>
+    <circle cx="625" cy="306" r="18" fill="none" stroke="#f3c7e0" stroke-width="2" stroke-dasharray="4 4"/>
+    <rect width="740" height="380" fill="none" stroke="#b89a7a" stroke-width="2"/>
+  </g>
+  <g font-family="Georgia" fill="#e8dccd"><circle cx="850" cy="530" r="16" fill="none" stroke="#b89a7a" stroke-width="2"/><text x="850" y="536" text-anchor="middle" font-size="18">2</text>
+  <text x="876" y="536" font-size="22" letter-spacing="2">CARRY TO THE EDGE · ARC PREVIEW · THROW</text></g>
+
+  <!-- Panel 3 -->
+  <g transform="translate(40,574)">
+    <use xlink:href="#room"/>
+    <use xlink:href="#crate" x="602" y="270"/>
+    <use xlink:href="#gateDown" x="690" y="60"/>
+    <ellipse cx="625" cy="316" rx="60" ry="14" fill="url(#glow)"/>
+    <g stroke="#f3c7e0" stroke-width="2"><path d="M705 210V232M695 214l10-12 10 12"/></g>
+    <g fill="#c2335a"><circle cx="580" cy="276" r="3"/><circle cx="668" cy="262" r="2.5"/><circle cx="640" cy="248" r="2"/><circle cx="600" cy="252" r="2"/></g>
+    <image xlink:href="../parts/girl_idle_r.png" x="290" y="200" width="141" height="121"/>
+    <text x="560" y="230" font-family="Georgia" font-style="italic" font-size="16" fill="#f3c7e0">*tick*</text>
+    <rect width="740" height="380" fill="none" stroke="#b89a7a" stroke-width="2"/>
+  </g>
+  <g font-family="Georgia" fill="#e8dccd"><circle cx="70" cy="985" r="0"/></g>
+
+  <!-- Panel 4 -->
+  <g transform="translate(820,574)">
+    <use xlink:href="#room"/>
+    <use xlink:href="#crate" x="602" y="270"/>
+    <use xlink:href="#gateDown" x="690" y="60"/>
+    <path d="M380 210 A150 150 0 0 0 600 200" fill="none" stroke="#b8a9c9" stroke-width="2" stroke-dasharray="4 8"/>
+    <line x1="480" y1="104" x2="520" y2="228" stroke="#d9b8e6" stroke-width="3"/>
+    <image xlink:href="../parts/girl_walk_r.png" x="450" y="200" width="141" height="121" transform="rotate(-18 520 250)"/>
+    <path d="M640 290 H730" stroke="#f0d0e0" stroke-width="4"/><path d="M718 280 l12 10 -12 10" stroke="#f0d0e0" stroke-width="4" fill="none"/>
+    <rect width="740" height="380" fill="none" stroke="#b89a7a" stroke-width="2"/>
+  </g>
+
+  <g font-family="Georgia" font-size="16" fill="#cfc3dc">
+    <text x="60" y="980" opacity="0"> </text>
+  </g>
+  <!-- bottom captions for row 2 -->
+  <rect x="40" y="962" width="1520" height="0"/>
+  <g font-family="Georgia" fill="#e8dccd">
+    <text x="70" y="558" font-size="16" fill="#b8a9c9" font-style="italic">Tap the rose button: the crate is the glowing auto-target. Light objects fly to you.</text>
+    <text x="850" y="558" font-size="16" fill="#b8a9c9" font-style="italic">While carrying, a dotted arc shows exactly where the throw lands.</text>
+  </g>
+  <g font-family="Georgia" fill="#e8dccd">
+    <text x="40" y="972" font-size="18" letter-spacing="2">3 · THE PLATE IS WEIGHED — THE GATE LIFTS</text>
+    <text x="820" y="972" font-size="18" letter-spacing="2">4 · SWING ON THE RING, RELEASE AT THE PEAK, LEAVE</text>
+  </g>
+</svg>

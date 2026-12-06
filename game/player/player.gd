@@ -1,0 +1,400 @@
+class_name Player
+extends CharacterBody2D
+## Ghost Girl: walk, floaty jump, Rose Hook (swing on rings, pull light objects), carry and throw.
+## Builds its own children so the room scene stays a plain list of nodes.
+
+signal faded  ## fell into a pit; the room respawns her
+
+const SPEED := 260.0
+const ACCEL := 2200.0
+const JUMP_VELOCITY := -560.0
+const GRAVITY_UP := 1200.0
+const GRAVITY_DOWN := 1600.0
+const HOOK_RANGE := 400.0
+const HOOK_SPEED := 1800.0
+const PULL_SPEED := 900.0
+const SWING_PUMP := 900.0
+const RELEASE_BOOST := -260.0
+const PICKUP_RANGE := 80.0
+const THROW_VELOCITY := Vector2(460.0, -520.0)
+const HOLD_TO_SET_DOWN := 0.35
+const HAND_OFFSET := Vector2(14, -40)
+const CARRY_OFFSET := Vector2(0, -96)
+const FRAME := Vector2i(128, 110)
+
+enum Hook { IDLE, FLYING, SWINGING, PULLING }
+
+var facing := 1
+var hook_state := Hook.IDLE
+var hook_target: Node2D = null
+var hook_tip := Vector2.ZERO           ## global position of the rose head
+var rope_length := 0.0
+var rope_target_length := 0.0
+var carried: Crate = null
+var candidate: Node2D = null          ## the glowing auto-target
+var spawn_point := Vector2.ZERO
+var _hand_down_time := -1.0
+var _sprite: AnimatedSprite2D
+var _arc: Line2D
+var _fading := false
+var _cam: Camera2D
+var _swing_time := 0.0
+var _released_frame := -1
+
+
+func _ready() -> void:
+	spawn_point = global_position
+	collision_layer = 2
+	collision_mask = 1
+	floor_snap_length = 6.0
+	var shape := CollisionShape2D.new()
+	var capsule := CapsuleShape2D.new()
+	capsule.radius = 16
+	capsule.height = 80
+	shape.shape = capsule
+	shape.position = Vector2(0, -40)
+	add_child(shape)
+
+	_sprite = AnimatedSprite2D.new()
+	_sprite.sprite_frames = _build_frames()
+	_sprite.offset = Vector2(0, -52)      # feet of the art sit on y = 0
+	_sprite.scale = Vector2(0.92, 0.92)
+	add_child(_sprite)
+	_sprite.play("idle")
+
+	_arc = Line2D.new()
+	_arc.top_level = true
+	_arc.width = 4
+	_arc.default_color = Color(0.95, 0.9, 1.0, 0.8)
+	_arc.texture_mode = Line2D.LINE_TEXTURE_NONE
+	add_child(_arc)
+
+	var cam := Camera2D.new()
+	_cam = cam
+	cam.position_smoothing_enabled = true
+	cam.position_smoothing_speed = 6.0
+	cam.position = Vector2(0, -90)  # not offset: Camera2D limits ignore offset
+	add_child(cam)
+	cam.make_current()
+
+	Cosmetics.equipped_changed.connect(func(_slot: String) -> void: _apply_look())
+	_apply_look()
+
+
+func set_camera_limits(rect: Rect2i) -> void:
+	var cam := _cam
+	cam.limit_left = rect.position.x
+	cam.limit_top = rect.position.y
+	cam.limit_right = rect.end.x
+	cam.limit_bottom = rect.end.y
+	cam.reset_smoothing()
+
+
+func _build_frames() -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	for anim: String in ["idle", "walk"]:
+		var tex: Texture2D = load("res://art/player/%s_right.png" % anim)
+		frames.add_animation(anim)
+		frames.set_animation_speed(anim, 8.0 if anim == "idle" else 12.0)
+		for i in 8:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = tex
+			atlas.region = Rect2(i * FRAME.x, 0, FRAME.x, FRAME.y)
+			frames.add_frame(anim, atlas)
+	return frames
+
+
+func _apply_look() -> void:
+	if _sprite:
+		_sprite.modulate = Cosmetics.dress_color()
+
+
+# ---------------------------------------------------------------------------- per frame
+
+func _physics_process(delta: float) -> void:
+	if _fading:
+		return
+	var axis := Input.get_axis("move_left", "move_right")
+	if absf(axis) > 0.1:
+		facing = signi(int(signf(axis)))
+
+	match hook_state:
+		Hook.SWINGING:
+			_swing(delta, axis)
+		_:
+			_walk(delta, axis)
+
+	_update_hook(delta)
+	_update_hand()
+	_update_candidate()
+	_update_carry_and_arc()
+	_animate(axis)
+	queue_redraw()
+
+
+func _walk(delta: float, axis: float) -> void:
+	var g := GRAVITY_UP if velocity.y < 0.0 else GRAVITY_DOWN
+	velocity.y = minf(velocity.y + g * delta, 1400.0)
+	velocity.x = move_toward(velocity.x, axis * SPEED, ACCEL * delta)
+	if Input.is_action_just_pressed("jump") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+	if Input.is_action_just_released("jump") and velocity.y < -200.0:
+		velocity.y *= 0.55  # short hop on tap, full hop on hold
+	move_and_slide()
+
+
+## Pendulum: gravity plus a rope constraint that removes outward velocity.
+func _swing(delta: float, axis: float) -> void:
+	var anchor := hook_target.global_position
+	rope_length = move_toward(rope_length, rope_target_length, 500.0 * delta)
+	velocity.y += GRAVITY_DOWN * 0.8 * delta
+	var to_player := global_position + Vector2(0, -40) - anchor
+	_swing_time += delta
+	velocity.x += axis * SWING_PUMP * 0.5 * delta
+	move_and_slide()
+	to_player = global_position + Vector2(0, -40) - anchor
+	if to_player.length() > rope_length:
+		var dir := to_player.normalized()
+		global_position = anchor + dir * rope_length - Vector2(0, -40)
+		var radial := velocity.dot(dir)
+		if radial > 0.0:
+			velocity -= dir * radial
+	if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("hook") or (is_on_floor() and _swing_time > 0.3):
+		release_hook(not is_on_floor())
+
+
+# ---------------------------------------------------------------------------- Rose Hook
+
+## Picks the best hook target in range: in line of sight, preferring the facing side.
+func _update_candidate() -> void:
+	var best: Node2D = null
+	var best_score := INF
+	if hook_state == Hook.IDLE and carried == null:
+		for node in get_tree().get_nodes_in_group("hook_target"):
+			var target := node as Node2D
+			if target == null or not target.is_visible_in_tree():
+				continue
+			var offset := target.global_position - hand_position()
+			if offset.length() > HOOK_RANGE or not _clear_line(hand_position(), target):
+				continue
+			var score := offset.length() + (0.0 if signf(offset.x) == facing or absf(offset.x) < 24.0 else 400.0)
+			if score < best_score:
+				best_score = score
+				best = target
+	if best != candidate:
+		if is_instance_valid(candidate):
+			candidate.set("highlighted", false)
+		candidate = best
+		if candidate:
+			candidate.set("highlighted", true)
+	if Input.is_action_just_pressed("hook") and hook_state == Hook.IDLE and _released_frame != Engine.get_physics_frames():
+		fire_hook()
+
+
+func fire_hook() -> bool:
+	if candidate == null or carried != null or hook_state != Hook.IDLE:
+		return false
+	hook_target = candidate
+	hook_tip = hand_position()
+	hook_state = Hook.FLYING
+	facing = 1 if hook_target.global_position.x >= global_position.x else -1
+	return true
+
+
+func _update_hook(delta: float) -> void:
+	match hook_state:
+		Hook.FLYING:
+			if not is_instance_valid(hook_target):
+				release_hook(false)
+				return
+			hook_tip = hook_tip.move_toward(hook_target.global_position, HOOK_SPEED * delta)
+			if hook_tip.distance_to(hook_target.global_position) < 2.0:
+				if hook_target is Crate:
+					hook_state = Hook.PULLING
+					(hook_target as Crate).start_pull()
+				else:
+					hook_state = Hook.SWINGING
+					_swing_time = 0.0
+					rope_length = (global_position + Vector2(0, -40)).distance_to(hook_target.global_position)
+					rope_target_length = clampf(rope_length * 0.85, 160.0, 260.0)
+		Hook.PULLING:
+			var crate := hook_target as Crate
+			var goal := global_position + CARRY_OFFSET
+			crate.global_position = crate.global_position.move_toward(goal, PULL_SPEED * delta)
+			hook_tip = crate.global_position
+			if crate.global_position.distance_to(goal) < 8.0:
+				hook_state = Hook.IDLE
+				hook_target = null
+				pick_up(crate)
+		Hook.SWINGING:
+			hook_tip = hook_target.global_position
+
+
+func release_hook(boost: bool) -> void:
+	if hook_state == Hook.PULLING and is_instance_valid(hook_target):
+		(hook_target as Crate).stop_pull()
+	if hook_state == Hook.SWINGING and boost:
+		velocity.y += RELEASE_BOOST
+	_released_frame = Engine.get_physics_frames()
+	hook_state = Hook.IDLE
+	hook_target = null
+
+
+func hand_position() -> Vector2:
+	return global_position + Vector2(HAND_OFFSET.x * facing, HAND_OFFSET.y)
+
+
+## Visible if the centre or any edge midpoint of the target can be seen (crates peek over ledges).
+func _clear_line(from: Vector2, target: Node2D) -> bool:
+	var space := get_world_2d().direct_space_state
+	for edge: Vector2 in [Vector2.ZERO, Vector2(-20, 0), Vector2(20, 0), Vector2(0, -20)]:
+		var query := PhysicsRayQueryParameters2D.create(from, target.global_position + edge, 1)
+		query.exclude = [get_rid()]
+		if target is CollisionObject2D:
+			query.exclude.append((target as CollisionObject2D).get_rid())
+		if space.intersect_ray(query).is_empty():
+			return true
+	return false
+
+
+# ---------------------------------------------------------------------------- carry and throw
+
+func _update_hand() -> void:
+	if hook_state != Hook.IDLE:
+		return
+	if Input.is_action_just_pressed("hand"):
+		_hand_down_time = 0.0
+		if carried == null:
+			var crate := _nearest_crate()
+			if crate:
+				pick_up(crate)
+				_hand_down_time = -1.0  # this press was the pick-up
+	elif _hand_down_time >= 0.0 and Input.is_action_pressed("hand"):
+		_hand_down_time += get_physics_process_delta_time()
+		if _hand_down_time >= HOLD_TO_SET_DOWN and carried:
+			set_down()
+			_hand_down_time = -1.0
+	elif _hand_down_time >= 0.0 and not Input.is_action_pressed("hand"):
+		if carried:
+			throw()
+		_hand_down_time = -1.0
+
+
+func _nearest_crate() -> Crate:
+	var best: Crate = null
+	for node in get_tree().get_nodes_in_group("carryable"):
+		var crate := node as Crate
+		var d := crate.global_position.distance_to(global_position + Vector2(0, -30))
+		if d < PICKUP_RANGE and (best == null or d < best.global_position.distance_to(global_position)):
+			best = crate
+	return best
+
+
+func pick_up(crate: Crate) -> void:
+	carried = crate
+	crate.set_carried(true)
+
+
+func throw() -> void:
+	if carried == null:
+		return
+	var crate := carried
+	carried = null
+	crate.set_carried(false)
+	crate.global_position = throw_origin()
+	crate.linear_velocity = throw_velocity()
+
+
+func set_down() -> void:
+	if carried == null:
+		return
+	var crate := carried
+	carried = null
+	crate.set_carried(false)
+	crate.global_position = global_position + Vector2(44 * facing, -24)
+	crate.linear_velocity = Vector2.ZERO
+
+
+func throw_origin() -> Vector2:
+	return global_position + CARRY_OFFSET + Vector2(10 * facing, 0)
+
+
+func throw_velocity() -> Vector2:
+	return Vector2(THROW_VELOCITY.x * facing + velocity.x * 0.4, THROW_VELOCITY.y)
+
+
+func _update_carry_and_arc() -> void:
+	_arc.clear_points()
+	if carried == null:
+		return
+	carried.global_position = global_position + CARRY_OFFSET
+	# Same ballistic formula the physics engine uses (no damping on crates).
+	var g: float = ProjectSettings.get_setting("physics/2d/default_gravity") * carried.gravity_scale
+	var p := throw_origin()
+	var v := throw_velocity()
+	var space := get_world_2d().direct_space_state
+	var step := 1.0 / 30.0
+	for i in 60:
+		var next := p + v * step + Vector2(0, 0.5 * g * step * step)
+		v.y += g * step
+		var query := PhysicsRayQueryParameters2D.create(p, next, 1)
+		var hit := space.intersect_ray(query)
+		if not hit.is_empty():
+			_arc.add_point(hit.position)
+			break
+		if i % 2 == 0:
+			_arc.add_point(p)
+		p = next
+		if p.y > 900.0:
+			break
+
+
+# ---------------------------------------------------------------------------- visuals
+
+func _animate(axis: float) -> void:
+	_sprite.flip_h = facing < 0
+	var anim := "walk" if absf(velocity.x) > 30.0 and is_on_floor() else "idle"
+	if _sprite.animation != anim:
+		_sprite.play(anim)
+	_sprite.speed_scale = clampf(absf(velocity.x) / SPEED, 0.6, 1.2) if anim == "walk" else 1.0
+	_sprite.rotation = clampf(velocity.x / 2500.0, -0.3, 0.3) if hook_state == Hook.SWINGING else 0.0
+
+
+func _draw() -> void:
+	if hook_state == Hook.IDLE:
+		return
+	var from := to_local(hand_position())
+	var to := to_local(hook_tip)
+	var links := int(from.distance_to(to) / 12.0)
+	draw_line(from, to, Color(0.85, 0.72, 0.95, 0.35), 6.0)
+	for i in links + 1:
+		var t := float(i) / maxf(1.0, links)
+		draw_circle(from.lerp(to, t), 2.6, Color(0.92, 0.85, 1.0, 0.9))
+	draw_circle(to, 9.0, Color("8e1f3a"))
+	draw_circle(to, 5.0, Color("e0466e"))
+
+
+## Pit fall: a soft fade and reform at the spawn point. No lives, no game over.
+func fade_and_respawn() -> void:
+	if _fading:
+		return
+	_fading = true
+	release_hook(false)
+	if carried:
+		var crate := carried
+		carried = null
+		crate.set_carried(false)
+		crate.respawn()
+	faded.emit()
+	var tw := create_tween()
+	tw.tween_property(_sprite, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(func() -> void:
+		global_position = spawn_point
+		velocity = Vector2.ZERO)
+	tw.tween_property(_sprite, "modulate:a", 1.0, 0.45)
+	tw.tween_callback(func() -> void: _fading = false)
+
+
+func respawn() -> void:
+	fade_and_respawn()

@@ -1,0 +1,268 @@
+extends Node
+## The Wardrobe of Memories: cosmetic catalog, earned rolls, pity, Thread and the local save.
+## Cosmetics are visual only. Nothing here may ever touch gameplay values.
+## Rolls are earned in play and never sold (see docs/GAME_DESIGN.md §6 and §6b).
+
+signal collection_changed
+signal equipped_changed(slot: String)
+
+enum Tier { FADED, LACE, ROSE, MOONLIT, ETERNAL }
+
+const TIER_NAMES := ["Faded", "Lace", "Rose", "Moonlit", "Eternal"]
+## Per-roll base odds in percent. Shown to the player as-is before every roll.
+const TIER_ODDS := [52.0, 28.0, 13.0, 5.5, 1.5]
+const TIER_COLORS := [Color("8d8794"), Color("efe9df"), Color("e0466e"), Color("b9adf0"), Color("e3c47e")]
+const PITY_ROSE := 10      ## a Rose-or-better roll is guaranteed within this many rolls
+const PITY_MOONLIT := 40   ## a Moonlit-or-better roll is guaranteed within this many rolls
+const SHIMMER_CHANCE := 1.0 / 40.0
+const WEARS := ["Pristine", "Mended", "Moth-kissed", "Tear-stained"]
+const WEAR_ODDS := [40.0, 30.0, 20.0, 10.0]
+const THREAD_PER_DUPLICATE := [1, 2, 4, 10, 25]
+const THREAD_COST := [5, 10, 25, 80, 200]
+const SAVE_PATH := "user://wardrobe.json"
+
+## Catalog. `tints` are palette variants; the first is the common one, later ones are rarer.
+## `sku` is the platform product id when the store sells this exact item (fixed tint, Pristine).
+const CATALOG := [
+	{"id": "dress_mourning", "name": "Ash-grey Mourning Dress", "slot": "dress", "tier": Tier.FADED,
+		"tints": [["Ash", "c9c4cf"], ["Soot", "8f8a96"], ["Bone", "efe6d6"]], "sku": ""},
+	{"id": "ribbon_bone_lace", "name": "Bone-lace Collar Ribbon", "slot": "headpiece", "tier": Tier.LACE,
+		"tints": [["Bone", "efe9df"], ["Lilac", "d6c8f0"], ["Ink", "4a4452"]], "sku": ""},
+	{"id": "dress_moth_wing", "name": "Moth-wing Dress", "slot": "dress", "tier": Tier.LACE,
+		"tints": [["Dusk", "cbb8d8"], ["Dust", "d8ccb4"], ["Night", "8a7aa8"]], "sku": "gg_dress_moth_wing"},
+	{"id": "hook_bleeding_heart", "name": "Bleeding-Heart Rose Hook", "slot": "hook", "tier": Tier.ROSE,
+		"tints": [["Crimson", "e0466e"], ["Wine", "8e1f3a"], ["Blush", "f3a7c0"]], "sku": "gg_hook_bleeding_heart"},
+	{"id": "veil_black_lace", "name": "Black Lace Veil", "slot": "headpiece", "tier": Tier.ROSE,
+		"tints": [["Jet", "2b2630"], ["Plum", "5a3a5e"], ["Silver", "c8c4d8"]], "sku": ""},
+	{"id": "glow_lunar_requiem", "name": "Lunar Requiem Spell-glow", "slot": "spell_glow", "tier": Tier.MOONLIT,
+		"tints": [["Silver", "e6e0ff"], ["Violet", "a99be0"], ["Eclipse", "ff9a6a"]], "sku": ""},
+	{"id": "dress_stained_glass", "name": "Stained-glass Dress", "slot": "dress", "tier": Tier.MOONLIT,
+		"tints": [["Cathedral", "b9adf0"], ["Rose window", "f08aa5"], ["Emerald", "8fd0b0"]], "sku": ""},
+	{"id": "companion_midnight_watch", "name": "Midnight Watch Companion", "slot": "companion", "tier": Tier.ETERNAL,
+		"tints": [["Brass", "e3c47e"], ["Silver", "dcdce8"], ["Blackened", "4a4040"]], "sku": ""},
+]
+## Tint odds by index: the first tint is common, the last is rare.
+const TINT_ODDS := [70.0, 25.0, 5.0]
+
+var owned: Array[Dictionary] = []          ## rolled or bought instances
+var equipped: Dictionary = {}              ## slot -> instance index in `owned`
+var thread := 0
+var rolls_since_rose := 0
+var rolls_since_moonlit := 0
+var total_rolls := 0
+var save_path := SAVE_PATH                 ## tests point this elsewhere
+
+
+func _ready() -> void:
+	load_game()
+
+
+# ---------------------------------------------------------------------------- catalog
+
+func item(id: String) -> Dictionary:
+	for entry: Dictionary in CATALOG:
+		if entry.id == id:
+			return entry
+	return {}
+
+
+func items_of_tier(tier: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for entry: Dictionary in CATALOG:
+		if entry.tier == tier:
+			out.append(entry)
+	return out
+
+
+## The odds the player sees right now, including any active pity guarantee.
+func current_odds() -> Array[float]:
+	var odds: Array[float] = []
+	odds.assign(TIER_ODDS)
+	var floor_tier := _pity_floor()
+	if floor_tier > Tier.FADED:
+		var total := 0.0
+		for t in range(floor_tier, odds.size()):
+			total += odds[t]
+		for t in odds.size():
+			odds[t] = 0.0 if t < floor_tier else TIER_ODDS[t] / total * 100.0
+	return odds
+
+
+func _pity_floor() -> int:
+	if rolls_since_moonlit >= PITY_MOONLIT - 1:
+		return Tier.MOONLIT
+	if rolls_since_rose >= PITY_ROSE - 1:
+		return Tier.ROSE
+	return Tier.FADED
+
+
+# ---------------------------------------------------------------------------- rolling
+
+## One earned roll. `rng` is injectable so tests are deterministic.
+func roll(rng: RandomNumberGenerator = null) -> Dictionary:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var tier := _weighted(rng, current_odds())
+	var pool := items_of_tier(tier)
+	var entry: Dictionary = pool[rng.randi_range(0, pool.size() - 1)]
+	var tint := _weighted(rng, TINT_ODDS)
+	var wear := _weighted(rng, WEAR_ODDS)
+	var shimmer := tier >= Tier.MOONLIT and rng.randf() < SHIMMER_CHANCE
+	var instance := {
+		"id": entry.id, "tier": tier, "tint": tint, "wear": wear, "shimmer": shimmer,
+		"source": "earned", "roll_seed": rng.randi(),
+	}
+	instance["code"] = roll_code(instance)
+
+	total_rolls += 1
+	rolls_since_rose = 0 if tier >= Tier.ROSE else rolls_since_rose + 1
+	rolls_since_moonlit = 0 if tier >= Tier.MOONLIT else rolls_since_moonlit + 1
+
+	instance["duplicate"] = _owns_same_look(instance)
+	if instance.duplicate:
+		thread += THREAD_PER_DUPLICATE[tier]
+	else:
+		owned.append(instance)
+	save_game()
+	collection_changed.emit()
+	return instance
+
+
+## Spend Thread to make a specific item the player has already seen (any of its tints at Pristine).
+func craft(id: String, tint: int) -> bool:
+	var entry := item(id)
+	if entry.is_empty() or not has_seen(id) or thread < THREAD_COST[entry.tier]:
+		return false
+	var instance := {"id": id, "tier": entry.tier, "tint": tint, "wear": 0, "shimmer": false,
+		"source": "crafted", "roll_seed": 0}
+	instance["code"] = roll_code(instance)
+	if _owns_same_look(instance):
+		return false
+	thread -= THREAD_COST[entry.tier]
+	owned.append(instance)
+	save_game()
+	collection_changed.emit()
+	return true
+
+
+## Called by the Store after the platform confirms a purchase. Store items have a fixed look.
+func grant_purchase(sku: String) -> bool:
+	for entry: Dictionary in CATALOG:
+		if entry.sku == sku and sku != "":
+			var instance := {"id": entry.id, "tier": entry.tier, "tint": 0, "wear": 0, "shimmer": false,
+				"source": "store", "roll_seed": 0}
+			instance["code"] = roll_code(instance)
+			if not _owns_same_look(instance):
+				owned.append(instance)
+				save_game()
+				collection_changed.emit()
+			return true
+	return false
+
+
+func has_seen(id: String) -> bool:
+	for inst: Dictionary in owned:
+		if inst.id == id:
+			return true
+	return false
+
+
+func _owns_same_look(instance: Dictionary) -> bool:
+	for inst: Dictionary in owned:
+		if inst.id == instance.id and inst.tint == instance.tint and inst.wear == instance.wear \
+				and inst.shimmer == instance.shimmer:
+			return true
+	return false
+
+
+static func _weighted(rng: RandomNumberGenerator, weights: Array) -> int:
+	var total := 0.0
+	for w: float in weights:
+		total += w
+	var pick := rng.randf() * total
+	for i in weights.size():
+		pick -= weights[i]
+		if pick < 0.0:
+			return i
+	return weights.size() - 1
+
+
+## A shareable fingerprint, e.g. RC-7F3A-ROSE-T1W2S. Not an ownership token.
+static func roll_code(instance: Dictionary) -> String:
+	var hash_part := ("%s|%d|%d|%d" % [instance.id, instance.tint, instance.wear, int(instance.shimmer)]).md5_text().substr(0, 4).to_upper()
+	return "RC-%s-%s-T%dW%d%s" % [hash_part, TIER_NAMES[instance.tier].to_upper(), instance.tint, instance.wear,
+		"S" if instance.shimmer else ""]
+
+
+# ---------------------------------------------------------------------------- equip / look
+
+func equip(index: int) -> void:
+	if index < 0 or index >= owned.size():
+		return
+	var slot: String = item(owned[index].id).slot
+	equipped[slot] = index
+	save_game()
+	equipped_changed.emit(slot)
+
+
+func describe(instance: Dictionary) -> String:
+	var entry := item(instance.id)
+	var tint_name: String = entry.tints[instance.tint][0]
+	return "%s · %s · %s%s" % [entry.name, tint_name, WEARS[instance.wear], " · Shimmer" if instance.shimmer else ""]
+
+
+## The colour the player sprite is tinted with for the equipped dress (the prototype's visible proof).
+func dress_color() -> Color:
+	if not equipped.has("dress"):
+		return Color.WHITE
+	var inst: Dictionary = owned[equipped.dress]
+	var hex: String = item(inst.id).tints[inst.tint][1]
+	return Color.WHITE.lerp(Color(hex), 0.55)
+
+
+# ---------------------------------------------------------------------------- save
+
+func save_game() -> void:
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
+	if f == null:
+		push_warning("Wardrobe not saved: %s" % error_string(FileAccess.get_open_error()))
+		return
+	f.store_string(JSON.stringify({
+		"version": 1, "owned": owned, "equipped": equipped, "thread": thread,
+		"rolls_since_rose": rolls_since_rose, "rolls_since_moonlit": rolls_since_moonlit,
+		"total_rolls": total_rolls,
+	}))
+
+
+func load_game() -> void:
+	reset()
+	if not FileAccess.file_exists(save_path):
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	if typeof(data) != TYPE_DICTIONARY or int(data.get("version", 0)) != 1:
+		push_warning("Wardrobe save unreadable; starting empty.")
+		return
+	for inst: Dictionary in data.owned:
+		if item(str(inst.id)).is_empty():
+			continue
+		for key in ["tier", "tint", "wear", "roll_seed"]:
+			inst[key] = int(inst[key])
+		owned.append(inst)
+	for slot: String in data.equipped:
+		var idx := int(data.equipped[slot])
+		if idx >= 0 and idx < owned.size():
+			equipped[slot] = idx
+	thread = int(data.thread)
+	rolls_since_rose = int(data.rolls_since_rose)
+	rolls_since_moonlit = int(data.rolls_since_moonlit)
+	total_rolls = int(data.total_rolls)
+
+
+func reset() -> void:
+	owned.clear()
+	equipped.clear()
+	thread = 0
+	rolls_since_rose = 0
+	rolls_since_moonlit = 0
+	total_rolls = 0

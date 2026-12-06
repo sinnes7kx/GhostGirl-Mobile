@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2a2233"/><stop offset="1" stop-color="#0d0a10"/></radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262030"/><stop offset="1" stop-color="#15111a"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#f3c7e0" stop-opacity=".9"/><stop offset="1" stop-color="#f3c7e0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lamp"><stop offset="0" stop-color="#ffe6b0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe6b0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="moonburst"><stop offset="0" stop-color="#e6e0ff" stop-opacity=".85"/><stop offset=".6" stop-color="#a99be0" stop-opacity=".25"/><stop offset="1" stop-color="#a99be0" stop-opacity="0"/></radialGradient>
+    <pattern id="checker" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#2b2630"/><rect width="15" height="15" fill="#4a4452"/><rect x="15" y="15" width="15" height="15" fill="#4a4452"/></pattern>
+    <symbol id="crate" viewBox="0 0 44 44" width="34" height="34"><rect x="1" y="1" width="42" height="42" rx="3" fill="#6d6170" stroke="#d8cfe0" stroke-width="2"/><circle cx="22" cy="22" r="8" fill="#3b3140"/></symbol>
+    <symbol id="ring" viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="13" fill="none" stroke="#c9a96e" stroke-width="4"/></symbol>
+    <symbol id="lantern" viewBox="0 0 30 40" width="26" height="34"><path d="M8 8h14l3 26H5z" fill="#3a2f2a" stroke="#c9a96e" stroke-width="2"/><rect x="10" y="14" width="10" height="14" fill="#ffd98a"/><path d="M15 0v8" stroke="#c9a96e" stroke-width="2"/></symbol>
+    <symbol id="gear" viewBox="0 0 40 40" width="32" height="32"><circle cx="20" cy="20" r="12" fill="#8a7450" stroke="#e0c690" stroke-width="2"/><circle cx="20" cy="20" r="4" fill="#1a1520"/><g stroke="#e0c690" stroke-width="5"><path d="M20 2v6M20 32v6M2 20h6M32 20h6M7 7l4 4M29 29l4 4M33 7l-4 4M7 33l4-4"/></g></symbol>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect x="16" y="16" width="1568" height="968" fill="none" stroke="#b89a7a" stroke-width="2"/>
+  <text x="800" y="76" text-anchor="middle" font-family="Georgia" font-size="44" fill="#e8dccd" letter-spacing="3">HOW HER ABILITIES COMBINE</text>
+  <text x="800" y="108" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="20" fill="#b8a9c9">The puzzle grammar: every room remixes two verbs. No combat, only her hands.</text>
+
+  <g font-family="Georgia">
+  <!-- 1 Hook + Throw -->
+  <g transform="translate(40,136)">
+    <rect width="490" height="400" rx="6" fill="url(#card)" stroke="#b89a7a" stroke-width="1.5"/>
+    <text x="24" y="40" font-size="22" fill="#e8dccd" letter-spacing="2">HOOK + THROW</text>
+    <text x="24" y="64" font-size="15" fill="#c2335a" font-style="italic">Pull it down, then send it over.</text>
+    <rect x="0" y="300" width="250" height="40" fill="url(#checker)"/><rect x="330" y="300" width="160" height="40" fill="url(#checker)"/>
+    <rect x="150" y="150" width="90" height="16" fill="#3a3441"/><use xlink:href="#crate" x="178" y="116"/>
+    <image xlink:href="../parts/girl_idle_r.png" x="20" y="210" width="102" height="88"/>
+    <path d="M90 250 Q140 170 190 136" stroke="#d9b8e6" stroke-width="2.5" stroke-dasharray="6 4" fill="none"/>
+    <path d="M200 175 Q300 70 400 292" stroke="#f3e6ff" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round" fill="none"/>
+    <rect x="380" y="294" width="50" height="7" fill="#c9a96e"/>
+    <text x="24" y="374" font-size="15" fill="#cfc3dc">Light objects fly to her; the arc preview makes the throw exact.</text>
+  </g>
+  <!-- 2 Carry + Swing -->
+  <g transform="translate(555,136)">
+    <rect width="490" height="400" rx="6" fill="url(#card)" stroke="#b89a7a" stroke-width="1.5"/>
+    <text x="24" y="40" font-size="22" fill="#e8dccd" letter-spacing="2">CARRY ⟶ THROW ⟶ SWING</text>
+    <text x="24" y="64" font-size="15" fill="#c2335a" font-style="italic">She cannot swing with full hands.</text>
+    <rect x="0" y="300" width="170" height="40" fill="url(#checker)"/><rect x="330" y="300" width="160" height="40" fill="url(#checker)"/>
+    <use xlink:href="#ring" x="232" y="100"/>
+    <image xlink:href="../parts/girl_walk_r.png" x="60" y="210" width="102" height="88"/>
+    <use xlink:href="#lantern" x="104" y="176"/>
+    <path d="M120 180 Q260 60 400 285" stroke="#ffe6b0" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round" fill="none"/>
+    <use xlink:href="#lantern" x="400" y="266" opacity=".55"/><circle cx="413" cy="282" r="50" fill="url(#lamp)"/>
+    <path d="M249 117 L200 240" stroke="#d9b8e6" stroke-width="2" stroke-dasharray="5 5" opacity=".6"/>
+    <text x="300" y="232" font-size="14" fill="#b8a9c9" font-style="italic">②  then swing</text>
+    <text x="24" y="374" font-size="15" fill="#cfc3dc">Throw the lantern across first; it lights the landing.</text>
+  </g>
+  <!-- 3 Spell + Hook -->
+  <g transform="translate(1070,136)">
+    <rect width="490" height="400" rx="6" fill="url(#card)" stroke="#b89a7a" stroke-width="1.5"/>
+    <text x="24" y="40" font-size="22" fill="#e8dccd" letter-spacing="2">SPELL + HOOK</text>
+    <text x="24" y="64" font-size="15" fill="#c2335a" font-style="italic">Moonlight reveals what was always there.</text>
+    <rect x="0" y="300" width="200" height="40" fill="url(#checker)"/><rect x="360" y="300" width="130" height="40" fill="url(#checker)"/>
+    <circle cx="170" cy="210" r="150" fill="url(#moonburst)"/>
+    <clipPath id="orbclip"><circle cx="150" cy="190" r="22"/></clipPath><image xlink:href="../parts/moon_orb.png" x="110" y="150" width="80" height="80" clip-path="url(#orbclip)"/>
+    <image xlink:href="../parts/girl_idle_r.png" x="40" y="210" width="102" height="88"/>
+    <use xlink:href="#ring" x="270" y="110"/>
+    <circle cx="287" cy="127" r="34" fill="none" stroke="#e6e0ff" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <text x="320" y="110" font-size="14" fill="#e6e0ff" font-style="italic">visible 6 s</text>
+    <path d="M287 150 v8" stroke="#e6e0ff"/>
+    <text x="24" y="374" font-size="15" fill="#cfc3dc">A moon-burst shows hidden rings and ledges for a few seconds.</text>
+  </g>
+  <!-- 4 Push + Hook -->
+  <g transform="translate(40,560)">
+    <rect width="490" height="400" rx="6" fill="url(#card)" stroke="#b89a7a" stroke-width="1.5"/>
+    <text x="24" y="40" font-size="22" fill="#e8dccd" letter-spacing="2">PUSH + HOOK</text>
+    <text x="24" y="64" font-size="15" fill="#c2335a" font-style="italic">Heavy things are anchors; light things are cargo.</text>
+    <rect x="0" y="300" width="490" height="40" fill="url(#checker)"/>
+    <g fill="#9a8fa6"><path d="M250 300 l10 -22 10 22 10 -22 10 22 10 -22 10 22 10 -22 10 22z"/></g>
+    <rect x="140" y="236" width="64" height="64" rx="4" fill="#5a4f60" stroke="#d8cfe0" stroke-width="2"/>
+    <path d="M148 244 h48 v48 h-48z" fill="none" stroke="#3b3140" stroke-width="3"/>
+    <image xlink:href="../parts/girl_walk_r.png" x="44" y="212" width="102" height="88"/>
+    <path d="M214 268 h40" stroke="#f0d0e0" stroke-width="3"/><path d="M246 260 l10 8 -10 8" stroke="#f0d0e0" stroke-width="3" fill="none"/>
+    <use xlink:href="#ring" x="300" y="100"/>
+    <path d="M172 236 Q250 120 400 236" stroke="#d9b8e6" stroke-width="2" stroke-dasharray="4 8" fill="none"/>
+    <text x="24" y="374" font-size="15" fill="#cfc3dc">Push the block under the ring to swing clear of the spikes.</text>
+  </g>
+  <!-- 5 Throw + Clockwork -->
+  <g transform="translate(555,560)">
+    <rect width="490" height="400" rx="6" fill="url(#card)" stroke="#b89a7a" stroke-width="1.5"/>
+    <text x="24" y="40" font-size="22" fill="#e8dccd" letter-spacing="2">THROW + CLOCKWORK</text>
+    <text x="24" y="64" font-size="15" fill="#c2335a" font-style="italic">Time moves only while the gear is in.</text>
+    <circle cx="330" cy="200" r="110" fill="#1d1824" stroke="#c9a96e" stroke-width="3"/>
+    <g stroke="#c9a96e" stroke-width="3"><path d="M330 96v14M330 290v14M226 200h14M420 200h14"/></g>
+    <path d="M330 200 L330 120" stroke="#e8dccd" stroke-width="6" stroke-linecap="round"/>
+    <path d="M330 200 L400 230" stroke="#e8dccd" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="330" cy="200" r="10" fill="#c9a96e"/>
+    <rect x="0" y="300" width="200" height="40" fill="url(#checker)"/>
+    <image xlink:href="../parts/girl_walk_r.png" x="40" y="212" width="102" height="88"/>
+    <use xlink:href="#gear" x="110" y="170"/>
+    <path d="M140 180 Q230 110 316 186" stroke="#e0c690" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round" fill="none"/>
+    <text x="24" y="374" font-size="15" fill="#cfc3dc">The minute hand is a platform. Hook the gear out to stop it.</text>
+  </g>
+  <!-- 6 Carry + Darkness -->
+  <g transform="translate(1070,560)">
+    <rect width="490" height="400" rx="6" fill="url(#card)" stroke="#b89a7a" stroke-width="1.5"/>
+    <text x="24" y="40" font-size="22" fill="#e8dccd" letter-spacing="2">CARRY + DARKNESS</text>
+    <text x="24" y="64" font-size="15" fill="#c2335a" font-style="italic">Shadow moths fear a steady light.</text>
+    <rect x="0" y="80" width="490" height="220" fill="#07050a" opacity=".7"/>
+    <rect x="0" y="300" width="490" height="40" fill="url(#checker)"/>
+    <circle cx="150" cy="260" r="110" fill="url(#lamp)"/>
+    <image xlink:href="../parts/girl_idle_r.png" x="70" y="212" width="102" height="88"/>
+    <use xlink:href="#lantern" x="160" y="266"/>
+    <g transform="translate(380,170)" fill="#0a070d" stroke="#6b5f78" stroke-width="1.5"><path d="M0 0 C-30 -30 -50 0 -40 20 C-30 10 -10 10 0 0Z M0 0 C30 -30 50 0 40 20 C30 10 10 10 0 0Z"/><circle r="4" fill="#c2335a" stroke="none"/></g>
+    <path d="M330 150 l-20 -14" stroke="#b8a9c9" stroke-dasharray="3 4"/>
+    <text x="24" y="374" font-size="15" fill="#cfc3dc">Set the lantern down to pin the moth while she works.</text>
+  </g>
+  </g>
+</svg>

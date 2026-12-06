@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#2a2233"/><stop offset="1" stop-color="#0b080e"/></radialGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a26"/><stop offset="1" stop-color="#1e1614"/></linearGradient>
+    <radialGradient id="candle"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="moon"><stop offset="0" stop-color="#f7f3ff"/><stop offset=".6" stop-color="#d9d0f0"/><stop offset="1" stop-color="#d9d0f0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3550"/><stop offset=".5" stop-color="#5a5478"/><stop offset="1" stop-color="#2a2438"/></linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect x="16" y="16" width="1568" height="968" fill="none" stroke="#b89a7a" stroke-width="2"/>
+  <text x="800" y="76" text-anchor="middle" font-family="Georgia" font-size="44" fill="#e8dccd" letter-spacing="3">THE SEAMSTRESS'S PARLOUR</text>
+  <text x="800" y="108" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="20" fill="#b8a9c9">The cosmetic store as a quiet hub room between wings. It never appears during a puzzle.</text>
+
+  <!-- attic scene -->
+  <g transform="translate(40,140)">
+    <rect width="900" height="560" fill="#1a1420"/>
+    <path d="M0 0 L450 -0 L900 0 V120 L450 0Z" fill="#120e16"/>
+    <path d="M0 140 L450 10 L900 140" fill="none" stroke="#3a2a26" stroke-width="22"/>
+    <path d="M150 97 V560 M750 97 V560" stroke="#2a1e1c" stroke-width="16"/>
+    <circle cx="450" cy="130" r="56" fill="#15102a" stroke="#c9a96e" stroke-width="4"/>
+    <circle cx="450" cy="130" r="40" fill="url(#moon)" opacity=".7"/>
+    <path d="M394 130 H506 M450 74 V186" stroke="#c9a96e" stroke-width="3"/>
+    <rect y="470" width="900" height="90" fill="url(#wood)"/>
+    <g stroke="#120c0a" stroke-width="2"><path d="M0 500 H900 M0 530 H900"/></g>
+    <!-- mirror -->
+    <path d="M60 470 V240 A70 70 0 0 1 200 240 V470Z" fill="url(#mirror)" stroke="#c9a96e" stroke-width="5"/>
+    <image xlink:href="../parts/girl_idle_l.png" x="70" y="350" width="120" height="103" opacity=".55"/>
+    <text x="130" y="200" text-anchor="middle" font-family="Georgia" font-size="16" fill="#e8dccd">Mirror</text>
+    <!-- chest -->
+    <g transform="translate(250,400)"><rect width="120" height="70" rx="6" fill="#4a2632" stroke="#c9a96e" stroke-width="3"/><path d="M0 26 H120" stroke="#c9a96e" stroke-width="3"/><circle cx="60" cy="38" r="7" fill="#c9a96e"/><circle cx="60" cy="30" r="60" fill="#f3c7e0" opacity=".08"/>
+      <text x="60" y="-14" text-anchor="middle" font-family="Georgia" font-size="16" fill="#e8dccd">Memory Chest</text></g>
+    <!-- ghost girl -->
+    <image xlink:href="../parts/girl_idle_r.png" x="390" y="355" width="134" height="115"/>
+    <!-- candles -->
+    <g><rect x="560" y="430" width="10" height="40" fill="#e8e2d8"/><circle cx="565" cy="424" r="5" fill="#ffd98a"/><circle cx="565" cy="430" r="90" fill="url(#candle)"/></g>
+    <!-- mannequin seamstress -->
+    <g transform="translate(640,250)">
+      <ellipse cx="40" cy="20" rx="26" ry="30" fill="#c8b8a8"/>
+      <path d="M10 50 Q40 40 70 50 L80 150 Q40 170 0 150Z" fill="#d8c8b4" stroke="#8a7460" stroke-width="2"/>
+      <path d="M40 160 V220 M10 220 H70" stroke="#5a4030" stroke-width="5"/>
+      <path d="M0 60 Q-30 100 -10 140" fill="none" stroke="#c2335a" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="40" y="-24" text-anchor="middle" font-family="Georgia" font-size="16" fill="#e8dccd">Seamstress</text>
+    </g>
+    <!-- clothes rack -->
+    <g transform="translate(760,300)">
+      <path d="M0 0 H120 M10 0 V170 M110 0 V170" stroke="#8a6a50" stroke-width="5"/>
+      <g><path d="M20 4 L40 4 L48 70 L12 70Z" fill="#cbb8d8"/><path d="M52 4 L72 4 L80 70 L44 70Z" fill="#b9adf0"/><path d="M84 4 L104 4 L112 70 L76 70Z" fill="#8e1f3a"/></g>
+      <g font-family="Georgia" font-size="11" fill="#e3c47e"><rect x="18" y="74" width="26" height="12" fill="#2b2433" stroke="#c9a96e"/><rect x="50" y="74" width="26" height="12" fill="#2b2433" stroke="#c9a96e"/><rect x="82" y="74" width="26" height="12" fill="#2b2433" stroke="#c9a96e"/></g>
+    </g>
+    <rect width="900" height="560" fill="none" stroke="#b89a7a" stroke-width="2"/>
+  </g>
+
+  <!-- store UI -->
+  <g transform="translate(980,140)" font-family="Georgia">
+    <rect width="580" height="560" fill="#15111a" stroke="#b89a7a" stroke-width="2"/>
+    <text x="30" y="46" font-size="24" fill="#e8dccd" letter-spacing="2">THE SEAMSTRESS</text>
+    <text x="30" y="72" font-size="14" fill="#b8a9c9" font-style="italic">"I remember what you used to wear."</text>
+    <g transform="translate(30,96)">
+      <rect width="250" height="190" fill="#211c26" stroke="#e8e2d8"/>
+      <image xlink:href="../parts/girl_front.png" x="65" y="8" width="120" height="103"/>
+      <text x="125" y="130" text-anchor="middle" font-size="15" fill="#efe9df">Moth-wing Dress</text>
+      <text x="125" y="150" text-anchor="middle" font-size="12" fill="#a9a1b5">Lace · Dusk tint · fixed look</text>
+      <rect x="20" y="160" width="100" height="22" rx="3" fill="#2b2433" stroke="#c9a96e"/><text x="70" y="176" text-anchor="middle" font-size="13" fill="#e8dccd">Try on</text>
+      <rect x="130" y="160" width="100" height="22" rx="3" fill="#8e1f3a" stroke="#f3c7e0"/><text x="180" y="176" text-anchor="middle" font-size="13" fill="#fff">€1.99</text>
+    </g>
+    <g transform="translate(300,96)">
+      <rect width="250" height="190" fill="#26161e" stroke="#c2335a" stroke-width="2"/>
+      <image xlink:href="../parts/hook_head.png" x="40" y="12" width="170" height="100"/>
+      <text x="125" y="130" text-anchor="middle" font-size="15" fill="#f3d9e2">Bleeding-Heart Rose Hook</text>
+      <text x="125" y="150" text-anchor="middle" font-size="12" fill="#c99aa9">Rose · Crimson · fixed look</text>
+      <g transform="rotate(-12 125 60)"><rect x="60" y="40" width="130" height="36" fill="none" stroke="#e3c47e" stroke-width="3"/><text x="125" y="65" text-anchor="middle" font-size="20" fill="#e3c47e" letter-spacing="3">OWNED</text></g>
+    </g>
+    <g transform="translate(30,306)">
+      <rect width="520" height="100" fill="#201a14" stroke="#c9a96e" stroke-width="2"/>
+      <text x="20" y="34" font-size="18" fill="#f2e6c8">Supporter Edition</text>
+      <text x="20" y="58" font-size="13" fill="#cfc3dc">Supporter dress set · gold-thread hook chain ·</text>
+      <text x="20" y="80" font-size="13" fill="#cfc3dc">a thank-you letter in the attic. No ads, ever.</text>
+      <rect x="420" y="30" width="84" height="30" rx="3" fill="#8e1f3a" stroke="#f3c7e0"/><text x="462" y="51" text-anchor="middle" font-size="15" fill="#fff">€4.99</text>
+    </g>
+    <g transform="translate(30,426)" font-size="13" fill="#cfc3dc">
+      <text font-size="16" fill="#e8dccd">Never sold here</text>
+      <text y="22">Rolls · watch keys · Thread · Shimmer · Moonlit and Eternal rolled variants · hints</text>
+      <text y="52" fill="#a99be0">Thread: 14   ·   Craft any item you've already seen</text>
+      <text y="82" fill="#b8a9c9" text-decoration="underline">Restore purchases</text>
+      <text x="200" y="82" fill="#8d8794">Prices shown in real money. No timers, no "limited" banners.</text>
+    </g>
+  </g>
+
+  <!-- flow -->
+  <g transform="translate(40,730)" font-family="Georgia">
+    <rect width="1520" height="230" rx="6" fill="#15111a" stroke="#b89a7a"/>
+    <text x="30" y="40" font-size="22" fill="#e8dccd" letter-spacing="2">WHERE THE STORE LIVES IN A PUZZLE GAME</text>
+    <g font-size="16" fill="#cfc3dc">
+      <g transform="translate(30,70)"><rect width="250" height="120" fill="#211c26" stroke="#57505f"/><text x="16" y="30" fill="#e8dccd">Wing of 6 rooms</text><text x="16" y="56">Puzzles only.</text><text x="16" y="80">No store, no pop-ups,</text><text x="16" y="102">no offers after a fall.</text></g>
+      <text x="292" y="135" font-size="26" fill="#b89a7a">→</text>
+      <g transform="translate(330,70)"><rect width="250" height="120" fill="#211c26" stroke="#c2335a"/><text x="16" y="30" fill="#e8dccd">Memory Chest</text><text x="16" y="56">Earned roll, odds shown.</text><text x="16" y="80">Never for money.</text></g>
+      <text x="592" y="135" font-size="26" fill="#b89a7a">→</text>
+      <g transform="translate(630,70)"><rect width="250" height="120" fill="#211c26" stroke="#c9a96e"/><text x="16" y="30" fill="#e8dccd">Parlour (hub)</text><text x="16" y="56">Mirror · Chest · Seamstress.</text><text x="16" y="80">Optional visit; the next</text><text x="16" y="102">wing door is right there.</text></g>
+      <text x="892" y="135" font-size="26" fill="#b89a7a">→</text>
+      <g transform="translate(930,70)"><rect width="250" height="120" fill="#211c26" stroke="#57505f"/><text x="16" y="30" fill="#e8dccd">Next wing</text><text x="16" y="56">New look visible in every</text><text x="16" y="80">room and in photo mode.</text></g>
+      <g transform="translate(1210,70)"><text fill="#a99be0" font-style="italic" font-size="15">Pause menu → Wardrobe</text><text y="24" fill="#a99be0" font-style="italic" font-size="15">lets you change looks</text><text y="48" fill="#a99be0" font-style="italic" font-size="15">anywhere; buying only</text><text y="72" fill="#a99be0" font-style="italic" font-size="15">happens in the Parlour.</text></g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#2a2233"/><stop offset="1" stop-color="#0b080e"/></radialGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2dca0"/><stop offset=".5" stop-color="#b8893f"/><stop offset="1" stop-color="#f2dca0"/></linearGradient>
+    <linearGradient id="moonlit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6e0ff"/><stop offset="1" stop-color="#8f7fd0"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect x="16" y="16" width="1568" height="968" fill="none" stroke="#b89a7a" stroke-width="2"/>
+  <text x="800" y="76" text-anchor="middle" font-family="Georgia" font-size="44" fill="#e8dccd" letter-spacing="3">THE WARDROBE OF MEMORIES</text>
+  <text x="800" y="108" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="20" fill="#b8a9c9">Cosmetic only · earned through play · odds always shown · every tier differs in frame shape, not only colour</text>
+
+  <g font-family="Georgia">
+  <!-- 5 rarity cards: Faded / Lace / Rose / Moonlit / Eternal -->
+  <!-- Faded: plain rectangle -->
+  <g transform="translate(60,150)">
+    <rect width="270" height="380" fill="#1c1820" stroke="#6f6a75" stroke-width="2"/>
+    <image xlink:href="../parts/girl_front.png" x="35" y="50" width="200" height="172" opacity=".85" style="filter:grayscale(.8)"/>
+    <text x="135" y="270" text-anchor="middle" font-size="22" fill="#a9a4ae" letter-spacing="3">FADED</text>
+    <text x="135" y="296" text-anchor="middle" font-size="15" fill="#cfc3dc">Ash-grey Mourning Dress</text>
+    <text x="135" y="330" text-anchor="middle" font-size="14" fill="#8d8794">52% · paper rustle</text>
+  </g>
+  <!-- Lace: scalloped border -->
+  <g transform="translate(360,150)">
+    <rect width="270" height="380" fill="#211c26" stroke="#e8e2d8" stroke-width="2"/>
+    <path d="M0 0 q15 14 30 0 q15 14 30 0 q15 14 30 0 q15 14 30 0 q15 14 30 0 q15 14 30 0 q15 14 30 0 q15 14 30 0 q15 14 30 0" fill="none" stroke="#e8e2d8" stroke-width="2"/>
+    <path d="M0 380 q15 -14 30 0 q15 -14 30 0 q15 -14 30 0 q15 -14 30 0 q15 -14 30 0 q15 -14 30 0 q15 -14 30 0 q15 -14 30 0 q15 -14 30 0" fill="none" stroke="#e8e2d8" stroke-width="2"/>
+    <image xlink:href="../parts/girl_front.png" x="35" y="50" width="200" height="172"/>
+    <text x="135" y="270" text-anchor="middle" font-size="22" fill="#efe9df" letter-spacing="3">LACE</text>
+    <text x="135" y="296" text-anchor="middle" font-size="15" fill="#cfc3dc">Bone-lace Collar Ribbon</text>
+    <text x="135" y="330" text-anchor="middle" font-size="14" fill="#a9a1b5">28% · petal puff</text>
+  </g>
+  <!-- Rose: vine frame with corner roses -->
+  <g transform="translate(660,150)">
+    <rect width="270" height="380" fill="#26161e" stroke="#8e1f3a" stroke-width="3"/>
+    <rect x="8" y="8" width="254" height="364" fill="none" stroke="#c2335a" stroke-width="1" stroke-dasharray="10 4 2 4"/>
+    <g fill="#c2335a"><circle cx="0" cy="0" r="14"/><circle cx="270" cy="0" r="14"/><circle cx="0" cy="380" r="14"/><circle cx="270" cy="380" r="14"/></g>
+    <g fill="#5e0f22"><circle cx="0" cy="0" r="6"/><circle cx="270" cy="0" r="6"/><circle cx="0" cy="380" r="6"/><circle cx="270" cy="380" r="6"/></g>
+    <image xlink:href="../parts/hook_head.png" x="50" y="70" width="170" height="100"/>
+    <g fill="#c2335a" opacity=".8"><ellipse cx="40" cy="200" rx="5" ry="3"/><ellipse cx="220" cy="60" rx="4" ry="2.5"/><ellipse cx="200" cy="220" rx="5" ry="3"/></g>
+    <text x="135" y="270" text-anchor="middle" font-size="22" fill="#f08aa5" letter-spacing="3">ROSE</text>
+    <text x="135" y="296" text-anchor="middle" font-size="15" fill="#f3d9e2">Bleeding-Heart Rose Hook</text>
+    <text x="135" y="330" text-anchor="middle" font-size="14" fill="#c99aa9">13% · petals fall</text>
+  </g>
+  <!-- Moonlit: arched top + halo -->
+  <g transform="translate(960,150)">
+    <circle cx="135" cy="130" r="150" fill="url(#halo)" opacity=".35"/>
+    <path d="M0 380 V100 A135 100 0 0 1 270 100 V380Z" fill="#1d1a2e" stroke="url(#moonlit)" stroke-width="3"/>
+    <path d="M12 372 V104 A123 90 0 0 1 258 104 V372Z" fill="none" stroke="#a99be0" stroke-width="1"/>
+    <clipPath id="orb"><circle cx="135" cy="140" r="56"/></clipPath>
+    <image xlink:href="../parts/moon_orb.png" x="60" y="65" width="150" height="150" clip-path="url(#orb)"/>
+    <text x="135" y="270" text-anchor="middle" font-size="22" fill="#d9d2ff" letter-spacing="3">MOONLIT</text>
+    <text x="135" y="296" text-anchor="middle" font-size="15" fill="#e6e0ff">Lunar Requiem Spell-glow</text>
+    <text x="135" y="330" text-anchor="middle" font-size="14" fill="#a99be0">5.5% · chime, slow reveal</text>
+  </g>
+  <!-- Eternal: clock-face medallion frame -->
+  <g transform="translate(1260,150)">
+    <rect x="-6" y="-6" width="282" height="392" fill="#c9a96e" opacity=".18" filter="url(#soft)"/>
+    <path d="M30 0 H240 L270 30 V350 L240 380 H30 L0 350 V30Z" fill="#201a14" stroke="url(#gold)" stroke-width="4"/>
+    <circle cx="135" cy="140" r="78" fill="none" stroke="url(#gold)" stroke-width="2"/>
+    <g stroke="#f2dca0" stroke-width="2"><path d="M135 62v10M135 208v10M57 140h10M203 140h10"/></g>
+    <clipPath id="watch"><circle cx="135" cy="140" r="70"/></clipPath>
+    <image xlink:href="../parts/pocket_watch.png" x="60" y="55" width="150" height="172" clip-path="url(#watch)"/>
+    <text x="135" y="270" text-anchor="middle" font-size="22" fill="url(#gold)" letter-spacing="3">ETERNAL</text>
+    <text x="135" y="296" text-anchor="middle" font-size="15" fill="#f2e6c8">Midnight Watch Companion</text>
+    <text x="135" y="330" text-anchor="middle" font-size="14" fill="#c9a96e">1.5% · hands spin to XII</text>
+  </g>
+
+  <!-- reveal sequence -->
+  <text x="60" y="590" font-size="22" fill="#e8dccd" letter-spacing="2">MEMORY CHEST — REVEAL (honest: no fake near-misses)</text>
+  <g transform="translate(60,610)" font-size="14" fill="#cfc3dc">
+    <g><rect width="200" height="150" fill="#1c1820" stroke="#b89a7a"/><rect x="60" y="62" width="80" height="54" rx="5" fill="#4a2632" stroke="#c9a96e" stroke-width="2"/><path d="M60 82h80" stroke="#c9a96e" stroke-width="2"/><text x="100" y="140" text-anchor="middle">1 · odds card first</text></g>
+    <text x="215" y="80" fill="#b89a7a" font-size="22">›</text>
+    <g transform="translate(240,0)"><rect width="200" height="150" fill="#1c1820" stroke="#b89a7a"/><rect x="60" y="62" width="80" height="54" rx="5" fill="#4a2632" stroke="#c9a96e" stroke-width="2"/><path d="M60 62 l80 -26" stroke="#c9a96e" stroke-width="3"/><circle cx="100" cy="60" r="34" fill="url(#halo)"/><text x="100" y="140" text-anchor="middle">2 · lid lifts, tier light</text></g>
+    <text x="455" y="80" fill="#b89a7a" font-size="22">›</text>
+    <g transform="translate(480,0)"><rect width="200" height="150" fill="#1c1820" stroke="#b89a7a"/><path d="M60 20 h80 v96 h-80z" fill="#26161e" stroke="#c2335a" stroke-width="2"/><text x="100" y="74" text-anchor="middle" fill="#f08aa5">ROSE</text><text x="100" y="140" text-anchor="middle">3 · card with frame</text></g>
+    <text x="695" y="80" fill="#b89a7a" font-size="22">›</text>
+    <g transform="translate(720,0)"><rect width="200" height="150" fill="#1c1820" stroke="#b89a7a"/><text x="100" y="40" text-anchor="middle" fill="#e8dccd">Tint · Crimson</text><text x="100" y="64" text-anchor="middle" fill="#e8dccd">Wear · Moth-kissed</text><text x="100" y="88" text-anchor="middle" fill="#a99be0">Shimmer · none</text><text x="100" y="140" text-anchor="middle">4 · traits roll in</text></g>
+    <text x="935" y="80" fill="#b89a7a" font-size="22">›</text>
+    <g transform="translate(960,0)"><rect width="200" height="150" fill="#1c1820" stroke="#b89a7a"/><image xlink:href="../parts/girl_front.png" x="40" y="10" width="120" height="103"/><text x="100" y="140" text-anchor="middle">5 · "Wear now" / keep</text></g>
+  </g>
+
+  <!-- odds & pity panel -->
+  <g transform="translate(1240,560)">
+    <rect width="300" height="400" fill="#15111a" stroke="#b89a7a"/>
+    <text x="20" y="34" font-size="18" fill="#e8dccd" letter-spacing="2">ODDS (per roll)</text>
+    <g font-size="14">
+      <rect x="20" y="52" width="135" height="12" fill="#6f6a75"/><text x="200" y="63" fill="#cfc3dc">Faded 52%</text>
+      <rect x="20" y="76" width="73" height="12" fill="#e8e2d8"/><text x="200" y="87" fill="#cfc3dc">Lace 28%</text>
+      <rect x="20" y="100" width="34" height="12" fill="#c2335a"/><text x="200" y="111" fill="#cfc3dc">Rose 13%</text>
+      <rect x="20" y="124" width="14" height="12" fill="#a99be0"/><text x="200" y="135" fill="#cfc3dc">Moonlit 5.5%</text>
+      <rect x="20" y="148" width="4" height="12" fill="#c9a96e"/><text x="200" y="159" fill="#cfc3dc">Eternal 1.5%</text>
+    </g>
+    <text x="20" y="200" font-size="16" fill="#e8dccd">Pity (visible)</text>
+    <text x="20" y="224" font-size="14" fill="#cfc3dc">Rose+ within 10 rolls · 7/10</text>
+    <rect x="20" y="232" width="260" height="8" fill="#2b2433"/><rect x="20" y="232" width="182" height="8" fill="#c2335a"/>
+    <text x="20" y="262" font-size="14" fill="#cfc3dc">Moonlit+ within 40 · 18/40</text>
+    <rect x="20" y="270" width="260" height="8" fill="#2b2433"/><rect x="20" y="270" width="117" height="8" fill="#a99be0"/>
+    <text x="20" y="312" font-size="16" fill="#e8dccd">Duplicates → Thread</text>
+    <text x="20" y="334" font-size="13" fill="#b8a9c9" font-style="italic">Spend Thread to choose any item</text>
+    <text x="20" y="352" font-size="13" fill="#b8a9c9" font-style="italic">you have already seen.</text>
+    <text x="20" y="384" font-size="14" fill="#f3c7e0">Roll Code  RC-7F3A-ROSE-M2</text>
+  </g>
+  </g>
+</svg>

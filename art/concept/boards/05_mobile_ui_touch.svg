@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#2a2233"/><stop offset="1" stop-color="#0b080e"/></radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#342b4c"/><stop offset="1" stop-color="#17121e"/></linearGradient>
+    <radialGradient id="moon"><stop offset="0" stop-color="#f7f3ff"/><stop offset=".6" stop-color="#d9d0f0"/><stop offset="1" stop-color="#d9d0f0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#f3c7e0" stop-opacity=".9"/><stop offset="1" stop-color="#f3c7e0" stop-opacity="0"/></radialGradient>
+    <pattern id="checker" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#2b2630"/><rect width="18" height="18" fill="#4a4452"/><rect x="18" y="18" width="18" height="18" fill="#4a4452"/></pattern>
+    <clipPath id="screen"><rect x="190" y="190" width="1220" height="562" rx="34"/></clipPath>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect x="16" y="16" width="1568" height="968" fill="none" stroke="#b89a7a" stroke-width="2"/>
+  <text x="800" y="76" text-anchor="middle" font-family="Georgia" font-size="44" fill="#e8dccd" letter-spacing="3">MOBILE UI &amp; TOUCH CONTROLS</text>
+  <text x="800" y="108" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="20" fill="#b8a9c9">Landscape · two thumbs · 88 px minimum targets · safe-area aware · left-hand mirror option</text>
+
+  <!-- phone -->
+  <rect x="170" y="170" width="1260" height="602" rx="52" fill="#08060a" stroke="#4a4452" stroke-width="4"/>
+  <g clip-path="url(#screen)">
+    <rect x="190" y="190" width="1220" height="562" fill="url(#sky)"/>
+    <circle cx="1180" cy="290" r="60" fill="url(#moon)"/>
+    <path d="M190 560 L260 560 270 440 280 420 290 440 300 560 520 560 530 480 540 560 1000 560 1010 430 1020 400 1030 430 1040 560 1410 560 1410 620 190 620Z" fill="#1c1724"/>
+    <rect x="190" y="640" width="640" height="112" fill="url(#checker)"/>
+    <rect x="960" y="640" width="450" height="112" fill="url(#checker)"/>
+    <rect x="830" y="660" width="130" height="92" fill="#06040a"/>
+    <path d="M895 250V380" stroke="#6b5f78" stroke-width="3" stroke-dasharray="6 4"/>
+    <circle cx="895" cy="398" r="20" fill="none" stroke="#c9a96e" stroke-width="5"/>
+    <circle cx="895" cy="398" r="44" fill="url(#glow)"/>
+    <circle cx="895" cy="398" r="32" fill="none" stroke="#f3c7e0" stroke-width="2" stroke-dasharray="5 5"/>
+    <image xlink:href="../parts/girl_idle_r.png" x="600" y="520" width="141" height="121"/>
+    <!-- top bar -->
+    <rect x="190" y="190" width="1220" height="58" fill="#0b080e" opacity=".55"/>
+    <g fill="none" stroke="#e8dccd" stroke-width="3"><rect x="240" y="204" width="8" height="28"/><rect x="256" y="204" width="8" height="28"/></g>
+    <text x="800" y="228" text-anchor="middle" font-family="Georgia" font-size="22" fill="#e8dccd" letter-spacing="2">I · The Weighed Door</text>
+    <circle cx="1310" cy="219" r="13" fill="none" stroke="#c9a96e" stroke-width="3"/><path d="M1310 219 v-7 M1310 219 h6" stroke="#c9a96e" stroke-width="2"/>
+    <text x="1332" y="226" font-family="Georgia" font-size="20" fill="#e8dccd">1/3</text>
+    <!-- floating move pad (left) -->
+    <circle cx="340" cy="640" r="74" fill="#e8dccd" opacity=".08" stroke="#e8dccd" stroke-opacity=".35" stroke-width="2"/>
+    <circle cx="380" cy="640" r="34" fill="#e8dccd" opacity=".28"/>
+    <path d="M290 640 h-24 M390 640 h24" stroke="#e8dccd" stroke-opacity=".4" stroke-width="3"/>
+    <!-- right button arc -->
+    <g font-family="Georgia" text-anchor="middle">
+      <circle cx="1330" cy="660" r="48" fill="#e8dccd" opacity=".14" stroke="#e8dccd" stroke-opacity=".5" stroke-width="2"/>
+      <path d="M1330 640 l-16 18 h10 v16 h12 v-16 h10z" fill="#e8dccd"/>
+      <circle cx="1220" cy="690" r="48" fill="#8e1f3a" opacity=".55" stroke="#f3c7e0" stroke-width="3"/>
+      <circle cx="1220" cy="686" r="15" fill="#c2335a"/><circle cx="1220" cy="686" r="7" fill="#5e0f22"/><path d="M1220 701 v16" stroke="#7a9a6a" stroke-width="3"/>
+      <circle cx="1240" cy="572" r="44" fill="#e8dccd" opacity=".14" stroke="#e8dccd" stroke-opacity=".5" stroke-width="2"/>
+      <path d="M1228 586 v-26 m6 26 v-30 m6 30 v-28 m6 28 v-22 m-24 26 q12 16 24 0" stroke="#e8dccd" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="1340" cy="545" r="36" fill="#a99be0" opacity=".25" stroke="#d9d2ff" stroke-opacity=".6" stroke-width="2"/>
+      <path d="M1350 530 a17 17 0 1 0 0 30 a13 13 0 1 1 0 -30z" fill="#e6e0ff"/>
+    </g>
+  </g>
+
+  <!-- numbered badges on controls -->
+  <g font-family="Georgia" font-size="16" text-anchor="middle" fill="#15111a">
+    <g fill="#c9a96e"><circle cx="420" cy="580" r="14"/><circle cx="1172" cy="650" r="14"/><circle cx="1380" cy="620" r="14"/><circle cx="1196" cy="540" r="14"/><circle cx="1376" cy="510" r="14"/><circle cx="940" cy="360" r="14"/></g>
+    <text x="420" y="586">1</text><text x="1172" y="656">2</text><text x="1380" y="626">3</text><text x="1196" y="546">4</text><text x="1376" y="516">5</text><text x="940" y="366">6</text>
+  </g>
+  <g font-family="Georgia" font-size="15" fill="#cfc3dc">
+    <g transform="translate(60,820)"><text fill="#e8dccd" font-size="18">1 · Move pad</text><text y="24">Appears where the left thumb lands</text><text y="44">(left 40%). Drag left/right.</text></g>
+    <g transform="translate(360,820)"><text fill="#e8dccd" font-size="18">2 · Rose Hook</text><text y="24">Tap: hook the glowing target.</text><text y="44">Drag: manual aim, slow-motion.</text></g>
+    <g transform="translate(640,820)"><text fill="#e8dccd" font-size="18">3 · Jump</text><text y="24">Short, floaty hop.</text><text y="44">Bottom-right corner.</text></g>
+    <g transform="translate(860,820)"><text fill="#e8dccd" font-size="18">4 · Hand (context)</text><text y="24">Pick up · throw · set down · use.</text><text y="44">The icon changes with the action.</text></g>
+    <g transform="translate(1140,820)"><text fill="#e8dccd" font-size="18">5 · Spell (wing II+)</text><text y="24">Tap a glowing sigil, or hold</text><text y="44">to channel the moon-orb.</text></g>
+    <g transform="translate(1390,820)"><text fill="#e8dccd" font-size="18">6 · Target glow</text><text y="24">One target glows</text><text y="44">at a time.</text></g>
+    <text x="60" y="920" font-style="italic" fill="#a99be0">Top bar: pause (left, away from thumbs) · room name · pocket watches found. Buttons fade to 35% opacity after 3 s idle; size and opacity are adjustable.</text>
+  </g>
+</svg>
