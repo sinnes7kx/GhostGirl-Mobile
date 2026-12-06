@@ -11,7 +11,7 @@ scenes = sorted((root / "rooms").glob("*.tscn"))
 expected = {
     "weighed_door", "lantern_bride", "checkerboard_sacristy",
     "second_hand", "moon_lock", "long_chain", "falling_weight",
-    "wandering_anchor", "seamstress",
+    "wandering_anchor", "hall_of_reflections", "seamstress",
 }
 errors = []
 found = {scene.stem for scene in scenes}

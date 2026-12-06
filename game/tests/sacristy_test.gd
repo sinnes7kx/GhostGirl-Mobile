@@ -109,4 +109,4 @@ func _run() -> void:
 	check(replay.get_node("HiddenWatch").collected, "replay keeps watch")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://sacristy_test_watch.cfg"))
 	print("RESULT %d failures" % failures)
-	get_tree().quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)

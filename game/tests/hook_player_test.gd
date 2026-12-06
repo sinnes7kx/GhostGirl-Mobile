@@ -31,7 +31,11 @@ func _run() -> void:
 	add_child(ring)
 	await frames(12)
 	check(player.is_on_floor() and player.candidate == ring, "ring targets normally")
+	check(player._hook_audio._voices.size() == 6, "six reusable spatial chain voices")
+	for voice: AudioStreamPlayer2D in player._hook_audio._voices.values():
+		check(voice.stream is AudioStreamWAV and voice.stream.get_length() > 0.1, "metallic cue imported")
 	check(player.fire_hook(), "player starts hook action")
+	check(player._hook_audio._serial > 0, "windup sound begins with input")
 	await frames(2)
 	check(player.hook_state == Player.Hook.WINDUP and player._sprite.animation == "hook_use_right" and player._sprite.frame < 3, "windup uses actual right action atlas")
 	await frames(10)
@@ -73,4 +77,4 @@ func _run() -> void:
 	await frames(8)
 	check(player.carried == null, "set-down still works")
 	print("RESULT %d failures" % failures)
-	get_tree().quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)

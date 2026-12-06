@@ -74,10 +74,15 @@ var _hook_impact_origin := Vector2.ZERO
 var _hook_impact_direction := Vector2.RIGHT
 var _hook_impact_left := 0.0
 var _hook_fx_clock := 0.0
+const HookAudio = preload("res://player/hook_audio.gd")
+var _hook_audio: HookAudio
+var _chain_tick := 0.0
 
 
 func _ready() -> void:
 	spawn_point = global_position
+	_hook_audio = HookAudio.new()
+	add_child(_hook_audio)
 	collision_layer = 2
 	collision_mask = 1
 	floor_snap_length = 6.0
@@ -161,6 +166,10 @@ func _physics_process(delta: float) -> void:
 	_hook_fx_clock = fmod(_hook_fx_clock + delta, 8.0)
 	_update_hook(delta)
 	_update_hook_trail()
+	_chain_tick = maxf(0.0, _chain_tick - delta)
+	if (hook_state == Hook.SWINGING or hook_state == Hook.PULLING) and _chain_tick <= 0.0 and (velocity.length() > 90.0 or hook_state == Hook.PULLING):
+		_hook_audio.cue("tension", hook_tip)
+		_chain_tick = 0.38
 	_update_object_action(delta)
 	_update_hand()
 	_update_candidate()
@@ -242,6 +251,7 @@ func fire_hook() -> bool:
 	_hook_windup = 0.0
 	_air.release_time = AirAnimation.RELEASE_DURATION
 	_hook_action.begin(facing)
+	_hook_audio.cue("windup", hand_position())
 	return true
 
 
@@ -260,6 +270,7 @@ func _update_hook(delta: float) -> void:
 				hook_tip = hand_position()
 				_hook_trail.clear()
 				hook_state = Hook.FLYING
+				_hook_audio.cue("launch", hook_tip)
 		Hook.FLYING:
 			if not is_instance_valid(hook_target):
 				release_hook(false)
@@ -272,6 +283,8 @@ func _update_hook(delta: float) -> void:
 				if _hook_impact_direction.is_zero_approx():
 					_hook_impact_direction = Vector2(float(facing), 0.0)
 				_hook_impact_left = HOOK_IMPACT_DURATION
+				_hook_audio.cue("pull" if hook_target is Crate else "latch", hook_tip)
+				_chain_tick = 0.32
 				if hook_target is Crate:
 					hook_state = Hook.PULLING
 					(hook_target as Crate).start_pull()
@@ -289,12 +302,15 @@ func _update_hook(delta: float) -> void:
 				hook_state = Hook.IDLE
 				hook_target = null
 				_hook_action.cancel()
+				_hook_audio.cue("release", hand_position())
 				pick_up(crate)
 		Hook.SWINGING:
 			hook_tip = hook_target.global_position
 
 
 func release_hook(boost: bool) -> void:
+	if hook_state != Hook.IDLE and not _fading and is_instance_valid(_hook_audio):
+		_hook_audio.cue("release", hand_position())
 	if hook_state == Hook.PULLING and is_instance_valid(hook_target):
 		(hook_target as Crate).stop_pull()
 	if hook_state == Hook.SWINGING and boost:
@@ -673,6 +689,7 @@ func fade_and_respawn() -> void:
 	_hook_swing.reset()
 	_hook_trail.clear()
 	_hook_impact_left = 0.0
+	_hook_audio.stop_all()
 	_animate(0.0)
 	if carried:
 		var crate := carried

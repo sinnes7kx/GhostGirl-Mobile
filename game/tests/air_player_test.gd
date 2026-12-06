@@ -81,4 +81,4 @@ func _run() -> void:
 	player.fade_and_respawn()
 	check(not player._air.releasing(), "respawn cancels air recovery")
 	print("RESULT %d failures" % failures)
-	get_tree().quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)

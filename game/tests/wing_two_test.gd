@@ -189,4 +189,4 @@ func _run() -> void:
 	check(room.stage == 0 and room.entry_powered and not room.get_node("ExitLift").powered and room.get_node("Ring").position == Vector2(1370,300),"late fall restores reachable anchor route")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("RESULT %d failures" % failures)
-	get_tree().quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)

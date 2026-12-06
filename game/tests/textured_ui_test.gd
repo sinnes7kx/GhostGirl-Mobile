@@ -57,4 +57,4 @@ func _run() -> void:
 	check(wardrobe.hook_appearance().head == old_look.head, "hook texture reused from cache")
 	wardrobe.free()
 	print("RESULT %d failures" % failures)
-	get_tree().quit(1 if failures else 0)
+	await preload("res://tests/test_shutdown.gd").finish(self, 1 if failures else 0)
