@@ -8,6 +8,11 @@ const RECEIVERS := [Vector2(3800,1120), Vector2(2700,1820)]
 const CAST_RANGE := 145.0
 const MIRROR_HALF := 31.0
 const RAY_LENGTH := 6500.0
+const PRISM_CRADLE := Vector2(2450,1878)
+const PRISM_TOLERANCE := 48.0
+var prism_transmitting := false
+var _prism_recovering := false
+var _filtered_start := Vector2.ZERO
 var orientations: Array[int] = [-1, 1, 1, -1]
 var beam := PackedVector2Array()
 var first_powered := false
@@ -19,6 +24,8 @@ var _visual_time := 0.0
 @onready var gate: Gate = $Gate
 @onready var gallery_gate: Gate = $GalleryGate
 @onready var watch: Node2D = $HiddenWatch
+@onready var prism = $MoonPrism
+@onready var prism_gate: Gate = $PrismGate
 
 func _ready() -> void:
 	super._ready()
@@ -57,14 +64,42 @@ func _on_spell(origin: Vector2, direction: int) -> void:
 		return
 
 func _physics_process(_delta: float) -> void:
+	_recover_prism_if_lost()
 	_trace_beam()
+	_update_prism_filter()
 	if active_receiver == 0 and not first_powered:
 		first_powered = true
 		gallery_gate.set_open(true)
-	if active_receiver == 1 and first_powered and not sanctuary_powered:
+		prism_gate.set_open(true)
+	if active_receiver == 1 and first_powered and prism_transmitting and not sanctuary_powered:
 		sanctuary_powered = true
 		gate.set_open(true)
 	watch.update_reveal(player, sanctuary_powered and watch.global_position.distance_to(player.global_position + Vector2(0,-40)) < 165.0)
+
+func _recover_prism_if_lost() -> void:
+	# A missed throw into the sanctuary or a shaft cannot strand the crystal.
+	if not prism.freeze and not _prism_recovering and (prism.global_position.y > 2050.0 or prism.global_position.y < 1300.0 or prism.global_position.x < 0.0 or prism.global_position.x > 4200.0):
+		_prism_recovering = true
+		prism.respawn()
+
+func _update_prism_filter() -> void:
+	if _prism_recovering and prism.global_position.distance_to(prism._home) < 70.0 and prism.modulate.a > 0.95:
+		_prism_recovering = false
+	var was_transmitting := prism_transmitting
+	prism_transmitting = false
+	# Physical seating alone is insufficient: the real beam must intersect
+	# the upper facet on its way to the final receiver.
+	if not _prism_recovering and not prism.freeze and prism.modulate.a > 0.95 and prism.linear_velocity.length() < 35.0 and prism.global_position.distance_to(PRISM_CRADLE) < PRISM_TOLERANCE and active_receiver == 1 and beam.size() >= 2:
+		var facet: Vector2 = prism.optical_center()
+		var start: Vector2 = beam[beam.size()-2]
+		var finish: Vector2 = beam[beam.size()-1]
+		var contact := Geometry2D.get_closest_point_to_segment(facet,start,finish)
+		if contact.distance_to(facet) <= 23.0:
+			prism_transmitting = true
+			_filtered_start = contact
+	prism.transmitting = prism_transmitting
+	if was_transmitting != prism_transmitting:
+		queue_redraw()
 
 func _process(delta: float) -> void:
 	_visual_time = fmod(_visual_time + delta, TAU * 10.0)
@@ -132,7 +167,7 @@ func puzzle_hint() -> String:
 	if not first_powered:
 		return "Reach the crown gallery. Cast near a brass lift to call it; cast on its deck to change floors. Cast toward a mirror to rotate it."
 	if not sanctuary_powered:
-		return "The first receiver is charged. Redirect the beam through the western mirrors to the lower receiver."
+		return "The first receiver is charged. Bring the crystal from the eastern alcove to its brass cradle, and redirect moonlight through it."
 	return "The sanctuary below is open."
 
 func watch_count() -> String:
@@ -148,6 +183,17 @@ func _draw() -> void:
 			var glow := 5.0 + 1.5 * sin(_visual_time * 4.0 + i)
 			draw_circle(beam[i], glow * 3.0, Color(0.69,0.58,1.0,0.11))
 			draw_circle(beam[i], glow, Color("f0e9ff"))
+	if prism_transmitting and beam.size() >= 2:
+		var endpoint: Vector2 = beam[beam.size()-1]
+		draw_line(_filtered_start,endpoint,Color(0.96,0.49,0.79,0.17),30,true)
+		draw_line(_filtered_start,endpoint,Color("f7c7ed"),4.0,true)
+	var cradle := PRISM_CRADLE + Vector2(0,20)
+	draw_rect(Rect2(cradle-Vector2(54,5),Vector2(108,5)),Color("c4a17b"))
+	for side in [-1,1]:
+		var edge := cradle + Vector2(float(side)*53.0,-10)
+		draw_line(edge,edge+Vector2(0,-16),Color("b99972"),3,true)
+		draw_circle(edge+Vector2(0,-17),3.0,Color("e9d0ad"))
+	draw_arc(PRISM_CRADLE+Vector2(0,-58),30,0,TAU,36,Color(0.78,0.62,0.91,0.25),1.5,true)
 	draw_circle(SOURCE,30,Color(0.74,0.65,1.0,0.20))
 	draw_circle(SOURCE,13,Color("eee9ff"))
 	for i in MIRRORS.size():
