@@ -41,13 +41,20 @@ func _run() -> void:
 	var wardrobe := COSMETIC_SCRIPT.new()
 	var default_look: Dictionary = wardrobe.hook_appearance()
 	check(default_look.chain == Color.WHITE, "default chain is polished silver")
+	check(default_look.head is Texture2D and default_look.head.get_width() > 0, "default hook texture imported")
 	wardrobe.owned.append({"id":"hook_bleeding_heart","tint":1,"wear":0,"shimmer":false})
 	wardrobe.equipped["hook"] = 0
 	var old_look: Dictionary = wardrobe.hook_appearance()
 	check(old_look.chain == Color.WHITE and old_look.head != default_look.head, "legacy hook tint and default chain")
+	check(old_look.head is Texture2D and old_look.head.get_width() > 0, "wine hook texture imported")
 	wardrobe.owned[0]["chain_variant"] = 2
 	var new_look: Dictionary = wardrobe.hook_appearance()
 	check(new_look.chain != old_look.chain and new_look.head == old_look.head, "one equipped item has independent head and chain appearance")
+	wardrobe.owned[0]["tint"] = 2
+	var blush_look: Dictionary = wardrobe.hook_appearance()
+	check(blush_look.head is Texture2D and blush_look.head.get_width() > 0 and blush_look.head != old_look.head and blush_look.head != default_look.head, "blush hook texture imported and distinct")
+	wardrobe.owned[0]["tint"] = 1
+	check(wardrobe.hook_appearance().head == old_look.head, "hook texture reused from cache")
 	wardrobe.free()
 	print("RESULT %d failures" % failures)
 	get_tree().quit(1 if failures else 0)
