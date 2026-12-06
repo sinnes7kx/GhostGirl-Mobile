@@ -8,6 +8,9 @@ signal moon_spell_cast(origin: Vector2, direction: int)
 
 const AnimationAtlases = preload("res://player/animation_atlases.gd")
 const MoonOrbEffect = preload("res://player/moon_orb_effect.gd")
+const HookAction = preload("res://player/hook_action_animation.gd")
+var _hook_action := HookAction.new()
+var _hook_windup := 0.0
 @export var spell_enabled := true  ## Prototype access; individual rooms may lock this ability.
 var _casting := false
 var _cast_released := false
@@ -30,7 +33,7 @@ const HAND_OFFSET := Vector2(14, -40)
 const CARRY_OFFSET := Vector2(0, -96)
 const FRAME := Vector2i(128, 110)
 
-enum Hook { IDLE, FLYING, SWINGING, PULLING }
+enum Hook { IDLE, FLYING, SWINGING, PULLING, WINDUP }
 
 var facing := 1
 var hook_state := Hook.IDLE
@@ -120,6 +123,8 @@ func _physics_process(delta: float) -> void:
 	if absf(axis) > 0.1:
 		facing = signi(int(signf(axis)))
 
+	if hook_state != Hook.IDLE and not is_instance_valid(hook_target):
+		release_hook(false)
 	match hook_state:
 		Hook.SWINGING:
 			_swing(delta, axis)
@@ -132,7 +137,7 @@ func _physics_process(delta: float) -> void:
 	_update_carry_and_arc()
 	if Input.is_action_just_pressed("spell") and absf(axis) <= 0.1:
 		start_spell_cast()
-	_animate(axis)
+	_animate(axis, delta)
 	queue_redraw()
 
 
@@ -196,17 +201,32 @@ func _update_candidate() -> void:
 
 
 func fire_hook() -> bool:
-	if candidate == null or carried != null or hook_state != Hook.IDLE:
+	if not is_instance_valid(candidate) or carried != null or hook_state != Hook.IDLE or _fading:
 		return false
+	_casting = false
 	hook_target = candidate
-	hook_tip = hand_position()
-	hook_state = Hook.FLYING
 	facing = 1 if hook_target.global_position.x >= global_position.x else -1
+	hook_tip = hand_position()
+	hook_state = Hook.WINDUP
+	_hook_windup = 0.0
+	_hook_action.begin(facing)
 	return true
 
 
 func _update_hook(delta: float) -> void:
 	match hook_state:
+		Hook.WINDUP:
+			if not is_instance_valid(hook_target) or not hook_target.is_visible_in_tree():
+				release_hook(false)
+				return
+			facing = 1 if hook_target.global_position.x >= global_position.x else -1
+			_hook_windup += delta
+			if _hook_windup >= HookAction.WINDUP:
+				if hand_position().distance_to(hook_target.global_position) > HOOK_RANGE or not _clear_line(hand_position(), hook_target):
+					release_hook(false)
+					return
+				hook_tip = hand_position()
+				hook_state = Hook.FLYING
 		Hook.FLYING:
 			if not is_instance_valid(hook_target):
 				release_hook(false)
@@ -229,6 +249,7 @@ func _update_hook(delta: float) -> void:
 			if crate.global_position.distance_to(goal) < 8.0:
 				hook_state = Hook.IDLE
 				hook_target = null
+				_hook_action.cancel()
 				pick_up(crate)
 		Hook.SWINGING:
 			hook_tip = hook_target.global_position
@@ -242,6 +263,7 @@ func release_hook(boost: bool) -> void:
 	_released_frame = Engine.get_physics_frames()
 	hook_state = Hook.IDLE
 	hook_target = null
+	queue_redraw()
 
 
 func hand_position() -> Vector2:
@@ -362,6 +384,7 @@ func has_spell_animation() -> bool:
 func start_spell_cast() -> bool:
 	if not has_spell_animation() or _fading or _casting or carried != null or hook_state != Hook.IDLE or not is_on_floor() or absf(velocity.x) > 30.0:
 		return false
+	_hook_action.cancel()
 	_casting = true
 	_cast_released = false
 	_cast_facing = facing
@@ -390,10 +413,19 @@ func _on_spell_animation_finished() -> void:
 		_animate(0.0)
 
 
-func _animate(_axis: float) -> void:
+func _animate(_axis: float, delta: float = 0.0) -> void:
 	if _casting and (carried != null or hook_state != Hook.IDLE):
 		_casting = false
 	if _casting:
+		return
+	var windup := hook_state == Hook.WINDUP
+	var tethered := hook_state != Hook.IDLE and not windup
+	var pose_direction := facing
+	if is_instance_valid(hook_target) and (windup or tethered):
+		var dx := hook_target.global_position.x - global_position.x
+		pose_direction = _hook_action.direction if absf(dx) < 12.0 else (1 if dx > 0.0 else -1)
+	if _hook_action.update(_sprite, windup, tethered, _hook_windup, pose_direction, delta, carried != null):
+		_sprite.rotation = clampf(velocity.x / 2500.0, -0.3, 0.3) if hook_state == Hook.SWINGING else 0.0
 		return
 	var walking := absf(velocity.x) > 30.0 and is_on_floor()
 	var base := "walk" if walking else "idle"
@@ -405,9 +437,9 @@ func _animate(_axis: float) -> void:
 
 
 func _draw() -> void:
-	if hook_state == Hook.IDLE:
+	if hook_state == Hook.IDLE or hook_state == Hook.WINDUP:
 		return
-	var from := to_local(hand_position())
+	var from := _hook_action.visual_hand(_sprite, to_local(hand_position()))
 	var to := to_local(hook_tip)
 	var links := int(from.distance_to(to) / 12.0)
 	draw_line(from, to, Color(0.85, 0.72, 0.95, 0.35), 6.0)
@@ -425,6 +457,7 @@ func fade_and_respawn() -> void:
 	_fading = true
 	_casting = false
 	release_hook(false)
+	_hook_action.cancel()
 	_animate(0.0)
 	if carried:
 		var crate := carried

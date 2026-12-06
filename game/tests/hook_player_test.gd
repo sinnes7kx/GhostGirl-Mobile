@@ -1,0 +1,68 @@
+extends Node
+## Exercises the actual Player, Crate and HookRing scripts with real Godot physics.
+var failures := 0
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func check(ok: bool, message: String) -> void:
+	print(("PASS " if ok else "FAIL ") + message)
+	if not ok:
+		failures += 1
+
+func frames(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+
+func _run() -> void:
+	var floor_body := StaticBody2D.new()
+	var floor_shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(1200, 40)
+	floor_shape.shape = rect
+	floor_body.position = Vector2(600, 640)
+	floor_body.add_child(floor_shape)
+	add_child(floor_body)
+	var player := Player.new()
+	player.position = Vector2(300, 620)
+	add_child(player)
+	var ring := HookRing.new()
+	ring.position = Vector2(450, 340)
+	add_child(ring)
+	await frames(12)
+	check(player.is_on_floor() and player.candidate == ring, "ring targets normally")
+	check(player.fire_hook(), "player starts hook action")
+	await frames(2)
+	check(player.hook_state == Player.Hook.WINDUP and player._sprite.animation == "hook_use_right" and player._sprite.frame < 3, "windup uses actual right action atlas")
+	await frames(10)
+	check(player.hook_state == Player.Hook.FLYING and player._sprite.frame >= 3, "flight starts after windup")
+	for i in 45:
+		if player.hook_state == Player.Hook.SWINGING:
+			break
+		await frames(1)
+	check(player.hook_state == Player.Hook.SWINGING, "hook latches onto ring")
+	await frames(9)
+	check(player.hook_state == Player.Hook.SWINGING and player._sprite.frame == 5, "swing holds extended pose")
+	player.release_hook(true)
+	await frames(2)
+	check(player.hook_state == Player.Hook.IDLE and player._sprite.frame >= 6, "release enters recovery")
+	await frames(12)
+	check(String(player._sprite.animation).begins_with("hook_idle_") or String(player._sprite.animation).begins_with("hook_walk_"), "locomotion resumes")
+	ring.queue_free()
+	player.global_position = Vector2(500, 620)
+	player.velocity = Vector2.ZERO
+	var crate := Crate.new()
+	crate.position = Vector2(300, 598)
+	add_child(crate)
+	await frames(12)
+	check(player.candidate == crate and player.fire_hook(), "left crate remains targetable")
+	await frames(2)
+	check(player._sprite.animation == "hook_use_left" and not player._sprite.flip_h, "left action uses correct direction row")
+	await frames(70)
+	check(player.carried == crate and player.hook_state == Player.Hook.IDLE, "real crate pulled into carry state")
+	check(not String(player._sprite.animation).begins_with("hook_use_"), "carry clears hook animation")
+	player.set_down()
+	await frames(8)
+	check(player.carried == null, "set-down still works")
+	print("RESULT %d failures" % failures)
+	get_tree().quit(failures)
