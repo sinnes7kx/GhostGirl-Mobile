@@ -31,6 +31,8 @@ func _on_exit() -> void:
 func _draw() -> void:
 	var w := float(bounds.size.x)
 	var h := float(bounds.size.y)
+	# Respect non-zero and negative room origins, including the daily crown.
+	draw_set_transform(Vector2(bounds.position))
 	# Sky gradient as horizontal bands (cheap on mobile, no texture).
 	for i in 24:
 		var t := float(i) / 23.0
@@ -56,6 +58,7 @@ func _draw() -> void:
 		draw_arc(Vector2(ax + 60, 520), 60, PI, TAU, 24, Color("3b3346"), 12.0)
 		draw_line(Vector2(ax, 520), Vector2(ax, 620), Color("3b3346"), 12.0)
 		draw_line(Vector2(ax + 120, 520), Vector2(ax + 120, 620), Color("3b3346"), 12.0)
+	draw_set_transform(Vector2.ZERO)
 	for pit in pits:
 		draw_rect(pit, Color("07050a"))
 		var sx := pit.position.x
