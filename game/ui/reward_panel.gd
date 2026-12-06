@@ -48,6 +48,7 @@ func _reveal() -> void:
 		_line("Already in your wardrobe: +%d Thread (now %d)." % [Cosmetics.THREAD_PER_DUPLICATE[tier], Cosmetics.thread], Color("cfc3dc"))
 	elif Cosmetics.item(_result.id).slot == "dress":
 		_button("Wear now", _wear)
+	_button("Visit the Parlour", func() -> void: get_tree().change_scene_to_file("res://rooms/seamstress.tscn"))
 	_button("Play the room again", func() -> void: closed.emit())
 	_center()
 
