@@ -93,7 +93,7 @@ fog_floor = 1080.0
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
 script = ExtResource("11")
-wing_preview_end = true
+next_room = "res://rooms/hall_of_reflections.tscn"
 
 [node name="LayoutArt" type="Node2D" parent="."]
 z_index = -1

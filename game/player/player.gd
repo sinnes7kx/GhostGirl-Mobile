@@ -75,7 +75,7 @@ var _hook_impact_direction := Vector2.RIGHT
 var _hook_impact_left := 0.0
 var _hook_fx_clock := 0.0
 const HookAudio = preload("res://player/hook_audio.gd")
-var _hook_audio: Node2D
+var _hook_audio: HookAudio
 var _chain_tick := 0.0
 
 

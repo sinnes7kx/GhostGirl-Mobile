@@ -1,7 +1,7 @@
 extends Node
 ## Run against the actual project and autoloads, not stub services.
 const ROOMS := ["weighed_door", "lantern_bride", "checkerboard_sacristy",
-	"second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor"]
+	"second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections"]
 const ATLASES := ["hook_idle", "hook_walk", "spell_cast", "hook_use", "hook_swing",
 	"object_pickup", "object_carry", "object_throw", "hook_jump", "hook_release"]
 var failures := 0
