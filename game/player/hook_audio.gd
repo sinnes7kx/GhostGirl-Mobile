@@ -3,6 +3,7 @@ extends Node2D
 ## No gameplay timing, global RNG, or per-frame audio allocations.
 const NAMES := ["windup", "launch", "latch", "pull", "release", "tension"]
 const VOLUMES := [-20.0, -17.0, -15.0, -18.0, -18.0, -25.0]
+@export var gain_db := 0.0
 var _voices: Dictionary = {}
 var _serial := 0
 
@@ -10,7 +11,7 @@ func _ready() -> void:
 	for i in NAMES.size():
 		var voice := AudioStreamPlayer2D.new()
 		voice.stream = load("res://audio/hook_" + NAMES[i] + ".wav") as AudioStream
-		voice.volume_db = VOLUMES[i]
+		voice.volume_db = VOLUMES[i]+gain_db
 		voice.max_distance = 1200.0
 		voice.attenuation = 0.6
 		voice.top_level = true

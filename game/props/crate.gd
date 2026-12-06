@@ -4,6 +4,9 @@ extends RigidBody2D
 ## Ghost Girl herself weighs nothing, so only objects press plates.
 
 const SIZE := 44.0
+@export_range(0.0,1.0,0.05) var friction := 1.0
+@export_range(0.0,1.0,0.05) var bounce := 0.0
+@export var surface_texture: Texture2D
 
 var highlighted := false:
 	set(v):
@@ -23,13 +26,16 @@ func _ready() -> void:
 	lock_rotation = true
 	continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
 	physics_material_override = PhysicsMaterial.new()
-	physics_material_override.friction = 1.0
-	physics_material_override.bounce = 0.0
-	var shape := CollisionShape2D.new()
+	physics_material_override.friction = friction
+	physics_material_override.bounce = bounce
+	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape==null:
+		shape = CollisionShape2D.new()
+		shape.name = "CollisionShape2D"
+		add_child(shape)
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(SIZE, SIZE)
 	shape.shape = rect
-	add_child(shape)
 
 
 func start_pull() -> void:
@@ -77,6 +83,9 @@ func _draw() -> void:
 	var h := SIZE / 2.0
 	if highlighted:
 		draw_circle(Vector2.ZERO, SIZE, Color(0.95, 0.78, 0.88, 0.18))
+	if surface_texture!=null:
+		draw_texture_rect(surface_texture,Rect2(-h,-h,SIZE,SIZE),false)
+		return
 	draw_rect(Rect2(-h, -h, SIZE, SIZE), Color("6d6170"))
 	draw_rect(Rect2(-h, -h, SIZE, SIZE), Color("f3c7e0") if highlighted else Color("d8cfe0"), false, 2.0)
 	for p: Vector2 in [Vector2(0, -8), Vector2(0, 8), Vector2(-8, 0), Vector2(8, 0)]:

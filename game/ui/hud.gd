@@ -3,6 +3,10 @@ extends CanvasLayer
 
 @export_file("*.tscn") var next_room := ""
 @export var wing_preview_end := false
+@export_group("Transitions")
+@export_range(0.05,3.0,0.01) var fade_in_seconds := 0.44
+@export_range(0.05,3.0,0.01) var fade_out_seconds := 0.68
+@export var fade_color := Color("17121e")
 var _restart: Button
 var _fade: ColorRect
 var _fade_tween: Tween
@@ -263,13 +267,13 @@ func _process(_delta: float) -> void:
 func _build_fade() -> void:
 	_fade = ColorRect.new()
 	_fade.name = "RoomVeil"
-	_fade.color = Color("17121e")
+	_fade.color = fade_color
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fade)
 	_fade.modulate.a = 0.88
 	_fade_tween = create_tween()
-	_fade_tween.tween_property(_fade,"modulate:a",0.0,0.44).set_trans(Tween.TRANS_SINE)
+	_fade_tween.tween_property(_fade,"modulate:a",0.0,fade_in_seconds).set_trans(Tween.TRANS_SINE)
 	_fade_tween.tween_callback(_fade.hide)
 
 func _restart_room() -> void:
@@ -317,5 +321,5 @@ func _on_solved() -> void:
 	_fade.show()
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_fade_tween = create_tween()
-	_fade_tween.tween_property(_fade,"modulate:a",1.0,0.68).set_trans(Tween.TRANS_SINE)
+	_fade_tween.tween_property(_fade,"modulate:a",1.0,fade_out_seconds).set_trans(Tween.TRANS_SINE)
 	_fade_tween.tween_callback(func() -> void: _go_to_room(completion_destination()))

@@ -2,15 +2,15 @@
 
 [ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
 [ext_resource type="Script" path="res://rooms/moon_lock.gd" id="1"]
-[ext_resource type="Script" path="res://props/block.gd" id="2"]
-[ext_resource type="Script" path="res://props/moon_lift.gd" id="3"]
-[ext_resource type="Script" path="res://props/hook_ring.gd" id="4"]
-[ext_resource type="Script" path="res://props/gate.gd" id="5"]
-[ext_resource type="Script" path="res://props/zone.gd" id="6"]
-[ext_resource type="Script" path="res://player/player.gd" id="7"]
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://props/moon_lift.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://props/gate.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://props/zone.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="7"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="8"]
 [ext_resource type="Script" path="res://rooms/moon_lock_art.gd" id="9"]
-[ext_resource type="Script" path="res://props/hidden_watch.gd" id="10"]
+[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="10"]
 [ext_resource type="Texture2D" path="res://art/clockwork_nave/moon_lock.jpg" id="11"]
 
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
@@ -33,51 +33,44 @@ texture = ExtResource("11")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="WallLeft" type="StaticBody2D" parent="."]
+[node name="WallLeft" parent="." instance=ExtResource("2")]
 position = Vector2(-40,-100)
-script = ExtResource("2")
 self_modulate = Color(1,1,1,0)
 size = Vector2(40,1300)
 look = 1
 
-[node name="WallRight" type="StaticBody2D" parent="."]
+[node name="WallRight" parent="." instance=ExtResource("2")]
 position = Vector2(1800,-100)
-script = ExtResource("2")
 self_modulate = Color(1,1,1,0)
 size = Vector2(40,1300)
 look = 1
 
-[node name="StartGallery" type="StaticBody2D" parent="."]
+[node name="StartGallery" parent="." instance=ExtResource("2")]
 position = Vector2(0,620)
-script = ExtResource("2")
 self_modulate = Color(1,1,1,0)
 size = Vector2(430,90)
 look = 1
 
-[node name="ReservoirFloor" type="StaticBody2D" parent="."]
+[node name="ReservoirFloor" parent="." instance=ExtResource("2")]
 position = Vector2(0,970)
-script = ExtResource("2")
 self_modulate = Color(1,1,1,0)
 size = Vector2(1800,110)
 look = 1
 
-[node name="UpperGallery" type="StaticBody2D" parent="."]
+[node name="UpperGallery" parent="." instance=ExtResource("2")]
 position = Vector2(995,430)
-script = ExtResource("2")
 self_modulate = Color(1,1,1,0)
 size = Vector2(185,90)
 look = 1
 
-[node name="ExitGallery" type="StaticBody2D" parent="."]
+[node name="ExitGallery" parent="." instance=ExtResource("2")]
 position = Vector2(1480,430)
-script = ExtResource("2")
 self_modulate = Color(1,1,1,0)
 size = Vector2(320,90)
 look = 1
 
-[node name="MoonLift" type="AnimatableBody2D" parent="."]
+[node name="MoonLift" parent="." instance=ExtResource("3")]
 position = Vector2(920,962)
-script = ExtResource("3")
 
 
 [node name="LowerSigil" type="Node2D" parent="."]
@@ -88,35 +81,29 @@ position = Vector2(650,914)
 position = Vector2(1135,364)
 
 
-[node name="Ring" type="Node2D" parent="."]
+[node name="Ring" parent="." instance=ExtResource("4")]
 position = Vector2(1330,110)
-script = ExtResource("4")
 chain_length = 110.0
 
-[node name="Gate" type="StaticBody2D" parent="."]
+[node name="Gate" parent="." instance=ExtResource("5")]
 position = Vector2(1690,430)
-script = ExtResource("5")
 height = 220.0
 
-[node name="Exit" type="Area2D" parent="."]
+[node name="Exit" parent="." instance=ExtResource("6")]
 position = Vector2(1735,240)
-script = ExtResource("6")
 kind = 1
 size = Vector2(65,190)
 
-[node name="Pit" type="Area2D" parent="."]
+[node name="Pit" parent="." instance=ExtResource("6")]
 position = Vector2(0,1090)
-script = ExtResource("6")
 size = Vector2(1800,130)
 
-[node name="Player" type="CharacterBody2D" parent="."]
+[node name="Player" parent="." instance=ExtResource("7")]
 position = Vector2(120,620)
-script = ExtResource("7")
 
 
-[node name="HiddenWatch" type="Node2D" parent="."]
+[node name="HiddenWatch" parent="." instance=ExtResource("10")]
 position = Vector2(200,930)
-script = ExtResource("10")
 watch_id = "moon_lock_conservatory"
 z_index = 2
 

@@ -2,9 +2,10 @@ extends Node2D
 ## A spell does not create unlimited power; it changes the channel of this
 ## existing source. The same projectile can toggle it again at any time.
 signal route_changed(upper: bool)
-var upper := true
+@export var upper := true
 var _angle := -PI/4.0
 func _ready() -> void:
+	_angle = -PI/4.0 if upper else PI/4.0
 	add_to_group("moon_orb_target")
 	set_process(false)
 

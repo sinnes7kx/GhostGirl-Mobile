@@ -2,13 +2,13 @@
 
 [ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
 [ext_resource type="Script" path="res://rooms/room.gd" id="1_room"]
-[ext_resource type="Script" path="res://props/block.gd" id="2_block"]
-[ext_resource type="Script" path="res://props/crate.gd" id="3_crate"]
-[ext_resource type="Script" path="res://props/hook_ring.gd" id="4_ring"]
-[ext_resource type="Script" path="res://props/pressure_plate.gd" id="5_plate"]
-[ext_resource type="Script" path="res://props/gate.gd" id="6_gate"]
-[ext_resource type="Script" path="res://props/zone.gd" id="7_zone"]
-[ext_resource type="Script" path="res://player/player.gd" id="8_player"]
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="2_block"]
+[ext_resource type="PackedScene" path="res://props/crate.tscn" id="3_crate"]
+[ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="4_ring"]
+[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="5_plate"]
+[ext_resource type="PackedScene" path="res://props/gate.tscn" id="6_gate"]
+[ext_resource type="PackedScene" path="res://props/zone.tscn" id="7_zone"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="8_player"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="9_hud"]
 [ext_resource type="Script" path="res://rooms/chapel_art.gd" id="10_art"]
 
@@ -16,7 +16,7 @@
 
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
 
-[ext_resource type="Script" path="res://props/hidden_watch.gd" id="12_watch"]
+[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="12_watch"]
 
 [node name="WeighedDoor" type="Node2D"]
 self_modulate = Color(1, 1, 1, 0)
@@ -38,71 +38,59 @@ texture = ExtResource("11_hall")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="WallLeft" type="StaticBody2D" parent="."]
+[node name="WallLeft" parent="." instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(-40, -200)
-script = ExtResource("2_block")
 size = Vector2(40, 1020)
 look = 2
 
-[node name="WallRight" type="StaticBody2D" parent="."]
+[node name="WallRight" parent="." instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(1600, -200)
-script = ExtResource("2_block")
 size = Vector2(40, 1020)
 look = 2
 
-[node name="FloorLeft" type="StaticBody2D" parent="."]
+[node name="FloorLeft" parent="." instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(0, 620)
-script = ExtResource("2_block")
 size = Vector2(760, 200)
 
-[node name="FloorRight" type="StaticBody2D" parent="."]
+[node name="FloorRight" parent="." instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(1060, 620)
-script = ExtResource("2_block")
 size = Vector2(540, 200)
 
-[node name="Ledge" type="StaticBody2D" parent="."]
+[node name="Ledge" parent="." instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(380, 340)
-script = ExtResource("2_block")
 size = Vector2(180, 24)
 look = 1
 
-[node name="Ring" type="Node2D" parent="."]
+[node name="Ring" parent="." instance=ExtResource("4_ring")]
 position = Vector2(910, 300)
-script = ExtResource("4_ring")
 chain_length = 300.0
 
-[node name="Plate" type="Area2D" parent="."]
+[node name="Plate" parent="." instance=ExtResource("5_plate")]
 position = Vector2(1240, 620)
-script = ExtResource("5_plate")
 
-[node name="Gate" type="StaticBody2D" parent="."]
+[node name="Gate" parent="." instance=ExtResource("6_gate")]
 position = Vector2(1420, 620)
-script = ExtResource("6_gate")
 plate = NodePath("../Plate")
 
-[node name="Pit" type="Area2D" parent="."]
+[node name="Pit" parent="." instance=ExtResource("7_zone")]
 position = Vector2(700, 760)
-script = ExtResource("7_zone")
 size = Vector2(420, 120)
 
-[node name="Exit" type="Area2D" parent="."]
+[node name="Exit" parent="." instance=ExtResource("7_zone")]
 position = Vector2(1480, 420)
-script = ExtResource("7_zone")
 kind = 1
 size = Vector2(120, 200)
 
-[node name="Crate" type="RigidBody2D" parent="."]
+[node name="Crate" parent="." instance=ExtResource("3_crate")]
 position = Vector2(404, 318)
-script = ExtResource("3_crate")
 
-[node name="Player" type="CharacterBody2D" parent="."]
+[node name="Player" parent="." instance=ExtResource("8_player")]
 position = Vector2(120, 620)
-script = ExtResource("8_player")
 
 [node name="Atmosphere" type="CanvasLayer" parent="."]
 script = ExtResource("99_atmos")
@@ -120,14 +108,12 @@ next_room = "res://rooms/lantern_bride.tscn"
 [node name="EnvironmentArt" type="Node2D" parent="."]
 script = ExtResource("10_art")
 
-[node name="SecretRing" type="Node2D" parent="."]
+[node name="SecretRing" parent="." instance=ExtResource("4_ring")]
 position = Vector2(300,120)
-script = ExtResource("4_ring")
 chain_length = 110.0
 
-[node name="HiddenWatch" type="Node2D" parent="."]
+[node name="HiddenWatch" parent="." instance=ExtResource("12_watch")]
 position = Vector2(520,300)
-script = ExtResource("12_watch")
 watch_id = "weighed_door"
 high_ledge_route = true
 z_index = 2

@@ -1,6 +1,7 @@
 extends StaticBody2D
 ## Solid once revealed. The brief materialization is purely visual.
 @export var length := 320.0
+@export var initially_powered := false
 var active := false
 var mechanically_supported := false
 var _reveal := 0.0
@@ -9,14 +10,22 @@ var _shape: CollisionShape2D
 func _ready() -> void:
 	collision_layer = 1
 	collision_mask = 0
-	_shape = CollisionShape2D.new()
+	_shape = get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if _shape==null:
+		_shape = CollisionShape2D.new()
+		_shape.name = "CollisionShape2D"
+		add_child(_shape)
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(length,28)
 	_shape.shape = rect
 	_shape.position = Vector2(length*0.5,14)
 	_shape.disabled = true
-	add_child(_shape)
 	set_process(false)
+	if initially_powered:
+		set_powered(true)
+
+func dematerialize() -> void:
+	set_powered(false)
 
 func materialize() -> void:
 	set_powered(true)

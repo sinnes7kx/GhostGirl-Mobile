@@ -87,29 +87,77 @@ var _hook_audio: HookAudio
 var _chain_tick := 0.0
 
 
+
+@export_group("Movement")
+@export var walk_speed := SPEED
+@export var walk_acceleration := ACCEL
+@export var jump_velocity := JUMP_VELOCITY
+@export var rise_gravity := GRAVITY_UP
+@export var fall_gravity := GRAVITY_DOWN
+
+@export_group("Rose Hook")
+@export var hook_range := HOOK_RANGE
+@export var hook_flight_speed := HOOK_SPEED
+@export var hook_pull_speed := PULL_SPEED
+@export var swing_strength := SWING_PUMP
+@export var release_boost := RELEASE_BOOST
+@export var hook_cooldown := HOOK_COOLDOWN
+@export var mouse_aim_cone := MOUSE_AIM_CONE
+@export var touch_aim_cone := PAD_AIM_CONE
+
+@export_group("Object Handling")
+@export var pickup_range := PICKUP_RANGE
+@export var throw_impulse := THROW_VELOCITY
+@export var hold_to_drop := HOLD_TO_SET_DOWN
+
+@export_group("Moon Spell")
+@export_range(1.0,2000.0,1.0) var spell_range := 360.0
+@export_range(1.0,6000.0,1.0) var spell_speed := 800.0
+@export_range(1.0,100.0,1.0) var spell_hit_radius := 25.0
+@export_group("Presentation")
+@export var visual_scale := Vector2.ONE
+@export_range(-40.0,12.0,0.5) var effects_gain_db := 0.0
+@export_range(-40.0,12.0,0.5) var hook_gain_db := 0.0
+@export var show_feedback_particles := true
+@export var camera_follow_offset := Vector2(0,-90)
+@export_range(0.1,30.0,0.1) var camera_smoothing := 6.0
+
 func _ready() -> void:
 	spawn_point = global_position
 	_hook_audio = HookAudio.new()
+	_hook_audio.gain_db = hook_gain_db
 	add_child(_hook_audio)
 	var feedback := GameplayFeedback.new()
 	feedback.name = "GameplayFeedback"
+	feedback.gain_db = effects_gain_db
+	feedback.particles_enabled = show_feedback_particles
 	add_child(feedback)
 	collision_layer = 2
 	collision_mask = 1
 	floor_snap_length = 6.0
-	var shape := CollisionShape2D.new()
-	var capsule := CapsuleShape2D.new()
-	capsule.radius = 16
-	capsule.height = 80
-	shape.shape = capsule
-	shape.position = Vector2(0, -40)
-	add_child(shape)
+	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape==null:
+		shape = CollisionShape2D.new()
+		var capsule := CapsuleShape2D.new()
+		capsule.radius = 16
+		capsule.height = 80
+		shape.shape = capsule
+		shape.position = Vector2(0,-40)
+		add_child(shape)
 
-	_sprite = AnimatedSprite2D.new()
+	var visuals := get_node_or_null("Visuals") as Node2D
+	if visuals==null:
+		visuals = Node2D.new()
+		visuals.name = "Visuals"
+		add_child(visuals)
+	visuals.scale = visual_scale
+	_sprite = visuals.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if _sprite==null:
+		_sprite = AnimatedSprite2D.new()
+		visuals.add_child(_sprite)
 	_sprite.sprite_frames = _build_frames()
-	_sprite.offset = Vector2(0, -52)      # feet of the art sit on y = 0
-	_sprite.scale = Vector2(0.92, 0.92)
-	add_child(_sprite)
+	_sprite.offset = Vector2(0,-52)
+	_sprite.scale = Vector2(0.92,0.92)
 	_sprite.frame_changed.connect(_on_spell_frame_changed)
 	_sprite.animation_finished.connect(_on_spell_animation_finished)
 	AnimationAtlases.select(_sprite, "hook_idle", facing)
@@ -121,12 +169,14 @@ func _ready() -> void:
 	_arc.texture_mode = Line2D.LINE_TEXTURE_NONE
 	add_child(_arc)
 
-	var cam := Camera2D.new()
+	var cam := get_node_or_null("Camera2D") as Camera2D
+	if cam==null:
+		cam = Camera2D.new()
+		add_child(cam)
 	_cam = cam
 	cam.position_smoothing_enabled = true
-	cam.position_smoothing_speed = 6.0
-	cam.position = Vector2(0, -90)  # not offset: Camera2D limits ignore offset
-	add_child(cam)
+	cam.position_smoothing_speed = camera_smoothing
+	cam.position = camera_follow_offset  # not offset: Camera2D limits ignore offset
 	cam.make_current()
 
 	Cosmetics.equipped_changed.connect(func(_slot: String) -> void: _apply_look())
@@ -222,12 +272,12 @@ func launch_from_catapult(impulse: Vector2) -> bool:
 
 func _walk(delta: float, axis: float) -> void:
 	var was_grounded := is_on_floor()
-	var g := GRAVITY_UP if velocity.y < 0.0 else GRAVITY_DOWN
+	var g := rise_gravity if velocity.y < 0.0 else fall_gravity
 	velocity.y = minf(velocity.y + g * delta, 1400.0)
 	if not _catapult_active:
-		velocity.x = move_toward(velocity.x, axis * SPEED, ACCEL * delta)
+		velocity.x = move_toward(velocity.x, axis * walk_speed, walk_acceleration * delta)
 		if Input.is_action_just_pressed("jump") and is_on_floor():
-			velocity.y = JUMP_VELOCITY
+			velocity.y = jump_velocity
 		if Input.is_action_just_released("jump") and velocity.y < -200.0:
 			velocity.y *= 0.55  # short hop on tap, full hop on hold
 	var fall_speed := velocity.y
@@ -251,10 +301,10 @@ func _walk(delta: float, axis: float) -> void:
 func _swing(delta: float, axis: float) -> void:
 	var anchor := hook_target.global_position
 	rope_length = move_toward(rope_length, rope_target_length, 500.0 * delta)
-	velocity.y += GRAVITY_DOWN * 0.8 * delta
+	velocity.y += fall_gravity * 0.8 * delta
 	var to_player := global_position + Vector2(0, -40) - anchor
 	_swing_time += delta
-	velocity.x += axis * SWING_PUMP * 0.5 * delta
+	velocity.x += axis * swing_strength * 0.5 * delta
 	move_and_slide()
 	to_player = global_position + Vector2(0, -40) - anchor
 	if to_player.length() > rope_length:
@@ -298,7 +348,7 @@ func _select_hook_target(aim: Vector2,cone_degrees: float) -> Node2D:
 			continue
 		var offset := target.global_position-origin
 		var distance := offset.length()
-		if distance>HOOK_RANGE or distance<1.0 or not _clear_line(origin,target):
+		if distance>hook_range or distance<1.0 or not _clear_line(origin,target):
 			continue
 		var score: float
 		if directed:
@@ -320,7 +370,7 @@ func _select_hook_target(aim: Vector2,cone_degrees: float) -> Node2D:
 func _update_candidate() -> void:
 	var best: Node2D = null
 	if hook_state == Hook.IDLE and carried == null:
-		best = _select_hook_target(_aim_direction(),PAD_AIM_CONE if Controls.hook_pad_active else MOUSE_AIM_CONE)
+		best = _select_hook_target(_aim_direction(),touch_aim_cone if Controls.hook_pad_active else mouse_aim_cone)
 	if best != candidate:
 		if is_instance_valid(candidate):
 			candidate.set("highlighted", false)
@@ -355,7 +405,7 @@ func _update_hook(delta: float) -> void:
 			facing = 1 if hook_target.global_position.x >= global_position.x else -1
 			_hook_windup += delta
 			if _hook_windup >= HookAction.WINDUP:
-				if hand_position().distance_to(hook_target.global_position) > HOOK_RANGE or not _clear_line(hand_position(), hook_target):
+				if hand_position().distance_to(hook_target.global_position) > hook_range or not _clear_line(hand_position(), hook_target):
 					release_hook(false)
 					return
 				hook_tip = hand_position()
@@ -367,7 +417,7 @@ func _update_hook(delta: float) -> void:
 				release_hook(false)
 				return
 			var previous_tip := hook_tip
-			hook_tip = hook_tip.move_toward(hook_target.global_position, HOOK_SPEED * delta)
+			hook_tip = hook_tip.move_toward(hook_target.global_position, hook_flight_speed * delta)
 			if hook_tip.distance_to(hook_target.global_position) < 2.0:
 				_hook_impact_origin = hook_tip
 				_hook_impact_direction = (hook_tip - previous_tip).normalized()
@@ -387,10 +437,10 @@ func _update_hook(delta: float) -> void:
 		Hook.PULLING:
 			var crate := hook_target as Crate
 			var goal := global_position + _carry_rest_offset()
-			crate.global_position = crate.global_position.move_toward(goal, PULL_SPEED * delta)
+			crate.global_position = crate.global_position.move_toward(goal, hook_pull_speed * delta)
 			hook_tip = crate.global_position
 			if crate.global_position.distance_to(goal) < 8.0:
-				_hook_cooldown = HOOK_COOLDOWN
+				_hook_cooldown = hook_cooldown
 				hook_state = Hook.IDLE
 				hook_target = null
 				_hook_action.cancel()
@@ -402,13 +452,13 @@ func _update_hook(delta: float) -> void:
 
 func release_hook(boost: bool) -> void:
 	if hook_state != Hook.IDLE:
-		_hook_cooldown = HOOK_COOLDOWN
+		_hook_cooldown = hook_cooldown
 	if hook_state != Hook.IDLE and not _fading and is_instance_valid(_hook_audio):
 		_hook_audio.cue("release", hand_position())
 	if hook_state == Hook.PULLING and is_instance_valid(hook_target):
 		(hook_target as Crate).stop_pull()
 	if hook_state == Hook.SWINGING and boost:
-		velocity.y += RELEASE_BOOST
+		velocity.y += release_boost
 		if not _fading:
 			_air.begin_release(_hook_swing.direction if _hook_swing.active else facing)
 			_hook_action.cancel()
@@ -449,7 +499,7 @@ func _update_hand() -> void:
 				_hand_down_time = -1.0  # this press was the pick-up
 	elif _hand_down_time >= 0.0 and Input.is_action_pressed("hand"):
 		_hand_down_time += get_physics_process_delta_time()
-		if _hand_down_time >= HOLD_TO_SET_DOWN and carried:
+		if _hand_down_time >= hold_to_drop and carried:
 			_begin_release(ObjectPhase.DROP)
 			_hand_down_time = -1.0
 	elif _hand_down_time >= 0.0 and not Input.is_action_pressed("hand"):
@@ -463,7 +513,7 @@ func _nearest_crate() -> Crate:
 	for node in get_tree().get_nodes_in_group("carryable"):
 		var crate := node as Crate
 		var d := crate.global_position.distance_to(global_position + Vector2(0, -30))
-		if d < PICKUP_RANGE and (best == null or d < best.global_position.distance_to(global_position)):
+		if d < pickup_range and (best == null or d < best.global_position.distance_to(global_position)):
 			best = crate
 	return best
 
@@ -577,7 +627,7 @@ func throw_origin() -> Vector2:
 
 
 func throw_velocity() -> Vector2:
-	return Vector2(THROW_VELOCITY.x * facing + velocity.x * 0.4, THROW_VELOCITY.y)
+	return Vector2(throw_impulse.x * facing + velocity.x * 0.4, throw_impulse.y)
 
 
 func _update_carry_and_arc() -> void:
@@ -653,6 +703,9 @@ func _release_moon_spell() -> void:
 	var origin := global_position + Vector2(30.0 * _cast_facing, -66.0)
 	var orb := MoonOrbEffect.new()
 	orb.direction = _cast_facing
+	orb.flight_speed = spell_speed
+	orb.travel_range = spell_range
+	orb.hit_radius = spell_hit_radius
 	orb.z_index = 2
 	get_parent().add_child(orb)
 	orb.global_position = origin
@@ -678,7 +731,7 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 			return
 		if carried != null:
 			var walking := absf(velocity.x) > 30.0 and is_on_floor()
-			_carry_time = _carry_time + delta * clampf(absf(velocity.x) / SPEED, 0.6, 1.2) if walking else 0.0
+			_carry_time = _carry_time + delta * clampf(absf(velocity.x) / walk_speed, 0.6, 1.2) if walking else 0.0
 			_object_frame = int(_carry_time * 12.0) % 8
 			ObjectAnimation.pose(_sprite, "object_carry", _object_frame, facing)
 			return
@@ -705,7 +758,7 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 	var base := "walk" if walking else "idle"
 	if hook_state == Hook.IDLE and carried == null:
 		base = "hook_walk" if walking else "hook_idle"
-	var speed := clampf(absf(velocity.x) / SPEED, 0.6, 1.2) if walking else 1.0
+	var speed := clampf(absf(velocity.x) / walk_speed, 0.6, 1.2) if walking else 1.0
 	AnimationAtlases.select(_sprite, base, facing, speed)
 	_sprite.rotation = clampf(velocity.x / 2500.0, -0.3, 0.3) if hook_state == Hook.SWINGING else 0.0
 

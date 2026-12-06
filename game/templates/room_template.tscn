@@ -1,0 +1,43 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://props/zone.tscn" id="4"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="5"]
+[ext_resource type="Texture2D" path="res://art/reflections/masonry.png" id="6"]
+[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="7"]
+
+[node name="CustomRoom" type="Node2D"]
+script = ExtResource("1")
+self_modulate = Color(1,1,1,0)
+room_name = "New Room"
+bounds = Rect2i(0,0,1600,900)
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+z_index = -10
+centered = false
+texture_repeat = 2
+texture = ExtResource("6")
+region_enabled = true
+region_rect = Rect2(0,0,1600,900)
+
+[node name="Floor" parent="." instance=ExtResource("2")]
+position = Vector2(0,700)
+size = Vector2(1600,200)
+surface_texture = ExtResource("6")
+
+[node name="Player" parent="." instance=ExtResource("3")]
+position = Vector2(160,700)
+
+[node name="Exit" parent="." instance=ExtResource("4")]
+position = Vector2(1440,500)
+kind = 1
+size = Vector2(120,200)
+
+[node name="Atmosphere" type="CanvasLayer" parent="."]
+script = ExtResource("7")
+fog_floor = 700.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("5")

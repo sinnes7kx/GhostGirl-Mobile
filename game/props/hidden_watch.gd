@@ -6,6 +6,9 @@ const SAVE_PATH := "user://clockwork_watches.cfg"
 @export var light_range := 145.0
 @export var qualifies_for_trophy := true
 @export var high_ledge_route := false
+## Optional generic behavior for new rooms; existing authored puzzles retain their reveal rules.
+@export var reveal_on_proximity := false
+@export var reveal_distance := 110.0
 var visited_this_run := false
 var collected := false
 var revealed := false
@@ -15,13 +18,13 @@ func _ready() -> void:
 	_config.load(save_path)
 	collected = bool(_config.get_value("watches", watch_id, false))
 	visible = not collected
-	set_physics_process(high_ledge_route)
+	set_physics_process(high_ledge_route or reveal_on_proximity)
 
 func _physics_process(_delta: float) -> void:
 	var player := get_parent().get_node_or_null("Player") as Player
 	if player != null:
 		var high := player.is_on_floor() and absf(player.global_position.y-(global_position.y+40.0))<8.0
-		update_reveal(player,high)
+		update_reveal(player,high_ledge_route and high or reveal_on_proximity and global_position.distance_to(player.global_position+Vector2(0,-40))<=reveal_distance)
 
 func update_watch(player: Player, lantern: Crate) -> void:
 	var lit := lantern.modulate.a > 0.95 and global_position.distance_to(lantern.global_position) <= light_range

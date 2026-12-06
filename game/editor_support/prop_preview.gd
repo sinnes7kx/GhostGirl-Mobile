@@ -1,0 +1,155 @@
+@tool
+extends Node2D
+## Editor-only visual guide. Never runs puzzle logic or appears in the game.
+@export var kind := "block"
+var _last := ""
+var _textures: Dictionary = {}
+func _ready() -> void:
+	if not Engine.is_editor_hint():
+		hide()
+		set_process(false)
+		return
+	z_index = 25
+	set_process(true)
+	queue_redraw()
+
+func _value(key: String, fallback: Variant) -> Variant:
+	var parent := get_parent()
+	if parent==null:
+		return fallback
+	var value: Variant = parent.get(key)
+	return fallback if value==null else value
+
+func _process(_delta: float) -> void:
+	if not Engine.is_editor_hint():
+		return
+	var signature := kind
+	for key in ["size","width","height","length","chain_length","lower_y","upper_y","launch_velocity","cargo_launch_velocity","watch_id","kind","surface_texture","ring_texture","chain_texture"]:
+		for property in get_parent().get_property_list():
+			if property.name==key:
+				signature += str(get_parent().get(key))
+				break
+	if signature!=_last:
+		_last = signature
+		_sync_shape()
+		queue_redraw()
+
+func _sync_shape() -> void:
+	# Preview the same rectangle the runtime script constructs. The generated
+	# shape is local to this instance; no shared prefab resource is modified.
+	var collider := get_parent().get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if collider==null:
+		return
+	var dimensions := Vector2.ZERO
+	var center := Vector2.ZERO
+	match kind:
+		"block", "zone":
+			dimensions = _value("size",Vector2(100,100))
+			center = dimensions*0.5
+		"gate":
+			dimensions = Vector2(30,float(_value("height",220.0)))
+			center = Vector2(0,-dimensions.y*0.5)
+		"pressure_plate":
+			dimensions = Vector2(float(_value("width",120.0)),24)
+			center = Vector2(0,-12)
+		"moon_bridge":
+			dimensions = Vector2(float(_value("length",320.0)),28)
+			center = dimensions*0.5
+	if dimensions.x>0.0 and dimensions.y>0.0:
+		var shape := RectangleShape2D.new()
+		shape.size = dimensions
+		collider.shape = shape
+		collider.position = center
+
+func _texture(path: String) -> Texture2D:
+	if not _textures.has(path):
+		_textures[path] = load(path) if ResourceLoader.exists(path) else null
+	return _textures[path] as Texture2D
+
+func _art(path: String, rect: Rect2, tint := Color.WHITE) -> void:
+	var tex := _texture(path)
+	if tex!=null:
+		draw_texture_rect(tex,rect,false,tint)
+
+func _label_at(at: Vector2, value: String) -> void:
+	draw_string(ThemeDB.fallback_font,at,value,HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("f0d7fa"))
+
+func _box(rect: Rect2, ink: Color) -> void:
+	draw_rect(rect,Color(ink,0.12))
+	draw_rect(rect,Color(ink,0.8),false,1.5)
+
+func _draw() -> void:
+	if not Engine.is_editor_hint() or get_parent()==null:
+		return
+	var ink := Color("ceb4ec")
+	var root := "res://art/weighed_door/"
+	match kind:
+		"block":
+			_box(Rect2(Vector2.ZERO,_value("size",Vector2(200,100))),Color("8abfce"))
+		"crate", "moon_prism":
+			_art(root+"crate.png",Rect2(-22,-22,44,44))
+			_box(Rect2(-22,-22,44,44),ink)
+		"gate":
+			var h: float = _value("height",220.0)
+			_art(root+"gate_bars.png",Rect2(-24,-h,48,h))
+			_box(Rect2(-15,-h,30,h),ink)
+		"pressure_plate":
+			var w: float = _value("width",120.0)
+			_art(root+"plate.png",Rect2(-w*0.5,-12,w,16))
+			_box(Rect2(-w*0.5,-24,w,24),Color("e2be86"))
+		"zone":
+			var rect := Rect2(Vector2.ZERO,_value("size",Vector2(100,100)))
+			var exit: bool = _value("kind",0)==1
+			_box(rect,Color("86d8b7") if exit else Color("f18d99"))
+			_label_at(Vector2(5,19),"EXIT" if exit else "PIT / RESET")
+		"hook_ring":
+			var length: float = _value("chain_length",260.0)
+			var ring_path := root+"ring2.png" if ResourceLoader.exists(root+"ring2.png") else root+"ring.png"
+			var chain_path := root+"chain2.png" if ResourceLoader.exists(root+"chain2.png") else root+"chain.png"
+			for y in range(-int(length),-20,46):
+				_art(chain_path,Rect2(-5,y,10,48))
+			_art(ring_path,Rect2(-21,-22,42,44))
+		"hidden_watch":
+			_art("res://art/trophies/stopwatch_gold.png",Rect2(-13,-16,26,32))
+			_label_at(Vector2(15,-8),"Secret: "+str(_value("watch_id","")))
+		"moon_rune","moon_router":
+			draw_circle(Vector2.ZERO,30,Color(0.55,0.38,0.75,0.25))
+			draw_arc(Vector2.ZERO,30,0,TAU,32,ink,2,true)
+			_label_at(Vector2(-25,-36),"Rune" if kind=="moon_rune" else "Router")
+		"moon_bridge":
+			var length: float = _value("length",320.0)
+			_box(Rect2(0,0,length,28),ink)
+			_label_at(Vector2(5,-5),"Moon bridge")
+		"moon_lift","reflection_lift","clock_hand":
+			_art("res://art/clockwork_nave/clock_deck.png",Rect2(-75,0,150,28))
+			if kind!="clock_hand":
+				var lower: float = _value("lower_y",position.y)
+				var upper: float = _value("upper_y",position.y-400.0)
+				var y: float = get_parent().position.y
+				draw_line(Vector2(0,lower-y),Vector2(0,upper-y),ink,2,true)
+				_box(Rect2(-75,upper-y,150,18),ink)
+		"moon_catapult":
+			var w: float = _value("width",100.0)
+			_art("res://art/clockwork_nave/clock_deck.png",Rect2(-w*0.5,-4,w,18))
+			var velocity: Vector2 = _value("launch_velocity",Vector2(320,-900))
+			if not bool(_value("launch_players",true)):
+				velocity = _value("cargo_launch_velocity",Vector2(430,-420))
+			var points := PackedVector2Array()
+			for i in 25:
+				var t := float(i)*0.035
+				points.append(velocity*t+Vector2(0,650*t*t))
+			draw_polyline(points,ink,1.5,true)
+			_label_at(Vector2(-w*0.5,35),"Approximate launch arc")
+		"player":
+			var tex := _texture("res://art/player/hd/hook_idle.png")
+			if tex!=null:
+				draw_texture_rect_region(tex,Rect2(-40.65,-100.5,81.3,108.6),Rect2(2,0,271,362))
+			_box(Rect2(-16,-80,32,80),ink)
+			_label_at(Vector2(20,-40),"Ghost Girl / spawn")
+		"optical_grille":
+			_box(Rect2(0,0,140,12),ink)
+		"fragile_tile":
+			_box(Rect2(0,0,50,20),ink)
+		"sacristy_block":
+			var size: Vector2 = _value("size",Vector2(70,70))
+			_box(Rect2(Vector2(-size.x*0.5,-size.y),size),ink)

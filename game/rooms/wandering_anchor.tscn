@@ -1,15 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://rooms/wandering_anchor.gd" id="1"]
-[ext_resource type="Script" path="res://props/block.gd" id="2"]
-[ext_resource type="Script" path="res://props/crate.gd" id="3"]
-[ext_resource type="Script" path="res://props/pressure_plate.gd" id="4"]
-[ext_resource type="Script" path="res://props/hook_ring.gd" id="5"]
-[ext_resource type="Script" path="res://props/moon_lift.gd" id="6"]
-[ext_resource type="Script" path="res://props/gate.gd" id="7"]
-[ext_resource type="Script" path="res://props/zone.gd" id="8"]
-[ext_resource type="Script" path="res://player/player.gd" id="9"]
-[ext_resource type="Script" path="res://props/hidden_watch.gd" id="10"]
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://props/crate.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://props/moon_lift.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://props/gate.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://props/zone.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="10"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="11"]
 [ext_resource type="Script" path="res://rooms/wing_two_layout_art.gd" id="12"]
 
@@ -21,33 +21,28 @@ room_name = "The Wandering Anchor"
 bounds = Rect2i(0,-150,1600,1450)
 self_modulate = Color(1,1,1,0)
 
-[node name="WallLeft" type="StaticBody2D" parent="." groups=["wing2_floor"]]
+[node name="WallLeft" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
 position = Vector2(-40,-150)
-script = ExtResource("2")
 size = Vector2(40,1450)
 self_modulate = Color(1,1,1,0)
 
-[node name="WallRight" type="StaticBody2D" parent="." groups=["wing2_floor"]]
+[node name="WallRight" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
 position = Vector2(1600,-150)
-script = ExtResource("2")
 size = Vector2(40,1450)
 self_modulate = Color(1,1,1,0)
 
-[node name="WestGallery" type="StaticBody2D" parent="." groups=["wing2_floor"]]
+[node name="WestGallery" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
 position = Vector2(175,620)
-script = ExtResource("2")
 size = Vector2(585,80)
 self_modulate = Color(1,1,1,0)
 
-[node name="EastGallery" type="StaticBody2D" parent="." groups=["wing2_floor"]]
+[node name="EastGallery" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
 position = Vector2(1060,620)
-script = ExtResource("2")
 size = Vector2(325,80)
 self_modulate = Color(1,1,1,0)
 
-[node name="Ring" type="Node2D" parent="."]
+[node name="Ring" parent="." instance=ExtResource("5")]
 position = Vector2(1370,300)
-script = ExtResource("5")
 chain_length = 110.0
 
 [node name="WestSeal" type="Node2D" parent="."]
@@ -56,29 +51,24 @@ position = Vector2(570,554)
 [node name="EastSeal" type="Node2D" parent="."]
 position = Vector2(1360,554)
 
-[node name="Gate" type="StaticBody2D" parent="."]
+[node name="Gate" parent="." instance=ExtResource("7")]
 position = Vector2(1130,160)
-script = ExtResource("7")
 height = 220.0
 
-[node name="Exit" type="Area2D" parent="."]
+[node name="Exit" parent="." instance=ExtResource("8")]
 position = Vector2(1060,-40)
-script = ExtResource("8")
 kind = 1
 size = Vector2(45,200)
 
-[node name="Pit" type="Area2D" parent="."]
+[node name="Pit" parent="." instance=ExtResource("8")]
 position = Vector2(0,1300)
-script = ExtResource("8")
 size = Vector2(1600,160)
 
-[node name="Player" type="CharacterBody2D" parent="."]
+[node name="Player" parent="." instance=ExtResource("9")]
 position = Vector2(225,1080)
-script = ExtResource("9")
 
-[node name="HiddenWatch" type="Node2D" parent="."]
+[node name="HiddenWatch" parent="." instance=ExtResource("10")]
 position = Vector2(1175,580)
-script = ExtResource("10")
 watch_id = "wandering_anchor"
 z_index = 2
 
@@ -99,39 +89,33 @@ next_room = "res://rooms/hall_of_reflections.tscn"
 z_index = -1
 script = ExtResource("12")
 
-[node name="LowerEntrance" type="StaticBody2D" parent="." groups=["wing2_floor"]]
+[node name="LowerEntrance" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
 position = Vector2(0,1080)
-script = ExtResource("2")
 size = Vector2(760,220)
 self_modulate = Color(1,1,1,0)
 
-[node name="MiddleAlcove" type="StaticBody2D" parent="." groups=["wing2_floor"]]
+[node name="MiddleAlcove" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
 position = Vector2(1535,620)
-script = ExtResource("2")
 size = Vector2(65,80)
 self_modulate = Color(1,1,1,0)
 
-[node name="UpperGallery" type="StaticBody2D" parent="." groups=["wing2_floor"]]
+[node name="UpperGallery" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
 position = Vector2(1060,160)
-script = ExtResource("2")
 size = Vector2(325,70)
 self_modulate = Color(1,1,1,0)
 
-[node name="UpperAlcove" type="StaticBody2D" parent="." groups=["wing2_floor"]]
+[node name="UpperAlcove" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
 position = Vector2(1535,160)
-script = ExtResource("2")
 size = Vector2(65,70)
 self_modulate = Color(1,1,1,0)
 
-[node name="EntryLift" type="AnimatableBody2D" parent="."]
+[node name="EntryLift" parent="." instance=ExtResource("6")]
 position = Vector2(100,1072)
-script = ExtResource("6")
 lower_y = 1072.0
 upper_y = 620.0
 
-[node name="ExitLift" type="AnimatableBody2D" parent="."]
+[node name="ExitLift" parent="." instance=ExtResource("6")]
 position = Vector2(1460,612)
-script = ExtResource("6")
 lower_y = 612.0
 upper_y = 160.0
 

@@ -5,6 +5,9 @@ const SPEED := 800.0
 const MAX_RANGE := 360.0
 const TARGET_RADIUS := 25.0
 const IMPACT_TIME := 0.32
+@export var flight_speed := SPEED
+@export var travel_range := MAX_RANGE
+@export var hit_radius := TARGET_RADIUS
 var direction := 1
 var _distance := 0.0
 var _age := 0.0
@@ -22,7 +25,7 @@ func _physics_process(delta: float) -> void:
 	_age += delta
 	var axis := Vector2(float(direction),0.0)
 	var start := global_position
-	var step := minf(SPEED * delta, MAX_RANGE - _distance)
+	var step := minf(flight_speed * delta, travel_range - _distance)
 	var finish := start + axis * step
 	var ray := PhysicsRayQueryParameters2D.create(start,finish,1)
 	var wall := get_world_2d().direct_space_state.intersect_ray(ray)
@@ -42,9 +45,9 @@ func _physics_process(delta: float) -> void:
 		if rune.has_method("moonlight_target_position"):
 			aim = rune.call("moonlight_target_position")
 		var offset := aim - start
-		if absf(offset.y)>TARGET_RADIUS:
+		if absf(offset.y)>hit_radius:
 			continue
-		var extent := sqrt(maxf(0.0,TARGET_RADIUS*TARGET_RADIUS-offset.y*offset.y))
+		var extent := sqrt(maxf(0.0,hit_radius*hit_radius-offset.y*offset.y))
 		var along := offset.dot(axis)
 		if along + extent < 0.0:
 			continue
@@ -58,7 +61,7 @@ func _physics_process(delta: float) -> void:
 		_accepted = bool(target.call("receive_moonlight"))
 		GameplayFeedback.play_at(self,"spell_hit" if _accepted else "spell_miss",global_position)
 		_impact = true
-	elif not wall.is_empty() or _distance >= MAX_RANGE - 0.01:
+	elif not wall.is_empty() or _distance >= travel_range - 0.01:
 		# Legacy rooms may activate via the cast-release signal: don't add a
 		# misleading failed-rune sound where no projectile targets exist.
 		for node in get_tree().get_nodes_in_group("moon_orb_target"):

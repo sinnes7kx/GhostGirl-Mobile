@@ -1,0 +1,71 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://props/zone.tscn" id="4"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="5"]
+[ext_resource type="PackedScene" path="res://props/moon_rune.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://props/moon_bridge.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://props/gate.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://props/crate.tscn" id="10"]
+[ext_resource type="Texture2D" path="res://art/reflections/masonry.png" id="11"]
+
+[node name="CircuitExample" type="Node2D"]
+script = ExtResource("1")
+self_modulate = Color(1,1,1,0)
+room_name = "Builder Circuit Example"
+bounds = Rect2i(0,0,1600,900)
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+z_index = -10
+centered = false
+texture_repeat = 2
+texture = ExtResource("11")
+region_enabled = true
+region_rect = Rect2(0,0,1600,900)
+
+[node name="LeftFloor" parent="." instance=ExtResource("2")]
+position = Vector2(0,700)
+size = Vector2(620,200)
+surface_texture = ExtResource("11")
+
+[node name="RightFloor" parent="." instance=ExtResource("2")]
+position = Vector2(940,700)
+size = Vector2(660,200)
+surface_texture = ExtResource("11")
+
+[node name="Pit" parent="." instance=ExtResource("4")]
+position = Vector2(620,820)
+size = Vector2(320,100)
+
+[node name="Rune" parent="." instance=ExtResource("6")]
+position = Vector2(580,634)
+
+[node name="Bridge" parent="." instance=ExtResource("7")]
+position = Vector2(620,700)
+length = 320.0
+
+[node name="Crate" parent="." instance=ExtResource("10")]
+position = Vector2(1050,678)
+
+[node name="Plate" parent="." instance=ExtResource("9")]
+position = Vector2(1210,700)
+
+[node name="Gate" parent="." instance=ExtResource("8")]
+position = Vector2(1400,700)
+
+[node name="Exit" parent="." instance=ExtResource("4")]
+position = Vector2(1460,500)
+kind = 1
+size = Vector2(100,200)
+
+[node name="Player" parent="." instance=ExtResource("3")]
+position = Vector2(160,700)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("5")
+
+[connection signal="illuminated" from="Rune" to="Bridge" method="materialize"]
+[connection signal="changed" from="Plate" to="Gate" method="set_open"]

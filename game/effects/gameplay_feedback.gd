@@ -5,6 +5,8 @@ const Burst = preload("res://effects/feedback_burst.gd")
 const LEVELS := {"spell_charge":-23.0,"spell_launch":-19.0,"spell_hit":-19.0,"spell_miss":-28.0,"plate":-23.0,"gate":-21.0,"bridge":-21.0,"support":-20.0,"land":-29.0,"throw":-23.0,"pickup":-24.0,"success":-18.0,"collect":-20.0,"step_a":-32.0,"step_b":-33.0}
 const VOICES := 8
 const MAX_BURSTS := 12
+@export var gain_db := 0.0
+@export var particles_enabled := true
 var _voices: Array[AudioStreamPlayer2D] = []
 var _streams: Dictionary = {}
 var _serial := 0
@@ -55,10 +57,10 @@ func trigger(kind: String,origin: Vector2,strength: float = 1.0,visual: bool = t
 	voice.stop()
 	voice.stream = stream
 	voice.global_position = origin
-	voice.volume_db = float(LEVELS[kind])+linear_to_db(clampf(strength,0.2,1.0))
+	voice.volume_db = float(LEVELS[kind])+gain_db+linear_to_db(clampf(strength,0.2,1.0))
 	voice.pitch_scale = 0.98+float(_serial%5)*0.01
 	voice.play()
-	if visual:
+	if visual and particles_enabled:
 		for i in range(_bursts.size()-1,-1,-1):
 			if not is_instance_valid(_bursts[i]):
 				_bursts.remove_at(i)
