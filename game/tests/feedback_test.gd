@@ -30,7 +30,7 @@ func _run() -> void:
 	await frames(45)
 	Input.action_release("move_right")
 	await frames(12)
-	check(bank._serial>before and bank._foot_side,"ground movement emits alternating quiet footsteps")
+	check(bank._serial>before and bank._streams.has("step_a") and bank._streams.has("step_b"),"ground movement emits alternating quiet footsteps")
 	p.global_position = Vector2(700,800)
 	p.velocity = Vector2.ZERO
 	p.facing = 1
