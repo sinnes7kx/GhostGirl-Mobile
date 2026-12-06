@@ -10,6 +10,7 @@ var _serial := 0
 func _ready() -> void:
 	for i in NAMES.size():
 		var voice := AudioStreamPlayer2D.new()
+		voice.bus = &"SFX"
 		voice.stream = load("res://audio/hook_" + NAMES[i] + ".wav") as AudioStream
 		voice.volume_db = VOLUMES[i]+gain_db
 		voice.max_distance = 1200.0

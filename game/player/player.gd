@@ -68,7 +68,6 @@ var _mouse_aim_screen := Vector2.ZERO
 var spawn_point := Vector2.ZERO
 var _hand_down_time := -1.0
 var _sprite: AnimatedSprite2D
-var _arc: Line2D
 var _fading := false
 var _cam: Camera2D
 var _swing_time := 0.0
@@ -108,6 +107,7 @@ var _chain_tick := 0.0
 @export_group("Object Handling")
 @export var pickup_range := PICKUP_RANGE
 @export var throw_impulse := THROW_VELOCITY
+@export_range(0.5,2.0,0.05) var airborne_throw_multiplier := 1.0
 @export var hold_to_drop := HOLD_TO_SET_DOWN
 
 @export_group("Moon Spell")
@@ -167,12 +167,6 @@ func _ready() -> void:
 	_sprite.animation_finished.connect(_on_spell_animation_finished)
 	AnimationAtlases.select(_sprite, "hook_idle", facing)
 
-	_arc = Line2D.new()
-	_arc.top_level = true
-	_arc.width = 4
-	_arc.default_color = Color(0.95, 0.9, 1.0, 0.8)
-	_arc.texture_mode = Line2D.LINE_TEXTURE_NONE
-	add_child(_arc)
 
 	var cam := get_node_or_null("Camera2D") as Camera2D
 	if cam==null:
@@ -260,7 +254,7 @@ func _physics_process(delta: float) -> void:
 		start_spell_cast()
 	_air.update(delta, is_on_floor(), hook_state != Hook.IDLE or carried != null or _object_phase != ObjectPhase.NONE or _casting)
 	_animate(axis, delta)
-	_update_carry_and_arc()
+	_update_carried_object()
 	queue_redraw()
 
 
@@ -632,11 +626,11 @@ func throw_origin() -> Vector2:
 
 
 func throw_velocity() -> Vector2:
-	return Vector2(throw_impulse.x * facing + velocity.x * 0.4, throw_impulse.y)
+	var boost := 1.0 if is_on_floor() else airborne_throw_multiplier
+	return Vector2(throw_impulse.x * facing * boost + velocity.x * 0.4, throw_impulse.y)
 
 
-func _update_carry_and_arc() -> void:
-	_arc.clear_points()
+func _update_carried_object() -> void:
 	if carried == null:
 		return
 	var position_offset := _carry_rest_offset()
@@ -656,25 +650,6 @@ func _update_carry_and_arc() -> void:
 		else:
 			position_offset = ObjectAnimation.offset_for("object_carry", _object_frame, facing)
 	carried.global_position = global_position + position_offset
-	# Same ballistic formula the physics engine uses (no damping on crates).
-	var g: float = ProjectSettings.get_setting("physics/2d/default_gravity") * carried.gravity_scale
-	var p := throw_origin()
-	var v := throw_velocity()
-	var space := get_world_2d().direct_space_state
-	var step := 1.0 / 30.0
-	for i in 60:
-		var next := p + v * step + Vector2(0, 0.5 * g * step * step)
-		v.y += g * step
-		var query := PhysicsRayQueryParameters2D.create(p, next, 1)
-		var hit := space.intersect_ray(query)
-		if not hit.is_empty():
-			_arc.add_point(hit.position)
-			break
-		if i % 2 == 0:
-			_arc.add_point(p)
-		p = next
-		if p.y > 900.0:
-			break
 
 
 # ---------------------------------------------------------------------------- visuals

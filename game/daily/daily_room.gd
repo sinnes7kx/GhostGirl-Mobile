@@ -122,7 +122,7 @@ func _build_overlay(display_name: String) -> void:
 	_leaders.text = "Leaderboard not configured" if endpoint.is_empty() else "Loading today's best times…"
 	_leaders.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_leaders)
-	_back = _button("Return to campaign",col,_leave)
+	_back = _button("Return to main menu",col,_leave)
 
 func _button(caption: String,parent: VBoxContainer,action: Callable) -> Button:
 	var button := Button.new()
@@ -135,7 +135,7 @@ func _button(caption: String,parent: VBoxContainer,action: Callable) -> Button:
 
 func _leave() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://rooms/weighed_door.tscn")
+	get_tree().change_scene_to_file("res://ui/main_menu.tscn")
 
 func _begin_practice() -> void:
 	if _busy:

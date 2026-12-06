@@ -3,6 +3,7 @@ extends Node
 ## Keyboard is for desktop testing; touch drives the same actions (ui/touch_controls.gd).
 
 var parlour_return_path := ""
+var parlour_entry_mode := ""
 # Full 2D movement-pad direction. Neutral retains accessible auto-targeting.
 var hook_pad_aim := Vector2.ZERO
 var hook_pad_active := false
@@ -24,3 +25,6 @@ func _enter_tree() -> void:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = key
 			InputMap.action_add_event(action, ev)
+
+func _ready() -> void:
+	preload("res://ui/menu_preferences.gd").apply_audio()

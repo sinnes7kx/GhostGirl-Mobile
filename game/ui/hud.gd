@@ -3,6 +3,13 @@ extends CanvasLayer
 
 @export_file("*.tscn") var next_room := ""
 @export var wing_preview_end := false
+@export_group("Level Title")
+@export var title_width := 520.0
+@export var title_height := 46.0
+@export var title_font: Font
+@export_range(16,44,1) var title_font_size := 28
+@export_range(0.0,1.0,0.05) var title_flash_strength := 0.65
+@export_range(0.2,3.0,0.05) var title_flash_seconds := 1.15
 @export_group("Transitions")
 @export_range(0.05,3.0,0.01) var fade_in_seconds := 0.44
 @export_range(0.05,3.0,0.01) var fade_out_seconds := 0.68
@@ -18,12 +25,21 @@ var touch: TouchControls
 var reward: RewardPanel
 var _hint: Label
 var _title: Label
+var _title_plate: PanelContainer
+var _title_material: ShaderMaterial
+var _title_intro: Tween
+var _title_serif := SystemFont.new()
 var _bar: PanelContainer
 var _pause: Button
 var _room_picker: OptionButton
 const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "09 · Hall of Reflections", "10 · Moonwoven Passage", "11 · Cathedral of Borrowed Light", "12 · Reliquary of Echoes", "The Seamstress's Parlour"]
 const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy", "second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage", "borrowed_light", "ancient_reliquary", "seamstress"]
 var _menu: ColorRect
+var _pause_home: VBoxContainer
+var _pause_settings: VBoxContainer
+var _pause_settings_frame: TextureRect
+const MENU_ART := preload("res://ui/menu_art.gd")
+const PREFS := preload("res://ui/menu_preferences.gd")
 var _room: Room
 var _player: Node
 var _font := SystemFont.new()
@@ -65,16 +81,35 @@ func _ready() -> void:
 	_restart.tooltip_text = "Restart room (R)"
 	_restart.pressed.connect(_restart_room)
 	row.add_child(_restart)
-	_title = _label(_room.room_name if _room else "Ghost Girl", 23)
+	_title = _label(_room.room_name if _room else "Ghost Girl", title_font_size)
+	_title_serif.font_names = PackedStringArray(["Cormorant Garamond","Garamond","Georgia","Noto Serif","DejaVu Serif","serif"])
+	_title_serif.font_italic = true
+	_title.add_theme_font_override("font",title_font if title_font!=null else _title_serif)
+	_title.add_theme_color_override("font_color",Color("f1eefa"))
+	_title.add_theme_color_override("font_shadow_color",Color("211b2e"))
+	_title.add_theme_constant_override("shadow_offset_y",2)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var left_space := Control.new()
 	left_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(left_space)
-	var title_plate := PanelContainer.new()
-	title_plate.custom_minimum_size = Vector2(370, 56)
-	title_plate.add_theme_stylebox_override("panel", GOTHIC.style(GOTHIC.TITLE, 55.0, 12.0))
-	row.add_child(title_plate)
-	title_plate.add_child(_title)
+	_title_plate = PanelContainer.new()
+	_title_plate.name = "SilverTitle"
+	_title_plate.custom_minimum_size = Vector2(title_width,title_height)
+	_title_plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_title_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var title_style := GOTHIC.style(GOTHIC.TITLE,55.0,12.0)
+	title_style.content_margin_left = 48.0
+	title_style.content_margin_right = 48.0
+	title_style.content_margin_top = 2.0
+	title_style.content_margin_bottom = 2.0
+	_title_plate.add_theme_stylebox_override("panel",title_style)
+	_title_material = ShaderMaterial.new()
+	_title_material.shader = preload("res://ui/silver_title.gdshader")
+	_title_plate.material = _title_material
+	row.add_child(_title_plate)
+	_title_plate.add_child(_title)
 	var right_space := Control.new()
 	right_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right_space)
@@ -100,6 +135,17 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	_build_fade()
+	_play_title_intro()
+
+func _play_title_intro() -> void:
+	_title_intro = create_tween()
+	_title_intro.tween_interval(fade_in_seconds*0.55)
+	_title_intro.tween_method(_title_sweep,-0.5,1.5,title_flash_seconds).set_trans(Tween.TRANS_SINE)
+	_title_intro.tween_callback(func() -> void: _title_material.set_shader_parameter("gleam",0.0))
+
+func _title_sweep(value: float) -> void:
+	_title_material.set_shader_parameter("sweep",value)
+	_title_material.set_shader_parameter("gleam",title_flash_strength*sin(clampf((value+0.5)/2.0,0.0,1.0)*PI))
 
 func _label(value: String, size_px: int) -> Label:
 	var l := Label.new()
@@ -124,6 +170,8 @@ func _button(value: String, size_px: int = 20) -> Button:
 
 func _layout() -> void:
 	var r := touch._safe_rect()
+	_title_plate.custom_minimum_size.x = clampf(r.size.x-376.0,200.0,title_width)
+	_title.add_theme_font_size_override("font_size",clampi(int(title_font_size*minf(1.0,_title_plate.custom_minimum_size.x/maxf(1.0,title_width))),16,title_font_size))
 	_bar.position = r.position + Vector2(12, 8)
 	_bar.size = Vector2(maxf(100, r.size.x - 24), 64)
 	_hint.position = r.position + Vector2(22, 82)
@@ -131,28 +179,81 @@ func _layout() -> void:
 
 func _build_pause() -> void:
 	_menu = ColorRect.new()
-	_menu.color = Color("13101a", 0.66)
+	_menu.color = Color("13101a",0.86)
 	_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_menu)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_menu.add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = 330
-	panel.add_theme_stylebox_override("panel", _panel(Color("211c2b")))
-	center.add_child(panel)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
-	panel.add_child(col)
-	var title := _label("A moment of stillness", 25)
+	var art := MENU_ART.texture("pause_backdrop")
+	if art!=null:
+		var painting := TextureRect.new()
+		painting.texture = art
+		painting.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		painting.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		painting.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		painting.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_menu.add_child(painting)
+	_pause_settings_frame = TextureRect.new()
+	_pause_settings_frame.texture = MENU_ART.texture("settings_frame")
+	_pause_settings_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_pause_settings_frame.stretch_mode = TextureRect.STRETCH_SCALE
+	_pause_settings_frame.anchor_left = 0.37 if art!=null else 0.22
+	_pause_settings_frame.anchor_right = 0.96 if art!=null else 0.78
+	_pause_settings_frame.anchor_top = 0.045
+	_pause_settings_frame.anchor_bottom = 0.955
+	_pause_settings_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pause_settings_frame.hide()
+	_menu.add_child(_pause_settings_frame)
+	var area := MarginContainer.new()
+	area.anchor_left = 0.39 if art!=null else 0.24
+	area.anchor_right = 0.94 if art!=null else 0.76
+	area.anchor_top = 0.075
+	area.anchor_bottom = 0.925
+	for edge in ["left","right","top","bottom"]:
+		area.add_theme_constant_override("margin_"+edge,16)
+	_menu.add_child(area)
+	_pause_home = VBoxContainer.new()
+	_pause_home.alignment = BoxContainer.ALIGNMENT_CENTER
+	_pause_home.add_theme_constant_override("separation",14)
+	area.add_child(_pause_home)
+	var title := _label("Paused",38)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(title)
-	var resume := _button("Resume")
-	resume.pressed.connect(_close_pause)
-	col.add_child(resume)
-	var restart := _button("Restart room")
-	restart.pressed.connect(_restart_room)
-	col.add_child(restart)
+	title.add_theme_font_override("font",MENU_ART.font())
+	_pause_home.add_child(title)
+	_pause_button(_pause_home,"Continue",_close_pause)
+	_pause_button(_pause_home,"Settings",_show_pause_settings)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",10)
+	_pause_home.add_child(row)
+	_pause_button(row,"Wardrobe",_open_parlour.bind("wardrobe"))
+	_pause_button(row,"Shop",_open_parlour.bind("shop"))
+	_pause_button(_pause_home,"Restart",_restart_room)
+	_pause_button(_pause_home,"Leave",func() -> void: _go_to_room("res://ui/main_menu.tscn"))
+
+	_pause_settings = VBoxContainer.new()
+	_pause_settings.add_theme_constant_override("separation",10)
+	area.add_child(_pause_settings)
+	var heading := _label("Settings",32)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_override("font",MENU_ART.font())
+	_pause_settings.add_child(heading)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_pause_settings.add_child(scroll)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation",8)
+	scroll.add_child(col)
+	for bus: String in PREFS.BUSES:
+		_add_slider(col,bus+" volume",0.0,1.0,PREFS.volume(bus),func(v: float) -> void: PREFS.set_volume(bus,v))
+	var tutorials := CheckButton.new()
+	tutorials.text = "Tutorials"
+	tutorials.button_pressed = PREFS.tutorials()
+	tutorials.toggled.connect(func(v: bool) -> void:
+		PREFS.set_tutorials(v)
+		var hint := _room.get_node_or_null("Crate/IntroHint") if is_instance_valid(_room) else null
+		if hint!=null and hint.has_method("set_tutorial_enabled"):
+			hint.call("set_tutorial_enabled",v))
+	col.add_child(tutorials)
 	var mirror := CheckButton.new()
 	mirror.text = "Left-handed layout"
 	mirror.button_pressed = touch.mirrored
@@ -178,7 +279,32 @@ func _build_pause() -> void:
 	var open_room := _button("Open selected room")
 	open_room.pressed.connect(_open_selected_room)
 	col.add_child(open_room)
+	_pause_button(_pause_settings,"Back",_show_pause_home)
+	_show_pause_home()
 	_menu.hide()
+
+func _pause_button(parent: Container,text: String,action: Callable) -> void:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size.y = 54
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	MENU_ART.style_button(button,MENU_ART.font())
+	button.pressed.connect(action)
+	parent.add_child(button)
+
+func _show_pause_home() -> void:
+	_pause_home.show()
+	_pause_settings.hide()
+	_pause_settings_frame.hide()
+
+func _show_pause_settings() -> void:
+	_pause_home.hide()
+	_pause_settings.show()
+	_pause_settings_frame.visible = _pause_settings_frame.texture!=null
+
+func _open_parlour(mode: String) -> void:
+	Controls.parlour_entry_mode = mode
+	_go_to_room("res://rooms/seamstress.tscn")
 
 func _open_selected_room() -> void:
 	var index := _room_picker.get_selected_id()
@@ -220,6 +346,7 @@ func _open_pause() -> void:
 		return
 	touch.release_all()
 	touch.hide()
+	_show_pause_home()
 	_menu.show()
 	get_tree().paused = true
 
@@ -237,7 +364,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		if _menu.visible:
-			_close_pause()
+			if _pause_settings.visible:
+				_show_pause_home()
+			else:
+				_close_pause()
 		else:
 			_open_pause()
 		var viewport := get_viewport()

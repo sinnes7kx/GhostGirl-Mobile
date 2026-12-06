@@ -37,6 +37,8 @@ func _ready() -> void:
 	if not Controls.parlour_return_path.is_empty() and ResourceLoader.exists(Controls.parlour_return_path):
 		_return_path = Controls.parlour_return_path
 	Controls.parlour_return_path = ""
+	var entry_mode := Controls.parlour_entry_mode
+	Controls.parlour_entry_mode = ""
 	_font.font_names = PackedStringArray(["Georgia", "Noto Serif", "DejaVu Serif", "serif"])
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	if ResourceLoader.exists(ROOM_ART):
@@ -61,6 +63,10 @@ func _ready() -> void:
 	_reset_preview()
 	resized.connect(func() -> void: _layout_world(); queue_redraw())
 	_layout_world()
+	if entry_mode == "wardrobe" or entry_mode == "shop":
+		_open_shop(entry_mode == "shop")
+	elif entry_mode == "records":
+		_open_records()
 
 func _frames(anim: String) -> Array[AtlasTexture]:
 	var out: Array[AtlasTexture] = []

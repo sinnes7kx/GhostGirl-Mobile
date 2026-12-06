@@ -1,0 +1,207 @@
+extends Control
+## Artwork is independent of every native, scene-owned button and record.
+const ART := preload("res://ui/menu_art.gd")
+const PREFS := preload("res://ui/menu_preferences.gd")
+const MENU := "res://ui/main_menu.tscn"
+const HUB := "res://rooms/seamstress.tscn"
+const DAILY := "res://rooms/daily_moon_circuit.tscn"
+@export var background_texture: Texture2D
+@export var records_background: Texture2D
+@export var records_portrait: Texture2D
+@export var settings_frame: Texture2D
+@export var interface_font: Font
+var _face: Font
+var _main_art: Texture2D
+var _records_art: Texture2D
+var _records: StopwatchRecords
+var _request: HTTPRequest
+var _global := false
+var _request_pending := false
+@onready var main := $Content/Main as VBoxContainer
+@onready var settings := $Content/Settings as VBoxContainer
+@onready var times := $Content/Times as VBoxContainer
+@onready var levels := $Content/Times/Level as OptionButton
+@onready var board := $Content/Times/Scroll/Rows as VBoxContainer
+@onready var summary := $Content/Times/Status as Label
+@onready var daily := $Content/Times/Daily as Button
+
+func _ready() -> void:
+	_face = interface_font if interface_font!=null else ART.font()
+	_records = StopwatchRecords.new()
+	_main_art = background_texture if background_texture!=null else ART.backdrop("main_backdrop")
+	_records_art = records_background if records_background!=null else ART.texture("records_backdrop")
+	$Backdrop.texture = _main_art
+	$RecordPortrait.texture = records_portrait
+	var frame := settings_frame if settings_frame!=null else ART.texture("settings_frame")
+	$SettingsFrame.texture = frame
+	$RecordPortrait.hide()
+	$SettingsFrame.hide()
+	for button in find_children("*","Button",true,false):
+		if not button is CheckButton and not button is OptionButton:
+			ART.style_button(button as Button,_face)
+	for node in find_children("*","Label",true,false):
+		node.add_theme_font_override("font",_face)
+		node.add_theme_color_override("font_color",Color("f0e5f1"))
+	for i in StopwatchRecords.ROOMS.size():
+		levels.add_item(StopwatchRecords.NAMES[i],i)
+	levels.item_selected.connect(func(_index: int) -> void: _personal())
+	$Content/Main/Start.pressed.connect(_start)
+	$Content/Main/First/Wardrobe.pressed.connect(_open_parlour.bind("wardrobe"))
+	$Content/Main/First/BestTimes.pressed.connect(_open_times)
+	$Content/Main/Second/Settings.pressed.connect(_open_settings)
+	$Content/Main/Second/Shop.pressed.connect(_open_parlour.bind("shop"))
+	$Content/Main/Leave.pressed.connect(func() -> void: get_tree().quit())
+	$Content/Settings/Back.pressed.connect(_home)
+	$Content/Times/Back.pressed.connect(_home)
+	$Content/Times/Tabs/Personal.pressed.connect(_personal)
+	$Content/Times/Tabs/Global.pressed.connect(_show_global)
+	daily.pressed.connect(func() -> void: get_tree().change_scene_to_file(DAILY))
+	$Content/Times/Replay.pressed.connect(_replay)
+	_setup_settings()
+	_request = HTTPRequest.new()
+	_request.timeout = 8.0
+	_request.body_size_limit = 65536
+	add_child(_request)
+	_request.request_completed.connect(_on_board)
+	_home()
+	$Content/Main/Start.grab_focus()
+
+func _setup_settings() -> void:
+	for name in PREFS.BUSES:
+		var slider := settings.get_node(name+"/Slider") as HSlider
+		var value := settings.get_node(name+"/Value") as Label
+		slider.set_value_no_signal(PREFS.volume(name))
+		value.text = "%d%%" % roundi(slider.value*100.0)
+		slider.value_changed.connect(func(v: float) -> void:
+			PREFS.set_volume(name,v)
+			value.text = "%d%%" % roundi(v*100.0))
+	var tutorials := $Content/Settings/Tutorials/Toggle as CheckButton
+	tutorials.set_pressed_no_signal(PREFS.tutorials())
+	tutorials.toggled.connect(PREFS.set_tutorials)
+
+func _page(page: Control) -> void:
+	main.visible = page==main
+	settings.visible = page==settings
+	times.visible = page==times
+	$Backdrop.texture = _records_art if page==times and _records_art!=null else _main_art
+	$RecordPortrait.visible = page==times and records_portrait!=null
+	$SettingsFrame.visible = page==settings and $SettingsFrame.texture!=null
+
+func _home() -> void:
+	_page(main)
+
+func _open_settings() -> void:
+	_page(settings)
+
+func _open_times() -> void:
+	_records = StopwatchRecords.new()
+	_page(times)
+	_personal()
+
+func _start() -> void:
+	var records := StopwatchRecords.new()
+	var id: String = StopwatchRecords.ROOMS[0]
+	for room_id: String in StopwatchRecords.ROOMS:
+		if int(records.entry(room_id).clears)==0:
+			id = room_id
+			break
+	get_tree().change_scene_to_file("res://rooms/"+id+".tscn")
+
+func _open_parlour(mode: String) -> void:
+	Controls.parlour_return_path = MENU
+	Controls.parlour_entry_mode = mode
+	get_tree().change_scene_to_file(HUB)
+
+func _clear_rows() -> void:
+	for child in board.get_children():
+		board.remove_child(child)
+		child.queue_free()
+
+func _row(left: String,right: String,accent := Color("eee3ec")) -> void:
+	var item := HBoxContainer.new()
+	item.custom_minimum_size.y = 42.0
+	board.add_child(item)
+	for i in 2:
+		var label := Label.new()
+		label.text = left if i==0 else right
+		label.add_theme_font_override("font",_face)
+		label.add_theme_font_size_override("font_size",23)
+		label.add_theme_color_override("font_color",accent)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL if i==0 else Control.SIZE_SHRINK_END
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		item.add_child(label)
+
+func _personal() -> void:
+	_global = false
+	levels.show()
+	daily.hide()
+	$Content/Times/Replay.show()
+	$Content/Times/Tabs/Personal.set_pressed_no_signal(true)
+	$Content/Times/Tabs/Global.set_pressed_no_signal(false)
+	_clear_rows()
+	var id: String = StopwatchRecords.ROOMS[clampi(levels.selected,0,StopwatchRecords.ROOMS.size()-1)]
+	var entry := _records.entry(id)
+	summary.text = "Your personal best"
+	_row("Best time",StopwatchRecords.format_time(int(entry.best)))
+	_row("Completed runs",str(entry.clears))
+	if int(entry.tier)>=0:
+		_row("Stopwatch",StopwatchRecords.TIERS[int(entry.tier)],StopwatchRecords.COLORS[int(entry.tier)])
+		_row("Mastery time",StopwatchRecords.format_time(int(entry.route_best)))
+	if int(entry.best)==0:
+		summary.text = "No recorded time yet"
+
+func _replay() -> void:
+	var index := clampi(levels.selected,0,StopwatchRecords.ROOMS.size()-1)
+	get_tree().change_scene_to_file("res://rooms/"+StopwatchRecords.ROOMS[index]+".tscn")
+
+func _show_global() -> void:
+	_global = true
+	levels.hide()
+	daily.show()
+	$Content/Times/Replay.hide()
+	$Content/Times/Tabs/Personal.set_pressed_no_signal(false)
+	$Content/Times/Tabs/Global.set_pressed_no_signal(true)
+	_clear_rows()
+	summary.text = "Daily Moon Circuit · "+Time.get_date_string_from_system(true)+" UTC"
+	var endpoint := str(ProjectSettings.get_setting("daily/leaderboard_url","")).strip_edges().trim_suffix("/")
+	if not (endpoint.begins_with("https://") or endpoint.begins_with("http://127.0.0.1:") or endpoint.begins_with("http://localhost:")):
+		_row("Online leaderboard not configured","")
+		return
+	_row("Loading today's best times…","")
+	if _request_pending:
+		return
+	_request_pending = true
+	if _request.request(endpoint+"/v1/daily")!=OK:
+		_request_pending = false
+		_clear_rows()
+		_row("Leaderboard unavailable","")
+
+func _on_board(result: int,code: int,_headers: PackedStringArray,body: PackedByteArray) -> void:
+	_request_pending = false
+	if not _global or not times.visible:
+		return
+	_clear_rows()
+	if result!=HTTPRequest.RESULT_SUCCESS or code!=200:
+		_row("Leaderboard unavailable","")
+		return
+	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if not parsed is Dictionary or not parsed.get("leaders",[]) is Array:
+		_row("Leaderboard unavailable","")
+		return
+	var rows: Array = parsed.get("leaders",[])
+	summary.text = "Daily Moon Circuit · "+str(parsed.get("day",Time.get_date_string_from_system(true)))+" UTC"
+	for i in mini(10,rows.size()):
+		if not rows[i] is Dictionary:
+			continue
+		var data: Dictionary = rows[i]
+		var accent := Color("eee3ec")
+		if i<3:
+			accent = [Color("e3c484"),Color("d4d7e5"),Color("c99c87")][i]
+		_row("%d.  %s" % [i+1,str(data.get("name","Ghost"))],StopwatchRecords.format_time(int(data.get("ms",0))),accent)
+	if rows.is_empty():
+		_row("No ranked runs yet","")
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not main.visible:
+		_home()
+		get_viewport().set_input_as_handled()
