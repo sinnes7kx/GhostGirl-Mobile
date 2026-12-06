@@ -72,6 +72,18 @@ func _run() -> void:
 	check(not watch.revealed and not watch.collected, "watch hidden without lantern")
 	room._on_exit()
 	check(not room.is_solved, "cannot complete without light")
+	# Reproduce the reported overshoot into the sealed exit.
+	lantern.global_position = Vector2(1560,598)
+	PhysicsServer2D.body_set_state(lantern.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, lantern.global_position))
+	await frames(12)
+	check(lantern.global_position.x < gate.global_position.x - 50 and not gate.is_open, "overshot lantern returns to accessible side without solving")
+	player.global_position = Vector2(1440,620)
+	player.facing = -1
+	await frames(12)
+	check(player.candidate == lantern, "recovered lantern is hook reachable from exit bank")
+	lantern.global_position = Vector2(365,598)
+	PhysicsServer2D.body_set_state(lantern.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, lantern.global_position))
+	lantern.linear_velocity = Vector2.ZERO
 	player.global_position = Vector2(315,620)
 	player.velocity = Vector2.ZERO
 	await frames(5)

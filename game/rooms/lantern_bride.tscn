@@ -21,8 +21,9 @@
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
 room_name = "Lantern Bride"
-camera_bounds = Rect2i(0,160,1600,660)
-camera_zoom = 1.09
+bounds = Rect2i(0,0,1600,820)
+camera_bounds = Rect2i(0,0,1600,820)
+camera_zoom = 1.0
 pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
 
 [node name="HallPainting" type="TextureRect" parent="."]
