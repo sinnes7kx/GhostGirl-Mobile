@@ -15,7 +15,7 @@ func solve(spec: Dictionary) -> Array[int]:
 		var state := int(spec.initial)
 		var answer: Array[int] = []
 		for i in 8:
-			if subset & (1<<i):
+			if (subset & (1<<i)) != 0:
 				state ^= int(spec.masks[i])
 				answer.append(i)
 		if state==255:
@@ -23,6 +23,9 @@ func solve(spec: Dictionary) -> Array[int]:
 	return []
 func _run() -> void:
 	var valid := true
+	# Cross-language contract fixture (also asserted by server/test_daily.py).
+	var fixture := G.build(20261206)
+	check(fixture.initial == 154 and fixture.masks == [41,194,28,13,84,161,82,162] and fixture.positions[0] == Vector2(606,1220),"daily generator matches server contract fixture")
 	for seed in range(20260101,20261232):
 		var spec := G.build(seed)
 		var solution := solve(spec)

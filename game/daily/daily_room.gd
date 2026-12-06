@@ -149,7 +149,8 @@ func _request(path: String,payload: Dictionary = {}) -> Dictionary:
 	_busy = false
 	if int(response[0]) != HTTPRequest.RESULT_SUCCESS or int(response[1]) != 200:
 		return {}
-	var parsed: Variant = JSON.parse_string(response[3].get_string_from_utf8())
+	var body: PackedByteArray = response[3]
+	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
 	return parsed if parsed is Dictionary else {}
 
 func _refresh_board() -> void:
@@ -244,6 +245,8 @@ func daily_result() -> void:
 		_practice.pressed.disconnect(_begin_practice)
 		_practice.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	if not token.is_empty():
+		_practice.disabled = true
+		_back.disabled = true
 		var data := await _request("/v1/finish",{"player":player_key,"token":token,"version":Generator.VERSION,"moves":moves})
 		if data.is_empty():
 			_status.text = "Circuit solved · " + _format_time(elapsed_ms) + " · score not submitted"
@@ -251,6 +254,8 @@ func daily_result() -> void:
 			_status.text = "Ranked finish · " + _format_time(int(data.ms))
 			_day_board(data)
 		token = ""
+		_practice.disabled = false
+		_back.disabled = false
 
 func _format_time(ms: int) -> String:
 	var seconds := float(ms)/1000.0
@@ -262,7 +267,7 @@ func puzzle_hint() -> String:
 func watch_count() -> String:
 	var count := 0
 	for i in 8:
-		if state & (1<<i):
+		if (state & (1<<i)) != 0:
 			count += 1
 	return "%d/8" % count
 
@@ -277,7 +282,7 @@ func _draw() -> void:
 		draw_string(font,c+Vector2(-7,8),str(i+1),HORIZONTAL_ALIGNMENT_LEFT,-1,22,Color("25182f") if lit else Color("e1cee9"))
 		var neighbors := PackedStringArray()
 		for j in 8:
-			if masks[i] & (1<<j):
+			if (masks[i] & (1<<j)) != 0:
 				neighbors.append(str(j+1))
 		draw_string(font,c+Vector2(-34,-43)," / ".join(neighbors),HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("d4bda1"))
 		draw_line(c+Vector2(0,34),c+Vector2(0,80),Color("8b6e61"),4,true)

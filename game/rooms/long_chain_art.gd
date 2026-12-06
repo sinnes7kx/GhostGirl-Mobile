@@ -93,7 +93,7 @@ func _draw() -> void:
 	if not is_instance_valid(room):
 		return
 	var powered := bool(room.get_node("MoonLift").powered)
-	var lit := float(room.get("revealed_for")) > 0.0
+	var lit := bool(room.get("upper_revealed"))
 	for x in [1385.0,1535.0]:
 		draw_line(Vector2(x,345),Vector2(x,850),Color("3a3038"),8,true)
 		draw_line(Vector2(x,345),Vector2(x,850),Color("9b7e5d"),3,true)

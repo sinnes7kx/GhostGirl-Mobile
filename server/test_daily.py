@@ -6,6 +6,11 @@ import unittest
 import daily
 
 class TestDaily(unittest.TestCase):
+    def test_contract(self):
+        spec=daily.build(20261206)
+        self.assertEqual(spec["initial"],154)
+        self.assertEqual(spec["masks"],[41,194,28,13,84,161,82,162])
+        self.assertEqual(spec["positions"][0],[606,1220])
     def test_solvable_dates(self):
         day=dt.date(2026,1,1)
         for offset in range(730):
