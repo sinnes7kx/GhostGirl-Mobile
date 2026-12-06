@@ -25,19 +25,22 @@
 [sub_resource type="ShaderMaterial" id="CogMat0"]
 resource_local_to_scene = true
 shader = ExtResource("cog_shader")
-shader_parameter/angle = 0.0
+shader_parameter/angular_speed = 0.32
+shader_parameter/phase_offset = 0.0
 shader_parameter/occlusion_mask = ExtResource("cog_mask_0")
 
 [sub_resource type="ShaderMaterial" id="CogMat1"]
 resource_local_to_scene = true
 shader = ExtResource("cog_shader")
-shader_parameter/angle = 0.0
+shader_parameter/angular_speed = -0.41
+shader_parameter/phase_offset = 0.4
 shader_parameter/occlusion_mask = ExtResource("cog_mask_1")
 
 [sub_resource type="ShaderMaterial" id="CogMat2"]
 resource_local_to_scene = true
 shader = ExtResource("cog_shader")
-shader_parameter/angle = 0.0
+shader_parameter/angular_speed = 0.24
+shader_parameter/phase_offset = 0.8
 shader_parameter/occlusion_mask = ExtResource("cog_mask_2")
 
 [node name="SecondHand" type="Node2D"]
