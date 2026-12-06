@@ -1,5 +1,9 @@
 import datetime as dt
 import itertools
+import json
+import threading
+import urllib.request
+import urllib.error
 import os
 import tempfile
 import unittest
@@ -55,5 +59,40 @@ class TestDaily(unittest.TestCase):
                 self.assertEqual(result["leaders"],[dict(name="Ghost",ms=20000)])
             with daily.connect() as db:
                 self.assertEqual(daily.board(db,"2026-12-07"),[])
+    def test_http_round_trip(self):
+        with tempfile.TemporaryDirectory() as d:
+            daily.DB=os.path.join(d,"http.sqlite3")
+            daily.init()
+            service=daily.ThreadingHTTPServer(("127.0.0.1",0),daily.Handler)
+            thread=threading.Thread(target=service.serve_forever,daemon=True)
+            thread.start()
+            base="http://127.0.0.1:%d" % service.server_address[1]
+            def request(path,payload=None):
+                body=None if payload is None else json.dumps(payload).encode()
+                req=urllib.request.Request(base+path,data=body,headers={"Content-Type":"application/json"})
+                with urllib.request.urlopen(req,timeout=5) as response:
+                    return json.load(response)
+            try:
+                board=request("/v1/daily")
+                self.assertEqual(board["version"],daily.VERSION)
+                profile=dict(player="b"*32,name="Moon Runner",version=daily.VERSION)
+                run=request("/v1/start",profile)
+                self.assertEqual(run["seed"],board["seed"])
+                solution=next(list(m) for m in itertools.combinations(range(run["count"]),run["minimum"]) if daily.verified(list(m),run))
+                payload=dict(**profile,token=run["token"],moves=solution)
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    request("/v1/finish",dict(payload,moves=[999]))
+                self.assertEqual(error.exception.code,400)
+                result=request("/v1/finish",payload)
+                self.assertEqual(result["leaders"][0]["name"],"Moon Runner")
+                self.assertEqual(request("/v1/daily")["leaders"],result["leaders"])
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    request("/v1/finish",payload)
+                self.assertEqual(error.exception.code,400)
+            finally:
+                service.shutdown()
+                service.server_close()
+                thread.join(timeout=5)
+
 if __name__=="__main__":
     unittest.main()

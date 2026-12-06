@@ -21,6 +21,49 @@ func solve(spec: Dictionary) -> Array[int]:
 		if state==int(spec.full):
 			return answer
 	return []
+func walk_to(p: Player,x: float,limit: int = 1000) -> void:
+	var action := "move_right" if x>p.position.x else "move_left"
+	Input.action_press(action)
+	for i in limit:
+		await frames(1)
+		if (p.position.x>=x if action=="move_right" else p.position.x<=x):
+			break
+	Input.action_release(action)
+	await frames(15)
+
+func cast() -> void:
+	Input.action_press("spell")
+	await frames(2)
+	Input.action_release("spell")
+	await frames(55)
+
+func board_from_left(p: Player,deck: MoonLift) -> void:
+	await walk_to(p,deck.position.x-110.0)
+	Input.action_press("jump")
+	Input.action_press("move_right")
+	for i in 60:
+		await frames(1)
+		if p.position.x>=deck.position.x-12.0:
+			break
+	Input.action_release("jump")
+	Input.action_release("move_right")
+	await frames(330)
+
+func solve_floor(p: Player,room: Room,answer: Array[int],first: int,last: int) -> void:
+	for index in answer:
+		if index<first or index>=last:
+			continue
+		var station: Vector2 = room.stations[index]
+		await walk_to(p,station.x-100.0)
+		if p.facing<0:
+			Input.action_press("move_right")
+			await frames(1)
+			Input.action_release("move_right")
+			await frames(15)
+		var before: int = room.moves.size()
+		await cast()
+		check(room.moves.size()==before+1 and room.moves.back()==index,"walk and cast at relay %d" % (index+1))
+
 func _run() -> void:
 	var valid := true
 	# Exact shared fixtures for all three difficulty tiers.
@@ -59,5 +102,36 @@ func _run() -> void:
 	p.velocity = Vector2.ZERO
 	await frames(20)
 	check(room.is_solved and room.elapsed_ms>=0,"actual exit completes offline daily")
+	# Start a fresh known Mastery layout and solve it from spawn using only
+	# movement, jump and spell inputs: no position or state injection.
+	room.queue_free()
+	await frames(3)
+	room = load("res://rooms/daily_moon_circuit.tscn").instantiate() as Room
+	add_child(room)
+	room._begin_practice()
+	room._apply_seed(20261207)
+	p = room.get_node("Player") as Player
+	var lower := room.get_node("Lift") as MoonLift
+	var upper := room.get_node("UpperLift") as MoonLift
+	var answer := solve(G.build(20261207))
+	await frames(15)
+	await solve_floor(p,room,answer,0,4)
+	await board_from_left(p,lower)
+	check(lower.phase>=0.99 and absf(p.position.y-600.0)<8.0,"normal movement boards first lift")
+	await solve_floor(p,room,answer,4,8)
+	await board_from_left(p,upper)
+	check(upper.phase>=0.99 and absf(p.position.y+100.0)<8.0,"normal movement reaches third floor")
+	await solve_floor(p,room,answer,8,11)
+	check(room.state==room.full and room.moves.size()==6,"complete Mastery circuit using input only")
+	await walk_to(p,2200.0)
+	await cast()
+	await frames(240)
+	check(upper.phase<0.01 and absf(p.position.y-592.0)<8.0,"upper lift returns rider without time window")
+	await walk_to(p,400.0)
+	await cast()
+	await frames(240)
+	check(lower.phase<0.01 and absf(p.position.y-1292.0)<8.0,"lower lift returns rider to exit floor")
+	await walk_to(p,2510.0)
+	check(room.is_solved,"Mastery level completed entirely through real player inputs")
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)
