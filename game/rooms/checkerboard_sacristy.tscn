@@ -12,7 +12,7 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="9_hud"]
 [ext_resource type="Script" path="res://rooms/sacristy_art.gd" id="10_art"]
 
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/checkerboard_sacristy.jpg" id="11_hall"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/checkerboard_sacristy_aligned.jpg" id="11_hall"]
 
 [ext_resource type="Script" path="res://props/hidden_watch.gd" id="13_watch"]
 
@@ -22,14 +22,20 @@
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
 room_name = "Checkerboard Sacristy"
+camera_bounds = Rect2i(0,160,1600,660)
+camera_zoom = 1.09
 pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
 
-[node name="HallPainting" type="Sprite2D" parent="."]
+[node name="HallPainting" type="TextureRect" parent="."]
 z_index = -10
 texture_filter = 2
+offset_top = 0.0
+offset_right = 1600.0
+offset_bottom = 820.0
+mouse_filter = 2
 texture = ExtResource("11_hall")
-centered = false
-scale = Vector2(0.6666667, 0.6666667)
+expand_mode = 1
+stretch_mode = 5
 
 [node name="WallLeft" type="StaticBody2D" parent="."]
 self_modulate = Color(1, 1, 1, 0)
@@ -70,7 +76,7 @@ width = 84.0
 [node name="Gate" type="StaticBody2D" parent="."]
 position = Vector2(1510, 620)
 script = ExtResource("6_gate")
-height = 310.0
+height = 220.0
 
 [node name="Pit" type="Area2D" parent="."]
 position = Vector2(0, 760)

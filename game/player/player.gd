@@ -108,8 +108,9 @@ func _ready() -> void:
 	_apply_look()
 
 
-func set_camera_limits(rect: Rect2i) -> void:
+func set_camera_limits(rect: Rect2i, zoom_factor: float = 1.0) -> void:
 	var cam := _cam
+	cam.zoom = Vector2.ONE * zoom_factor
 	cam.limit_left = rect.position.x
 	cam.limit_top = rect.position.y
 	cam.limit_right = rect.end.x

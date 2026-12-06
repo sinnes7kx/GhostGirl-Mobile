@@ -28,6 +28,9 @@ var _return_path := "res://rooms/weighed_door.tscn"
 func _ready() -> void:
 	_cos = get_node("/root/Cosmetics")
 	_store = get_node("/root/Store")
+	if not Controls.parlour_return_path.is_empty() and ResourceLoader.exists(Controls.parlour_return_path):
+		_return_path = Controls.parlour_return_path
+	Controls.parlour_return_path = ""
 	_font.font_names = PackedStringArray(["Georgia", "Noto Serif", "DejaVu Serif", "serif"])
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	if ResourceLoader.exists(ROOM_ART):
@@ -59,12 +62,21 @@ func _frames(anim: String) -> Array[AtlasTexture]:
 		out.append(a)
 	return out
 
+func _paint_rect() -> Rect2:
+	if _art == null:
+		return Rect2(Vector2.ZERO, size)
+	var dimensions := _art.get_size()
+	var fit := minf(size.x / dimensions.x, size.y / dimensions.y)
+	var fitted := dimensions * fit
+	return Rect2((size - fitted) * 0.5, fitted)
+
 func _layout_world() -> void:
-	var k := maxf(0.25, size.y / 720.0)
+	var art_rect := _paint_rect()
+	var k := maxf(0.25, art_rect.size.y / 720.0)
 	_ghost.scale = Vector2.ONE * k * 1.15
 	_reflection.scale = Vector2.ONE * k * 0.9
-	_ghost.position = Vector2(size.x * _x, size.y * 0.775 - 53 * k * 1.15)
-	_reflection.position = Vector2(size.x * 0.087, size.y * 0.678 - 53 * k * 0.9)
+	_ghost.position = art_rect.position + Vector2(art_rect.size.x * _x, art_rect.size.y * 0.775 - 53 * k * 1.15)
+	_reflection.position = art_rect.position + Vector2(art_rect.size.x * 0.087, art_rect.size.y * 0.678 - 53 * k * 0.9)
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -88,7 +100,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if _art:
-		draw_texture_rect(_art, Rect2(Vector2.ZERO, size), false)
+		draw_rect(Rect2(Vector2.ZERO, size), Color("17131c"))
 		return
 	# Portable fallback while the full painted room is installed separately.
 	draw_rect(Rect2(Vector2.ZERO, size), Color("292331"))
@@ -313,11 +325,12 @@ func _add_card(entry: Dictionary, index: int) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if _shop.visible:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.position.y > size.y * 0.62 and event.position.y < size.y * 0.88:
-		_target_x = clampf(event.position.x / maxf(size.x, 1.0), 0.08, 0.91)
+	var art_rect := _paint_rect()
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.position.y > art_rect.position.y + art_rect.size.y * 0.62 and event.position.y < art_rect.position.y + art_rect.size.y * 0.88:
+		_target_x = clampf((event.position.x - art_rect.position.x) / maxf(art_rect.size.x, 1.0), 0.08, 0.91)
 		accept_event()
-	elif event is InputEventScreenTouch and event.pressed and event.position.y > size.y * 0.62 and event.position.y < size.y * 0.88:
-		_target_x = clampf(event.position.x / maxf(size.x, 1.0), 0.08, 0.91)
+	elif event is InputEventScreenTouch and event.pressed and event.position.y > art_rect.position.y + art_rect.size.y * 0.62 and event.position.y < art_rect.position.y + art_rect.size.y * 0.88:
+		_target_x = clampf((event.position.x - art_rect.position.x) / maxf(art_rect.size.x, 1.0), 0.08, 0.91)
 		accept_event()
 
 func _unhandled_key_input(event: InputEvent) -> void:

@@ -10,11 +10,35 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="9_hud"]
 [ext_resource type="Script" path="res://rooms/second_hand_art.gd" id="10_art"]
 
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/second_hand.jpg" id="11_hall"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/second_hand_aligned.jpg" id="11_hall"]
 
 [ext_resource type="Script" path="res://props/hidden_watch.gd" id="12_watch"]
 
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+
+[ext_resource type="Shader" path="res://effects/background_cog.gdshader" id="cog_shader"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/background_cog.png" id="cog_tex"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/background_cog_mask_0.png" id="cog_mask_0"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/background_cog_mask_1.png" id="cog_mask_1"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/background_cog_mask_2.png" id="cog_mask_2"]
+
+[sub_resource type="ShaderMaterial" id="CogMat0"]
+resource_local_to_scene = true
+shader = ExtResource("cog_shader")
+shader_parameter/angle = 0.0
+shader_parameter/occlusion_mask = ExtResource("cog_mask_0")
+
+[sub_resource type="ShaderMaterial" id="CogMat1"]
+resource_local_to_scene = true
+shader = ExtResource("cog_shader")
+shader_parameter/angle = 0.0
+shader_parameter/occlusion_mask = ExtResource("cog_mask_1")
+
+[sub_resource type="ShaderMaterial" id="CogMat2"]
+resource_local_to_scene = true
+shader = ExtResource("cog_shader")
+shader_parameter/angle = 0.0
+shader_parameter/occlusion_mask = ExtResource("cog_mask_2")
 
 [node name="SecondHand" type="Node2D"]
 self_modulate = Color(1, 1, 1, 0)
@@ -22,12 +46,16 @@ script = ExtResource("1_room")
 room_name = "Second Hand"
 pits = Array[Rect2]([Rect2(740, 610, 420, 210)])
 
-[node name="HallPainting" type="Sprite2D" parent="."]
+[node name="HallPainting" type="TextureRect" parent="."]
 z_index = -10
 texture_filter = 2
+offset_top = 0.0
+offset_right = 1600.0
+offset_bottom = 820.0
+mouse_filter = 2
 texture = ExtResource("11_hall")
-centered = false
-scale = Vector2(0.6666667, 0.6666667)
+expand_mode = 1
+stretch_mode = 5
 
 [node name="WallLeft" type="StaticBody2D" parent="."]
 self_modulate = Color(1, 1, 1, 0)
@@ -107,3 +135,36 @@ position = Vector2(1330, 560)
 z_index = 2
 script = ExtResource("12_watch")
 watch_id = "second_hand"
+
+[node name="BackgroundCog0" type="TextureRect" parent="."]
+z_index = -9
+material = SubResource("CogMat0")
+offset_left = 414.0
+offset_top = 56.0
+offset_right = 734.0
+offset_bottom = 376.0
+mouse_filter = 2
+texture = ExtResource("cog_tex")
+expand_mode = 1
+
+[node name="BackgroundCog1" type="TextureRect" parent="."]
+z_index = -9
+material = SubResource("CogMat1")
+offset_left = 340.0
+offset_top = 390.0
+offset_right = 660.0
+offset_bottom = 710.0
+mouse_filter = 2
+texture = ExtResource("cog_tex")
+expand_mode = 1
+
+[node name="BackgroundCog2" type="TextureRect" parent="."]
+z_index = -9
+material = SubResource("CogMat2")
+offset_left = 1157.0
+offset_top = 329.0
+offset_right = 1477.0
+offset_bottom = 649.0
+mouse_filter = 2
+texture = ExtResource("cog_tex")
+expand_mode = 1
