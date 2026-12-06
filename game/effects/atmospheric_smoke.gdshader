@@ -1,0 +1,21 @@
+shader_type canvas_item;
+render_mode unshaded, blend_mix;
+
+uniform vec4 smoke_tint : source_color = vec4(0.62, 0.62, 0.72, 1.0);
+uniform float opacity : hint_range(0.0, 0.4) = 0.16;
+uniform vec2 world_origin = vec2(0.0);
+uniform vec2 world_extent = vec2(1280.0, 720.0);
+uniform float fog_floor = 620.0;
+uniform sampler2D noise_tex : filter_linear, repeat_enable;
+
+void fragment() {
+    vec2 world = world_origin + UV * world_extent;
+    vec2 p = world / vec2(850.0, 310.0);
+    vec2 drift = vec2(TIME * 0.018, -TIME * 0.007);
+    float a = texture(noise_tex, p + drift).r;
+    float b = texture(noise_tex, p * 2.1 - drift * 0.6).r;
+    float c = texture(noise_tex, p * 4.0 + drift * 1.4).r;
+    float wisps = smoothstep(0.38, 0.76, a * 0.55 + b * 0.30 + c * 0.15);
+    float bank = smoothstep(fog_floor - 240.0, fog_floor + 80.0, world.y);
+    COLOR = vec4(smoke_tint.rgb, wisps * bank * opacity);
+}

@@ -16,6 +16,8 @@
 
 [ext_resource type="Script" path="res://props/hidden_watch.gd" id="13_watch"]
 
+[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+
 [node name="CheckerboardSacristy" type="Node2D"]
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
@@ -89,7 +91,16 @@ script = ExtResource("3_crate")
 position = Vector2(120, 620)
 script = ExtResource("8_player")
 
+[node name="Atmosphere" type="CanvasLayer" parent="."]
+script = ExtResource("99_atmos")
+light_world_positions = PackedVector2Array(280,115,810,105,1280,125)
+ray_intensity = 0.27
+ray_spread = 0.14
+smoke_opacity = 0.15
+fog_floor = 620.0
+
 [node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
 script = ExtResource("9_hud")
 next_room = "res://rooms/second_hand.tscn"
 

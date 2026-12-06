@@ -1,0 +1,7 @@
+# Room dependency recovery
+
+The Level 1 hall JPEG is already present in main at game/art/weighed_door/hall_background.jpg (Git blob 24ddfecd1142d3531a962103cb3aede7c5b61971). The binary was retrievable via the GitHub connector, and the original local JPEG has the same Git blob hash. A Godot missing-dependency dialog may indicate an incomplete checkout or failed local texture import; the specific local cause has not been verified.
+
+Later stacked PRs had been merged into feature branches rather than main. This change brings in the later room scenes, art, tests and atmospheric effects from commit 5066bcdd3184461db060a3862e82708567dfdbdf, preserving the airborne player, atlas scripts, and tests already on main. No files are removed. A static audit of the proposed tree found all 111 literal references in nine room scenes present, including the Level 1 JPEG. This does not establish that all assets import or all gameplay works.
+
+For a fresh checkout, import game/project.godot in Godot. Run python game/tests/check_resource_paths.py from the repository root to detect missing or empty literal scene resources and basic image header errors. If the editor still reports a missing resource despite a complete checkout, close Godot and rename game/.godot to .godot_backup before opening the project again, allowing a fresh import. Keep any local work backed up. Full clean Godot import and runtime verification of this combined branch remain outstanding.
