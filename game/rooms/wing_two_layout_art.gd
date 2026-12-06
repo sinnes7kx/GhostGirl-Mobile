@@ -1,5 +1,5 @@
 extends Node2D
-## Deliberate layout art, not final painted backgrounds. Geometry is independent.
+## Painted archive, provisional observatory. Geometry remains independent.
 const STONE := preload("res://art/clockwork_nave/moon_gallery.png")
 const CRATE := preload("res://art/weighed_door/crate.png")
 const PLATE := preload("res://art/weighed_door/plate.png")
@@ -8,9 +8,36 @@ var room: Node2D
 var gravity_room := false
 var floors: Array[Node2D] = []
 var age := 0.0
+const BARS := preload("res://art/weighed_door/gate_bars.png")
+const HEADER := preload("res://art/weighed_door/gate_header.png")
+const DOOR := preload("res://art/clockwork_nave/clock_doorway.png")
+var gate: Gate
+var bars: Sprite2D
 func _ready() -> void:
 	room = get_parent() as Node2D
 	gravity_room = room.has_node("Crate")
+	gate = room.get_node("Gate") as Gate
+	gate.self_modulate.a = 0.0
+	var door := Sprite2D.new()
+	door.texture = DOOR
+	door.centered = false
+	door.position = gate.position + Vector2(-48,-gate.height)
+	door.scale = Vector2(96,gate.height)/DOOR.get_size()
+	add_child(door)
+	bars = Sprite2D.new()
+	bars.texture = BARS
+	bars.centered = false
+	bars.position = Vector2(-39,-gate.height)
+	bars.scale = Vector2(78,gate.height)/BARS.get_size()
+	bars.region_enabled = true
+	bars.region_rect = Rect2(Vector2.ZERO,BARS.get_size())
+	gate.add_child(bars)
+	var header := Sprite2D.new()
+	header.texture = HEADER
+	header.centered = false
+	header.position = Vector2(-48,-gate.height-8)
+	header.scale = Vector2(96,15)/HEADER.get_size()
+	gate.add_child(header)
 	for child in room.get_children():
 		if child.is_in_group("wing2_floor") and not String(child.name).begins_with("Wall"):
 			floors.append(child)
@@ -21,6 +48,11 @@ func _ready() -> void:
 		room.get_node("Ring").self_modulate.a = 0.0
 func _process(delta: float) -> void:
 	age += delta
+	var sz := BARS.get_size()
+	var progress := clampf(gate._lift / maxf(gate.height-20.0,1.0),0.0,1.0)
+	var cut := minf(progress*sz.y,sz.y-1.0)
+	bars.region_rect = Rect2(0,cut,sz.x,sz.y-cut)
+	bars.visible = progress < 0.999
 	queue_redraw()
 func _seal(pos: Vector2, lit: bool) -> void:
 	var ink := Color("e8d1ff") if lit else Color("aa9bbb")
@@ -32,21 +64,22 @@ func _seal(pos: Vector2, lit: bool) -> void:
 func _draw() -> void:
 	if not is_instance_valid(room):
 		return
-	var h := 1080.0 if gravity_room else 820.0
-	for i in 24:
-		var f := float(i)/23.0
-		var top := Color("352c41") if gravity_room else Color("26343f")
-		draw_rect(Rect2(0,h*f,1600,h/23.0+1),top.lerp(Color("17141d"),f))
-	for x in range(100,1600,260):
-		var a := Vector2(x,90)
-		draw_line(a+Vector2(-75,130),a+Vector2(-75,h),Color("5a5063"),6,true)
-		draw_line(a+Vector2(75,130),a+Vector2(75,h),Color("5a5063"),6,true)
-		draw_polyline(PackedVector2Array([a+Vector2(-75,130),a+Vector2(-60,66),a,a+Vector2(60,66),a+Vector2(75,130)]),Color("5a5063"),6,true)
-		draw_line(a,a+Vector2(0,h-90),Color("454052"),2,true)
-		if gravity_room:
-			draw_circle(Vector2(x,320),6,Color("d3a76a"))
-		else:
-			draw_arc(Vector2(x,170),42,0,TAU,40,Color("776f88"),2,true)
+	if not gravity_room:
+		var h := 1300.0
+		for i in 24:
+			var f := float(i)/23.0
+			var top := Color("352c41") if gravity_room else Color("26343f")
+			draw_rect(Rect2(0,-150.0+(h+150.0)*f,1600,(h+150.0)/23.0+1),top.lerp(Color("17141d"),f))
+		for x in range(100,1600,260):
+			var a := Vector2(x,-60)
+			draw_line(a+Vector2(-75,130),a+Vector2(-75,h),Color("5a5063"),6,true)
+			draw_line(a+Vector2(75,130),a+Vector2(75,h),Color("5a5063"),6,true)
+			draw_polyline(PackedVector2Array([a+Vector2(-75,130),a+Vector2(-60,66),a,a+Vector2(60,66),a+Vector2(75,130)]),Color("5a5063"),6,true)
+			draw_line(a,a+Vector2(0,h+60),Color("454052"),2,true)
+			if gravity_room:
+				draw_circle(Vector2(x,320),6,Color("d3a76a"))
+			else:
+				draw_arc(Vector2(x,170),42,0,TAU,40,Color("776f88"),2,true)
 	for floor_node in floors:
 		var dimensions: Vector2 = floor_node.get("size")
 		var p := floor_node.position
@@ -55,6 +88,10 @@ func _draw() -> void:
 			var w := minf(115.0,dimensions.x-x)
 			draw_texture_rect_region(STONE,Rect2(p+Vector2(x,0),Vector2(w,minf(dimensions.y,150.0))),Rect2(0,0,STONE.get_width()*w/115.0,STONE.get_height()))
 		draw_line(p,p+Vector2(dimensions.x,0),Color("c3b5bc"),2,true)
+		if dimensions.y > 150.0:
+			for x in range(0,int(dimensions.x),115):
+				var w := minf(115.0,dimensions.x-x)
+				draw_texture_rect_region(STONE,Rect2(p+Vector2(x,150),Vector2(w,dimensions.y-150)),Rect2(0,86,STONE.get_width()*w/115.0,94),Color(0.57,0.54,0.65))
 	if gravity_room:
 		for x in [25.0,175.0]:
 			draw_line(Vector2(x,390),Vector2(x,850),Color("a18a69"),3,true)
@@ -66,6 +103,11 @@ func _draw() -> void:
 		for y in range(410,800,55):
 			draw_line(Vector2(710,y),Vector2(710,y+15),Color(0.82,0.71,0.55,0.45),2,true)
 	else:
+		for rail in [Vector3(100,620,1080),Vector3(1460,160,620)]:
+			for x in [rail.x-75,rail.x+75]:
+				draw_line(Vector2(x,rail.y),Vector2(x,rail.z),Color("8c7358"),4,true)
+		_seal(room.get_node("LowerSeal").position,bool(room.get("entry_powered")))
+		_seal(room.get_node("UpperSeal").position,int(room.get("stage")) >= 6)
 		var ring: HookRing = room.get_node("Ring")
 		draw_line(Vector2(870,190),Vector2(1400,190),Color("745e4c"),8,true)
 		for x in [910.0,1290.0,1370.0]:
