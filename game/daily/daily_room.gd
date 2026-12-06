@@ -6,6 +6,9 @@ const PROFILE := "user://daily_profile.cfg"
 var day := ""
 var seed_value := 0
 var state := 0
+var full := 255
+var tier := 0
+var minimum := 4
 var masks: Array[int] = []
 var stations: Array[Vector2] = []
 var moves: Array[int] = []
@@ -27,6 +30,7 @@ var _busy := false
 @onready var player: Player = $Player
 @onready var gate: Gate = $Gate
 @onready var lift = $Lift
+@onready var upper_lift = $UpperLift
 @onready var hud = $HUD
 
 func _ready() -> void:
@@ -60,6 +64,10 @@ func _apply_seed(value: int) -> void:
 	seed_value = value
 	var spec := Generator.build(value)
 	state = int(spec.initial)
+	full = int(spec.full)
+	tier = int(spec.tier)
+	minimum = int(spec.minimum)
+	upper_lift.powered = int(spec.count) > 8
 	masks.assign(spec.masks)
 	stations.assign(spec.positions)
 	moves.clear()
@@ -89,7 +97,7 @@ func _build_overlay(display_name: String) -> void:
 	title.add_theme_font_size_override("font_size",26)
 	col.add_child(title)
 	_status = Label.new()
-	_status.text = day + " UTC · No puzzle deadline"
+	_status.text = _challenge_title()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_status)
@@ -128,6 +136,9 @@ func _begin_practice() -> void:
 	_apply_seed(Generator.day_seed(day))
 	_begin()
 
+func _challenge_title() -> String:
+	return "%s UTC · %s · %d relays" % [day,Generator.NAMES[tier],stations.size()]
+
 func _begin() -> void:
 	started = true
 	started_ms = Time.get_ticks_msec()
@@ -160,6 +171,10 @@ func _refresh_board() -> void:
 	if data.is_empty():
 		_leaders.text = "Leaderboard unavailable · practice is still playable"
 		return
+	if int(data.get("version",0)) == Generator.VERSION and not started:
+		day = str(data.get("day",day))
+		_apply_seed(int(data.get("seed",seed_value)))
+		_status.text = _challenge_title()
 	_day_board(data)
 
 func _day_board(data: Dictionary) -> void:
@@ -196,10 +211,10 @@ func _begin_online() -> void:
 		_status.text = "Server challenge version mismatch"
 		return
 	var server_masks: Array = data.get("masks",[])
-	if server_masks.size()!=8:
+	if server_masks.size()!=int(expected.count) or int(data.get("tier",-1))!=int(expected.tier) or int(data.get("full",-1))!=int(expected.full) or int(data.get("minimum",-1))!=int(expected.minimum):
 		_status.text = "Server challenge version mismatch"
 		return
-	for i in 8:
+	for i in server_masks.size():
 		if int(server_masks[i])!=int(expected.masks[i]):
 			_status.text = "Server challenge version mismatch"
 			return
@@ -221,17 +236,20 @@ func _on_spell(origin: Vector2,direction: int) -> void:
 		if offset.length()<=145.0 and absf(offset.y)<=65.0 and offset.x*direction>=-12.0:
 			state ^= masks[i]
 			moves.append(i)
-			gate.set_open(state==Generator.FULL)
+			gate.set_open(state==full)
 			queue_redraw()
 			return
-	if absf(origin.x-lift.position.x)<160.0:
-		var top: bool = absf(player.position.y-lift.upper_y)<20.0
-		var bottom: bool = absf(player.position.y-lift.lower_y)<20.0
+	for deck in [lift,upper_lift]:
+		if not deck.powered or absf(origin.x-deck.position.x)>=160.0:
+			continue
+		var top: bool = absf(player.position.y-deck.upper_y)<20.0
+		var bottom: bool = absf(player.position.y-deck.lower_y)<20.0
 		if top or bottom:
-			lift.request_landing(not top if lift.has_rider() else top)
+			deck.request_landing(not top if deck.has_rider() else top)
+			return
 
 func _on_exit() -> void:
-	if started and state==Generator.FULL and gate.is_open:
+	if started and state==full and gate.is_open:
 		elapsed_ms = Time.get_ticks_msec()-started_ms
 		super._on_exit()
 
@@ -262,14 +280,14 @@ func _format_time(ms: int) -> String:
 	return "%d:%06.3f" % [floori(seconds/60.0),fmod(seconds,60.0)]
 
 func puzzle_hint() -> String:
-	return "Light all eight relays. Each spell toggles the numbered relays shown on its plaque. The lift can be recalled at either bank."
+	return "%s · Light all %d relays. Each spell toggles the numbered relays on its plaque. Cast near either lift to recall it." % [Generator.NAMES[tier],stations.size()]
 
 func watch_count() -> String:
 	var count := 0
-	for i in 8:
+	for i in stations.size():
 		if (state & (1<<i)) != 0:
 			count += 1
-	return "%d/8" % count
+	return "%d/%d" % [count,stations.size()]
 
 func _draw() -> void:
 	super._draw()
@@ -279,10 +297,10 @@ func _draw() -> void:
 		draw_circle(c,30,Color("d9b6fa") if lit else Color("42344e"))
 		draw_arc(c,34,0,TAU,40,Color("b49a7b"),3,true)
 		var font := ThemeDB.fallback_font
-		draw_string(font,c+Vector2(-7,8),str(i+1),HORIZONTAL_ALIGNMENT_LEFT,-1,22,Color("25182f") if lit else Color("e1cee9"))
+		draw_string(font,c+Vector2(-24,8),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,48,22,Color("25182f") if lit else Color("e1cee9"))
 		var neighbors := PackedStringArray()
-		for j in 8:
+		for j in stations.size():
 			if (masks[i] & (1<<j)) != 0:
 				neighbors.append(str(j+1))
-		draw_string(font,c+Vector2(-34,-43)," / ".join(neighbors),HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("d4bda1"))
+		draw_string(font,c+Vector2(-66,-43)," / ".join(neighbors),HORIZONTAL_ALIGNMENT_CENTER,132,18,Color("d4bda1"))
 		draw_line(c+Vector2(0,34),c+Vector2(0,80),Color("8b6e61"),4,true)

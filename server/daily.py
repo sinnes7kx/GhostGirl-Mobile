@@ -1,4 +1,4 @@
-"""Ghost Girl Daily v1: standard-library HTTP/SQLite leaderboard.
+"""Ghost Girl Daily v2: standard-library HTTP/SQLite leaderboard.
 Run behind HTTPS reverse proxy. Ranked time and daily date are server-owned.
 The server verifies circuit moves, not player movement or binary integrity.
 """
@@ -11,8 +11,9 @@ import sqlite3
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = 1
-FULL = 255
+VERSION = 2
+COUNTS = (8, 10, 11)
+SCRAMBLES = (4, 5, 6)
 MAX_MOVES = 256
 DB = os.environ.get("DAILY_DB", "daily.sqlite3")
 
@@ -22,25 +23,28 @@ def day_now():
 
 
 def build(seed):
-    rng = seed
-    order = list(range(8))
+    tier = seed % 3
+    count, minimum = COUNTS[tier], SCRAMBLES[tier]
+    full = (1 << count) - 1
+    rng = (seed ^ (seed >> 11) ^ 0x59d2f15) & 0x7fffffff
+    order = list(range(count))
     def advance():
         nonlocal rng
         rng = (rng * 1664525 + 1013904223) & 0x7fffffff
         return rng
-    for i in range(7, 0, -1):
+    for i in range(count-1, 0, -1):
         j = advance() % (i + 1)
         order[i], order[j] = order[j], order[i]
-    masks = [0] * 8
+    masks = [0] * count
     for i, index in enumerate(order):
-        masks[index] = (1 << index) | (1 << order[(i-1)%8]) | (1 << order[(i+1)%8])
-    state = FULL
-    choices = list(range(8))
-    for _ in range(4):
+        masks[index] = (1 << index) | (1 << order[(i-1)%count]) | (1 << order[(i+1)%count])
+    state = full
+    choices = list(range(count))
+    for _ in range(minimum):
         state ^= masks[choices.pop(advance() % len(choices))]
-    positions = [[650 + (i%4)*440 + advance()%101-50, 1220 if i<4 else 520] for i in range(8)]
-    return dict(seed=seed, initial=state, masks=masks, positions=positions)
-
+    positions = [[650 + (i%4)*440 + advance()%101-50, 1220 - (i//4)*700] for i in range(count)]
+    return dict(seed=seed, tier=tier, count=count, minimum=minimum, full=full,
+                initial=state, masks=masks, positions=positions)
 
 def challenge(day):
     return dict(day=day, version=VERSION, **build(int(day.replace("-", ""))))
@@ -51,10 +55,10 @@ def verified(moves, spec):
         return False
     state = spec["initial"]
     for move in moves:
-        if type(move) is not int or not 0 <= move < 8:
+        if type(move) is not int or not 0 <= move < spec["count"]:
             return False
         state ^= spec["masks"][move]
-    return state == FULL
+    return state == spec["full"]
 
 
 def connect():
@@ -66,16 +70,16 @@ def connect():
 def init():
     with connect() as db:
         db.executescript("""
-        CREATE TABLE IF NOT EXISTS runs(token TEXT PRIMARY KEY, player TEXT NOT NULL,
+        CREATE TABLE IF NOT EXISTS runs_v2(token TEXT PRIMARY KEY, player TEXT NOT NULL,
             name TEXT NOT NULL, day TEXT NOT NULL, started INTEGER NOT NULL, used INTEGER DEFAULT 0);
-        CREATE TABLE IF NOT EXISTS scores(day TEXT NOT NULL, player TEXT NOT NULL,
+        CREATE TABLE IF NOT EXISTS scores_v2(day TEXT NOT NULL, player TEXT NOT NULL,
             name TEXT NOT NULL, ms INTEGER NOT NULL, PRIMARY KEY(day,player));
         """)
 
 
 def board(db, day):
     return [dict(row) for row in db.execute(
-        "SELECT name,ms FROM scores WHERE day=? ORDER BY ms ASC,player ASC LIMIT 20",(day,))]
+        "SELECT name,ms FROM scores_v2 WHERE day=? ORDER BY ms ASC,player ASC LIMIT 20",(day,))]
 
 
 def start(db, data, now, day):
@@ -85,11 +89,11 @@ def start(db, data, now, day):
         raise ValueError("Invalid version or player")
     if not isinstance(name,str) or not re.fullmatch(r"[A-Za-z0-9 _.-]{1,20}",name) or not name.strip():
         raise ValueError("Choose a 1–20 character display name")
-    if db.execute("SELECT COUNT(*) FROM runs WHERE player=? AND started>?",(player,now-60000)).fetchone()[0]>=8:
+    if db.execute("SELECT COUNT(*) FROM runs_v2 WHERE player=? AND started>?",(player,now-60000)).fetchone()[0]>=8:
         raise ValueError("Too many starts; try again shortly")
-    db.execute("DELETE FROM runs WHERE started<?",(now-48*3600*1000,))
+    db.execute("DELETE FROM runs_v2 WHERE started<?",(now-48*3600*1000,))
     token = secrets.token_hex(24)
-    db.execute("INSERT INTO runs(token,player,name,day,started) VALUES(?,?,?,?,?)",(token,player,name.strip(),day,now))
+    db.execute("INSERT INTO runs_v2(token,player,name,day,started) VALUES(?,?,?,?,?)",(token,player,name.strip(),day,now))
     return dict(token=token,**challenge(day))
 
 
@@ -98,16 +102,16 @@ def finish(db, data, now):
     if not isinstance(token,str) or not re.fullmatch(r"[a-f0-9]{48}",token):
         raise ValueError("Invalid run")
     db.execute("BEGIN IMMEDIATE")
-    row = db.execute("SELECT * FROM runs WHERE token=?",(token,)).fetchone()
+    row = db.execute("SELECT * FROM runs_v2 WHERE token=?",(token,)).fetchone()
     if not row or row["used"] or data.get("player") != row["player"] or data.get("version")!=VERSION:
         raise ValueError("Invalid or already submitted run")
     ms = now - row["started"]
     if ms < 0 or ms > 48*3600*1000 or not verified(data.get("moves"),challenge(row["day"])):
         raise ValueError("Invalid or expired completion")
-    db.execute("UPDATE runs SET used=1 WHERE token=?",(token,))
-    db.execute("""INSERT INTO scores(day,player,name,ms) VALUES(?,?,?,?)
+    db.execute("UPDATE runs_v2 SET used=1 WHERE token=?",(token,))
+    db.execute("""INSERT INTO scores_v2(day,player,name,ms) VALUES(?,?,?,?)
         ON CONFLICT(day,player) DO UPDATE SET name=excluded.name,ms=excluded.ms
-        WHERE excluded.ms<scores.ms""",(row["day"],row["player"],row["name"],ms))
+        WHERE excluded.ms<scores_v2.ms""",(row["day"],row["player"],row["name"],ms))
     return dict(day=row["day"],ms=ms,leaders=board(db,row["day"]))
 
 
