@@ -25,3 +25,6 @@ the light goes out. Existing painting remains unchanged; camera now uses full 82
 Six original synthesized 22.05 kHz mono PCM metallic cues (windup, launch, latch,
 pull, release, tension), spatial playback, bounded reusable voices and small pitch
 variation. These are not recorded foley. Final listening and mix tuning are pending.
+
+## Traversal and art pass
+Hall-only elevators can be recalled by casting at either landing and sent down by casting while on the upper deck. Optical grilles are solid to the player but not the beam. The architecture uses eight original 2100×750 SVG tiles, textured masonry and animated silver mirror mechanisms; this is a layered illustrated pass, not final hand-painted environment art. The extended test walks across a grille and checks a descending lift in addition to the prior circuit tests. Full traversal and visual quality remain manual checks.
