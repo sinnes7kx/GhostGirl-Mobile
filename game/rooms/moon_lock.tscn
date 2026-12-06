@@ -20,11 +20,16 @@ script = ExtResource("1")
 room_name = "Moon-lock Conservatory"
 bounds = Rect2i(0,0,1800,1080)
 
-[node name="ConservatoryPainting" type="Sprite2D" parent="."]
+[node name="ConservatoryPainting" type="TextureRect" parent="."]
 z_index = -10
 texture_filter = 2
+offset_top = 0.0
+offset_right = 1800.0
+offset_bottom = 1080.0
+mouse_filter = 2
 texture = ExtResource("11")
-centered = false
+expand_mode = 1
+stretch_mode = 5
 
 [node name="WallLeft" type="StaticBody2D" parent="."]
 position = Vector2(-40,-100)

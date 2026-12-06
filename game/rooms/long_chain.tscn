@@ -23,12 +23,16 @@ room_name = "The Long Chain"
 self_modulate = Color(1,1,1,0)
 bounds = Rect2i(0,-100,1600,1180)
 
-[node name="BellTowerPainting" type="Sprite2D" parent="."]
+[node name="BellTowerPainting" type="TextureRect" parent="."]
 z_index = -10
+texture_filter = 2
+offset_top = -100.0
+offset_right = 1600.0
+offset_bottom = 1080.0
+mouse_filter = 2
 texture = ExtResource("12")
-centered = false
-position = Vector2(0,-100)
-scale = Vector2(1.0416667,1.15234375)
+expand_mode = 1
+stretch_mode = 6
 modulate = Color(0.74,0.72,0.80,1)
 
 [node name="WallLeft" type="StaticBody2D" parent="."]

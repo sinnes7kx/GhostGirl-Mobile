@@ -23,11 +23,16 @@ room_name = "The Falling Weight"
 bounds = Rect2i(0,0,1600,1080)
 self_modulate = Color(1,1,1,0)
 
-[node name="ArchivePainting" type="Sprite2D" parent="."]
+[node name="ArchivePainting" type="TextureRect" parent="."]
 z_index = -10
+texture_filter = 2
+offset_top = 0.0
+offset_right = 1600.0
+offset_bottom = 1080.0
+mouse_filter = 2
 texture = ExtResource("13_paint")
-centered = false
-scale = Vector2(1.0416667,1.0546875)
+expand_mode = 1
+stretch_mode = 6
 modulate = Color(0.73,0.70,0.80,1)
 
 [node name="WallLeft" type="StaticBody2D" parent="." groups=["wing2_floor"]]

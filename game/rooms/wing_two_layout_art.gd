@@ -1,3 +1,4 @@
+@tool
 extends Node2D
 ## Painted archive, provisional observatory. Geometry remains independent.
 const STONE := preload("res://art/clockwork_nave/moon_gallery.png")
@@ -16,6 +17,10 @@ var bars: Sprite2D
 func _ready() -> void:
 	room = get_parent() as Node2D
 	gravity_room = room.has_node("Crate")
+	_refresh_floors()
+	if Engine.is_editor_hint():
+		queue_redraw()
+		return
 	gate = room.get_node("Gate") as Gate
 	gate.self_modulate.a = 0.0
 	var door := Sprite2D.new()
@@ -38,16 +43,27 @@ func _ready() -> void:
 	header.position = Vector2(-48,-gate.height-8)
 	header.scale = Vector2(96,15)/HEADER.get_size()
 	gate.add_child(header)
-	for child in room.get_children():
-		if child.is_in_group("wing2_floor") and not String(child.name).begins_with("Wall"):
-			floors.append(child)
 	if gravity_room:
 		room.get_node("Crate").self_modulate.a = 0.0
 		room.get_node("Plate").self_modulate.a = 0.0
 	else:
 		room.get_node("Ring").self_modulate.a = 0.0
+func _refresh_floors() -> void:
+	floors.clear()
+	if not is_instance_valid(room):
+		return
+	for child in room.get_children():
+		if child.is_in_group("wing2_floor") and not String(child.name).begins_with("Wall"):
+			floors.append(child)
+
 func _process(delta: float) -> void:
 	age += delta
+	if Engine.is_editor_hint():
+		if age >= 0.25:
+			age = 0.0
+			_refresh_floors()
+			queue_redraw()
+		return
 	var sz := BARS.get_size()
 	var progress := clampf(gate._lift / maxf(gate.height-20.0,1.0),0.0,1.0)
 	var cut := minf(progress*sz.y,sz.y-1.0)
@@ -81,6 +97,8 @@ func _draw() -> void:
 			else:
 				draw_arc(Vector2(x,170),42,0,TAU,40,Color("776f88"),2,true)
 	for floor_node in floors:
+		if not is_instance_valid(floor_node):
+			continue
 		var dimensions: Vector2 = floor_node.get("size")
 		var p := floor_node.position
 		draw_rect(Rect2(p,dimensions),Color("37303f"))
@@ -92,6 +110,8 @@ func _draw() -> void:
 			for x in range(0,int(dimensions.x),115):
 				var w := minf(115.0,dimensions.x-x)
 				draw_texture_rect_region(STONE,Rect2(p+Vector2(x,150),Vector2(w,dimensions.y-150)),Rect2(0,86,STONE.get_width()*w/115.0,94),Color(0.57,0.54,0.65))
+	if Engine.is_editor_hint():
+		return
 	if gravity_room:
 		for x in [25.0,175.0]:
 			draw_line(Vector2(x,390),Vector2(x,850),Color("a18a69"),3,true)

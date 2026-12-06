@@ -2,6 +2,8 @@ extends Node
 ## Registers the input actions in code so project.godot stays readable.
 ## Keyboard is for desktop testing; touch drives the same actions (ui/touch_controls.gd).
 
+var parlour_return_path := ""
+
 const ACTIONS := {
 	"move_left": [KEY_A, KEY_LEFT],
 	"move_right": [KEY_D, KEY_RIGHT],

@@ -7,13 +7,15 @@ signal solved
 @export var room_name := "The Weighed Door"
 @export var bounds := Rect2i(0, 0, 1600, 720)
 @export var pits: Array[Rect2] = []  ## drawn as dark spike pits
+@export var camera_bounds := Rect2i()
+@export_range(0.75, 2.0) var camera_zoom := 1.0
 var is_solved := false
 
 
 func _ready() -> void:
 	var player := get_node_or_null("Player") as Player
 	if player:
-		player.set_camera_limits(bounds)
+		player.set_camera_limits(camera_bounds if camera_bounds.has_area() else bounds, camera_zoom)
 	var exit := get_node_or_null("Exit") as Zone
 	if exit:
 		exit.player_entered.connect(_on_exit)

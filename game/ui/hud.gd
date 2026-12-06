@@ -12,6 +12,9 @@ var _hint: Label
 var _title: Label
 var _bar: PanelContainer
 var _pause: Button
+var _room_picker: OptionButton
+const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "The Seamstress's Parlour"]
+const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy", "second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "seamstress"]
 var _menu: ColorRect
 var _room: Room
 var _player: Node
@@ -128,7 +131,34 @@ func _build_pause() -> void:
 	col.add_child(mirror)
 	_add_slider(col, "Button size", 0.92, 1.2, touch.control_size, func(v: float) -> void: touch.configure(touch.mirrored, v, touch.idle_opacity); _save_settings())
 	_add_slider(col, "Idle opacity", 0.35, 1.0, touch.idle_opacity, func(v: float) -> void: touch.configure(touch.mirrored, touch.control_size, v); _save_settings())
+	col.add_child(_label("Room preview · development", 16))
+	_room_picker = OptionButton.new()
+	_room_picker.custom_minimum_size.y = 48
+	for i in PREVIEW_NAMES.size():
+		_room_picker.add_item(PREVIEW_NAMES[i], i)
+		_room_picker.set_item_disabled(i, not ResourceLoader.exists("res://rooms/" + PREVIEW_PATHS[i] + ".tscn"))
+	col.add_child(_room_picker)
+	var open_room := _button("Open selected room")
+	open_room.pressed.connect(_open_selected_room)
+	col.add_child(open_room)
 	_menu.hide()
+
+func _open_selected_room() -> void:
+	var index := _room_picker.get_selected_id()
+	if index >= 0 and index < PREVIEW_PATHS.size():
+		_go_to_room("res://rooms/" + PREVIEW_PATHS[index] + ".tscn")
+
+func _go_to_room(path: String) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	if path == "res://rooms/seamstress.tscn" and get_tree().current_scene != null:
+		Controls.parlour_return_path = get_tree().current_scene.scene_file_path
+	touch.release_all()
+	var was_paused := get_tree().paused
+	get_tree().paused = false
+	if get_tree().change_scene_to_file(path) != OK:
+		get_tree().paused = was_paused
+		Controls.parlour_return_path = ""
 
 func _add_slider(col: VBoxContainer, title: String, low: float, high: float, value: float, changed: Callable) -> void:
 	col.add_child(_label(title, 18))
@@ -227,7 +257,7 @@ func _show_completion() -> void:
 		message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(message)
 		var parlour := _button("Visit the Parlour")
-		parlour.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://rooms/seamstress.tscn"))
+		parlour.pressed.connect(func() -> void: _go_to_room("res://rooms/seamstress.tscn"))
 		column.add_child(parlour)
 	var replay := _button("Replay room")
 	replay.pressed.connect(func() -> void: get_tree().reload_current_scene())
