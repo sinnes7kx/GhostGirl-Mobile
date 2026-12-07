@@ -13,6 +13,7 @@ var _speed := 0.0
 var _peak := 0.0
 var _falling := false
 var _phase := 0.0
+var _tilt := 0.0
 
 func reset() -> void:
 	active = false
@@ -20,9 +21,10 @@ func reset() -> void:
 	_peak = 0.0
 	_falling = false
 	_phase = 0.0
+	_tilt = 0.0
 
 func present(sprite: AnimatedSprite2D, anchor_delta: Vector2, motion: Vector2, fallback_facing: int, delta: float) -> bool:
-	if not sprite.sprite_frames.has_animation("hook_swing_right") or not sprite.sprite_frames.has_animation("hook_swing_left"):
+	if not sprite.sprite_frames.has_animation("hook_swing_right") and not sprite.sprite_frames.has_animation("hook_swing_left"):
 		reset()
 		return false
 	if not active:
@@ -34,7 +36,8 @@ func present(sprite: AnimatedSprite2D, anchor_delta: Vector2, motion: Vector2, f
 			direction = travel
 			_peak = 0.0
 			_falling = false
-			_phase = 0.0
+			# Retain the silhouette phase when reversing; the authored left/right
+			# rows use matching chronological poses.
 	var radial := (anchor_delta - BODY_PIVOT).normalized()
 	var tangent_speed := absf(motion.dot(radial.orthogonal())) if radial.length_squared() > 0.0 else motion.length()
 	_speed = move_toward(_speed, tangent_speed, 2400.0 * delta)
@@ -48,17 +51,21 @@ func present(sprite: AnimatedSprite2D, anchor_delta: Vector2, motion: Vector2, f
 	var strength := clampf(_speed / FULL_FLOW_SPEED, 0.0, 1.0)
 	var target_phase := (7.0 - 3.0 * strength) if _falling else (3.0 * strength)
 	_phase = move_toward(_phase, target_phase, 24.0 * delta)
-	Atlases.select(sprite, "hook_swing", direction)
+	Atlases.select(sprite,"hook_swing",direction,1.0,true)
 	sprite.pause()
 	sprite.set_frame_and_progress(clampi(roundi(_phase), 0, 7), 0.0)
 	# Lean toward the anchor, rotating the artwork around her torso rather than
 	# moving the physics body. A bounded tilt keeps her silhouette readable.
 	var toward := anchor_delta - BODY_PIVOT
-	var angle := clampf(atan2(toward.x, -toward.y), -0.75, 0.75)
-	sprite.rotation = angle
-	sprite.position = BODY_PIVOT - BODY_PIVOT.rotated(angle)
+	var angle := clampf(atan2(toward.x,-toward.y),-0.75,0.75)
+	_tilt = lerp_angle(_tilt,angle,1.0-exp(-18.0*delta))
+	sprite.rotation = _tilt
+	sprite.position = BODY_PIVOT-BODY_PIVOT.rotated(_tilt)
 	return true
 
 func grip(sprite: AnimatedSprite2D) -> Vector2:
-	var point := GRIP_LEFT if direction < 0 else GRIP_RIGHT
-	return sprite.transform * (point - Vector2(Atlases.CELL) / 2.0 + sprite.offset)
+	var point := GRIP_LEFT if String(sprite.animation).ends_with("_left") else GRIP_RIGHT
+	var local := point-Vector2(Atlases.CELL)/2.0
+	if sprite.flip_h:
+		local.x = -local.x
+	return sprite.transform*(local+sprite.offset)
