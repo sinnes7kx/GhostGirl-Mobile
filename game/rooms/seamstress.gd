@@ -12,6 +12,11 @@ var _art: Texture2D
 var _ghost: Sprite2D
 var _reflection: Sprite2D
 var _shop: ColorRect
+var _collection_canvas: Control
+var _collection_tabs: HBoxContainer
+var _filter_buttons: Dictionary = {}
+var _collection_back: Button
+var _preview_frame: PanelContainer
 var _cards: VBoxContainer
 var _status: Label
 var _preview: Label
@@ -62,7 +67,9 @@ func _ready() -> void:
 	_build_records_panel()
 	_refresh_display()
 	_cos.collection_changed.connect(_refresh_cards)
-	_cos.equipped_changed.connect(func(_slot: String) -> void: _reset_preview())
+	_cos.equipped_changed.connect(func(_slot: String) -> void:
+		_reset_preview()
+		_refresh_cards.call_deferred())
 	_reset_preview()
 	resized.connect(func() -> void: _layout_world(); queue_redraw())
 	_layout_world()
@@ -155,7 +162,7 @@ func _draw() -> void:
 func _label(value: String, px: int = 18) -> Label:
 	var l := Label.new()
 	l.text = value
-	l.add_theme_font_override("font",_font)
+	l.add_theme_font_override("font",MENU_ART.font(px>=27))
 	l.add_theme_font_size_override("font_size",px)
 	l.add_theme_color_override("font_color",BONE)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -186,7 +193,7 @@ func _style(tint: Color = GOLD) -> StyleBoxTexture:
 func _button(value: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = value
-	b.custom_minimum_size = Vector2(0,48)
+	b.custom_minimum_size = Vector2(142,52)
 	b.add_theme_font_override("font",_font)
 	b.add_theme_font_size_override("font_size",19)
 	MENU_ART.style_button(b,_font)
@@ -221,61 +228,112 @@ func _build_ui() -> void:
 	nav.add_child(_button("Wardrobe",func() -> void: _open_shop(false)))
 	nav.add_child(_button("Stopwatches",_open_records))
 	nav.add_child(_button("Seamstress",func() -> void: _open_shop(true)))
-	nav.add_child(_button("Leave",func() -> void: get_tree().change_scene_to_file(_return_path)))
+	nav.add_child(_button("Leave",func() -> void: Controls.scene_to(_return_path)))
 	_shop = ColorRect.new()
 	_shop.color = Color("100d17",0.88)
 	_shop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_shop)
+	# One original painting, one reference coordinate system. Never stretch
+	# a portrait frame into a fullscreen dark panel.
+	_shop.color = Color("100d17")
+	_collection_canvas = Control.new()
+	_collection_canvas.name = "CollectionCanvas"
+	_collection_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_collection_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_shop.add_child(_collection_canvas)
+	_collection_canvas.size = Vector2(1672,941)
 	var wardrobe_art := TextureRect.new()
 	wardrobe_art.texture = MENU_ART.texture("main_backdrop")
 	wardrobe_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	wardrobe_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	wardrobe_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wardrobe_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	wardrobe_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shop.add_child(wardrobe_art)
-	BACKDROP_FIT.attach(wardrobe_art)
-	PETALS.attach(_shop)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge in ["left","right","top","bottom"]:
-		margin.add_theme_constant_override("margin_"+edge,24)
-	_shop.add_child(margin)
-	var layout_wardrobe := func() -> void:
-		margin.anchor_left = 0.34 if wardrobe_art.texture!=null and _shop.size.x>_shop.size.y*1.35 else 0.0
-	_shop.resized.connect(layout_wardrobe)
-	layout_wardrobe.call()
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",MENU_ART.record_row(Color("bd879f")))
-	margin.add_child(panel)
+	_collection_canvas.add_child(wardrobe_art)
+	wardrobe_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	PETALS.attach(_collection_canvas)
 	var body := VBoxContainer.new()
-	panel.add_child(body)
+	body.name = "CollectionContent"
+	_collection_canvas.add_child(body)
+	body.position = Vector2(622,88)
+	body.size = Vector2(964,770)
+	body.add_theme_constant_override("separation",18)
 	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation",20)
 	body.add_child(top)
-	_shop_title = _label("Wardrobe",34)
+	_shop_title = _label("Wardrobe",42)
 	MENU_ART.style_heading(_shop_title,_font)
 	_shop_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_shop_title)
-	top.add_child(_button("Back",_close_shop))
-	_preview = _label("",17)
-	body.add_child(_preview)
+	_collection_back = _button("Back",_close_shop)
+	_collection_back.custom_minimum_size = Vector2(196,64)
+	top.add_child(_collection_back)
+	var crest := MENU_ART.texture("pause_crest")
+	if crest!=null:
+		var ornament := TextureRect.new()
+		ornament.texture = crest
+		ornament.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ornament.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ornament.custom_minimum_size = Vector2(267,42)
+		ornament.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		body.add_child(ornament)
+	_collection_tabs = HBoxContainer.new()
+	_collection_tabs.name = "CategoryFilters"
+	_collection_tabs.add_theme_constant_override("separation",8)
+	body.add_child(_collection_tabs)
+	for spec in [["All","*"],["Dresses","dress"],["Hooks","hook"],["Spells","spell_glow"],["Accessories","accessories"]]:
+		var filter_key: String = spec[1]
+		var tab := _button(str(spec[0]),_select_collection_filter.bind(filter_key))
+		tab.toggle_mode = true
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.custom_minimum_size = Vector2(142,58)
+		_collection_tabs.add_child(tab)
+		_filter_buttons[filter_key] = tab
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation",22)
 	body.add_child(row)
 	var scroll := ScrollContainer.new()
+	scroll.name = "OwnedItems"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(scroll)
 	_cards = VBoxContainer.new()
 	_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_cards.add_theme_constant_override("separation",10)
+	_cards.add_theme_constant_override("separation",14)
 	scroll.add_child(_cards)
+	_preview_frame = PanelContainer.new()
+	_preview_frame.custom_minimum_size.x = 244
+	_preview_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_preview_frame.add_theme_stylebox_override("panel",_collection_surface(Color("cba2ba"),0.54))
+	row.add_child(_preview_frame)
+	var preview_col := VBoxContainer.new()
+	preview_col.add_theme_constant_override("separation",12)
+	_preview_frame.add_child(preview_col)
+	var preview_title := _label("Mirror",27)
+	preview_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_col.add_child(preview_title)
 	_preview_icon = TextureRect.new()
-	_preview_icon.custom_minimum_size = Vector2(116,120)
+	_preview_icon.custom_minimum_size = Vector2(208,192)
 	_preview_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	row.add_child(_preview_icon)
-	_status = _label("",16)
-	body.add_child(_status)
+	_preview_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview_col.add_child(_preview_icon)
+	_preview = _label("",21)
+	_preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_col.add_child(_preview)
+	var preview_note := _label("Try on before wearing.\nCosmetic changes only.",17)
+	preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview_col.add_child(preview_note)
+	var reset := _button("Current look",_reset_preview)
+	preview_col.add_child(reset)
+	var footer := HBoxContainer.new()
+	body.add_child(footer)
+	_status = _label("",20)
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(_status)
+	_shop.resized.connect(_fit_collection)
+	_fit_collection()
 	_wardrobe_reference = REFERENCE.new()
 	_shop.add_child(_wardrobe_reference)
 	if _wardrobe_reference.configure("exact_wardrobe_live"):
@@ -298,6 +356,54 @@ func _build_ui() -> void:
 	_wardrobe_reference.hide()
 	_shop.hide()
 
+func _fit_collection() -> void:
+	var extent := _shop.size
+	var factor := minf(maxf(1.0,extent.x)/1672.0,maxf(1.0,extent.y)/941.0)
+	_collection_canvas.scale = Vector2.ONE*factor
+	_collection_canvas.position = (extent-Vector2(1672,941)*factor)*0.5
+
+func _collection_surface(accent: Color,opacity: float = 0.60) -> StyleBoxFlat:
+	var surface := MENU_ART.record_row(accent)
+	surface.bg_color = Color("19141f",opacity)
+	surface.set_corner_radius_all(13)
+	surface.set_content_margin_all(15)
+	return surface
+
+func _matches_slot(slot: String) -> bool:
+	return _wardrobe_filter in ["","*"] or slot==_wardrobe_filter or (_wardrobe_filter=="accessories" and slot in ["headpiece","companion"])
+
+func _select_collection_filter(slot: String) -> void:
+	if _store_mode:
+		return
+	_wardrobe_filter = slot
+	_refresh_cards()
+
+func _empty_collection_card() -> void:
+	var empty := PanelContainer.new()
+	empty.name = "EmptyCollection"
+	empty.custom_minimum_size.y = 265
+	empty.add_theme_stylebox_override("panel",_collection_surface(Color("bba0b5"),0.44))
+	_cards.add_child(empty)
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation",14)
+	empty.add_child(content)
+	var rose := MENU_ART.texture("slider_rose")
+	if rose!=null:
+		var icon := TextureRect.new()
+		icon.texture = rose
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(52,52)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		content.add_child(icon)
+	var title := _label("Your memories await" if _cos.owned.is_empty() else "No items in this category",29)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(title)
+	var hint := _label("Solve puzzles to discover new looks.\nYour earned cosmetics will appear here." if _cos.owned.is_empty() else "Choose another category to view your collection.",21)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(hint)
+
 var _store_mode := true
 func _open_shop(store_mode: bool) -> void:
 	_store_mode = store_mode
@@ -306,16 +412,18 @@ func _open_shop(store_mode: bool) -> void:
 	_refresh_cards()
 	_shop.show()
 	_wardrobe_reference.visible = not store_mode and _wardrobe_reference.available
+	_collection_canvas.visible = not _wardrobe_reference.visible
 	if _wardrobe_reference.visible:
 		_sync_wardrobe_reference()
-	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.24,true)
+	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.38,true)
 
 func _open_collection(slot: String) -> void:
 	_wardrobe_filter = slot
 	_wardrobe_reference.hide()
+	_collection_canvas.show()
 	_refresh_cards()
-	_shop_title.text = "Hook" if slot=="hook" else ("Spell" if slot=="spell_glow" else "Wardrobe collection")
-	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.24,true)
+	_shop_title.text = "Wardrobe collection"
+	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.38,true)
 
 func _sync_wardrobe_reference() -> void:
 	if not _wardrobe_reference.available:
@@ -339,10 +447,11 @@ func _close_shop() -> void:
 		_wardrobe_filter = ""
 		_sync_wardrobe_reference()
 		_wardrobe_reference.show()
-		_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.24,true)
+		_collection_canvas.hide()
+		_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.38,true)
 		return
 	if _direct_entry:
-		get_tree().change_scene_to_file(_return_path)
+		Controls.scene_to(_return_path)
 		return
 	if _shop_tween!=null and _shop_tween.is_valid():
 		_shop_tween.kill()
@@ -354,7 +463,7 @@ func _reset_preview() -> void:
 	_preview_id = ""
 	_preview_color = _cos.dress_color()
 	if is_instance_valid(_preview):
-		_preview.text = "Current look · cosmetic only"
+		_preview.text = "Current look"
 		_preview_icon.texture = _idle_frames[0]
 		_preview_icon.modulate = _preview_color
 
@@ -389,6 +498,9 @@ func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 		icon.modulate = tint
 
 func _refresh_cards() -> void:
+	_collection_tabs.visible = not _store_mode
+	for key: String in _filter_buttons:
+		(_filter_buttons[key] as Button).set_pressed_no_signal(key==("*" if _wardrobe_filter=="" else _wardrobe_filter))
 	for child in _cards.get_children():
 		_cards.remove_child(child)
 		child.queue_free()
@@ -402,15 +514,15 @@ func _refresh_cards() -> void:
 	else:
 		for i in _cos.owned.size():
 			var entry: Dictionary = _cos.item(_cos.owned[i].id)
-			if _wardrobe_filter in ["","*"] or str(entry.get("slot",""))==_wardrobe_filter:
+			if _matches_slot(str(entry.get("slot",""))):
 				_add_card(entry,i)
 		if _cards.get_child_count()==0:
-			_cards.add_child(_label("Your memories await. Earn cosmetics by solving puzzles."))
-		_status.text = "Thread: %d · owned cosmetics only" % _cos.thread
+			_empty_collection_card()
+		_status.text = "%d collected  ·  Thread: %d" % [_cos.owned.size(),_cos.thread]
 
 func _add_card(entry: Dictionary, index: int) -> void:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel",MENU_ART.record_row(_cos.TIER_COLORS[int(entry.tier)]))
+	card.add_theme_stylebox_override("panel",_collection_surface(_cos.TIER_COLORS[int(entry.tier)]))
 	_cards.add_child(card)
 	var row := HBoxContainer.new()
 	card.add_child(row)
@@ -424,13 +536,16 @@ func _add_card(entry: Dictionary, index: int) -> void:
 	row.add_child(info)
 	var tint := int(_cos.owned[index].tint) if index >= 0 else 0
 	_set_icon(icon,entry,Color.WHITE.lerp(Color(str(entry.tints[tint][1])),0.55))
-	info.add_child(_label(entry.name,21))
+	info.add_child(_label(entry.name,25))
 	info.add_child(_label("%s · %s · %s" % [_cos.TIER_NAMES[int(entry.tier)],entry.tints[tint][0],_cos.WEARS[int(_cos.owned[index].wear)] if index >= 0 else "Pristine"],16))
 	var buttons := HBoxContainer.new()
 	info.add_child(buttons)
 	buttons.add_child(_button("Try on",func() -> void: _try_on(entry,tint)))
 	if index >= 0:
-		buttons.add_child(_button("Wear",func() -> void: _cos.equip(index); _reset_preview()))
+		var worn: bool = int(_cos.equipped.get(str(entry.slot),-1))==index
+		var wear := _button("Equipped" if worn else "Wear",func() -> void: _cos.equip(index); _reset_preview())
+		wear.disabled = worn
+		buttons.add_child(wear)
 	elif _fixed_owned(entry):
 		info.add_child(_label("OWNED",17))
 	else:
@@ -545,7 +660,7 @@ func _open_records() -> void:
 	_records = StopwatchRecords.new()
 	_refresh_record_rows()
 	_record_panel.show()
-	_records_tween = MENU_MOTION.reveal(_record_panel,_records_tween,0.24,true)
+	_records_tween = MENU_MOTION.reveal(_record_panel,_records_tween,0.38,true)
 
 func _refresh_record_rows() -> void:
 	for child in _record_rows.get_children():
@@ -598,7 +713,7 @@ func _refresh_record_rows() -> void:
 		display.item_selected.connect(func(slot: int) -> void: _place_trophy(room,slot))
 		MENU_ART.style_dropdown(display,_font)
 		row.add_child(display)
-		row.add_child(_button("Replay",func() -> void: get_tree().change_scene_to_file("res://rooms/"+room+".tscn")))
+		row.add_child(_button("Replay",func() -> void: Controls.scene_to("res://rooms/"+room+".tscn")))
 
 func _place_trophy(room: String,choice: int) -> void:
 	if choice==0:

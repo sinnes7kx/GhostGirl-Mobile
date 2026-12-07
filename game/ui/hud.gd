@@ -46,7 +46,7 @@ var _pause_home_area: MarginContainer
 var _pause_settings_area: MarginContainer
 var _pause_tween: Tween
 const MENU_MOTION := preload("res://ui/menu_motion.gd")
-@export_range(0.0,0.4,0.01) var pause_fade_seconds := 0.24
+@export_range(0.0,1.0,0.01) var pause_fade_seconds := 0.38
 const MENU_ART := preload("res://ui/menu_art.gd")
 const REFERENCE := preload("res://ui/reference_menu.gd")
 var _exact_pause: Control
@@ -66,7 +66,7 @@ func _ready() -> void:
 	_attempt_started_ms = Time.get_ticks_msec()
 	_records = StopwatchRecords.new()
 	_player = get_parent().get_node_or_null("Player")
-	_font.font_names = PackedStringArray(["Georgia", "Noto Serif", "DejaVu Serif", "serif"])
+	_font = MENU_ART.font(false)
 	touch = TouchControls.new()
 	add_child(touch)
 	_settings.load(SETTINGS_PATH)
@@ -94,8 +94,7 @@ func _ready() -> void:
 	_restart.pressed.connect(_restart_room)
 	row.add_child(_restart)
 	_title = _label(_room.room_name if _room else "Ghost Girl", title_font_size)
-	_title_serif.font_names = PackedStringArray(["Cormorant Garamond","Garamond","Georgia","Noto Serif","DejaVu Serif","serif"])
-	_title_serif.font_italic = true
+	_title_serif = MENU_ART.font()
 	_title.add_theme_font_override("font",title_font if title_font!=null else _title_serif)
 	_title.add_theme_color_override("font_color",Color("f1eefa"))
 	_title.add_theme_color_override("font_shadow_color",Color("211b2e"))
@@ -141,7 +140,7 @@ func _ready() -> void:
 	reward = RewardPanel.new()
 	reward.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(reward)
-	reward.closed.connect(func() -> void: get_tree().reload_current_scene())
+	reward.closed.connect(func() -> void: Controls.restart_scene())
 	if _room:
 		_room.solved.connect(_on_solved)
 	get_viewport().size_changed.connect(_layout)
@@ -388,10 +387,7 @@ func _go_to_room(path: String) -> void:
 	if path == "res://rooms/seamstress.tscn" and get_tree().current_scene != null:
 		Controls.parlour_return_path = get_tree().current_scene.scene_file_path
 	touch.release_all()
-	var was_paused := get_tree().paused
-	get_tree().paused = false
-	if get_tree().change_scene_to_file(path) != OK:
-		get_tree().paused = was_paused
+	if not Controls.scene_to(path,fade_out_seconds,fade_in_seconds):
 		Controls.parlour_return_path = ""
 
 func _add_slider(col: VBoxContainer, title: String, low: float, high: float, value: float, changed: Callable) -> void:
@@ -413,7 +409,7 @@ func _save_settings() -> void:
 	_settings.save(SETTINGS_PATH)
 
 func _open_pause() -> void:
-	if _transitioning or (_room and _room.is_solved):
+	if Controls.scene_veil.active or _transitioning or (_room and _room.is_solved):
 		return
 	touch.release_all()
 	touch.hide()
@@ -429,6 +425,8 @@ func _close_pause() -> void:
 	touch.show()
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if Controls.scene_veil.active:
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_R:
 		var viewport := get_viewport()
 		if is_instance_valid(viewport):
@@ -474,9 +472,12 @@ func _build_fade() -> void:
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fade)
-	_fade.modulate.a = 0.88
+	if Controls.scene_veil.active:
+		_fade.hide()
+		return
+	_fade.modulate.a = 1.0
 	_fade_tween = create_tween()
-	_fade_tween.tween_property(_fade,"modulate:a",0.0,fade_in_seconds).set_trans(Tween.TRANS_SINE)
+	_fade_tween.tween_property(_fade,"modulate:a",0.0,fade_in_seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_fade_tween.tween_callback(_fade.hide)
 
 func _restart_room() -> void:
@@ -489,8 +490,7 @@ func _restart_room() -> void:
 	_restart.disabled = true
 	_pause.disabled = true
 	touch.release_all()
-	get_tree().paused = false
-	get_tree().reload_current_scene()
+	Controls.scene_to(_room.scene_file_path,0.38,fade_in_seconds)
 
 func completion_destination() -> String:
 	if not next_room.is_empty() and ResourceLoader.exists(next_room):
@@ -517,12 +517,5 @@ func _on_solved() -> void:
 		return
 	var room_id := _room.scene_file_path.get_file().get_basename()
 	_records.record_clear(room_id,maxi(1,Time.get_ticks_msec()-_attempt_started_ms),_room.route_qualified)
-	# Room emits its soft completion cue exactly once. Allow it to ring
-	# out beneath a quiet dark-violet veil, then load the next room.
-	if _fade_tween and _fade_tween.is_valid():
-		_fade_tween.kill()
-	_fade.show()
-	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
-	_fade_tween = create_tween()
-	_fade_tween.tween_property(_fade,"modulate:a",1.0,fade_out_seconds).set_trans(Tween.TRANS_SINE)
-	_fade_tween.tween_callback(func() -> void: _go_to_room(completion_destination()))
+	# The persistent veil owns the whole transition, including the next scene.
+	_go_to_room(completion_destination())

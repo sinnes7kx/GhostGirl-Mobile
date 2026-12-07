@@ -12,7 +12,7 @@ func frames(n: int) -> void:
 func aim_mouse(p: Player,point: Vector2) -> void:
 	var event := InputEventMouseMotion.new()
 	event.position = p.get_canvas_transform()*point
-	p._input(event)
+	Input.parse_input_event(event)
 func _run() -> void:
 	var floor_body := StaticBody2D.new()
 	var shape := CollisionShape2D.new()
@@ -42,13 +42,13 @@ func _run() -> void:
 		check(HookRing.art_path(kind)==(preferred if ResourceLoader.exists(preferred) else "res://art/weighed_door/"+str(kind)+".png"),"silver artwork preferred when present: "+str(kind))
 	aim_mouse(p,overhead.global_position)
 	await frames(2)
-	check(p.candidate==overhead,"cursor chooses overhead ring instead of nearer cube")
+	check(p.candidate==cube,"moving cursor overhead does not change automatic hook target")
 	aim_mouse(p,diagonal.global_position)
 	await frames(2)
-	check(p.candidate==diagonal,"cursor selects diagonal anchor")
+	check(p.candidate==cube,"diagonal cursor does not redirect hook")
 	aim_mouse(p,p.hand_position()+Vector2(-300,0))
 	await frames(2)
-	check(p.candidate==null and not p.fire_hook(),"explicit aim away from targets does not snap backward")
+	check(p.candidate==cube and p._aim_direction()==Vector2.ZERO,"cursor away cannot disable automatic hook")
 	var pad := TouchControls.new()
 	add_child(pad)
 	await frames(2)
@@ -58,7 +58,11 @@ func _run() -> void:
 	pad._apply_pad()
 	await frames(2)
 	check(Controls.hook_pad_aim.is_equal_approx(Vector2.UP) and not Input.is_action_pressed("move_left") and not Input.is_action_pressed("move_right"),"vertical pad aims up without horizontal movement")
-	check(p.candidate==overhead,"upward pad overrides cursor and nearer cube")
+	check(p.candidate==overhead,"deliberate upward pad selects overhead ring")
+	pad._pad_pos = pad._pad_origin
+	pad._apply_pad()
+	await frames(2)
+	check(Controls.hook_pad_aim==Vector2.ZERO and p.candidate==cube,"neutral pad restores automatic hook target")
 	pad._pad_pos = pad._pad_origin+Vector2(48,-48)
 	pad._apply_pad()
 	await frames(2)
@@ -88,8 +92,11 @@ func _run() -> void:
 	wall.size = Vector2(170,30)
 	add_child(wall)
 	await frames(3)
-	aim_mouse(p,overhead.global_position)
+	Controls.hook_pad_active = true
+	Controls.hook_pad_aim = Vector2.UP
 	await frames(2)
 	check(p.candidate!=overhead,"solid ceiling blocks aimed hook")
+	Controls.hook_pad_active = false
+	Controls.hook_pad_aim = Vector2.ZERO
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)

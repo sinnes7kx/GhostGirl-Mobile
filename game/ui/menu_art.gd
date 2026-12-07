@@ -37,7 +37,7 @@ static func style_button(button: Button,face: Font) -> void:
 	button.add_theme_font_override("font",face)
 	button.add_theme_font_size_override("font_size",27)
 	button.add_theme_color_override("font_color",Color("eee3ec"))
-	button.add_theme_color_override("font_hover_color",Color("fff1fa"))
+	button.add_theme_color_override("font_hover_color",Color("eee3ec"))
 	button.add_theme_color_override("font_pressed_color",Color("e2d6e8"))
 	button.add_theme_color_override("font_disabled_color",Color("8d8297"))
 	var art := texture("menu_button")
@@ -46,10 +46,10 @@ static func style_button(button: Button,face: Font) -> void:
 	for state in ["normal","hover","pressed","disabled","focus"]:
 		var tint := Color.WHITE
 		match state:
-			"hover": tint = Color(1.22,1.10,1.22)
+			"hover": tint = Color.WHITE
 			"pressed": tint = Color(1.12,0.91,1.10) if button.toggle_mode else Color(0.82,0.74,0.90)
 			"disabled": tint = Color(0.62,0.60,0.69,0.72)
-			"focus": tint = Color(1.3,1.15,1.3)
+			"focus": tint = Color(1.04,1.02,1.04)
 		var style := GOTHIC.style(art,minf(76.0,art.get_width()*0.22),minf(32.0,art.get_height()*0.40),tint)
 		style.content_margin_left = 18.0
 		style.content_margin_right = 18.0
@@ -169,11 +169,11 @@ static func style_heading(label: Label,face: Font) -> void:
 	label.add_theme_font_override("font",face)
 	label.add_theme_color_override("font_color",Color("f4e3ed"))
 	label.add_theme_color_override("font_outline_color",Color("120d17"))
-	label.add_theme_constant_override("outline_size",5)
-	label.add_theme_color_override("font_shadow_color",Color(0.0,0.0,0.0,0.75))
+	label.add_theme_constant_override("outline_size",1)
+	label.add_theme_color_override("font_shadow_color",Color(0.04,0.02,0.07,0.48))
 	label.add_theme_constant_override("shadow_offset_x",2)
-	label.add_theme_constant_override("shadow_offset_y",5)
-	label.add_theme_constant_override("shadow_outline_size",4)
+	label.add_theme_constant_override("shadow_offset_y",2)
+	label.add_theme_constant_override("shadow_outline_size",1)
 
 static func style_tree(root: Node,face: Font) -> void:
 	for node in root.find_children("*","Control",true,false):
@@ -186,7 +186,7 @@ static func style_tree(root: Node,face: Font) -> void:
 		elif node is Button:
 			style_button(node,face)
 		elif node is Label:
-			node.add_theme_font_override("font",face)
+			node.add_theme_font_override("font",face if node.name=="Title" else font(false))
 			node.add_theme_color_override("font_color",Color("f0e5f1"))
 		elif node is VScrollBar:
 			node.add_theme_stylebox_override("scroll",_rail("slider_track",Color(1,1,1,0.65)))

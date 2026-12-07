@@ -13,8 +13,9 @@ func _run() -> void:
 	_test_texture_sources()
 	await _reference_fixture()
 	await _settings_reference_fixture()
-	await _landscape_fixture()
 	await _motion_fixture()
+	await _feedback_fixture()
+	await _landscape_fixture()
 	var tree := get_tree()
 	var menu := load("res://ui/main_menu.tscn").instantiate() as Control
 	tree.root.add_child(menu)
@@ -25,8 +26,8 @@ func _run() -> void:
 	check(menu.get_node("Content/Main/Start").has_node("EtherealFeedback"),"native buttons use shared feedback")
 	if preload("res://ui/menu_texture_source.gd").texture("portrait_approved")!=null:
 		check(menu.portrait.available,"installed approved portrait is valid and used")
-	if menu.portrait.available or menu.landscape.available:
-		check((menu.portrait.visible or menu.landscape.visible) and not menu.main.visible,"approved artwork is the actual default main page")
+	if menu.landscape.available:
+		check(menu.landscape.visible and not menu.portrait.visible and not menu.main.visible,"only the approved landscape is visible")
 		menu.home_art_button("BestTimes").pressed.emit()
 	else:
 		menu.get_node("Content/Main/First/BestTimes").pressed.emit()
@@ -39,7 +40,7 @@ func _run() -> void:
 	check(menu._global and menu.daily.visible and menu.board.get_child_count()>0,"daily global view never invents leaderboard entries")
 	check(menu.board.get_child(0).get_theme_stylebox("panel") is StyleBoxFlat,"record rows avoid stretched ornament textures")
 	menu.get_node("Content/Times/Back").pressed.emit()
-	if menu.portrait.available or menu.landscape.available:
+	if menu.landscape.available:
 		menu.home_art_button("Settings").pressed.emit()
 	else:
 		menu.get_node("Content/Main/Second/Settings").pressed.emit()
@@ -59,14 +60,15 @@ func _run() -> void:
 	check(absf(prefs.volume("SFX")-0.42)<0.001 and absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX"))-linear_to_db(0.42))<0.01,"SFX slider changes real audio bus and persists")
 	slider.value = previous
 	menu.get_node("Content/Settings/Back").pressed.emit()
-	if menu.portrait.available or menu.landscape.available:
+	if menu.landscape.available:
 		menu.home_art_button("Wardrobe").pressed.emit()
 	else:
 		menu.get_node("Content/Main/First/Wardrobe").pressed.emit()
-	await frames(10)
+	await frames(80)
 	var hub := tree.current_scene
 	check(is_instance_valid(hub) and hub.scene_file_path.ends_with("seamstress.tscn") and hub._shop.visible and not hub._store_mode,"wardrobe opens actual owned cosmetics")
 	check(hub._return_path.ends_with("main_menu.tscn"),"parlour returns to menu")
+	check(not Controls.scene_veil.active and not tree.paused,"menu-to-parlour scene fade completed")
 	if preload("res://ui/menu_texture_source.gd").texture("exact_wardrobe_live")!=null:
 		check(hub._wardrobe_reference.visible and hub._wardrobe_reference.available,"original wardrobe painting is actually visible")
 	tree.current_scene = self
@@ -248,28 +250,47 @@ func _settings_reference_fixture() -> void:
 	reference.queue_free()
 	await frames(2)
 
+func _feedback_fixture() -> void:
+	var feedback = preload("res://ui/menu_feedback.gd")
+	var parent := Control.new()
+	add_child(parent)
+	var button := Button.new()
+	parent.add_child(button)
+	var texture_button := TextureButton.new()
+	parent.add_child(texture_button)
+	await frames(2)
+	check(button.has_node("EtherealFeedback") and texture_button.has_node("EtherealFeedback"),"standard buttons automatically receive shared feedback")
+	var effect = button.get_node("EtherealFeedback")
+	effect._apply_light(0.76)
+	check(is_equal_approx(float((button.material as ShaderMaterial).get_shader_parameter("highlight")),0.76),"hover highlight reaches shader")
+	feedback.attach(button)
+	check(button.get_child_count()==1,"feedback attachment is idempotent")
+	for kind in ["hover","confirm","option","veil"]:
+		var stream: AudioStream = feedback.sound_for(kind)
+		check(stream!=null and stream.get_length()>0.05 and stream.get_length()<1.0,"short ethereal "+kind+" sound available")
+	parent.queue_free()
+	await frames(2)
+
 func _landscape_fixture() -> void:
 	var source = preload("res://ui/menu_texture_source.gd")
 	var screen = preload("res://ui/landscape_menu.gd").new()
 	add_child(screen)
-	var painting: Texture2D = source.texture("main_backdrop")
-	var buttons: Texture2D = source.texture("menu_button")
+	var painting: Texture2D = source.texture("exact_main")
 	if painting==null:
 		painting = _fixture_texture(Vector2i(1672,941),Color("201924"))
-	if buttons==null:
-		buttons = _fixture_texture(Vector2i(460,103),Color("8b6a86"))
-	check(screen.configure(painting,buttons),"landscape uses supplied painting and button texture")
+	check(screen.configure(painting),"approved landscape coordinate canvas")
 	screen.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	screen.size = Vector2(1280,720)
 	await frames(2)
-	check(screen.reference.painting==painting and screen.art.scale.x==screen.art.scale.y,"landscape retains source and uniform scale")
+	check(screen.reference.painting==painting and screen.art.scale.x==screen.art.scale.y,"landscape retains complete source and uniform scale")
 	var actions: Array[String] = []
 	screen.action_requested.connect(func(action: String) -> void: actions.append(action))
 	for key: String in screen.BUTTONS:
 		var button := screen.art.get_node(key) as TextureButton
-		check(button.texture_normal==buttons and absf(button.size.aspect()-460.0/103.0)<0.001,"native-ratio texture "+key)
+		var crop := button.texture_normal as AtlasTexture
+		check(crop.atlas==painting and crop.region==screen.BUTTONS[key],"button uses original painted pixels "+key)
 		button.pressed.emit()
-	check(actions==["Start","Wardrobe","BestTimes","Settings","Shop","Leave"],"landscape routes all six actions")
+	check(actions==["Start","Wardrobe","BestTimes","Settings","Shop","Leave"],"all six original hotspots route")
 	screen.size = Vector2(2200,720)
 	await frames(2)
 	check(screen.art.position.x>400.0 and screen.art.scale.x==screen.art.scale.y,"ultrawide centers complete artwork")

@@ -185,8 +185,7 @@ func _apply_pad() -> void:
 	var dx := displacement.x
 	_release_move()
 	Controls.hook_pad_active = _pad_finger != -1
-	if displacement.length() >= DEAD_ZONE*k:
-		Controls.hook_pad_aim = displacement.normalized()
+	Controls.hook_pad_aim = displacement.normalized() if displacement.length()>=DEAD_ZONE*k else Vector2.ZERO
 	if absf(dx) >= DEAD_ZONE * k:
 		var action := "move_right" if dx > 0.0 else "move_left"
 		if InputMap.has_action(action):

@@ -5,6 +5,7 @@ extends RefCounted
 const ROOT := "res://art/menu/"
 const PACK := "GhostGirl_Living_Menu_Assets.zip"
 const REQUIRED := {
+	"exact_main":Vector2i(1672,941),
 	"main_backdrop":Vector2i(1672,941),
 	"menu_button":Vector2i(460,103),
 	"portrait_approved":Vector2i(941,1672),
@@ -84,16 +85,36 @@ static func decode_webp(bytes: PackedByteArray) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 static func texture_from_archive(path: String,member: String) -> Texture2D:
+	return decode_webp(archive_bytes(path,member))
+
+static func archive_bytes(path: String,member: String) -> PackedByteArray:
 	if not FileAccess.file_exists(path):
-		return null
+		return PackedByteArray()
 	var zip := ZIPReader.new()
 	if zip.open(path)!=OK:
-		return null
+		return PackedByteArray()
 	var bytes := PackedByteArray()
 	if zip.file_exists(member):
 		bytes = zip.read_file(member)
 	zip.close()
-	return decode_webp(bytes)
+	return bytes
+
+static func menu_sound(kind: String) -> AudioStream:
+	if kind not in ["confirm","option","veil"]:
+		return null
+	var name := "menu_"+kind+".wav"
+	var path := "res://audio/menu/"+name
+	if ResourceLoader.exists(path,"AudioStream"):
+		return load(path) as AudioStream
+	for directory in ["res://audio/menu/","res://game/audio/menu/","user://audio/menu/","user://game/audio/menu/"]:
+		path = directory+name
+		if FileAccess.file_exists(path):
+			return AudioStreamWAV.load_from_buffer(FileAccess.get_file_as_bytes(path))
+	var archive := _find_archive()
+	var bytes := archive_bytes(archive,"game/audio/menu/"+name) if not archive.is_empty() else PackedByteArray()
+	if not bytes.is_empty():
+		return AudioStreamWAV.load_from_buffer(bytes)
+	return null
 
 static func _find_archive() -> String:
 	if _archive_checked:

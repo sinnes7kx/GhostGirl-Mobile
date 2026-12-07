@@ -64,10 +64,7 @@ var rope_length := 0.0
 var rope_target_length := 0.0
 var carried: Crate = null
 var candidate: Node2D = null          ## the glowing aim-selected target
-const MOUSE_AIM_CONE := 38.0
 const PAD_AIM_CONE := 52.0
-var _mouse_aim_active := false
-var _mouse_aim_screen := Vector2.ZERO
 var spawn_point := Vector2.ZERO
 var _hand_down_time := -1.0
 var _sprite: AnimatedSprite2D
@@ -104,7 +101,6 @@ var _chain_tick := 0.0
 @export var swing_strength := SWING_PUMP
 @export var release_boost := RELEASE_BOOST
 @export var hook_cooldown := HOOK_COOLDOWN
-@export var mouse_aim_cone := MOUSE_AIM_CONE
 @export var touch_aim_cone := PAD_AIM_CONE
 
 @export_group("Object Handling")
@@ -331,21 +327,11 @@ func _swing(delta: float, axis: float) -> void:
 
 # ---------------------------------------------------------------------------- Rose Hook
 
-## Mouse input is measured in viewport coordinates and converted through the
-## current camera transform every tick, including camera movement and zoom.
-func _input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and event.device>=0 and not OS.has_feature("mobile") and not Controls.hook_pad_active:
-		_mouse_aim_active = true
-		_mouse_aim_screen = event.position
-
+## Desktop hook is always assisted. A deliberately tilted mobile movement
+## pad remains available for choosing an alternate anchor.
 func _aim_direction() -> Vector2:
 	if Controls.hook_pad_active:
 		return Controls.hook_pad_aim
-	if _mouse_aim_active and not OS.has_feature("mobile"):
-		var point := get_canvas_transform().affine_inverse()*_mouse_aim_screen
-		var offset := point-hand_position()
-		if offset.length_squared()>4.0:
-			return offset.normalized()
 	return Vector2.ZERO
 
 func _select_hook_target(aim: Vector2,cone_degrees: float) -> Node2D:
@@ -378,11 +364,11 @@ func _select_hook_target(aim: Vector2,cone_degrees: float) -> Node2D:
 	return best
 
 ## Resolve the current aim before firing. Windup and flight keep that target,
-## regardless of later mouse or joystick movement.
+## regardless of later input or movement.
 func _update_candidate() -> void:
 	var best: Node2D = null
 	if hook_state == Hook.IDLE and carried == null:
-		best = _select_hook_target(_aim_direction(),touch_aim_cone if Controls.hook_pad_active else mouse_aim_cone)
+		best = _select_hook_target(_aim_direction(),touch_aim_cone)
 	if best != candidate:
 		if is_instance_valid(candidate):
 			candidate.set("highlighted", false)
@@ -694,13 +680,42 @@ func _on_spell_frame_changed() -> void:
 	# Legacy animation signal is retained, but release is input-driven.
 	pass
 
+## No cursor tracking. Prefer a straight shot at a receiver in front of her.
+## A modest angular assist makes nearby elevated receivers easier to reach.
+## The orb still travels, respects its range and must actually hit the receiver.
 func _spell_aim(origin: Vector2) -> Vector2:
-	if Controls.hook_pad_active:
-		return Controls.hook_pad_aim
-	if _mouse_aim_active and not OS.has_feature("mobile"):
-		var cursor := get_canvas_transform().affine_inverse()*_mouse_aim_screen
-		return (cursor-origin).normalized()
-	return Vector2.ZERO
+	if Controls.hook_pad_active and not Controls.hook_pad_aim.is_zero_approx():
+		return Controls.hook_pad_aim.normalized()
+	var forward := Vector2(float(_cast_facing),0.0)
+	var best := forward
+	var best_score := INF
+	var space := get_world_2d().direct_space_state
+	for node in get_tree().get_nodes_in_group("moon_orb_target"):
+		var receiver := node as Node2D
+		if not is_instance_valid(receiver) or receiver.get_parent()!=get_parent() or not receiver.is_visible_in_tree():
+			continue
+		if not receiver.has_method("can_receive_moonlight") or not bool(receiver.call("can_receive_moonlight")):
+			continue
+		var point := receiver.global_position
+		if receiver.has_method("moonlight_target_position"):
+			point = receiver.call("moonlight_target_position")
+		var offset := point-origin
+		var distance := offset.length()
+		if distance<1.0 or distance>spell_range:
+			continue
+		var alignment := forward.dot(offset/distance)
+		if alignment<cos(deg_to_rad(35.0)):
+			continue
+		var ray := PhysicsRayQueryParameters2D.create(origin,point,1)
+		ray.exclude = [get_rid()]
+		if not space.intersect_ray(ray).is_empty():
+			continue
+		# Keep established horizontal puzzle shots ahead of angled assistance.
+		var score := acos(clampf(alignment,-1.0,1.0))*900.0+distance
+		if score<best_score:
+			best_score = score
+			best = offset/distance
+	return best
 
 func _release_moon_spell() -> void:
 	if _cast_released:

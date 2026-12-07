@@ -19,6 +19,7 @@ func _run() -> void:
 	add_child(menu)
 	await get_tree().process_frame
 	check(menu.available,"portrait scene resolves its textures")
+	check(not menu.get_node("Surround").visible and menu.get_node("Surround").texture==null,"no blurred second composition behind approved painting")
 	var expected: Texture2D = menu.approved_art if menu.approved_art!=null else menu._texture("portrait_approved")
 	check(menu.art.get_node("Backdrop").texture==expected,"complete approved source is rendered without reconstruction")
 	menu.size = Vector2(1280,720)

@@ -26,6 +26,21 @@ func _run() -> void:
 	check(hub._preview_id.is_empty() and not hub._shop.visible,"closing restores current look")
 	hub._open_shop(false)
 	check(hub._cards.get_child_count() == maxi(before,1),"wardrobe lists owned items only")
+	hub._open_collection("*")
+	await process_frame
+	check(hub._collection_canvas.visible and not hub._wardrobe_reference.visible,"collection uses one reference-space composition")
+	check(is_equal_approx(hub._collection_canvas.scale.x,hub._collection_canvas.scale.y),"collection scale is uniform")
+	check(hub._collection_back.custom_minimum_size.x>=196.0 and hub._collection_back.has_node("EtherealFeedback"),"Back has a readable hitbox and feedback")
+	check(hub._filter_buttons.size()==5,"five real collection category filters")
+	hub._filter_buttons["hook"].pressed.emit()
+	var hooks := 0
+	for inst in cos.owned:
+		if cos.item(inst.id).slot=="hook":
+			hooks += 1
+	check(hub._cards.get_child_count()==maxi(hooks,1),"filter shows only owned hooks")
+	if hooks==0:
+		check(hub._cards.get_child(0).name=="EmptyCollection","empty category displays a designed empty state")
+	hub._wardrobe_filter = ""
 	check(not store.is_available(),"unconnected billing stays unavailable")
 	hub._close_shop()
 	check(cos.owned.size() == before and cos.equipped == equipped,"hub creates no rewards or purchases")

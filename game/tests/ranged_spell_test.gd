@@ -65,18 +65,23 @@ func _run() -> void:
 	var hits := [0]
 	target.activated.connect(func() -> void: hits[0] += 1)
 	room.add_child(target)
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(0,0)
+	Input.parse_input_event(motion)
+	await cast()
+	check(hits[0]==1,"nearby diagonal receiver is assisted without cursor aiming")
 	Controls.hook_pad_active = true
 	Controls.hook_pad_aim = (target.position-(p.position+Vector2(30,-66))).normalized()
 	await cast()
 	Controls.hook_pad_active = false
 	Controls.hook_pad_aim = Vector2.ZERO
-	check(hits[0]==1,"diagonally aimed spell activates repeatable receiver")
+	check(hits[0]==2,"deliberate pad aim remains available")
 	p.spell_range = 100.0
 	Controls.hook_pad_active = true
 	Controls.hook_pad_aim = (target.position-(p.position+Vector2(30,-66))).normalized()
 	await cast()
 	Controls.hook_pad_active = false
 	Controls.hook_pad_aim = Vector2.ZERO
-	check(hits[0]==1,"Inspector range limits projectile reach")
+	check(hits[0]==2,"Inspector range limits projectile reach")
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)

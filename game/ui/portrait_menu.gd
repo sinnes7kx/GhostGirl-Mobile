@@ -40,7 +40,10 @@ func _ready() -> void:
 	if not available:
 		hide()
 		return
-	$Surround.texture = surround_texture if surround_texture!=null else _texture("portrait_surround")
+	# The approved painting is the only composition. No enlarged/blurred
+	# duplicate image behind it, at any viewport aspect ratio.
+	$Surround.hide()
+	$Surround.texture = null
 	# The complete painting retains the original lettering, outlines and fine
 	# details between buttons. Atlas overlays use the very same source pixels.
 	$Art/Backdrop.texture = backdrop if backdrop!=null and Vector2(backdrop.get_size())==ART_SIZE else source

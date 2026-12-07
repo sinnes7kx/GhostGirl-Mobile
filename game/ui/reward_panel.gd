@@ -4,6 +4,7 @@ extends PanelContainer
 
 signal closed
 const GOTHIC := preload("res://ui/gothic_theme.gd")
+const ART := preload("res://ui/menu_art.gd")
 
 var _body: VBoxContainer
 var _result: Dictionary = {}
@@ -44,7 +45,7 @@ func _reveal() -> void:
 		_line("Already in your wardrobe: +%d Thread (now %d)." % [Cosmetics.THREAD_PER_DUPLICATE[tier], Cosmetics.thread], Color("cfc3dc"))
 	elif Cosmetics.item(_result.id).slot in ["dress", "hook"]:
 		_button("Wear now", _wear)
-	_button("Visit the Parlour", func() -> void: get_tree().change_scene_to_file("res://rooms/seamstress.tscn"))
+	_button("Visit the Parlour", func() -> void: Controls.scene_to("res://rooms/seamstress.tscn"))
 	_button("Play the room again", func() -> void: closed.emit())
 	_center()
 
@@ -61,6 +62,7 @@ func _clear() -> void:
 
 func _title(text: String, color: Color) -> void:
 	var l := _line(text, color)
+	ART.style_heading(l,ART.font())
 	l.add_theme_font_size_override("font_size", 34)
 
 
@@ -69,6 +71,7 @@ func _line(text: String, color: Color) -> Label:
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_override("font",ART.font(false))
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_font_size_override("font_size", 20)
 	_body.add_child(l)
@@ -80,7 +83,8 @@ func _button(text: String, action: Callable) -> void:
 	b.text = text
 	b.custom_minimum_size = Vector2(0, 64)
 	b.add_theme_font_size_override("font_size", 22)
-	GOTHIC.apply_button(b)
+	ART.style_button(b,ART.font())
+	b.add_theme_font_size_override("font_size",22)
 	b.pressed.connect(action)
 	_body.add_child(b)
 
