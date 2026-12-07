@@ -35,5 +35,10 @@ void fragment() {
     float wisps = smoothstep(0.38, 0.76, a * 0.55 + b * 0.30 + c * 0.15);
     float bank = smoothstep(fog_floor - 240.0, fog_floor + 80.0, world.y);
     float seep = max(plume(world,seep_1),max(plume(world,seep_2),plume(world,seep_3)));
-    COLOR = vec4(smoke_tint.rgb, min(0.30,wisps * bank * opacity + seep*seep_opacity));
+    // A second near-floor current moves against the higher wisps, with
+    // broad gaps instead of a uniform fog curtain. Reuse existing samples.
+    float low = smoothstep(fog_floor-38.0,fog_floor+105.0,world.y);
+    float current = smoothstep(0.42,0.83,b*0.72+c*0.28)*low;
+    float fog = (wisps*bank*0.86+current*0.28)*opacity;
+    COLOR = vec4(smoke_tint.rgb, min(0.30,fog + seep*seep_opacity));
 }

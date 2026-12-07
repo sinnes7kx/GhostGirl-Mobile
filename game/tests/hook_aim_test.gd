@@ -36,6 +36,7 @@ func _run() -> void:
 	add_child(cube)
 	await frames(15)
 	check(p.is_on_floor() and p.candidate==cube,"neutral aim retains nearby target")
+	check(cube._selection_light>0.0 and overhead._selection_light==0.0,"only selected crate receives soft glow")
 	check(overhead._ring_texture!=null and overhead._chain_texture!=null,"all standalone anchors use imported painted textures")
 	for kind in ["ring","chain"]:
 		var preferred: String = "res://art/weighed_door/"+str(kind)+"2.png"
@@ -59,6 +60,8 @@ func _run() -> void:
 	await frames(2)
 	check(Controls.hook_pad_aim.is_equal_approx(Vector2.UP) and not Input.is_action_pressed("move_left") and not Input.is_action_pressed("move_right"),"vertical pad aims up without horizontal movement")
 	check(p.candidate==overhead,"deliberate upward pad selects overhead ring")
+	await frames(14)
+	check(overhead._selection_light>0.9 and not cube.highlighted,"selected anchor eases to visible light")
 	pad._pad_pos = pad._pad_origin
 	pad._apply_pad()
 	await frames(2)

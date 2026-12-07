@@ -4,13 +4,19 @@ extends RigidBody2D
 ## Ghost Girl herself weighs nothing, so only objects press plates.
 
 const SIZE := 44.0
+const LIGHT := preload("res://effects/interaction_light.gd")
+var _selection_light := 0.0
+var _selection_clock := 0.0
 @export_range(0.0,1.0,0.05) var friction := 1.0
 @export_range(0.0,1.0,0.05) var bounce := 0.0
 @export var surface_texture: Texture2D
 
 var highlighted := false:
 	set(v):
+		if highlighted==v:
+			return
 		highlighted = v
+		set_process(true)
 		queue_redraw()
 var _home := Vector2.ZERO
 var _respawning := false
@@ -36,7 +42,14 @@ func _ready() -> void:
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(SIZE, SIZE)
 	shape.shape = rect
+	set_process(highlighted)
 
+func _process(delta: float) -> void:
+	_selection_clock += delta
+	_selection_light = LIGHT.approach(_selection_light,1.0 if highlighted else 0.0,delta,0.20 if highlighted else 0.32)
+	queue_redraw()
+	if not highlighted and _selection_light<=0.0:
+		set_process(false)
 
 func start_pull() -> void:
 	_set_held(true)
@@ -81,12 +94,16 @@ func respawn() -> void:
 
 func _draw() -> void:
 	var h := SIZE / 2.0
-	if highlighted:
-		draw_circle(Vector2.ZERO, SIZE, Color(0.95, 0.78, 0.88, 0.18))
+	var light := smoothstep(0.0,1.0,_selection_light)
+	if light>0.0:
+		LIGHT.halo(self,Vector2.ZERO,Vector2(94,94),Color("e9b9d8"),light*0.52)
+		for i in 4:
+			var point := Vector2.from_angle(PI*0.25+float(i)*PI*0.5)*39.0
+			LIGHT.diamond(self,point,1.75,Color("f3d9ee",light*(0.72+0.22*sin(_selection_clock*3.1))))
 	if surface_texture!=null:
 		draw_texture_rect(surface_texture,Rect2(-h,-h,SIZE,SIZE),false)
 		return
 	draw_rect(Rect2(-h, -h, SIZE, SIZE), Color("6d6170"))
-	draw_rect(Rect2(-h, -h, SIZE, SIZE), Color("f3c7e0") if highlighted else Color("d8cfe0"), false, 2.0)
+	draw_rect(Rect2(-h, -h, SIZE, SIZE), Color("d8cfe0").lerp(Color("f3c7e0"),light), false, 2.0)
 	for p: Vector2 in [Vector2(0, -8), Vector2(0, 8), Vector2(-8, 0), Vector2(8, 0)]:
 		draw_circle(p, 6.0, Color("3b3140"))
