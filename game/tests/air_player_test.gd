@@ -24,6 +24,48 @@ func _run() -> void:
 	add_child(player)
 	await frames(12)
 	check(player.is_on_floor(), "grounded at start")
+	# Resume an already selected paused idle, and simulate missing optional art
+	# on an independent SpriteFrames copy without modifying the shared assets.
+	var atlases = preload("res://player/animation_atlases.gd")
+	player._sprite.pause()
+	atlases.select(player._sprite,"hook_idle",1)
+	check(player._sprite.is_playing(),"paused same-name idle resumes")
+	var originals := player._sprite.sprite_frames
+	var copy := originals.duplicate() as SpriteFrames
+	player._sprite.sprite_frames = copy
+	copy.remove_animation("hook_walk_left")
+	check(not atlases.select(player._sprite,"hook_walk",-1) and player._sprite.animation=="hook_walk_right" and player._sprite.flip_h,"missing direction uses approved opposite HD art")
+	player._sprite.sprite_frames = originals
+	atlases.select(player._sprite,"hook_idle",1)
+	var starting_x := player.position.x
+	Input.action_press("move_right")
+	await frames(24)
+	var walking_frame := player._sprite.frame
+	check(player._sprite.animation=="hook_walk_right" and walking_frame>0 and player.position.x>starting_x,"distance-driven authored walk advances")
+	Input.action_release("move_right")
+	await frames(16)
+	check(player._sprite.animation=="hook_idle_right" and player._sprite.is_playing(),"stopping restores animated idle")
+	# A solid wall prevents both gait progress and audible foot contacts.
+	var wall := StaticBody2D.new()
+	var wall_shape := CollisionShape2D.new()
+	var wall_rect := RectangleShape2D.new()
+	wall_rect.size = Vector2(20,300)
+	wall_shape.shape = wall_rect
+	wall.add_child(wall_shape)
+	wall.position = player.position+Vector2(45,-110)
+	add_child(wall)
+	Input.action_press("move_right")
+	await frames(30)
+	var stalled_x := player.position.x
+	var bank := player.get_node("GameplayFeedback") as GameplayFeedback
+	var cues := bank._serial
+	await frames(24)
+	check(absf(player.position.x-stalled_x)<0.2 and player._sprite.animation=="hook_idle_right" and bank._serial==cues,"blocked feet do not run or trigger footsteps")
+	Input.action_release("move_right")
+	wall.queue_free()
+	player.position = Vector2(500,620)
+	player.velocity = Vector2.ZERO
+	await frames(12)
 	for base in ["hook_jump", "hook_release"]:
 		for row in 2:
 			var name: String = base + ("_right" if row == 0 else "_left")

@@ -13,6 +13,7 @@ var _speed := 0.0
 var _peak := 0.0
 var _falling := false
 var _phase := 0.0
+var _tilt := 0.0
 
 func reset() -> void:
 	active = false
@@ -20,6 +21,7 @@ func reset() -> void:
 	_peak = 0.0
 	_falling = false
 	_phase = 0.0
+	_tilt = 0.0
 
 func present(sprite: AnimatedSprite2D, anchor_delta: Vector2, motion: Vector2, fallback_facing: int, delta: float) -> bool:
 	if not sprite.sprite_frames.has_animation("hook_swing_right") or not sprite.sprite_frames.has_animation("hook_swing_left"):
@@ -34,7 +36,8 @@ func present(sprite: AnimatedSprite2D, anchor_delta: Vector2, motion: Vector2, f
 			direction = travel
 			_peak = 0.0
 			_falling = false
-			_phase = 0.0
+			# Retain the silhouette phase when reversing; the authored left/right
+			# rows use matching chronological poses.
 	var radial := (anchor_delta - BODY_PIVOT).normalized()
 	var tangent_speed := absf(motion.dot(radial.orthogonal())) if radial.length_squared() > 0.0 else motion.length()
 	_speed = move_toward(_speed, tangent_speed, 2400.0 * delta)
@@ -54,9 +57,10 @@ func present(sprite: AnimatedSprite2D, anchor_delta: Vector2, motion: Vector2, f
 	# Lean toward the anchor, rotating the artwork around her torso rather than
 	# moving the physics body. A bounded tilt keeps her silhouette readable.
 	var toward := anchor_delta - BODY_PIVOT
-	var angle := clampf(atan2(toward.x, -toward.y), -0.75, 0.75)
-	sprite.rotation = angle
-	sprite.position = BODY_PIVOT - BODY_PIVOT.rotated(angle)
+	var angle := clampf(atan2(toward.x,-toward.y),-0.75,0.75)
+	_tilt = lerp_angle(_tilt,angle,1.0-exp(-18.0*delta))
+	sprite.rotation = _tilt
+	sprite.position = BODY_PIVOT-BODY_PIVOT.rotated(_tilt)
 	return true
 
 func grip(sprite: AnimatedSprite2D) -> Vector2:

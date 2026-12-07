@@ -30,6 +30,8 @@ var _casting := false
 const HOOK_COOLDOWN := 0.22
 var _hook_cooldown := 0.0
 var _foot_distance := 0.0
+var _gait_phase := 0.0
+var _ground_travel := 0.0
 var _foot_side := false
 var _cast_released := false
 var _cast_facing := 1
@@ -121,6 +123,8 @@ var _chain_tick := 0.0
 @export_range(0.0,1.0,0.05) var spell_glow_strength := 0.85
 @export_group("Presentation")
 @export var visual_scale := Vector2.ONE
+## Distance travelled during a complete eight-frame walking cycle.
+@export_range(80.0,240.0,1.0) var walk_cycle_distance := 160.0
 @export_range(-40.0,12.0,0.5) var effects_gain_db := 0.0
 @export_range(-40.0,12.0,0.5) var hook_gain_db := 0.0
 @export var show_feedback_particles := true
@@ -221,6 +225,7 @@ func _apply_look() -> void:
 func _physics_process(delta: float) -> void:
 	if _fading:
 		return
+	_ground_travel = 0.0
 	_hook_cooldown = maxf(0.0,_hook_cooldown-delta)
 	if not is_instance_valid(carried):
 		carried = null
@@ -284,14 +289,19 @@ func _walk(delta: float, axis: float) -> void:
 	move_and_slide()
 	if _catapult_active and (is_on_floor() or is_on_wall() or is_on_ceiling()):
 		_catapult_active = false
-	if was_grounded and is_on_floor() and absf(axis)>0.1 and absf(velocity.x)>45.0:
-		_foot_distance += absf(global_position.x-before_x)
-		if _foot_distance>=54.0:
-			_foot_distance = fmod(_foot_distance,54.0)
+	if was_grounded and is_on_floor():
+		_ground_travel = absf(global_position.x-before_x)
+	if is_on_floor() and _ground_travel>0.05 and absf(velocity.x)>30.0:
+		var stride := maxf(1.0,walk_cycle_distance)
+		_gait_phase = fposmod(_gait_phase+_ground_travel/stride,1.0)
+		_foot_distance += _ground_travel
+		if _foot_distance>=stride*0.5:
+			_foot_distance = fmod(_foot_distance,stride*0.5)
 			_foot_side = not _foot_side
 			GameplayFeedback.play_at(self,"step_a" if _foot_side else "step_b",global_position,0.65,false)
 	else:
 		_foot_distance = 0.0
+		_gait_phase = 0.0
 	if not was_grounded and is_on_floor() and fall_speed>190.0:
 		GameplayFeedback.play_at(self,"land",global_position,clampf(fall_speed/650.0,0.35,1.0))
 
@@ -666,6 +676,7 @@ func start_spell_cast() -> bool:
 	_cast_released = false
 	_cast_facing = facing
 	_sprite.rotation = 0.0
+	_sprite.position = Vector2.ZERO
 	AnimationAtlases.select(_sprite, "spell_cast", _cast_facing)
 	_sprite.set_frame_and_progress(0, 0.0)
 	_release_moon_spell()
@@ -729,9 +740,8 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 			ObjectAnimation.pose(_sprite, base, _object_frame, _object_facing)
 			return
 		if carried != null:
-			var walking := absf(velocity.x) > 30.0 and is_on_floor()
-			_carry_time = _carry_time + delta * clampf(absf(velocity.x) / walk_speed, 0.6, 1.2) if walking else 0.0
-			_object_frame = int(_carry_time * 12.0) % 8
+			var walking := _ground_travel>0.05 and absf(velocity.x)>30.0 and is_on_floor()
+			_object_frame = clampi(int(_gait_phase*8.0),0,7) if walking else 0
 			ObjectAnimation.pose(_sprite, "object_carry", _object_frame, facing)
 			return
 	if hook_state == Hook.SWINGING and is_instance_valid(hook_target):
@@ -753,12 +763,14 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 		return
 	if not _fading and hook_state == Hook.IDLE and carried == null and _air.present(_sprite, velocity, facing):
 		return
-	var walking := absf(velocity.x) > 30.0 and is_on_floor()
+	var walking := _ground_travel>0.05 and absf(velocity.x)>30.0 and is_on_floor()
 	var base := "walk" if walking else "idle"
 	if hook_state == Hook.IDLE and carried == null:
 		base = "hook_walk" if walking else "hook_idle"
-	var speed := clampf(absf(velocity.x) / walk_speed, 0.6, 1.2) if walking else 1.0
-	AnimationAtlases.select(_sprite, base, facing, speed)
+	if walking:
+		AnimationAtlases.gait(_sprite,base,facing,_gait_phase)
+	else:
+		AnimationAtlases.select(_sprite,base,facing)
 	_sprite.rotation = clampf(velocity.x / 2500.0, -0.3, 0.3) if hook_state == Hook.SWINGING else 0.0
 
 
@@ -795,9 +807,12 @@ func _draw_hook_aim() -> void:
 
 
 func _draw_hook_tether() -> void:
-	var from := _hook_action.visual_hand(_sprite, to_local(hand_position()))
+	var from := to_local(hand_position())
+	var visuals := _sprite.get_parent() as Node2D
 	if hook_state == Hook.SWINGING and _hook_swing.active:
-		from = _hook_swing.grip(_sprite)
+		from = to_local(visuals.to_global(_hook_swing.grip(_sprite)))
+	elif String(_sprite.animation).begins_with("hook_use_") and _sprite.frame>=3 and _sprite.frame<=5:
+		from = to_local(visuals.to_global(_hook_action.visual_hand(_sprite,Vector2.ZERO)))
 	var to := to_local(hook_tip)
 	var distance := from.distance_to(to)
 	if distance < 1.0:
@@ -854,6 +869,9 @@ func fade_and_respawn() -> void:
 		return
 	_fading = true
 	_air.reset()
+	_gait_phase = 0.0
+	_foot_distance = 0.0
+	_ground_travel = 0.0
 	_cancel_object_action()
 	_casting = false
 	release_hook(false)
