@@ -23,6 +23,6 @@ void fragment() {
 	float inner = 1.0-smoothstep(0.28,0.89,radius);
 	vec2 edge = min(uv_local,vec2(1.0)-uv_local);
 	float feather = smoothstep(0.0,0.12,min(edge.x,edge.y));
-	float light = art.a*(metal*feather*(0.012+highlight*0.38+broad*highlight*0.12+glint*highlight*0.10)+inner*highlight*0.055);
+	float light = art.a*(metal*feather*(0.012+highlight*0.38+broad*highlight*0.12+glint*highlight*0.10)+inner*feather*highlight*0.055);
 	COLOR = vec4(clamp(art.rgb+light*vec3(1.0,0.72,0.88)*(1.0-art.rgb*0.35),0.0,1.0),art.a);
 }
