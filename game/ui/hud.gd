@@ -38,6 +38,14 @@ var _menu: ColorRect
 var _pause_home: VBoxContainer
 var _pause_settings: VBoxContainer
 var _pause_settings_frame: TextureRect
+var _pause_canvas: Control
+var _pause_painting: TextureRect
+var _pause_home_art: Texture2D
+var _pause_settings_art: Texture2D
+var _pause_home_area: MarginContainer
+var _pause_settings_area: MarginContainer
+var _pause_tween: Tween
+@export_range(0.0,0.4,0.01) var pause_fade_seconds := 0.18
 const MENU_ART := preload("res://ui/menu_art.gd")
 const PREFS := preload("res://ui/menu_preferences.gd")
 var _room: Room
@@ -182,58 +190,63 @@ func _build_pause() -> void:
 	_menu.color = Color("13101a",0.86)
 	_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_menu)
-	var art := MENU_ART.texture("pause_backdrop")
-	if art!=null:
-		var painting := TextureRect.new()
-		painting.texture = art
-		painting.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		painting.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		painting.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		painting.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_menu.add_child(painting)
+	_pause_canvas = Control.new()
+	_pause_canvas.name = "PauseIllustration"
+	_pause_canvas.size = Vector2(850,928)
+	_pause_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_menu.add_child(_pause_canvas)
+	_pause_home_art = MENU_ART.texture("pause_card")
+	_pause_settings_art = MENU_ART.texture("settings_card")
+	_pause_painting = TextureRect.new()
+	_pause_painting.texture = _pause_home_art if _pause_home_art!=null else MENU_ART.backdrop("pause_backdrop")
+	_pause_painting.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_pause_painting.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_pause_painting.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pause_painting.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pause_canvas.add_child(_pause_painting)
 	_pause_settings_frame = TextureRect.new()
-	_pause_settings_frame.texture = MENU_ART.texture("settings_frame")
-	_pause_settings_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_pause_settings_frame.stretch_mode = TextureRect.STRETCH_SCALE
-	_pause_settings_frame.anchor_left = 0.37 if art!=null else 0.22
-	_pause_settings_frame.anchor_right = 0.96 if art!=null else 0.78
-	_pause_settings_frame.anchor_top = 0.045
-	_pause_settings_frame.anchor_bottom = 0.955
 	_pause_settings_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pause_settings_frame.hide()
-	_menu.add_child(_pause_settings_frame)
-	var area := MarginContainer.new()
-	area.anchor_left = 0.39 if art!=null else 0.24
-	area.anchor_right = 0.94 if art!=null else 0.76
-	area.anchor_top = 0.075
-	area.anchor_bottom = 0.925
-	for edge in ["left","right","top","bottom"]:
-		area.add_theme_constant_override("margin_"+edge,16)
-	_menu.add_child(area)
+	_pause_canvas.add_child(_pause_settings_frame)
+	_pause_home_area = MarginContainer.new()
+	_pause_home_area.position = Vector2(405,166)
+	_pause_home_area.size = Vector2(390,590)
+	_pause_canvas.add_child(_pause_home_area)
+	_pause_settings_area = MarginContainer.new()
+	_pause_settings_area.position = Vector2(90,86)
+	_pause_settings_area.size = Vector2(670,735)
+	_pause_canvas.add_child(_pause_settings_area)
+	_menu.resized.connect(_layout_pause)
+	_layout_pause()
 	_pause_home = VBoxContainer.new()
 	_pause_home.alignment = BoxContainer.ALIGNMENT_CENTER
-	_pause_home.add_theme_constant_override("separation",14)
-	area.add_child(_pause_home)
-	var title := _label("Paused",38)
+	_pause_home.add_theme_constant_override("separation",22)
+	_pause_home_area.add_child(_pause_home)
+	var crest := MENU_ART.texture("pause_crest")
+	if crest!=null:
+		var ornament := TextureRect.new()
+		ornament.texture = crest
+		ornament.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ornament.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ornament.custom_minimum_size.y = 52.0
+		ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_pause_home.add_child(ornament)
+	var title := _label("Paused",44)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_override("font",MENU_ART.font())
+	MENU_ART.style_heading(title,MENU_ART.font())
 	_pause_home.add_child(title)
 	_pause_button(_pause_home,"Continue",_close_pause)
 	_pause_button(_pause_home,"Settings",_show_pause_settings)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation",10)
-	_pause_home.add_child(row)
-	_pause_button(row,"Wardrobe",_open_parlour.bind("wardrobe"))
-	_pause_button(row,"Shop",_open_parlour.bind("shop"))
 	_pause_button(_pause_home,"Restart",_restart_room)
 	_pause_button(_pause_home,"Leave",func() -> void: _go_to_room("res://ui/main_menu.tscn"))
+	_pause_button(_pause_home,"Wardrobe",_open_parlour.bind("wardrobe"))
 
 	_pause_settings = VBoxContainer.new()
 	_pause_settings.add_theme_constant_override("separation",10)
-	area.add_child(_pause_settings)
+	_pause_settings_area.add_child(_pause_settings)
 	var heading := _label("Settings",32)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_override("font",MENU_ART.font())
+	MENU_ART.style_heading(heading,MENU_ART.font())
 	_pause_settings.add_child(heading)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -279,28 +292,56 @@ func _build_pause() -> void:
 	var open_room := _button("Open selected room")
 	open_room.pressed.connect(_open_selected_room)
 	col.add_child(open_room)
+	var links := HBoxContainer.new()
+	links.add_theme_constant_override("separation",14)
+	_pause_settings.add_child(links)
+	_pause_button(links,"Wardrobe",_open_parlour.bind("wardrobe"))
+	_pause_button(links,"Shop",_open_parlour.bind("shop"))
 	_pause_button(_pause_settings,"Back",_show_pause_home)
+	MENU_ART.style_tree(_pause_settings,MENU_ART.font())
 	_show_pause_home()
 	_menu.hide()
 
 func _pause_button(parent: Container,text: String,action: Callable) -> void:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size.y = 54
+	button.custom_minimum_size.y = 66
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	MENU_ART.style_button(button,MENU_ART.font())
 	button.pressed.connect(action)
 	parent.add_child(button)
 
+func _layout_pause() -> void:
+	var extent := _menu.size
+	var fit := minf(extent.x/850.0,extent.y/928.0)
+	_pause_canvas.scale = Vector2.ONE*fit
+	_pause_canvas.position = (extent-Vector2(850,928)*fit)*0.5
+
+func _fade_pause_page(page: Control) -> void:
+	if _pause_tween!=null and _pause_tween.is_valid():
+		_pause_tween.kill()
+	page.modulate.a = 1.0
+	if not _menu.visible or pause_fade_seconds<=0.0:
+		return
+	page.modulate.a = 0.30
+	_pause_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_pause_tween.tween_property(page,"modulate:a",1.0,pause_fade_seconds).set_trans(Tween.TRANS_SINE)
+
 func _show_pause_home() -> void:
+	_pause_home_area.show()
+	_pause_settings_area.hide()
 	_pause_home.show()
 	_pause_settings.hide()
-	_pause_settings_frame.hide()
+	_pause_painting.texture = _pause_home_art if _pause_home_art!=null else MENU_ART.backdrop("pause_backdrop")
+	_fade_pause_page(_pause_home)
 
 func _show_pause_settings() -> void:
+	_pause_home_area.hide()
+	_pause_settings_area.show()
 	_pause_home.hide()
 	_pause_settings.show()
-	_pause_settings_frame.visible = _pause_settings_frame.texture!=null
+	_pause_painting.texture = _pause_settings_art if _pause_settings_art!=null else GOTHIC.PANEL
+	_fade_pause_page(_pause_settings)
 
 func _open_parlour(mode: String) -> void:
 	Controls.parlour_entry_mode = mode
@@ -348,6 +389,8 @@ func _open_pause() -> void:
 	touch.hide()
 	_show_pause_home()
 	_menu.show()
+	_layout_pause()
+	_fade_pause_page(_pause_home)
 	get_tree().paused = true
 
 func _close_pause() -> void:

@@ -10,6 +10,14 @@ const DAILY := "res://rooms/daily_moon_circuit.tscn"
 @export var records_portrait: Texture2D
 @export var settings_frame: Texture2D
 @export var interface_font: Font
+@export var portrait_in_landscape := true
+@export var menu_music: AudioStream
+@export_range(-40.0,0.0,0.5) var menu_music_gain_db := -17.0
+var _home_active := true
+var _page_tween: Tween
+@export_range(0.0,0.4,0.01) var page_fade_seconds := 0.18
+@onready var portrait = $PortraitMenu
+@onready var music := $MenuMusic as AudioStreamPlayer
 var _face: Font
 var _main_art: Texture2D
 var _records_art: Texture2D
@@ -36,12 +44,9 @@ func _ready() -> void:
 	$SettingsFrame.texture = frame
 	$RecordPortrait.hide()
 	$SettingsFrame.hide()
-	for button in find_children("*","Button",true,false):
-		if not button is CheckButton and not button is OptionButton:
-			ART.style_button(button as Button,_face)
-	for node in find_children("*","Label",true,false):
-		node.add_theme_font_override("font",_face)
-		node.add_theme_color_override("font_color",Color("f0e5f1"))
+	ART.style_tree($Content,_face)
+	ART.style_heading($Content/Settings/Title,_face)
+	ART.style_heading($Content/Times/Title,_face)
 	for i in StopwatchRecords.ROOMS.size():
 		levels.add_item(StopwatchRecords.NAMES[i],i)
 	levels.item_selected.connect(func(_index: int) -> void: _personal())
@@ -63,8 +68,49 @@ func _ready() -> void:
 	_request.body_size_limit = 65536
 	add_child(_request)
 	_request.request_completed.connect(_on_board)
+	portrait.action_requested.connect(_portrait_action)
+	resized.connect(_update_home_layout)
 	_home()
-	$Content/Main/Start.grab_focus()
+	if portrait.visible:
+		portrait.focus_start()
+	else:
+		$Content/Main/Start.grab_focus()
+	_start_music()
+
+func _start_music() -> void:
+	var track := menu_music
+	var path := "res://audio/moonlit_menu.ogg"
+	if track==null and ResourceLoader.exists(path):
+		track = load(path) as AudioStream
+	if track==null:
+		return
+	if track is AudioStreamOggVorbis:
+		track = track.duplicate() as AudioStreamOggVorbis
+		track.loop = true
+	music.stream = track
+	music.bus = &"Music"
+	music.volume_db = menu_music_gain_db
+	music.play()
+
+func _exit_tree() -> void:
+	if is_instance_valid(music):
+		music.stop()
+		music.stream = null
+
+func _portrait_action(action: String) -> void:
+	match action:
+		"Start": _start()
+		"Wardrobe": _open_parlour("wardrobe")
+		"BestTimes": _open_times()
+		"Settings": _open_settings()
+		"Shop": _open_parlour("shop")
+		"Leave": get_tree().quit()
+
+func _update_home_layout() -> void:
+	var use_portrait: bool = _home_active and portrait.available and (portrait_in_landscape or size.y>size.x)
+	portrait.visible = use_portrait
+	main.visible = _home_active and not use_portrait
+	$Backdrop.visible = not use_portrait
 
 func _setup_settings() -> void:
 	for name in PREFS.BUSES:
@@ -76,16 +122,26 @@ func _setup_settings() -> void:
 			PREFS.set_volume(name,v)
 			value.text = "%d%%" % roundi(v*100.0))
 	var tutorials := $Content/Settings/Tutorials/Toggle as CheckButton
+	tutorials.text = ""
 	tutorials.set_pressed_no_signal(PREFS.tutorials())
 	tutorials.toggled.connect(PREFS.set_tutorials)
 
 func _page(page: Control) -> void:
-	main.visible = page==main
+	_home_active = page==main
+	_update_home_layout()
 	settings.visible = page==settings
 	times.visible = page==times
 	$Backdrop.texture = _records_art if page==times and _records_art!=null else _main_art
 	$RecordPortrait.visible = page==times and records_portrait!=null
 	$SettingsFrame.visible = page==settings and $SettingsFrame.texture!=null
+	if _page_tween!=null and _page_tween.is_valid():
+		_page_tween.kill()
+	for panel in [main,settings,times,portrait]:
+		panel.modulate.a = 1.0
+	if page_fade_seconds>0.0 and page!=main:
+		page.modulate.a = 0.3
+		_page_tween = create_tween()
+		_page_tween.tween_property(page,"modulate:a",1.0,page_fade_seconds).set_trans(Tween.TRANS_SINE)
 
 func _home() -> void:
 	_page(main)
@@ -118,9 +174,12 @@ func _clear_rows() -> void:
 		child.queue_free()
 
 func _row(left: String,right: String,accent := Color("eee3ec")) -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel",ART.GOTHIC.style(ART.GOTHIC.PANEL,12.0,8.0,Color(1.0,0.93,0.98,0.72)))
+	panel.custom_minimum_size.y = 42.0
+	board.add_child(panel)
 	var item := HBoxContainer.new()
-	item.custom_minimum_size.y = 42.0
-	board.add_child(item)
+	panel.add_child(item)
 	for i in 2:
 		var label := Label.new()
 		label.text = left if i==0 else right
@@ -202,6 +261,6 @@ func _on_board(result: int,code: int,_headers: PackedStringArray,body: PackedByt
 		_row("No ranked runs yet","")
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and not main.visible:
+	if event.is_action_pressed("ui_cancel") and not _home_active:
 		_home()
 		get_viewport().set_input_as_handled()
