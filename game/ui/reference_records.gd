@@ -5,6 +5,7 @@ const ART := preload("res://ui/menu_art.gd")
 const FEEDBACK := preload("res://ui/menu_feedback.gd")
 var _reference: Control
 var _face: Font
+var _regular: Font
 var _records: StopwatchRecords
 var _global := false
 var _level_index := 0
@@ -25,6 +26,7 @@ var _on_replay: Callable
 func configure(reference: Control, personal: Callable, global_tab: Callable, replay: Callable, back: Callable, daily: Callable) -> void:
 	_reference = reference
 	_face = ART.font()
+	_regular = ART.font(false)
 	_on_replay = replay
 	_global_tab = _button("Global",Rect2(179,168,322,82),global_tab)
 	_personal_tab = _button("My Personal Bests",Rect2(514,168,343,81),personal)
@@ -65,10 +67,7 @@ func configure(reference: Control, personal: Callable, global_tab: Callable, rep
 	_replay.disabled = true
 
 func _label(value: String, rect: Rect2, px: int) -> Label:
-	var label := _reference.text_at(rect,value,px) as Label
-	var font := ART.font()
-	font.font_italic = false
-	label.add_theme_font_override("font",font)
+	var label := _reference.text_at(rect,value,px,_regular) as Label
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return label
 
@@ -217,8 +216,6 @@ func _add_row(rank: String, player: String, level: String, time: String, room: S
 	cells.offset_right = -8
 	var values := [rank,player,level,time]
 	var widths := [88,285,340,175]
-	var regular := ART.font()
-	regular.font_italic = false
 	for i in 4:
 		var cell := Label.new()
 		cell.text = values[i]
@@ -228,7 +225,7 @@ func _add_row(rank: String, player: String, level: String, time: String, room: S
 		cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if i!=1 else HORIZONTAL_ALIGNMENT_LEFT
 		cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		cell.add_theme_font_override("font",regular)
+		cell.add_theme_font_override("font",_regular)
 		cell.add_theme_font_size_override("font_size",26 if i!=2 else 24)
 		cell.add_theme_color_override("font_color",Color("eee3ec"))
 		if i==0 and medal>=0 and medal<3:

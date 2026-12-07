@@ -84,6 +84,7 @@ func _reference_fixture() -> void:
 	var actual: Texture2D = art.texture("exact_wardrobe_live")
 	var painting: Texture2D = actual if actual!=null else _fixture_texture(Vector2i(1672,941),Color("201924"))
 	check(wardrobe.configure_texture(painting),"reference painting configures native coordinates")
+	wardrobe.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	wardrobe.size = Vector2(1280,720)
 	var cos = preload("res://autoload/cosmetics.gd").new()
 	cos.save_path = "user://reference_fixture_wardrobe.json"
@@ -122,6 +123,7 @@ func _reference_fixture() -> void:
 	add_child(reference)
 	var record_art: Texture2D = art.texture("exact_records")
 	reference.configure_texture(record_art if record_art!=null else _fixture_texture(Vector2i(1022,986),Color("201924")))
+	reference.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	reference.size = Vector2(1280,720)
 	var records := StopwatchRecords.new("user://reference_fixture_records.cfg")
 	records.record_clear(StopwatchRecords.ROOMS[0],8500,false)
@@ -131,6 +133,7 @@ func _reference_fixture() -> void:
 	var replayed: Array[String] = []
 	table.configure(reference,func() -> void: pass,func() -> void: pass,func(room: String) -> void: replayed.append(room),func() -> void: pass,func() -> void: pass)
 	table.show_personal(records)
+	check(table._regular==art.font(false) and table._face==art.font() and table._regular!=table._face,"reference table shares stable regular and italic fonts")
 	check(table._rows.get_child_count()==StopwatchRecords.ROOMS.size() and table._selected_room==StopwatchRecords.ROOMS[1],"all-level fastest sort uses real stored times")
 	table._sort.select(1)
 	table._sort.item_selected.emit(1)

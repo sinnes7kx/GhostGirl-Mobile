@@ -5,6 +5,8 @@ const GOTHIC := preload("res://ui/gothic_theme.gd")
 const ROOT := "res://art/menu/"
 const FEEDBACK := preload("res://ui/menu_feedback.gd")
 static var _icons: Dictionary = {}
+# Hold immutable font resources across controls and scene transitions.
+static var _faces: Dictionary = {}
 static func texture(name: String) -> Texture2D:
 	var path := ROOT+name+".webp"
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
@@ -13,10 +15,13 @@ static func backdrop(name: String) -> Texture2D:
 	var art := texture(name)
 	return art if art!=null else load("res://art/weighed_door/hall_background.jpg") as Texture2D
 
-static func font() -> SystemFont:
+static func font(italic: bool = true) -> SystemFont:
+	if _faces.has(italic):
+		return _faces[italic] as SystemFont
 	var face := SystemFont.new()
+	face.font_italic = italic
 	face.font_names = PackedStringArray(["Cormorant Garamond","Garamond","Georgia","Noto Serif","DejaVu Serif","serif"])
-	face.font_italic = true
+	_faces[italic] = face
 	return face
 
 static func style_button(button: Button,face: Font) -> void:
