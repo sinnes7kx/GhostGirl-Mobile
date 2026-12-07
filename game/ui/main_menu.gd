@@ -4,7 +4,9 @@ const ART := preload("res://ui/menu_art.gd")
 const PREFS := preload("res://ui/menu_preferences.gd")
 const REFERENCE := preload("res://ui/reference_menu.gd")
 var _reference_settings: Control
-var _reference_records: Texture2D
+const RECORD_BOARD := preload("res://ui/reference_records.gd")
+var _reference_records: Control
+var _record_view: Node
 const MENU := "res://ui/main_menu.tscn"
 const HUB := "res://rooms/seamstress.tscn"
 const DAILY := "res://rooms/daily_moon_circuit.tscn"
@@ -50,7 +52,7 @@ func _ready() -> void:
 	$SettingsFrame.hide()
 	ART.style_tree($Content,_face)
 	if not portrait.available:
-		push_warning("Approved menu artwork missing. Install GhostGirl_PR36_Living_Interface_Assets.zip at the repository root before exporting.")
+		push_warning("Approved menu artwork missing. Install the latest GhostGirl reference menu artwork pack at the repository root before exporting.")
 	ART.style_heading($Content/Settings/Title,_face)
 	ART.style_heading($Content/Times/Title,_face)
 	for i in StopwatchRecords.ROOMS.size():
@@ -74,7 +76,13 @@ func _ready() -> void:
 	if _reference_settings.configure("exact_settings"):
 		_reference_settings.build_settings(_home,_open_parlour.bind("shop"),_open_parlour.bind("wardrobe"))
 	_reference_settings.hide()
-	_reference_records = ART.texture("exact_records")
+	_reference_records = REFERENCE.new()
+	add_child(_reference_records)
+	if _reference_records.configure("exact_records"):
+		_record_view = RECORD_BOARD.new()
+		_reference_records.add_child(_record_view)
+		_record_view.configure(_reference_records,_personal,_show_global,_replay_room,_home,func() -> void: get_tree().change_scene_to_file(DAILY))
+	_reference_records.hide()
 	_request = HTTPRequest.new()
 	_request.timeout = 8.0
 	_request.body_size_limit = 65536
@@ -130,13 +138,6 @@ func _update_home_layout() -> void:
 	$SettingsFrame.anchor_right = 0.965 if narrow else 0.96
 	$Content.anchor_top = 0.10
 	$Content.anchor_bottom = 0.90
-	if times.visible and not _home_active and _reference_records!=null:
-		var fit := minf(size.x/1022.0,size.y/986.0)
-		var origin := (size-Vector2(1022,986)*fit)*0.5
-		$Content.anchor_left = (origin.x+72.0*fit)/maxf(size.x,1.0)
-		$Content.anchor_right = (origin.x+950.0*fit)/maxf(size.x,1.0)
-		$Content.anchor_top = (origin.y+186.0*fit)/maxf(size.y,1.0)
-		$Content.anchor_bottom = (origin.y+913.0*fit)/maxf(size.y,1.0)
 
 func _setup_settings() -> void:
 	for name in PREFS.BUSES:
@@ -161,23 +162,23 @@ func _page(page: Control) -> void:
 	$RecordPortrait.visible = page==times and records_portrait!=null
 	var exact_settings: bool = page==settings and _reference_settings.available
 	_reference_settings.visible = exact_settings
-	$Content.visible = not exact_settings
+	var exact_times := page==times and is_instance_valid(_record_view)
+	_reference_records.visible = exact_times
+	$Content.visible = not exact_settings and not exact_times
 	if exact_settings:
 		_reference_settings.sync_settings()
 	$SettingsFrame.visible = page==settings and not exact_settings and $SettingsFrame.texture!=null
-	var exact_times := page==times and _reference_records!=null
-	$Backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if exact_times else TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	$Backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	if exact_times:
-		$Backdrop.texture = _reference_records
 		$RecordPortrait.hide()
 	$Content/Times/Title.visible = not exact_times
 	_update_home_layout()
 	if _page_tween!=null and _page_tween.is_valid():
 		_page_tween.kill()
-	for panel in [main,settings,times,portrait,_reference_settings]:
+	for panel in [main,settings,times,portrait,_reference_settings,_reference_records]:
 		panel.modulate.a = 1.0
 	if page_fade_seconds>0.0:
-		var target: Control = _reference_settings if exact_settings else (portrait if page==main and portrait.visible else page)
+		var target: Control = _reference_settings if exact_settings else (_reference_records if exact_times else (portrait if page==main and portrait.visible else page))
 		target.modulate.a = 0.58
 		_page_tween = create_tween()
 		_page_tween.tween_property(target,"modulate:a",1.0,page_fade_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -231,6 +232,8 @@ func _row(left: String,right: String,accent := Color("eee3ec")) -> void:
 
 func _personal() -> void:
 	_global = false
+	if is_instance_valid(_record_view):
+		_record_view.show_personal(_records)
 	levels.show()
 	daily.hide()
 	$Content/Times/Replay.show()
@@ -250,7 +253,15 @@ func _personal() -> void:
 
 func _replay() -> void:
 	var index := clampi(levels.selected,0,StopwatchRecords.ROOMS.size()-1)
-	get_tree().change_scene_to_file("res://rooms/"+StopwatchRecords.ROOMS[index]+".tscn")
+	_replay_room(StopwatchRecords.ROOMS[index])
+
+func _replay_room(room: String) -> void:
+	if StopwatchRecords.ROOMS.has(room):
+		get_tree().change_scene_to_file("res://rooms/"+room+".tscn")
+
+func _record_status(message: String, day: String = "") -> void:
+	if is_instance_valid(_record_view):
+		_record_view.show_global_status(message,day)
 
 func _show_global() -> void:
 	_global = true
@@ -264,8 +275,10 @@ func _show_global() -> void:
 	var endpoint := str(ProjectSettings.get_setting("daily/leaderboard_url","")).strip_edges().trim_suffix("/")
 	if not (endpoint.begins_with("https://") or endpoint.begins_with("http://127.0.0.1:") or endpoint.begins_with("http://localhost:")):
 		_row("Online leaderboard not configured","")
+		_record_status("Online leaderboard not configured")
 		return
 	_row("Loading today's best times…","")
+	_record_status("Loading today's best times…",Time.get_date_string_from_system(true)+" UTC")
 	if _request_pending:
 		return
 	_request_pending = true
@@ -273,6 +286,7 @@ func _show_global() -> void:
 		_request_pending = false
 		_clear_rows()
 		_row("Leaderboard unavailable","")
+		_record_status("Leaderboard unavailable")
 
 func _on_board(result: int,code: int,_headers: PackedStringArray,body: PackedByteArray) -> void:
 	_request_pending = false
@@ -281,12 +295,16 @@ func _on_board(result: int,code: int,_headers: PackedStringArray,body: PackedByt
 	_clear_rows()
 	if result!=HTTPRequest.RESULT_SUCCESS or code!=200:
 		_row("Leaderboard unavailable","")
+		_record_status("Leaderboard unavailable")
 		return
 	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
 	if not parsed is Dictionary or not parsed.get("leaders",[]) is Array:
 		_row("Leaderboard unavailable","")
+		_record_status("Leaderboard unavailable")
 		return
 	var rows: Array = parsed.get("leaders",[])
+	if is_instance_valid(_record_view):
+		_record_view.show_global_rows(rows,str(parsed.get("day",Time.get_date_string_from_system(true)))+" UTC")
 	summary.text = "Daily Moon Circuit · "+str(parsed.get("day",Time.get_date_string_from_system(true)))+" UTC"
 	for i in mini(10,rows.size()):
 		if not rows[i] is Dictionary:

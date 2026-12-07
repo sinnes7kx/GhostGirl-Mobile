@@ -15,7 +15,10 @@ var _toggle: CheckButton
 var _toggle_text: Label
 
 func configure(asset: String, extra_bottom: float = 0.0) -> bool:
-	painting = ART.texture(asset)
+	return configure_texture(ART.texture(asset),extra_bottom)
+
+func configure_texture(texture: Texture2D, extra_bottom: float = 0.0) -> bool:
+	painting = texture
 	if painting==null:
 		hide()
 		return false
@@ -78,10 +81,10 @@ func painted_button(id: String, rect: Rect2, action: Callable) -> TextureButton:
 		button.pressed.connect(action)
 	return button
 
-func text_at(rect: Rect2, value: String, px: int) -> Label:
+func text_at(rect: Rect2, value: String, px: int, face: Font = null) -> Label:
 	var label := Label.new()
 	label.text = value
-	label.add_theme_font_override("font",ART.font())
+	label.add_theme_font_override("font",face if face!=null else ART.font())
 	label.add_theme_font_size_override("font_size",px)
 	label.add_theme_color_override("font_color",Color("ead8e4"))
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

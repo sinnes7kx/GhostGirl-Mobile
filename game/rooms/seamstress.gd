@@ -168,6 +168,8 @@ const MENU_ART := preload("res://ui/menu_art.gd")
 var _shop_title: Label
 var _shop_tween: Tween
 const REFERENCE := preload("res://ui/reference_menu.gd")
+const CAROUSEL := preload("res://ui/wardrobe_carousel.gd")
+var _carousel: Node
 var _wardrobe_reference: Control
 var _wardrobe_filter := ""
 var _wardrobe_name: Label
@@ -274,19 +276,22 @@ func _build_ui() -> void:
 	_wardrobe_reference = REFERENCE.new()
 	_shop.add_child(_wardrobe_reference)
 	if _wardrobe_reference.configure("exact_wardrobe_live"):
-		_wardrobe_reference.painted_button("Hook",Rect2(438,175,294,416),_open_collection.bind("hook"))
-		_wardrobe_reference.painted_button("Spell",Rect2(735,223,214,320),_open_collection.bind("spell_glow"))
-		for spec in [["Halo",Rect2(954,223,220,320)],["Wings",Rect2(1178,223,222,320)],["Trail",Rect2(1408,223,213,320)]]:
-			var locked: TextureButton = _wardrobe_reference.painted_button(spec[0],spec[1],Callable())
-			locked.disabled = true
-			locked.tooltip_text = str(spec[0])+" · not implemented yet"
-		_wardrobe_reference.painted_button("Previous collection",Rect2(378,357,65,90),_open_collection.bind("*"))
-		_wardrobe_reference.painted_button("Next collection",Rect2(1620,352,48,100),_open_collection.bind("*"))
-		_wardrobe_reference.painted_button("Back",Rect2(710,826,264,83),_close_shop)
-		_wardrobe_reference.painted_button("Equipped hook",Rect2(1124,651,375,85),_open_collection.bind("hook"))
-		_wardrobe_name = _wardrobe_reference.text_at(Rect2(510,620,300,42),"",29)
-		_wardrobe_detail = _wardrobe_reference.text_at(Rect2(543,675,235,37),"",23)
-		_wardrobe_state = _wardrobe_reference.text_at(Rect2(1170,667,275,45),"",28)
+		_carousel = CAROUSEL.new()
+		_wardrobe_reference.add_child(_carousel)
+		if not _carousel.configure(_wardrobe_reference,_cos,_close_shop,_open_collection.bind("*")):
+			_wardrobe_reference.painted_button("Hook",Rect2(438,175,294,416),_open_collection.bind("hook"))
+			_wardrobe_reference.painted_button("Spell",Rect2(735,223,214,320),_open_collection.bind("spell_glow"))
+			for spec in [["Halo",Rect2(954,223,220,320)],["Wings",Rect2(1178,223,222,320)],["Trail",Rect2(1408,223,213,320)]]:
+				var locked: TextureButton = _wardrobe_reference.painted_button(spec[0],spec[1],Callable())
+				locked.disabled = true
+				locked.tooltip_text = str(spec[0])+" · not implemented yet"
+			_wardrobe_reference.painted_button("Previous collection",Rect2(378,357,65,90),_open_collection.bind("*"))
+			_wardrobe_reference.painted_button("Next collection",Rect2(1620,352,48,100),_open_collection.bind("*"))
+			_wardrobe_reference.painted_button("Back",Rect2(710,826,264,83),_close_shop)
+			_wardrobe_reference.painted_button("Equipped hook",Rect2(1124,651,375,85),_open_collection.bind("hook"))
+			_wardrobe_name = _wardrobe_reference.text_at(Rect2(510,620,300,42),"",29)
+			_wardrobe_detail = _wardrobe_reference.text_at(Rect2(543,675,235,37),"",23)
+			_wardrobe_state = _wardrobe_reference.text_at(Rect2(1170,667,275,45),"",28)
 	_wardrobe_reference.hide()
 	_shop.hide()
 
@@ -314,6 +319,9 @@ func _open_collection(slot: String) -> void:
 
 func _sync_wardrobe_reference() -> void:
 	if not _wardrobe_reference.available:
+		return
+	if is_instance_valid(_carousel) and _carousel.available:
+		_carousel.reset()
 		return
 	var index := int(_cos.equipped.get("hook",-1))
 	if index>=0 and index<_cos.owned.size():
