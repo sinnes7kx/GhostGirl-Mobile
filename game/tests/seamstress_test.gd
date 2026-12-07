@@ -64,6 +64,15 @@ func _run() -> void:
 		hub._try_on(cos.item(id),1)
 		check(hub._mirror.look.get(str(cos.item(id).slot),{}).get("tint",-1)==1,"tint preview "+id)
 	check(hub._mirror.accessories.wings!=null and hub._mirror.accessories.trail!=null,"real layered wings and trail preview")
+	var painted := preload("res://art/painted_texture_source.gd")
+	if OS.get_environment("GHOST_GIRL_REQUIRE_PAINTED_ART")=="1":
+		check(painted.missing_world().is_empty(),"all required raster gameplay artwork installed")
+		for id: String in painted.PAINTED_IDS:
+			var world: Texture2D = painted.world(id)
+			var card: Texture2D = painted.icon(id)
+			check(world!=null and card!=null and world!=card,"separate painted world and wardrobe art "+id)
+			if world!=null:
+				check(world.get_image().detect_alpha()!=Image.ALPHA_NONE,"transparent gameplay artwork "+id)
 	hub._close_shop()
 	check(cos.owned.size()==before and cos.equipped==equipped and hub._preview_id.is_empty(),"try-on leaves saved wardrobe unchanged")
 	print("RESULT %d failures" % failures)

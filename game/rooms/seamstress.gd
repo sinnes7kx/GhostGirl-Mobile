@@ -514,6 +514,11 @@ func _try_on(entry: Dictionary, tint: int = 0) -> void:
 	_tint_picker.show()
 
 func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
+	var painted_icon: Texture2D = _cos.icon_texture(str(entry.id))
+	if painted_icon!=null:
+		icon.texture = painted_icon
+		icon.modulate = Color.WHITE
+		return
 	if entry.id == _cos.SECRET_HOOK:
 		icon.texture = _cos.secret_hook_texture()
 		icon.modulate = Color.WHITE

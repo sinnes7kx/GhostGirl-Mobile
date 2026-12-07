@@ -8,7 +8,8 @@ var bars: Sprite2D
 var cog: Sprite2D
 var _cog_spinning := false
 var _cog_angle := 0.0
-const COG := preload("res://art/clockwork_nave/throwing_cog.svg")
+const PAINTED := preload("res://art/painted_texture_source.gd")
+const COG := preload("res://art/clockwork_nave/clock_gear.png")
 var receiver: Sprite2D
 var doorway: Sprite2D
 func _ready() -> void:
@@ -20,8 +21,9 @@ func _ready() -> void:
 	doorway.modulate.a = 0.0
 	gear.self_modulate.a = 0.0
 	cog = Sprite2D.new()
-	cog.texture = COG
-	cog.scale = Vector2.ONE*(48.0/256.0)
+	var painted_cog := PAINTED.clockwork("throwing_cog")
+	cog.texture = painted_cog if painted_cog!=null else COG
+	cog.scale = Vector2(48,48)/cog.texture.get_size()
 	cog.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	cog.z_index = 2
 	gear.add_child(cog)

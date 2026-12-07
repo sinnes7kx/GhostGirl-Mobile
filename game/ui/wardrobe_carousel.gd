@@ -204,12 +204,23 @@ func _render_details() -> void:
 	if index<0:
 		_name.text = ["Rose Hook","Moonlight Spell","No headpiece","No wings","No trail"][category]
 		_detail.text = "Default"
+		if category<2:
+			var default_icon: Texture2D = _cos.icon_texture("hook_default" if category==0 else "spell_default")
+			if default_icon!=null:
+				_icon.texture = default_icon
+				_icon.show()
 		return
 	var instance: Dictionary = _cos.owned[index]
 	var entry: Dictionary = _cos.item(str(instance.id))
 	_name.text = str(entry.get("name","Cosmetic"))
 	var tint_index := int(instance.get("tint",0))
 	_detail.text = str(entry.tints[tint_index][0])
+	var painted_icon: Texture2D = _cos.icon_texture(str(entry.id))
+	if painted_icon!=null:
+		_icon.texture = painted_icon
+		_icon.modulate = Color.WHITE
+		_icon.show()
+		return
 	var texture: Texture2D = _cos.hook_texture_for(instance) if category==0 else _cos.look_texture(str(entry.id))
 	if category!=0 or str(entry.id) in ["hook_silver_thorn","hook_moonclasp"]:
 		_icon.modulate = Color(str(entry.tints[tint_index][1]))

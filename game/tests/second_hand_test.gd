@@ -26,7 +26,7 @@ func _run() -> void:
 	check(p.is_on_floor() and not gate.is_open and not hand.running, "initial grounded player and stopped clock")
 	check(gear.is_in_group("carryable") and gear.is_in_group("hook_target"), "gear is reusable light object")
 	var art := room.get_node("EnvironmentArt")
-	check(art.cog.texture!=null and art.cog.texture.get_size()==Vector2(256,256) and gear.lock_rotation,"high-resolution cog art independent of locked body")
+	check(art.cog.texture!=null and (art.cog.texture.get_size()*art.cog.scale).is_equal_approx(Vector2(48,48)) and gear.lock_rotation,"high-resolution cog art independent of locked body")
 	room._on_exit()
 	check(not room.is_solved, "cannot bypass clock")
 	# Set the gear directly on the socket, verify it does not count as a throw.

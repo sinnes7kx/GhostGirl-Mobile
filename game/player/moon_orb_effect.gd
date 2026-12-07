@@ -16,6 +16,8 @@ var _launch_point := Vector2.ZERO
 var _launch_set := false
 var _visual_age := 0.0
 var cosmetic_style := ""
+var _painted_spell: Texture2D
+const PAINTED := preload("res://art/painted_texture_source.gd")
 @export var flight_speed := SPEED
 @export var travel_range := MAX_RANGE
 @export var hit_radius := TARGET_RADIUS
@@ -33,6 +35,7 @@ var _impact_age := 0.0
 func _physics_process(delta: float) -> void:
 	_visual_age += delta
 	if not _launch_set:
+		_painted_spell = PAINTED.world(cosmetic_style) if not cosmetic_style.is_empty() else null
 		_launch_point = global_position
 		_launch_set = true
 		_record_trail(global_position)
@@ -188,7 +191,11 @@ func _draw() -> void:
 	_glow(Vector2(-2,0)*effect_scale,Vector2(39,23)*effect_scale,moon_tint,0.95)
 	_glow(Vector2(2,0)*effect_scale,Vector2(22,13)*effect_scale,Color("fff3ff"),1.0)
 	_glow(Vector2(4,0)*effect_scale,Vector2(10,8)*effect_scale,Color.WHITE,1.0)
-	if cosmetic_style=="glow_rose_spark":
+	if _painted_spell!=null:
+		var extent := Vector2.ONE*55.0*effect_scale
+		draw_set_transform(Vector2.ZERO,_age*1.6 if cosmetic_style=="glow_rose_spark" else _axis().angle()+PI*0.5)
+		draw_texture_rect(_painted_spell,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(moon_tint,0.30),0.93))
+	elif cosmetic_style=="glow_rose_spark":
 		for i in 5:
 			var petal := Vector2.from_angle(float(i)*TAU/5.0+_visual_age*3.0)*10.0*effect_scale
 			_glow(petal,Vector2(8,5)*effect_scale,moon_tint,0.8)
