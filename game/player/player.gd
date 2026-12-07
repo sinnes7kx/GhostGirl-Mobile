@@ -32,6 +32,7 @@ var _hook_cooldown := 0.0
 var _foot_distance := 0.0
 var _gait_phase := 0.0
 var _ground_travel := 0.0
+var _contact_speed := 0.0
 var _foot_side := false
 var _cast_released := false
 var _cast_facing := 1
@@ -226,6 +227,7 @@ func _physics_process(delta: float) -> void:
 	if _fading:
 		return
 	_ground_travel = 0.0
+	_contact_speed = 0.0
 	_hook_cooldown = maxf(0.0,_hook_cooldown-delta)
 	if not is_instance_valid(carried):
 		carried = null
@@ -257,7 +259,7 @@ func _physics_process(delta: float) -> void:
 	_update_candidate()
 	if Input.is_action_just_pressed("spell"):
 		start_spell_cast()
-	_air.update(delta, is_on_floor(), hook_state != Hook.IDLE or carried != null or _object_phase != ObjectPhase.NONE or _casting)
+	_air.update(delta,is_on_floor(),hook_state!=Hook.IDLE or carried!=null or _object_phase!=ObjectPhase.NONE or _casting,_contact_speed,velocity.x)
 	_animate(axis, delta)
 	_update_carried_object()
 	queue_redraw()
@@ -285,6 +287,7 @@ func _walk(delta: float, axis: float) -> void:
 		if Input.is_action_just_released("jump") and velocity.y < -200.0:
 			velocity.y *= 0.55  # short hop on tap, full hop on hold
 	var fall_speed := velocity.y
+	_contact_speed = maxf(0.0,fall_speed)
 	var before_x := global_position.x
 	move_and_slide()
 	if _catapult_active and (is_on_floor() or is_on_wall() or is_on_ceiling()):
