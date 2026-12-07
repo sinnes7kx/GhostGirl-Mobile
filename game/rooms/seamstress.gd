@@ -24,6 +24,8 @@ var _font := SystemFont.new()
 var _preview_id := ""
 var _preview_color := Color.WHITE
 var _preview_icon: TextureRect
+var _preview_overlay: TextureRect
+var _browse_looks := false
 var _time := 0.0
 var _x := 0.44
 var _target_x := 0.44
@@ -319,6 +321,17 @@ func _build_ui() -> void:
 	_preview_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_preview_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview_col.add_child(_preview_icon)
+	_preview_overlay = TextureRect.new()
+	_preview_overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_preview_overlay.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_preview_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview_icon.add_child(_preview_overlay)
+	_preview_overlay.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_preview_overlay.offset_left = -85
+	_preview_overlay.offset_right = -12
+	_preview_overlay.offset_top = 8
+	_preview_overlay.offset_bottom = 81
+	_preview_overlay.hide()
 	_preview = _label("",21)
 	_preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_col.add_child(_preview)
@@ -327,6 +340,11 @@ func _build_ui() -> void:
 	preview_col.add_child(preview_note)
 	var reset := _button("Current look",_reset_preview)
 	preview_col.add_child(reset)
+	var browse := _button("Browse looks",func() -> void:
+		_browse_looks = not _browse_looks
+		_reset_preview()
+		_refresh_cards())
+	preview_col.add_child(browse)
 	var footer := HBoxContainer.new()
 	body.add_child(footer)
 	_status = _label("",20)
@@ -443,6 +461,8 @@ func _sync_wardrobe_reference() -> void:
 	_wardrobe_state.text = "✓  Equipped"
 
 func _close_shop() -> void:
+	_browse_looks = false
+	_reset_preview()
 	if _wardrobe_filter!="" and not _store_mode and _wardrobe_reference.available:
 		_wardrobe_filter = ""
 		_sync_wardrobe_reference()
@@ -466,6 +486,7 @@ func _reset_preview() -> void:
 		_preview.text = "Current look"
 		_preview_icon.texture = _idle_frames[0]
 		_preview_icon.modulate = _preview_color
+		_preview_overlay.hide()
 
 func _fixed_owned(entry: Dictionary) -> bool:
 	for inst: Dictionary in _cos.owned:
@@ -477,21 +498,28 @@ func _try_on(entry: Dictionary, tint: int = 0) -> void:
 	_preview_id = entry.id
 	var c := Color(str(entry.tints[tint][1]))
 	_preview_color = Color.WHITE.lerp(c,0.55) if entry.slot == "dress" else _cos.dress_color()
-	_preview.text = "%s · %s · Preview only%s" % [entry.name,entry.tints[tint][0]," (colour preview)" if entry.slot == "dress" else " (item illustration)"]
-	if entry.slot == "dress":
-		_preview_icon.texture = _idle_frames[0]
-		_preview_icon.modulate = _preview_color
-	else:
-		_set_icon(_preview_icon,entry,_preview_color)
+	_preview.text = "%s · %s\nPreview only" % [entry.name,entry.tints[tint][0]]
+	_preview_icon.texture = _idle_frames[0]
+	_preview_icon.modulate = _preview_color
+	_preview_overlay.hide()
+	if entry.slot != "dress":
+		var tex: Texture2D = _cos.look_texture(str(entry.id))
+		_preview_overlay.texture = tex
+		_preview_overlay.modulate = c
+		_preview_overlay.visible = tex!=null
+		# Head ornaments sit above the portrait; other slots retain the
+		# visible character and show their actual texture beside her.
+		_preview_overlay.offset_left = -143 if entry.slot=="headpiece" else -85
+		_preview_overlay.offset_right = -70 if entry.slot=="headpiece" else -12
 
 func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 	if entry.id == _cos.SECRET_HOOK:
 		icon.texture = _cos.secret_hook_texture()
 		icon.modulate = Color.WHITE
 		return
-	var path := "res://art/parlour/%s.png" % entry.id
-	if ResourceLoader.exists(path):
-		icon.texture = load(path) as Texture2D
+	var texture: Texture2D = _cos.look_texture(str(entry.id))
+	if texture!=null:
+		icon.texture = texture
 		icon.modulate = Color.WHITE
 	else:
 		icon.texture = _idle_frames[0] if entry.slot == "dress" else null
@@ -516,9 +544,13 @@ func _refresh_cards() -> void:
 			var entry: Dictionary = _cos.item(_cos.owned[i].id)
 			if _matches_slot(str(entry.get("slot",""))):
 				_add_card(entry,i)
+		if _browse_looks:
+			for entry: Dictionary in _cos.CATALOG:
+				if not bool(entry.get("secret",false)) and _matches_slot(str(entry.slot)) and not _cos.has_seen(str(entry.id)):
+					_add_card(entry,-2)
 		if _cards.get_child_count()==0:
 			_empty_collection_card()
-		_status.text = "%d collected  ·  Thread: %d" % [_cos.owned.size(),_cos.thread]
+		_status.text = ("All looks · Preview only for unowned items" if _browse_looks else "%d collected  ·  Thread: %d" % [_cos.owned.size(),_cos.thread])
 
 func _add_card(entry: Dictionary, index: int) -> void:
 	var card := PanelContainer.new()
@@ -546,6 +578,8 @@ func _add_card(entry: Dictionary, index: int) -> void:
 		var wear := _button("Equipped" if worn else "Wear",func() -> void: _cos.equip(index); _reset_preview())
 		wear.disabled = worn
 		buttons.add_child(wear)
+	elif index==-2:
+		info.add_child(_label("Not collected · Try on",17))
 	elif _fixed_owned(entry):
 		info.add_child(_label("OWNED",17))
 	else:

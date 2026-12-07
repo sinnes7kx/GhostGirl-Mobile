@@ -15,6 +15,7 @@ var _trail_age: Array[float] = []
 var _launch_point := Vector2.ZERO
 var _launch_set := false
 var _visual_age := 0.0
+var cosmetic_style := ""
 @export var flight_speed := SPEED
 @export var travel_range := MAX_RANGE
 @export var hit_radius := TARGET_RADIUS
@@ -187,4 +188,11 @@ func _draw() -> void:
 	_glow(Vector2(-2,0)*effect_scale,Vector2(39,23)*effect_scale,moon_tint,0.95)
 	_glow(Vector2(2,0)*effect_scale,Vector2(22,13)*effect_scale,Color("fff3ff"),1.0)
 	_glow(Vector2(4,0)*effect_scale,Vector2(10,8)*effect_scale,Color.WHITE,1.0)
+	if cosmetic_style=="glow_rose_spark":
+		for i in 5:
+			var petal := Vector2.from_angle(float(i)*TAU/5.0+_visual_age*3.0)*10.0*effect_scale
+			_glow(petal,Vector2(8,5)*effect_scale,moon_tint,0.8)
+	elif cosmetic_style=="glow_pale_wisp":
+		for side in [-1.0,1.0]:
+			_glow(Vector2(-12.0,side*(7.0+sin(_visual_age*6.0)*2.0))*effect_scale,Vector2(28,6)*effect_scale,moon_tint,0.7)
 	draw_set_transform(Vector2.ZERO)

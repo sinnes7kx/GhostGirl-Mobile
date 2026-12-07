@@ -46,6 +46,26 @@ const CATALOG := [
 		"tints": [["Moonstone and antique gold", "e4d8c6"]], "sku": "", "secret": true},
 	{"id": "companion_midnight_watch", "name": "Midnight Watch Companion", "slot": "companion", "tier": Tier.ETERNAL,
 		"tints": [["Brass", "e3c47e"], ["Silver", "dcdce8"], ["Blackened", "4a4040"]], "sku": ""},
+	{"id": "dress_moonlace", "name": "Moonlace Dress", "slot": "dress", "tier": Tier.LACE,
+		"tints": [["Moon-blue","a8b8eb"],["Silver","e6e2f0"],["Lavender","c2a9df"]], "sku": ""},
+	{"id": "dress_rose_mourning", "name": "Rosemourning Dress", "slot": "dress", "tier": Tier.ROSE,
+		"tints": [["Wine","8e536d"],["Lilac","c5a5d6"],["Ink","656173"]], "sku": ""},
+	{"id": "hook_silver_thorn", "name": "Silver Thorn Hook", "slot": "hook", "tier": Tier.LACE,
+		"tints": [["Silver","d9dfea"],["Moon-blue","b0c6ed"],["Lavender","c6b0ec"]], "sku": ""},
+	{"id": "hook_moonclasp", "name": "Moonclasp Hook", "slot": "hook", "tier": Tier.ROSE,
+		"tints": [["Pearl","e4e0ff"],["Wine","bb789d"],["Dusk","b3a5db"]], "sku": ""},
+	{"id": "glow_rose_spark", "name": "Rose Spark", "slot": "spell_glow", "tier": Tier.LACE,
+		"tints": [["Rose","f0b2d8"],["Wine","ca82b0"],["Pearl","eedbff"]], "sku": ""},
+	{"id": "glow_pale_wisp", "name": "Pale Wisp", "slot": "spell_glow", "tier": Tier.ROSE,
+		"tints": [["Frost","b1dcf4"],["Silver","e1e8ff"],["Lilac","c4b8ff"]], "sku": ""},
+	{"id": "halo_thorn", "name": "Thorn Halo", "slot": "headpiece", "tier": Tier.LACE,
+		"tints": [["Antique silver","d0c7d9"],["Rose","e1a3c4"],["Moon-blue","a3b8ea"]], "sku": ""},
+	{"id": "halo_moon", "name": "Moon Circlet", "slot": "headpiece", "tier": Tier.ROSE,
+		"tints": [["Pearl","e5dfff"],["Wine","c28ba7"],["Lavender","b7a3df"]], "sku": ""},
+	{"id": "companion_pale_moth", "name": "Pale Moth Companion", "slot": "companion", "tier": Tier.LACE,
+		"tints": [["Pearl","eee2ee"],["Lavender","c6b4ed"],["Dusk","a3a2cb"]], "sku": ""},
+	{"id": "companion_rose_wisp", "name": "Rose Wisp Companion", "slot": "companion", "tier": Tier.ROSE,
+		"tints": [["Rose","e9a2cf"],["Moon-blue","b6c8ef"],["Wine","af799e"]], "sku": ""},
 ]
 ## Tint odds by index: the first tint is common, the last is rare.
 const TINT_ODDS := [70.0, 25.0, 5.0]
@@ -56,6 +76,7 @@ const CHAIN_COLORS := [Color.WHITE, Color("c1b6ff"), Color("eab1bf")]
 const HOOK_HEAD_PATHS := ["res://art/ui/hook_head.png", "res://art/ui/hook_head_wine.png", "res://art/ui/hook_head_blush.png"]
 var _hook_heads: Dictionary = {}
 var _secret_head: Texture2D
+var _variant_art: Dictionary = {}
 
 var owned: Array[Dictionary] = []          ## rolled or bought instances
 var equipped: Dictionary = {}              ## slot -> instance index in `owned`
@@ -319,6 +340,8 @@ func hook_appearance() -> Dictionary:
 		return {"head": _hook_head(0), "chain": CHAIN_COLORS[0]}
 	if instance.id == SECRET_HOOK:
 		return {"head":secret_hook_texture(),"chain":Color("e5c692")}
+	if instance.id in ["hook_silver_thorn","hook_moonclasp"]:
+		return {"head":look_texture(str(instance.id)),"chain":CHAIN_COLORS[clampi(int(instance.get("chain_variant",0)),0,CHAIN_COLORS.size()-1)]}
 	return {
 		"head": _hook_head(int(instance.get("tint", 0))),
 		"chain": CHAIN_COLORS[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_COLORS.size()-1)]
@@ -372,3 +395,39 @@ func reset() -> void:
 	rolls_since_rose = 0
 	rolls_since_moonlit = 0
 	total_rolls = 0
+
+## A preview instance is local data only; never inserted into owned/equipped.
+func worn_instance(slot: String) -> Dictionary:
+	var index := int(equipped.get(slot,-1))
+	if index<0 or index>=owned.size():
+		return {}
+	return owned[index]
+
+func look_tint(instance: Dictionary, fallback: Color = Color.WHITE) -> Color:
+	if instance.is_empty():
+		return fallback
+	var entry := item(str(instance.get("id","")))
+	if entry.is_empty():
+		return fallback
+	var index := clampi(int(instance.get("tint",0)),0,entry.tints.size()-1)
+	return Color(str(entry.tints[index][1]))
+
+func spell_appearance() -> Dictionary:
+	var inst := worn_instance("spell_glow")
+	return {"tint":look_tint(inst),"style":str(inst.get("id",""))}
+
+func look_texture(id: String) -> Texture2D:
+	if id==SECRET_HOOK:
+		return secret_hook_texture()
+	if id=="hook_bleeding_heart":
+		return _hook_head(0)
+	if _variant_art.has(id):
+		return _variant_art[id] as Texture2D
+	for extension in ["svg","png"]:
+		var path := "res://art/parlour/"+id+"."+extension
+		if ResourceLoader.exists(path,"Texture2D"):
+			var tex := load(path) as Texture2D
+			if tex!=null:
+				_variant_art[id] = tex
+				return tex
+	return null

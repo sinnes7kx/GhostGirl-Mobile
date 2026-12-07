@@ -50,7 +50,7 @@ func _on_exit() -> void:
 func puzzle_hint() -> String:
 	if not mechanism_latched:
 		if player.carried == gear:
-			return "Throw the gear into the brass socket. Follow the dotted arc."
+			return "Throw the gear into the brass socket."
 		return "The clock has lost a gear. Bring its missing piece to the socket."
 	if player.global_position.x < 1160.0:
 		return "The hand waits for you. Shoot the bank crystal to recall it, then board."

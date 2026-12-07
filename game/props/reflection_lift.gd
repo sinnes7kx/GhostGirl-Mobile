@@ -50,5 +50,4 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	super._draw()
-	var color := Color("e6cc98") if _state == 0 or _state == 2 else Color("b9a2ed")
-	draw_line(Vector2(-72, 0), Vector2(72, 0), color, 3.0, true)
+	# The shared textured trim is the full visible deck; no flat overlay.

@@ -44,5 +44,22 @@ func _run() -> void:
 	check(not store.is_available(),"unconnected billing stays unavailable")
 	hub._close_shop()
 	check(cos.owned.size() == before and cos.equipped == equipped,"hub creates no rewards or purchases")
+	hub._open_shop(false)
+	hub._open_collection("*")
+	hub._browse_looks = true
+	hub._refresh_cards()
+	check(hub._cards.get_child_count()>=before,"unowned preview catalogue accessible")
+	for slot in ["dress","hook","spell_glow","headpiece","companion"]:
+		var count := 0
+		for entry: Dictionary in cos.CATALOG:
+			if entry.slot==slot:
+				count += 1
+		check(count>=3,"at least three choices for "+slot)
+	for id in ["hook_silver_thorn","hook_moonclasp","glow_rose_spark","glow_pale_wisp","halo_thorn","halo_moon","companion_pale_moth","companion_rose_wisp"]:
+		check(cos.look_texture(id)!=null,"imported cosmetic "+id)
+		hub._try_on(cos.item(id))
+		check(hub._preview_overlay.visible and hub._preview_icon.texture!=null,"character and cosmetic preview "+id)
+	hub._close_shop()
+	check(cos.owned.size()==before and cos.equipped==equipped and hub._preview_id.is_empty(),"try-on leaves saved wardrobe unchanged")
 	print("RESULT %d failures" % failures)
 	quit(failures)

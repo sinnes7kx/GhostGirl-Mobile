@@ -4,6 +4,11 @@ extends AnimatableBody2D
 @export var lower_y := 962.0
 @export var upper_y := 430.0
 const DECK := preload("res://art/clockwork_nave/clock_deck.png")
+const TRIM := preload("res://art/clockwork_nave/gothic_lift_trim.svg")
+const GLOW := preload("res://art/effects/moon_glow.tres")
+var _visual_clock := 0.0
+var _last_visual_state := 0
+var _last_powered := false
 const TRAVEL := 3.6
 const DWELL := 5.0
 @export_range(0.1,30.0,0.1) var travel_seconds := TRAVEL
@@ -75,7 +80,24 @@ func _physics_process(delta: float) -> void:
 				_time = 0.0
 	position.y = lerpf(lower_y, upper_y, phase)
 	queue_redraw()
+func _process(delta: float) -> void:
+	if powered:
+		_visual_clock += delta
+		queue_redraw()
+	if powered and not _last_powered:
+		GameplayFeedback.play_at(self,"spell_charge",global_position,0.42,false)
+	if powered and _state!=_last_visual_state and _state in [0,2]:
+		GameplayFeedback.play_at(self,"spell_hit",global_position,0.40,false)
+	if powered!=_last_powered:
+		queue_redraw()
+	_last_powered = powered
+	_last_visual_state = _state
+
 func _draw() -> void:
-	draw_texture_rect(deck_texture if deck_texture!=null else DECK, Rect2(-75, 0, 150, 28), false)
-	var color := Color("d0c0ec") if powered else Color("655a70")
-	draw_arc(Vector2(0, 14), 8, 0, TAU, 24, color, 2, true)
+	# Preserve the exact collision deck and authored texture; the trim is cosmetic.
+	draw_texture_rect(deck_texture if deck_texture!=null else DECK,Rect2(-75,0,150,28),false)
+	draw_texture_rect(TRIM,Rect2(-75,0,150,30),false)
+	if powered:
+		var pulse := 0.64+0.12*sin(_visual_clock*2.2)
+		draw_texture_rect(GLOW,Rect2(-20,5,40,36),false,Color("c4adf2",pulse))
+		draw_circle(Vector2(0,23),2.1,Color("f7e7ff",pulse))
