@@ -49,7 +49,7 @@ func configure(painting: Texture2D = null, buttons: Texture2D = null) -> bool:
 		art.add_child(ornament)
 		ornament.position = Vector2(963,247)
 		ornament.size = Vector2(267,52)
-	var title := reference.text_at(Rect2(721,172,750,72),"Ghost Girl",52)
+	var title: Label = reference.text_at(Rect2(721,172,750,72),"Ghost Girl",52)
 	title.add_theme_color_override("font_color",Color("f1d4e2"))
 	for key: String in BUTTONS:
 		_make_button(key,BUTTONS[key])
