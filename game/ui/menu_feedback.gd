@@ -14,7 +14,7 @@ static func attach(button: BaseButton) -> void:
 	effect.set_script(load("res://ui/menu_feedback.gd"))
 	effect.name = "EtherealFeedback"
 	button.add_child(effect)
-	effect.bind_button(button)
+	effect.call("bind_button",button)
 
 func bind_button(button: BaseButton) -> void:
 	_button = button
