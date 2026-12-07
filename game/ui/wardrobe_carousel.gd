@@ -98,13 +98,8 @@ func _hit(rect: Rect2, action: Callable) -> Button:
 	var button := Button.new()
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
-	for state in ["hover","pressed","focus"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(0.94,0.55,0.80,0.025 if state!="pressed" else 0.075)
-		box.border_color = Color(0.98,0.71,0.87,0.35 if state!="pressed" else 0.7)
-		box.set_border_width_all(1)
-		box.set_corner_radius_all(15)
-		button.add_theme_stylebox_override(state,box)
+	for state in ["hover","pressed","focus","hover_pressed"]:
+		button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	_reference.canvas.add_child(button)
 	button.position = rect.position
 	button.size = rect.size

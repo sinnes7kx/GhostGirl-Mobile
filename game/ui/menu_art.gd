@@ -8,10 +8,14 @@ static var _dark_backdrop: Texture2D
 const FEEDBACK := preload("res://ui/menu_feedback.gd")
 const ROSE_MOTION := preload("res://ui/menu_slider_motion.gd")
 static var _icons: Dictionary = {}
+static var _cleaned: Dictionary = {}
 # Hold immutable font resources across controls and scene transitions.
 static var _faces: Dictionary = {}
 static func texture(name: String) -> Texture2D:
-	return SOURCE.texture(name)
+	var original := SOURCE.texture(name)
+	if original==null or name not in ["menu_button","toggle_on","toggle_off"]:
+		return original
+	return _clean_silhouette(name,original)
 
 static func backdrop(name: String) -> Texture2D:
 	var art := texture(name)
@@ -43,7 +47,7 @@ static func style_button(button: Button,face: Font) -> void:
 	var art := texture("menu_button")
 	if art==null:
 		art = GOTHIC.BUTTON
-	for state in ["normal","hover","pressed","disabled","focus"]:
+	for state in ["normal","hover","pressed","hover_pressed","disabled","focus"]:
 		var tint := Color.WHITE
 		match state:
 			"hover": tint = Color.WHITE
@@ -51,13 +55,14 @@ static func style_button(button: Button,face: Font) -> void:
 			"disabled": tint = Color(0.62,0.60,0.69,0.72)
 			"focus": tint = Color(1.04,1.02,1.04)
 		var style := GOTHIC.style(art,minf(76.0,art.get_width()*0.22),minf(32.0,art.get_height()*0.40),tint)
-		style.content_margin_left = 18.0
-		style.content_margin_right = 18.0
+		style.content_margin_left = 28.0
+		style.content_margin_right = 28.0
 		style.content_margin_top = 6.0
 		style.content_margin_bottom = 6.0
 		if state=="focus":
-			style.draw_center = false
-		button.add_theme_stylebox_override(state,style)
+			button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+		else:
+			button.add_theme_stylebox_override(state,style)
 	FEEDBACK.attach(button)
 
 ## Quiet record/card surfaces: never stretch a rose frame across a short row.
@@ -120,7 +125,7 @@ static func style_slider(slider: HSlider, reference_pixels: bool = false) -> voi
 	slider.add_theme_icon_override("grabber",rose)
 	slider.add_theme_icon_override("grabber_highlight",rose)
 	slider.add_theme_icon_override("grabber_disabled",rose)
-	slider.add_theme_stylebox_override("focus",_focus())
+	slider.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	slider.custom_minimum_size.y = maxf(slider.custom_minimum_size.y,48.0)
 	if not slider.has_meta("ethereal_feedback"):
 		slider.set_meta("ethereal_feedback",true)
@@ -145,7 +150,7 @@ static func style_toggle(toggle: CheckButton,face: Font,reference_pixels: bool =
 		toggle.add_theme_icon_override("unchecked"+suffix,off)
 	for state in ["normal","hover","pressed","disabled","focus","hover_pressed"]:
 		toggle.add_theme_stylebox_override(state,StyleBoxEmpty.new())
-	toggle.add_theme_stylebox_override("focus",_focus())
+	# The toggle already has an alpha silhouette; no second frame.
 	toggle.custom_minimum_size.y = maxf(toggle.custom_minimum_size.y,56.0)
 	FEEDBACK.attach(toggle)
 
@@ -162,7 +167,9 @@ static func style_dropdown(option: OptionButton,face: Font) -> void:
 	popup.add_theme_color_override("font_color",Color("eee3ec"))
 	popup.add_theme_color_override("font_hover_color",Color("fff0fa"))
 	popup.add_theme_stylebox_override("panel",GOTHIC.panel())
-	popup.add_theme_stylebox_override("hover",GOTHIC.style(_asset("menu_button",GOTHIC.BUTTON),20,10,Color(1.12,1.0,1.1)))
+	var selection := record_row(Color("ca9dbb"))
+	selection.bg_color = Color("413043",0.86)
+	popup.add_theme_stylebox_override("hover",selection)
 	popup.add_theme_constant_override("v_separation",10)
 
 static func style_heading(label: Label,face: Font) -> void:
@@ -193,3 +200,40 @@ static func style_tree(root: Node,face: Font) -> void:
 			node.add_theme_stylebox_override("grabber",GOTHIC.style(GOTHIC.BUTTON,4,8))
 			node.add_theme_stylebox_override("grabber_highlight",GOTHIC.style(GOTHIC.BUTTON,4,8,Color(1.2,1.08,1.15)))
 			node.add_theme_stylebox_override("grabber_pressed",GOTHIC.style(GOTHIC.BUTTON,4,8))
+
+## Remove the original extraction matte outside the ornament. Preserve source
+## pixels inside the actual rose capsule and the fine bright metal flourishes.
+## Cache the result; no per-frame CPU image processing.
+static func _clean_silhouette(name: String,source: Texture2D) -> Texture2D:
+	if _cleaned.has(name):
+		return _cleaned[name] as Texture2D
+	var image := source.get_image()
+	if image==null:
+		return source
+	if image.is_compressed() and image.decompress()!=OK:
+		return source
+	image.convert(Image.FORMAT_RGBA8)
+	var extent := Vector2(image.get_size())
+	var button := name=="menu_button"
+	var left := 41.0 if button else 8.0
+	var right := 433.0 if button else 122.0
+	var half_height := 37.5 if button else 20.0
+	var center_y := 54.0 if button else 27.0
+	var native := Vector2(460,103) if button else Vector2(130,56)
+	for y in image.get_height():
+		for x in image.get_width():
+			var ink := image.get_pixel(x,y)
+			if ink.a<=0.0:
+				continue
+			var at := Vector2(x,y)*native/extent
+			var center_x := clampf(at.x,left+half_height,right-half_height)
+			var signed_distance := Vector2(at.x-center_x,at.y-center_y).length()-half_height
+			var inside := 1.0-smoothstep(-1.0,2.4,signed_distance)
+			var lum := ink.r*0.299+ink.g*0.587+ink.b*0.114
+			# The decorative ends and crest are brighter than the matte.
+			var ornament := smoothstep(0.31,0.53,lum) if button else 0.0
+			ink.a *= maxf(inside,ornament)
+			image.set_pixel(x,y,ink)
+	var result := ImageTexture.create_from_image(image)
+	_cleaned[name] = result
+	return result
