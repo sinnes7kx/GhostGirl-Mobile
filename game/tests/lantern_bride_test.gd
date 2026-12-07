@@ -19,8 +19,17 @@ func _run() -> void:
 	check(hud.next_room == "res://rooms/lantern_bride.tscn", "Level 1 links to Lantern Bride")
 	var first_player := first.get_node("Player") as Player
 	var first_crate := first.get_node("Crate") as Crate
-	first_player.global_position = Vector2(220,620)
-	await frames(5)
+	check(first_player.is_on_floor() and absf(first_player.position.x-120.0)<1.0,"Level 1 starts at actual spawn")
+	check(first.get_node("Crate/PaintedCrate") is Sprite2D and first.get_node("Gate/Bars") is Sprite2D,"Level 1 has editable painted puzzle sprites")
+	var painted_bars := first.get_node("Gate/Bars") as Sprite2D
+	check(is_equal_approx(painted_bars.scale.x,painted_bars.scale.y),"gate art retains original proportions")
+	Input.action_press("move_right")
+	for i in 70:
+		if first_player.position.x>=215.0:
+			break
+		await frames(1)
+	Input.action_release("move_right")
+	await frames(12)
 	check(first_player.candidate == first_crate, "Level 1 crate target is reachable")
 	Input.action_press("hook")
 	await frames(1)
@@ -39,6 +48,7 @@ func _run() -> void:
 	Input.action_release("hand")
 	await frames(150)
 	check(first.get_node("Gate").is_open, "Level 1 crate still opens gate")
+	check(not painted_bars.visible and first.get_node("Plate/ContactLight").self_modulate.a>0.1,"actual plate contact animates textured gate and receiver light")
 	await frames(5)
 	Input.action_press("hook")
 	await frames(1)
