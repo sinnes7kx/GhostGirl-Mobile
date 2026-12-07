@@ -14,6 +14,7 @@ func _run() -> void:
 	await _reference_fixture()
 	await _settings_reference_fixture()
 	await _motion_fixture()
+	await _feedback_fixture()
 	var tree := get_tree()
 	var menu := load("res://ui/main_menu.tscn").instantiate() as Control
 	tree.root.add_child(menu)
@@ -245,4 +246,25 @@ func _settings_reference_fixture() -> void:
 	check(reference._toggle_text.text=="Off" and reference._toggle_text.position.x==654.0,"Off label stays clear of left knob")
 	reference._toggle.button_pressed = original
 	reference.queue_free()
+	await frames(2)
+
+func _feedback_fixture() -> void:
+	var feedback = preload("res://ui/menu_feedback.gd")
+	var parent := Control.new()
+	add_child(parent)
+	var button := Button.new()
+	parent.add_child(button)
+	var texture_button := TextureButton.new()
+	parent.add_child(texture_button)
+	await frames(2)
+	check(button.has_node("EtherealFeedback") and texture_button.has_node("EtherealFeedback"),"standard buttons automatically receive shared feedback")
+	var effect = button.get_node("EtherealFeedback")
+	effect._apply_light(0.76)
+	check(is_equal_approx(float((button.material as ShaderMaterial).get_shader_parameter("highlight")),0.76),"hover highlight reaches shader")
+	feedback.attach(button)
+	check(button.get_child_count()==1,"feedback attachment is idempotent")
+	for kind in ["hover","confirm","option","veil"]:
+		var stream: AudioStream = feedback.sound_for(kind)
+		check(stream!=null and stream.get_length()>0.05 and stream.get_length()<1.0,"short ethereal "+kind+" sound available")
+	parent.queue_free()
 	await frames(2)

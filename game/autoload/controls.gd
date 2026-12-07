@@ -26,5 +26,18 @@ func _enter_tree() -> void:
 			ev.physical_keycode = key
 			InputMap.action_add_event(action, ev)
 
+const FEEDBACK := preload("res://ui/menu_feedback.gd")
+
 func _ready() -> void:
 	preload("res://ui/menu_preferences.gd").apply_audio()
+	# Covers every standard UI BaseButton, including the HUD and dynamically
+	# added collection cards. Custom gameplay touch controls are not BaseButtons.
+	get_tree().node_added.connect(_on_ui_node_added)
+
+func _on_ui_node_added(node: Node) -> void:
+	if node is BaseButton:
+		_attach_ui_feedback.call_deferred(node)
+
+func _attach_ui_feedback(node: Node) -> void:
+	if is_instance_valid(node) and node.is_inside_tree() and node is BaseButton:
+		FEEDBACK.attach(node)

@@ -17,6 +17,6 @@ void fragment() {
 	float broad = exp(-pow((position-travel)*8.0,2.0));
 	float glint = exp(-pow((position-travel)*28.0,2.0));
 	float breathing = 0.024+0.017*sin(TIME*1.45+phase_offset*6.283);
-	float light = feather*metal*(breathing+highlight*0.30+broad*(0.055+highlight*0.12)+glint*(0.018+highlight*0.10));
+	float light = feather*(metal*(breathing+highlight*0.48+broad*(0.055+highlight*0.18)+glint*(0.018+highlight*0.15))+highlight*0.065);
 	COLOR.rgb = clamp(COLOR.rgb+light*vec3(1.0,0.68,0.86)*(1.0-COLOR.rgb*0.35),0.0,1.0);
 }
