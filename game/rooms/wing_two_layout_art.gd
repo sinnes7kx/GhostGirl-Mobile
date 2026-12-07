@@ -83,7 +83,8 @@ func _seal(pos: Vector2, lit: bool) -> void:
 func _draw() -> void:
 	if not is_instance_valid(room):
 		return
-	if not gravity_room:
+	var painting := room.get_node_or_null("ObservatoryPainting") as TextureRect
+	if not gravity_room and (painting==null or painting.texture==null):
 		var h := 1300.0
 		for i in 24:
 			var f := float(i)/23.0
@@ -100,7 +101,7 @@ func _draw() -> void:
 			else:
 				draw_arc(Vector2(x,170),42,0,TAU,40,Color("776f88"),2,true)
 	for floor_node in floors:
-		if not is_instance_valid(floor_node):
+		if not is_instance_valid(floor_node) or floor_node.has_node("GallerySkin"):
 			continue
 		var dimensions: Vector2 = floor_node.get("size")
 		var p := floor_node.position

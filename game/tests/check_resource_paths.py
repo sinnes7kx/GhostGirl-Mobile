@@ -19,9 +19,14 @@ for name in sorted(expected - found):
     errors.append(f"Missing room: {name}.tscn")
 count = 0
 for scene in scenes:
-    for resource in re.findall(r'"res://([^"]+)"', scene.read_text(encoding="utf-8")):
+    content = scene.read_text(encoding="utf-8")
+    optional = set(re.findall(r'^preferred_painting = "res://([^"]+)"$', content, re.MULTILINE))
+    for resource in re.findall(r'"res://([^"]+)"', content):
         count += 1
         candidate = root / resource
+        if resource in optional and not candidate.exists() and content.count('"res://' + resource + '"') == 1:
+            print(f"{scene.name}: optional painting not installed: {resource}")
+            continue
         # Check exact case, including on Windows.
         current = root
         for part in Path(resource).parts:

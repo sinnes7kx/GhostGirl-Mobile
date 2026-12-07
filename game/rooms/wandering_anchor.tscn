@@ -15,11 +15,25 @@
 
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
 
+[ext_resource type="Script" path="res://rooms/painted_backdrop.gd" id="13_paint"]
+[ext_resource type="PackedScene" path="res://props/gallery_skin.tscn" id="14_gallery"]
+
 [node name="WanderingAnchor" type="Node2D"]
 script = ExtResource("1")
 room_name = "The Wandering Anchor"
 bounds = Rect2i(0,-150,1600,1450)
 self_modulate = Color(1,1,1,0)
+
+[node name="ObservatoryPainting" type="TextureRect" parent="."]
+z_index = -10
+offset_top = -150.0
+offset_right = 1600.0
+offset_bottom = 1300.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("13_paint")
+preferred_painting = "res://art/clockwork_nave/wandering_anchor_repaint.webp"
 
 [node name="WallLeft" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
 position = Vector2(-40,-150)
@@ -124,3 +138,15 @@ position = Vector2(320,1014)
 
 [node name="UpperSeal" type="Node2D" parent="."]
 position = Vector2(1165,94)
+
+[node name="GallerySkin" parent="WestGallery" instance=ExtResource("14_gallery")]
+
+[node name="GallerySkin" parent="EastGallery" instance=ExtResource("14_gallery")]
+
+[node name="GallerySkin" parent="LowerEntrance" instance=ExtResource("14_gallery")]
+
+[node name="GallerySkin" parent="MiddleAlcove" instance=ExtResource("14_gallery")]
+
+[node name="GallerySkin" parent="UpperGallery" instance=ExtResource("14_gallery")]
+
+[node name="GallerySkin" parent="UpperAlcove" instance=ExtResource("14_gallery")]
