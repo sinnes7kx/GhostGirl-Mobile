@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test moonwoven_test borrowed_light_test feedback_test hud_flow_test stopwatch_test ancient_reliquary_test secret_reward_test hook_aim_test builder_test ranged_spell_test main_menu_test portrait_menu_test; do
+          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test lantern_art_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test moonwoven_test borrowed_light_test feedback_test hud_flow_test stopwatch_test ancient_reliquary_test secret_reward_test hook_aim_test builder_test ranged_spell_test main_menu_test; do
             echo "::group::$test"
             export XDG_DATA_HOME="$(mktemp -d)"
             export XDG_CONFIG_HOME="$(mktemp -d)"
@@ -54,3 +54,14 @@ jobs:
           export XDG_CONFIG_HOME="$(mktemp -d)"
           timeout 120s xvfb-run -a -s '-screen 0 1600x900x24' godot --path game --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/atmosphere_test.tscn 2>&1 | tee "$RUNNER_TEMP/atmosphere.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/atmosphere.log"; then exit 1; fi
+          export GHOST_GIRL_CAPTURE_DIR="$RUNNER_TEMP/room-captures"
+          mkdir -p "$GHOST_GIRL_CAPTURE_DIR"
+          timeout 120s xvfb-run -a -s '-screen 0 1600x900x24' godot --path game --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/lantern_render_test.tscn 2>&1 | tee "$RUNNER_TEMP/lantern_render.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/lantern_render.log"; then exit 1; fi
+      - name: Retain rendered room comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lantern-bride-render-comparison
+          path: ${{ runner.temp }}/room-captures/
+          if-no-files-found: ignore
