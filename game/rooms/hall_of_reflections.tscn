@@ -18,7 +18,7 @@
 [node name="HallOfReflections" type="Node2D"]
 script = ExtResource("1")
 room_name = "Hall of Reflections"
-bounds = Rect2i(0,0,4200,3000)
+bounds = Rect2i(0,0,1440,1120)
 camera_zoom = 1.0
 
 [node name="Architecture" type="Node2D" parent="."]
@@ -28,147 +28,91 @@ script = ExtResource("10")
 [node name="WallLeft" parent="." instance=ExtResource("2")]
 self_modulate = Color(1,1,1,0)
 position = Vector2(-40,0)
-size = Vector2(40,3000)
+size = Vector2(40,1120)
 look = 2
 
 [node name="WallRight" parent="." instance=ExtResource("2")]
 self_modulate = Color(1,1,1,0)
-position = Vector2(4200,0)
-size = Vector2(40,3000)
+position = Vector2(1440,0)
+size = Vector2(40,1120)
 look = 2
 
 [node name="Ceiling" parent="." instance=ExtResource("2")]
 self_modulate = Color(1,1,1,0)
 position = Vector2(0,-40)
-size = Vector2(4200,40)
+size = Vector2(1440,40)
 look = 2
 
 [node name="SanctuaryFloor" parent="." instance=ExtResource("2")]
 self_modulate = Color(1,1,1,0)
-position = Vector2(0,2600)
-size = Vector2(4200,400)
+position = Vector2(0,980)
+size = Vector2(1440,140)
 look = 1
 
-[node name="LowerGallery0" parent="." instance=ExtResource("2")]
+[node name="UpperGalleryWest" parent="." instance=ExtResource("2")]
 self_modulate = Color(1,1,1,0)
-position = Vector2(0,1900)
-size = Vector2(325,70)
+position = Vector2(0,490)
+size = Vector2(580,56)
 look = 0
 
-[node name="LowerGallery1" parent="." instance=ExtResource("2")]
+[node name="UpperGrille" parent="." instance=ExtResource("11")]
+position = Vector2(580,490)
+
+[node name="UpperGalleryCenter" parent="." instance=ExtResource("2")]
 self_modulate = Color(1,1,1,0)
-position = Vector2(475,1900)
-size = Vector2(355,70)
+position = Vector2(720,490)
+size = Vector2(75,56)
 look = 0
 
-[node name="LowerGallery2" parent="." instance=ExtResource("2")]
+[node name="UpperGalleryEast" parent="." instance=ExtResource("2")]
 self_modulate = Color(1,1,1,0)
-position = Vector2(970,1900)
-size = Vector2(1055,70)
-look = 0
-
-[node name="LowerGallery3" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(2175,1900)
-size = Vector2(2025,70)
-look = 0
-
-[node name="MiddleGallery0" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(0,1200)
-size = Vector2(325,70)
-look = 0
-
-[node name="MiddleGallery1" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(475,1200)
-size = Vector2(355,70)
-look = 0
-
-[node name="MiddleGallery2" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(970,1200)
-size = Vector2(1055,70)
-look = 0
-
-[node name="MiddleGallery3" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(2175,1200)
-size = Vector2(905,70)
-look = 0
-
-[node name="MiddleGallery4" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(3220,1200)
-size = Vector2(980,70)
-look = 0
-
-[node name="CrownGallery0" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(0,500)
-size = Vector2(325,70)
-look = 0
-
-[node name="CrownGallery1" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(475,500)
-size = Vector2(2605,70)
-look = 0
-
-[node name="CrownGallery2" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(3220,500)
-size = Vector2(980,70)
+position = Vector2(945,490)
+size = Vector2(495,56)
 look = 0
 
 [node name="EntryLift" parent="." instance=ExtResource("3")]
-position = Vector2(400,2592)
-lower_y = 2592.0
-upper_y = 1900.0
-
-[node name="MiddleLift" parent="." instance=ExtResource("3")]
-position = Vector2(2100,1892)
-lower_y = 1892.0
-upper_y = 1200.0
-
-[node name="CrownLift" parent="." instance=ExtResource("3")]
-position = Vector2(400,1192)
-lower_y = 1192.0
-upper_y = 500.0
+position = Vector2(870,972)
+lower_y = 972.0
+upper_y = 490.0
+travel_seconds = 2.2
 
 [node name="Gate" parent="." instance=ExtResource("4")]
-position = Vector2(3900,2600)
+position = Vector2(115,490)
 height = 220.0
 
-[node name="GalleryGate" parent="." instance=ExtResource("4")]
-position = Vector2(2400,1200)
+[node name="PrismGate" parent="." instance=ExtResource("4")]
+position = Vector2(365,490)
 height = 220.0
 
 [node name="Exit" parent="." instance=ExtResource("5")]
-position = Vector2(4060,2400)
+position = Vector2(15,290)
 kind = 1
-size = Vector2(100,200)
+size = Vector2(76,200)
 
 [node name="Pit" parent="." instance=ExtResource("5")]
-position = Vector2(0,3000)
-size = Vector2(4200,160)
+position = Vector2(0,1120)
+size = Vector2(1440,160)
 
 [node name="Player" parent="." instance=ExtResource("6")]
-position = Vector2(200,2600)
+position = Vector2(380,980)
 
 [node name="HiddenWatch" parent="." instance=ExtResource("8")]
-position = Vector2(3530,2560)
+position = Vector2(185,450)
 watch_id = "hall_of_reflections"
 z_index = 2
 
+[node name="MoonPrism" parent="." instance=ExtResource("12")]
+position = Vector2(285,468)
+z_index = 1
+
 [node name="Atmosphere" type="CanvasLayer" parent="."]
 script = ExtResource("9")
-light_world_positions = PackedVector2Array(1400,420,3150,1120,900,1820)
-ray_intensity = 0.10
-smoke_opacity = 0.05
-fog_floor = 2600.0
-mist_sources = Array[Vector3]([Vector3(0,2530,1), Vector3(4200,1830,-1), Vector3(0,1120,1)])
-seep_opacity = 0.18
+light_world_positions = PackedVector2Array(335,95,1130,110,180,900)
+ray_intensity = 0.13
+smoke_opacity = 0.07
+fog_floor = 980.0
+mist_sources = Array[Vector3]([Vector3(0,920,1), Vector3(1440,440,-1)])
+seep_opacity = 0.12
 ambient_profile = "mirror_glints"
 smoke_tint = Color(0.58,0.66,0.84,1)
 
@@ -176,23 +120,3 @@ smoke_tint = Color(0.58,0.66,0.84,1)
 layer = 2
 script = ExtResource("7")
 next_room = "res://rooms/moonwoven_passage.tscn"
-
-[node name="LowerGrille" parent="." instance=ExtResource("11")]
-position = Vector2(830,1900)
-
-[node name="MiddleWestGrille" parent="." instance=ExtResource("11")]
-position = Vector2(830,1200)
-
-[node name="MiddleEastGrille" parent="." instance=ExtResource("11")]
-position = Vector2(3080,1200)
-
-[node name="CrownGrille" parent="." instance=ExtResource("11")]
-position = Vector2(3080,500)
-
-[node name="PrismGate" parent="." instance=ExtResource("4")]
-position = Vector2(3200,1900)
-height = 220.0
-
-[node name="MoonPrism" parent="." instance=ExtResource("12")]
-position = Vector2(3450,1878)
-z_index = 1
