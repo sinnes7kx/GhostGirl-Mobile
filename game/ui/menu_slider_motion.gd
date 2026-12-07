@@ -23,11 +23,13 @@ func _ready() -> void:
 	slider.self_modulate = Color(1,1,1,0)
 	slider.drag_started.connect(func() -> void: _dragging = true)
 	slider.drag_ended.connect(func(_changed: bool) -> void: _dragging = false)
+	# Parent visibility_changed can fire before inherited child visibility updates.
 	slider.visibility_changed.connect(_visibility)
+	visibility_changed.connect(_visibility)
 	_visibility()
 
 func _visibility() -> void:
-	var active := is_visible_in_tree()
+	var active := is_instance_valid(slider) and slider.is_visible_in_tree() and visible
 	if active:
 		displayed = slider.value
 	else:
@@ -37,6 +39,9 @@ func _visibility() -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
+	if not is_visible_in_tree() or not slider.is_visible_in_tree():
+		_visibility()
+		return
 	displayed = lerpf(displayed,slider.value,1.0-exp(-delta*35.0))
 	if absf(displayed-slider.value)<0.0005:
 		displayed = slider.value
