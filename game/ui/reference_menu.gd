@@ -15,7 +15,10 @@ var _toggle: CheckButton
 var _toggle_text: Label
 
 func configure(asset: String, extra_bottom: float = 0.0) -> bool:
-	painting = ART.texture(asset)
+	return configure_texture(ART.texture(asset),extra_bottom)
+
+func configure_texture(texture: Texture2D, extra_bottom: float = 0.0) -> bool:
+	painting = texture
 	if painting==null:
 		hide()
 		return false

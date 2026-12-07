@@ -27,6 +27,8 @@ func _run() -> void:
 		menu.get_node("Content/Main/First/BestTimes").pressed.emit()
 	await frames(5)
 	check(menu.times.visible and menu.levels.item_count==StopwatchRecords.ROOMS.size() and menu.board.get_child_count()>=2,"all saved campaign personal bests available")
+	if ResourceLoader.exists("res://art/menu/exact_records.webp"):
+		check(menu._reference_records.visible and menu._record_view._rows.get_child_count()==StopwatchRecords.ROOMS.size(),"reference table shows actual campaign levels")
 	menu.get_node("Content/Times/Tabs/Global").pressed.emit()
 	await frames(4)
 	check(menu._global and menu.daily.visible and menu.board.get_child_count()>0,"daily global view never invents leaderboard entries")

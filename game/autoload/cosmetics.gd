@@ -242,6 +242,15 @@ func equip(index: int) -> void:
 	equipped_changed.emit(slot)
 
 
+## Return to the default visual for an existing slot without removing ownership.
+func unequip(slot: String) -> void:
+	if not equipped.has(slot):
+		return
+	equipped.erase(slot)
+	save_game()
+	equipped_changed.emit(slot)
+
+
 func describe(instance: Dictionary) -> String:
 	var entry := item(instance.id)
 	var tint_name: String = entry.tints[instance.tint][0]
