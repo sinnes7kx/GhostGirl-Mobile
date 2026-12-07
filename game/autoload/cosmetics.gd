@@ -423,8 +423,8 @@ func look_texture(id: String) -> Texture2D:
 		return _hook_head(0)
 	if _variant_art.has(id):
 		return _variant_art[id] as Texture2D
-	for extension in ["svg","png"]:
-		var path := "res://art/parlour/"+id+"."+extension
+	for extension: String in ["svg","png"]:
+		var path: String = "res://art/parlour/"+id+"."+extension
 		if ResourceLoader.exists(path,"Texture2D"):
 			var tex := load(path) as Texture2D
 			if tex!=null:
