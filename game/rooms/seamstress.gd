@@ -1,6 +1,7 @@
 extends Control
 ## Quiet inter-wing hub. Preview is local; it never grants ownership or mutates gameplay.
 const ROOM_ART := "res://art/parlour/attic.jpg"
+const BACKDROP_FIT := preload("res://effects/backdrop_fit.gd")
 const FRAME := Vector2(128, 110)
 const PLANNED_PRICES := {"gg_dress_moth_wing": "€1.99"}
 const GOLD := Color("c4a27e")
@@ -44,6 +45,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	if ResourceLoader.exists(ROOM_ART):
 		_art = load(ROOM_ART) as Texture2D
+	BACKDROP_FIT.attach($AtticPainting as TextureRect)
 	_idle_frames = _frames("idle")
 	_walk_frames = _frames("walk")
 	_ghost = Sprite2D.new()
@@ -80,12 +82,7 @@ func _frames(anim: String) -> Array[AtlasTexture]:
 	return out
 
 func _paint_rect() -> Rect2:
-	if _art == null:
-		return Rect2(Vector2.ZERO, size)
-	var dimensions := _art.get_size()
-	var fit := minf(size.x / dimensions.x, size.y / dimensions.y)
-	var fitted := dimensions * fit
-	return Rect2((size - fitted) * 0.5, fitted)
+	return BACKDROP_FIT.contained_rect(size,Vector2(_art.get_size()) if _art!=null else Vector2(1280,720))
 
 func _layout_world() -> void:
 	var art_rect := _paint_rect()
@@ -126,8 +123,9 @@ func _draw() -> void:
 		return
 	# Portable fallback while the full painted room is installed separately.
 	draw_rect(Rect2(Vector2.ZERO, size), Color("292331"))
-	var k := size / Vector2(1280,720)
-	draw_set_transform(Vector2.ZERO, 0, k)
+	var fitted := _paint_rect()
+	var k := fitted.size / Vector2(1280,720)
+	draw_set_transform(fitted.position, 0, k)
 	for i in 18:
 		draw_circle(Vector2(640, 155), 150-i*5, Color(0.60,0.50,0.8,0.025))
 	draw_circle(Vector2(640,155),96,Color("847899"))
@@ -235,6 +233,7 @@ func _build_ui() -> void:
 	wardrobe_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	wardrobe_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shop.add_child(wardrobe_art)
+	BACKDROP_FIT.attach(wardrobe_art)
 	PETALS.attach(_shop)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

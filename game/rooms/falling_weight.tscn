@@ -97,6 +97,8 @@ ray_intensity = 0.33
 ray_spread = 0.16
 smoke_opacity = 0.16
 fog_floor = 850.0
+ambient_profile = "archive_dust"
+smoke_tint = Color(0.66,0.59,0.53,1)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2

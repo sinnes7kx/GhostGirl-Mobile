@@ -120,6 +120,8 @@ smoke_opacity = 0.09
 fog_floor = 620.0
 mist_sources = Array[Vector3]([Vector3(0,590,1), Vector3(800,720,1), Vector3(1600,575,-1)])
 seep_opacity = 0.14
+ambient_profile = "moon_dust"
+smoke_tint = Color(0.67,0.63,0.78,1)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
