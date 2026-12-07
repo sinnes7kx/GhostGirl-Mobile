@@ -40,3 +40,7 @@ Two original side-view transparent PNG paintings now cover Gothic and Aztec-insp
 
 ## Painted interactive scenery milestone
 Six original transparent PNG paintings now cover Gothic and Aztec-inspired gates, pressure plates and counterweights. Shared prefab runtime and editor art selection uses each biome's distinct materials, and existing room-specific art layers adopt the installed paintings. Existing interaction and collision stay unchanged. These are isolated game-ready prop images, not full room illustrations. Still required: device visual acceptance, biome-specific tiles, backgrounds, stone mechanisms and a playable introductory weight-relay puzzle. No new campaign entries yet.
+
+
+## Current controller and owner directive (2026-12-08)
+Use [the uploaded controller plan](GhostGirl_Mobile_Development_Plan.md) in priority order, then [the new development directive](DEVELOPMENT_DIRECTIVE.md) as the main design file. The Godot project has been moved to the Git root at the owner's explicit request; older path references in historical documentation describe the previous structure. No new scope before the current one is accepted. The supplied two wardrobe images are skin references, not UI remake requests.

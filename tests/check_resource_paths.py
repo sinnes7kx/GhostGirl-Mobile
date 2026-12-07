@@ -1,5 +1,5 @@
 """Check literal scene dependencies before opening the Godot editor.
-Run from any directory: python game/tests/check_resource_paths.py
+Run from any directory: python tests/check_resource_paths.py
 This is a filesystem check, not a Godot import or runtime test.
 """
 from pathlib import Path

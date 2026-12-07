@@ -1,4 +1,6 @@
+.godot/
 game/.godot/
 export/
 *.apk
 *.aab
+__pycache__/

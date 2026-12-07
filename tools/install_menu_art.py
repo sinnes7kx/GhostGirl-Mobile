@@ -35,7 +35,7 @@ def main():
             data = z.read(name)
             if hashlib.sha256(data).hexdigest() != manifest.get(name):
                 raise SystemExit("Checksum mismatch: " + name)
-            path = ROOT.joinpath(*rel.parts)
+            path = ROOT.joinpath(*rel.parts[1:])
             if path.exists() and path.read_bytes() == data:
                 continue
             if args.check or (path.exists() and not args.replace):
@@ -47,7 +47,7 @@ def main():
         for path, data in pending:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-        print(f"Verified 36 original textures in {ROOT / 'game/art/menu'}; installed {len(pending)}.")
+        print(f"Verified 36 original textures in {ROOT / 'art/menu'}; installed {len(pending)}.")
         print("Original audio is not copied by this installer.")
 
 if __name__ == "__main__":
