@@ -1,5 +1,6 @@
 extends Node2D
 ## Optional collectible revealed only by the actual nearby lantern.
+const LIGHT := preload("res://effects/interaction_light.gd")
 const SAVE_PATH := "user://clockwork_watches.cfg"
 @export var watch_id := "lantern_bride"
 @export var save_path := SAVE_PATH
@@ -57,7 +58,9 @@ func update_reveal(player: Player, lit: bool) -> void:
 func _draw() -> void:
 	if not revealed or collected:
 		return
-	draw_circle(Vector2.ZERO, 19.0, Color(0.94,0.77,0.43,0.14))
+	LIGHT.halo(self,Vector2.ZERO,Vector2(63,63),Color("eed09c"),0.46)
+	for side in [-1.0,1.0]:
+		LIGHT.diamond(self,Vector2(15.0*side,-8),1.8,Color("ffe5b6",0.76))
 	draw_circle(Vector2.ZERO, 9.0, Color("88714e"))
 	draw_circle(Vector2.ZERO, 7.0, Color("dfcfb3"))
 	draw_arc(Vector2(0,-11),3,0,TAU,16,Color("c8a772"),1.5,true)

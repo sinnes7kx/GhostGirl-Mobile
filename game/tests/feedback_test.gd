@@ -10,6 +10,7 @@ func frames(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
 func _run() -> void:
+	await _interaction_fixture()
 	var room := load("res://rooms/moonwoven_passage.tscn").instantiate() as Room
 	add_child(room)
 	var p := room.get_node("Player") as Player
@@ -57,3 +58,37 @@ func _run() -> void:
 	check(alive==0,"cosmetic bursts clean themselves up")
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)
+
+func _interaction_fixture() -> void:
+	var target := MoonTarget.new()
+	add_child(target)
+	target.enabled = false
+	check(not target.receive_moonlight() and target._afterglow==0.0,"rejected receiver never lights")
+	target.enabled = true
+	check(target.receive_moonlight() and target._afterglow==1.0,"accepted receiver starts afterglow")
+	target._process(0.3)
+	check(target._afterglow>0.0 and target._afterglow<1.0,"receiver glow fades softly")
+	target._process(1.0)
+	check(target._afterglow==0.0 and not target.is_processing(),"receiver sleeps after glow")
+	target.show_marker = false
+	check(target.receive_moonlight() and target._afterglow==0.0,"invisible receiver stays invisible")
+	target.queue_free()
+	var ring := HookRing.new()
+	add_child(ring)
+	ring.highlighted = true
+	ring._process(0.1)
+	check(is_equal_approx(ring._selection_light,0.5),"anchor highlight fades in instead of popping")
+	ring.highlighted = false
+	ring._process(0.4)
+	check(ring._selection_light==0.0 and not ring.is_processing(),"unselected anchor stops animating")
+	ring.queue_free()
+	var plate := PressurePlate.new()
+	add_child(plate)
+	plate.pressed = true
+	plate._process(0.08)
+	check(is_equal_approx(plate._contact_light,0.5),"plate display eases without delaying pressed state")
+	plate.pressed = false
+	plate._process(0.5)
+	check(plate._contact_light==0.0 and not plate.is_processing(),"plate sleeps after release")
+	plate.queue_free()
+	await frames(2)

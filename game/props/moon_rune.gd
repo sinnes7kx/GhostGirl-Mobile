@@ -1,6 +1,7 @@
 extends Node2D
 ## Permanent, one-use puzzle rune. No timers and no resource cost.
 signal illuminated
+const LIGHT := preload("res://effects/interaction_light.gd")
 var active := false
 @export var unlocked := true
 var _bloom := 0.0
@@ -42,7 +43,7 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO,30,0,TAU,48,Color("b89b78"),3.0,true)
 	draw_arc(Vector2.ZERO,24,0,TAU,48,ink,1.5,true)
 	if active:
-		draw_circle(Vector2.ZERO,43,Color(0.75,0.51,0.97,0.13))
+		LIGHT.halo(self,Vector2.ZERO,Vector2(118,118),Color("bfa3ec"),0.40+_bloom*0.28)
 	for i in 6:
 		var axis := Vector2.from_angle(float(i)*TAU/6.0)
 		draw_line(axis*30.0,axis*36.0,Color("b89b78"),3.0,true)

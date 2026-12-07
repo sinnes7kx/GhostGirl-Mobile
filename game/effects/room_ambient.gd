@@ -15,6 +15,7 @@ const PROFILES := {
 	"cathedral": {"color":Color("f2deb4"),"velocity":Vector2(5,-8),"count":48,"size":1.6,"alpha":0.24,"kind":"dust"},
 	"reliquary": {"color":Color("e5bfa2"),"velocity":Vector2(5,-8),"count":24,"size":1.5,"alpha":0.18,"kind":"ember"},
 }
+const GLOW := preload("res://art/effects/moon_glow.tres")
 var profile := ""
 var region := Rect2()
 var _style: Dictionary = {}
@@ -64,17 +65,24 @@ func _draw() -> void:
 		var screen_at := transform_to_screen*(region.position+Vector2(px,py))
 		if not visible_rect.has_point(screen_at):
 			continue
-		var twinkle := 0.58+0.42*sin(_clock*0.9+sample.w)
-		var alpha := float(_style.alpha)*twinkle
+		var twinkle := 0.58+0.42*sin(_clock*(0.55+sample.z*0.35)+sample.w)
+		# Fade at wrap boundaries; particles no longer pop between opposite walls.
+		var border := minf(minf(px,region.size.x-px),minf(py,region.size.y-py))
+		var edge_fade := smoothstep(0.0,42.0,border)
+		var alpha := float(_style.alpha)*twinkle*edge_fade
 		var radius := clampf(float(_style.size)*sample.z*zoom_factor,0.65,4.0)
 		var ink := Color(tint,alpha)
 		if kind=="wind" or kind=="spark":
 			var tail := velocity.normalized()*radius*(3.4 if kind=="wind" else 2.2)
 			draw_line(screen_at-tail,screen_at,Color(tint,alpha*0.65),maxf(0.7,radius*0.62),true)
 		elif kind=="wisp" or kind=="pollen" or kind=="ember":
-			draw_circle(screen_at,radius*2.7,Color(tint,alpha*0.10))
-			draw_circle(screen_at,radius*1.6,Color(tint,alpha*0.22))
+			var extent := Vector2.ONE*radius*(8.0 if kind=="wisp" else 6.0)
+			draw_texture_rect(GLOW,Rect2(screen_at-extent*0.5,extent),false,Color(tint,alpha*0.62))
+			if kind=="pollen" and sample.z>1.13:
+				# Large pollen gently flutters through the conservatory light.
+				var axis := Vector2.from_angle(_clock*0.72+sample.w)
+				draw_line(screen_at-axis*radius*1.6,screen_at+axis*radius*1.6,Color(tint,alpha*0.55),1.0,true)
 		elif kind=="glint" and twinkle>0.82:
 			draw_line(screen_at-Vector2(radius*2.6,0),screen_at+Vector2(radius*2.6,0),Color(tint,alpha*0.55),1.0,true)
 			draw_line(screen_at-Vector2(0,radius*2.6),screen_at+Vector2(0,radius*2.6),Color(tint,alpha*0.55),1.0,true)
-		draw_circle(screen_at,radius,ink,true,-1.0,true)
+		draw_circle(screen_at,radius*(0.70 if kind=="wisp" else 1.0),ink,true,-1.0,true)
