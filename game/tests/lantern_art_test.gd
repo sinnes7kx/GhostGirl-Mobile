@@ -37,6 +37,65 @@ func _run() -> void:
 	PhysicsServer2D.body_set_state(lantern.get_rid(),PhysicsServer2D.BODY_STATE_TRANSFORM,Transform2D(0.0,lantern.global_position))
 	await frames(90)
 	check(not gate.is_open and float(art.get("_energy"))<0.05 and gate.get_node("Bars").visible,"removing lantern restores darkness and gate")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(watch.save_path))
+	# Start a completely fresh attempt and play from the true spawn, without
+	# moving the player or lantern by assigning transforms.
+	room.queue_free()
+	await frames(3)
+	var fresh := load("res://rooms/lantern_bride.tscn").instantiate() as Room
+	var secret := fresh.get_node("HiddenWatch")
+	secret.save_path = "user://lantern_art_fixture.cfg"
+	add_child(fresh)
+	await frames(20)
+	var player := fresh.get_node("Player") as Player
+	var cargo := fresh.get_node("Crate") as Crate
+	check(player.is_on_floor() and absf(player.position.x-120.0)<1.0,"fresh attempt starts at the real spawn")
+	await walk_to(player,315.0)
+	await tap("hand",50)
+	check(player.carried==cargo,"walk to lantern and pick up using input")
+	await walk_to(player,145.0)
+	check(secret.collected and fresh.route_qualified,"optional secret reachable using ordinary movement")
+	await walk_to(player,735.0)
+	check(player.is_on_floor() and player.position.x>=710.0,"carry lantern to edge without teleporting")
+	await tap("hand",150)
+	var fresh_gate := fresh.get_node("Gate") as Gate
+	check(player.carried==null and fresh_gate.is_open,"normal throw opens shrine gate")
+	if fresh_gate.is_open:
+		await frames(5)
+		Input.action_press("hook")
+		await frames(1)
+		Input.action_release("hook")
+		Input.action_press("move_right")
+		var released := false
+		for i in 400:
+			await frames(1)
+			if not released and player.hook_state==Player.Hook.SWINGING and player.position.x>960.0 and player.velocity.x>0.0:
+				Input.action_press("jump")
+				await frames(1)
+				Input.action_release("jump")
+				released = true
+			if fresh.is_solved:
+				break
+		Input.action_release("move_right")
+		check(released and fresh.is_solved,"complete Lantern Bride with real player inputs from spawn")
+	else:
+		check(false,"complete Lantern Bride with real player inputs from spawn")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(secret.save_path))
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)
+
+func walk_to(player: Player,x: float) -> void:
+	var right := x>player.position.x
+	var action := "move_right" if right else "move_left"
+	Input.action_press(action)
+	for i in 240:
+		if (right and player.position.x>=x) or (not right and player.position.x<=x):
+			break
+		await frames(1)
+	Input.action_release(action)
+	await frames(30)
+
+func tap(action: String,settle: int) -> void:
+	Input.action_press(action)
+	await frames(2)
+	Input.action_release(action)
+	await frames(settle)
