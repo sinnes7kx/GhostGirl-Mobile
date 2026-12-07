@@ -20,6 +20,8 @@ const DAILY := "res://rooms/daily_moon_circuit.tscn"
 @export_range(-40.0,0.0,0.5) var menu_music_gain_db := -17.0
 var _home_active := true
 var _page_tween: Tween
+const MOTION := preload("res://ui/menu_motion.gd")
+var _has_shown_page := false
 @export_range(0.0,0.4,0.01) var page_fade_seconds := 0.24
 @onready var portrait = $PortraitMenu
 @onready var music := $MenuMusic as AudioStreamPlayer
@@ -177,11 +179,9 @@ func _page(page: Control) -> void:
 		_page_tween.kill()
 	for panel in [main,settings,times,portrait,_reference_settings,_reference_records]:
 		panel.modulate.a = 1.0
-	if page_fade_seconds>0.0:
-		var target: Control = _reference_settings if exact_settings else (_reference_records if exact_times else (portrait if page==main and portrait.visible else page))
-		target.modulate.a = 0.58
-		_page_tween = create_tween()
-		_page_tween.tween_property(target,"modulate:a",1.0,page_fade_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var target: Control = _reference_settings if exact_settings else (_reference_records if exact_times else (portrait if page==main and portrait.visible else page))
+	_page_tween = MOTION.reveal(target,_page_tween,page_fade_seconds,_has_shown_page)
+	_has_shown_page = true
 
 func _home() -> void:
 	_page(main)

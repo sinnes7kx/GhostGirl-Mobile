@@ -167,6 +167,9 @@ const GOTHIC := preload("res://ui/gothic_theme.gd")
 const MENU_ART := preload("res://ui/menu_art.gd")
 var _shop_title: Label
 var _shop_tween: Tween
+var _records_tween: Tween
+const MENU_MOTION := preload("res://ui/menu_motion.gd")
+const PETALS := preload("res://ui/menu_petals.gd")
 const REFERENCE := preload("res://ui/reference_menu.gd")
 const CAROUSEL := preload("res://ui/wardrobe_carousel.gd")
 var _carousel: Node
@@ -232,6 +235,7 @@ func _build_ui() -> void:
 	wardrobe_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	wardrobe_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shop.add_child(wardrobe_art)
+	PETALS.attach(_shop)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for edge in ["left","right","top","bottom"]:
@@ -305,17 +309,14 @@ func _open_shop(store_mode: bool) -> void:
 	_wardrobe_reference.visible = not store_mode and _wardrobe_reference.available
 	if _wardrobe_reference.visible:
 		_sync_wardrobe_reference()
-	if _shop_tween!=null and _shop_tween.is_valid():
-		_shop_tween.kill()
-	_shop.modulate.a = 0.58
-	_shop_tween = create_tween()
-	_shop_tween.tween_property(_shop,"modulate:a",1.0,0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.24,true)
 
 func _open_collection(slot: String) -> void:
 	_wardrobe_filter = slot
 	_wardrobe_reference.hide()
 	_refresh_cards()
 	_shop_title.text = "Hook" if slot=="hook" else ("Spell" if slot=="spell_glow" else "Wardrobe collection")
+	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.24,true)
 
 func _sync_wardrobe_reference() -> void:
 	if not _wardrobe_reference.available:
@@ -339,6 +340,7 @@ func _close_shop() -> void:
 		_wardrobe_filter = ""
 		_sync_wardrobe_reference()
 		_wardrobe_reference.show()
+		_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.24,true)
 		return
 	if _direct_entry:
 		get_tree().change_scene_to_file(_return_path)
@@ -512,6 +514,7 @@ func _build_records_panel() -> void:
 	_record_panel.color = Color("100d17",0.9)
 	_record_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_record_panel)
+	PETALS.attach(_record_panel)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for edge in ["left","right","top","bottom"]:
@@ -543,6 +546,7 @@ func _open_records() -> void:
 	_records = StopwatchRecords.new()
 	_refresh_record_rows()
 	_record_panel.show()
+	_records_tween = MENU_MOTION.reveal(_record_panel,_records_tween,0.24,true)
 
 func _refresh_record_rows() -> void:
 	for child in _record_rows.get_children():

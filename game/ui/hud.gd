@@ -45,6 +45,7 @@ var _pause_settings_art: Texture2D
 var _pause_home_area: MarginContainer
 var _pause_settings_area: MarginContainer
 var _pause_tween: Tween
+const MENU_MOTION := preload("res://ui/menu_motion.gd")
 @export_range(0.0,0.4,0.01) var pause_fade_seconds := 0.24
 const MENU_ART := preload("res://ui/menu_art.gd")
 const REFERENCE := preload("res://ui/reference_menu.gd")
@@ -334,9 +335,7 @@ func _fade_pause_page(page: Control) -> void:
 	page.modulate.a = 1.0
 	if not _menu.visible or pause_fade_seconds<=0.0:
 		return
-	page.modulate.a = 0.58
-	_pause_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_pause_tween.tween_property(page,"modulate:a",1.0,pause_fade_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_pause_tween = MENU_MOTION.reveal(page,_pause_tween,pause_fade_seconds,true)
 
 func _show_pause_home() -> void:
 	_exact_pause.visible = _exact_pause.available

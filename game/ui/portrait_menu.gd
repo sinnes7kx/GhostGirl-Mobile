@@ -6,6 +6,7 @@ signal action_requested(action: String)
 const ART_SIZE := Vector2(941,1672)
 const ROOT := "res://art/menu/"
 const FEEDBACK := preload("res://ui/menu_feedback.gd")
+const PETALS := preload("res://ui/menu_petals.gd")
 const REGIONS := {
 	"Start": Rect2(400,540,448,135),
 	"Wardrobe": Rect2(350,687,287,120),
@@ -43,6 +44,11 @@ func _ready() -> void:
 	var material := mist.material.duplicate() as ShaderMaterial
 	mist.material = material
 	material.set_shader_parameter("mist_texture",noise)
+	if not Engine.is_editor_hint():
+		PETALS.attach(art)
+		var petals := art.get_node_or_null("LivingPetals")
+		if petals!=null:
+			art.move_child(petals,2)
 	for key: String in REGIONS:
 		var button := art.get_node(key) as TextureButton
 		var piece := AtlasTexture.new()
