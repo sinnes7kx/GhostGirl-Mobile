@@ -49,7 +49,7 @@ func update(sprite: AnimatedSprite2D, windup: bool, tethered: bool, windup_time:
 	return false
 
 func _pose(sprite: AnimatedSprite2D, index: int) -> bool:
-	if not Atlases.select(sprite, "hook_use", direction):
+	if not Atlases.select(sprite,"hook_use",direction,1.0,true):
 		return false
 	sprite.pause()
 	sprite.set_frame_and_progress(index, 0.0)

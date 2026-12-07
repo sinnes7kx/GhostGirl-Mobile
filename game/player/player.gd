@@ -646,19 +646,23 @@ func _update_carried_object() -> void:
 	var position_offset := _carry_rest_offset()
 	if ObjectAnimation.has_art(_sprite):
 		if _object_phase == ObjectPhase.PICKUP:
-			position_offset = ObjectAnimation.offset_for("object_pickup", _object_frame, _object_facing)
-			var blend := clampf((_object_time * ObjectAnimation.FPS - 2.0) / 2.0, 0.0, 1.0)
+			position_offset = ObjectAnimation.smooth_offset("object_pickup",_object_time*ObjectAnimation.FPS,_object_facing)
+			var blend := smoothstep(0.0,1.0,clampf((_object_time*ObjectAnimation.FPS-2.0)/2.0,0.0,1.0))
 			carried.global_position = _object_start.lerp(global_position + position_offset, blend)
 			return
 		elif _object_phase == ObjectPhase.DROP:
-			position_offset = ObjectAnimation.offset_for("object_pickup", _object_frame, _object_facing)
-			var blend := clampf((_object_time * ObjectAnimation.FPS - 2.0) / 2.0, 0.0, 1.0)
+			# Reverse chronology: interpolate toward the next lower key pose.
+			position_offset = ObjectAnimation.offset_for("object_pickup",_object_frame,_object_facing)
+			var next_offset := ObjectAnimation.offset_for("object_pickup",maxi(0,_object_frame-1),_object_facing)
+			position_offset += ((next_offset-position_offset)*smoothstep(0.0,1.0,fposmod(_object_time*ObjectAnimation.FPS,1.0))).limit_length(4.0)
+			var blend := smoothstep(0.0,1.0,clampf((_object_time*ObjectAnimation.FPS-2.0)/2.0,0.0,1.0))
 			carried.global_position = (global_position + position_offset).lerp(global_position + Vector2(44 * _object_facing, -24), blend)
 			return
 		elif _object_phase == ObjectPhase.THROW:
-			position_offset = ObjectAnimation.offset_for("object_throw", _object_frame, _object_facing)
+			position_offset = ObjectAnimation.smooth_offset("object_throw",_object_time*ObjectAnimation.FPS,_object_facing)
 		else:
-			position_offset = ObjectAnimation.offset_for("object_carry", _object_frame, facing)
+			var phase := _gait_phase*8.0 if _ground_travel>0.05 and absf(velocity.x)>30.0 and is_on_floor() else 0.0
+			position_offset = ObjectAnimation.smooth_offset("object_carry",phase,facing,true)
 	carried.global_position = global_position + position_offset
 
 

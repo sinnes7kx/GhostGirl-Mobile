@@ -63,10 +63,8 @@ func present(sprite: AnimatedSprite2D, motion: Vector2, facing: int) -> bool:
 		index = 5 + clampi(int(land_time / LAND_DURATION * 3.0), 0, 2)
 	else:
 		return false
-	var name := base + ("_left" if direction < 0 else "_right")
-	if not sprite.sprite_frames.has_animation(name):
+	if not Atlases.select(sprite,base,direction,1.0,true):
 		return false
-	Atlases.select(sprite, base, direction)
 	sprite.rotation = 0.0
 	sprite.position = Vector2.ZERO
 	sprite.pause()

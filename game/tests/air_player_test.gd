@@ -34,7 +34,12 @@ func _run() -> void:
 	var copy := originals.duplicate() as SpriteFrames
 	player._sprite.sprite_frames = copy
 	copy.remove_animation("hook_walk_left")
-	check(not atlases.select(player._sprite,"hook_walk",-1) and player._sprite.animation=="hook_walk_right" and player._sprite.flip_h,"missing direction uses approved opposite HD art")
+	check(atlases.select(player._sprite,"hook_walk",-1) and player._sprite.animation=="hook_walk_right" and player._sprite.flip_h,"missing direction uses approved opposite HD action art")
+	copy.remove_animation("hook_jump_left")
+	check(atlases.select(player._sprite,"hook_jump",-1,1.0,true) and player._sprite.animation=="hook_jump_right" and player._sprite.flip_h and not player._sprite.is_playing(),"missing jump direction keeps actual jump pose in manual mode")
+	player._sprite.set_frame_and_progress(4,0.0)
+	atlases.select(player._sprite,"hook_jump",-1,1.0,true)
+	check(player._sprite.frame==4 and not player._sprite.is_playing(),"manual pose selection does not restart playback")
 	player._sprite.sprite_frames = originals
 	atlases.select(player._sprite,"hook_idle",1)
 	var starting_x := player.position.x

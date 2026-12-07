@@ -11,10 +11,9 @@ const OBJECT_THROW := [Vector2(195.2, 175.2), Vector2(198.0, 161.0), Vector2(210
 static func has_art(sprite: AnimatedSprite2D) -> bool:
 	if not is_instance_valid(sprite) or sprite.sprite_frames == null:
 		return false
-	for base in ["object_pickup", "object_carry", "object_throw"]:
-		for suffix in ["_right", "_left"]:
-			if not sprite.sprite_frames.has_animation(base + suffix):
-				return false
+	for base in ["object_pickup","object_carry","object_throw"]:
+		if not sprite.sprite_frames.has_animation(base+"_right") and not sprite.sprite_frames.has_animation(base+"_left"):
+			return false
 	return true
 
 static func offset_for(base: String, frame: int, facing: int) -> Vector2:
@@ -28,8 +27,21 @@ static func offset_for(base: String, frame: int, facing: int) -> Vector2:
 	local.x *= -1.0 if facing < 0 else 1.0
 	return local
 
+## Only the held object's presentation is interpolated. The authored sprite
+## remains crisp, and the rigid-body release still uses the exact key pose.
+static func smooth_offset(base: String,phase: float,facing: int,loop: bool = false) -> Vector2:
+	var value := fposmod(phase,8.0) if loop else clampf(phase,0.0,7.0)
+	var index := floori(value)
+	var next := (index+1)%8 if loop else mini(index+1,7)
+	var first := offset_for(base,index,facing)
+	var second := offset_for(base,next,facing)
+	# Limit the anticipation to four world pixels so the object cannot drift
+	# far away from the currently displayed hands.
+	var travel := (second-first)*smoothstep(0.0,1.0,value-float(index))
+	return first+travel.limit_length(4.0)
+
 static func pose(sprite: AnimatedSprite2D, base: String, frame: int, facing: int) -> void:
-	Atlases.select(sprite, base, facing)
+	Atlases.select(sprite,base,facing,1.0,true)
 	sprite.rotation = 0.0
 	sprite.position = Vector2.ZERO
 	sprite.pause()

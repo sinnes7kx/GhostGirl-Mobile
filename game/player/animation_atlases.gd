@@ -64,15 +64,22 @@ static func _append(frames: SpriteFrames, name: String, tex: Texture2D, region: 
 	frames.add_frame(name, atlas)
 
 ## Keep the approved HD silhouette even if a particular action atlas is absent.
-## Return true only if the requested directional art is actually available.
-static func select(sprite: AnimatedSprite2D, base: String, direction: int, speed: float = 1.0) -> bool:
+## Return true when the requested action has usable art, including an
+## opposite-direction sheet. Idle fallback returns false for action callers.
+static func select(sprite: AnimatedSprite2D, base: String, direction: int, speed: float = 1.0, manual: bool = false) -> bool:
 	var suffix := "_left" if direction < 0 else "_right"
 	var other := "_right" if direction < 0 else "_left"
 	var name := base+suffix
 	var exact := sprite.sprite_frames.has_animation(name)
 	var mirrored := false
 	var use_hd := exact
-	if not exact:
+	var action_available := exact
+	if not exact and sprite.sprite_frames.has_animation(base+other):
+		name = base+other
+		use_hd = true
+		mirrored = true
+		action_available = true
+	elif not exact:
 		var rest := "hook_walk" if base in ["walk","hook_walk"] else "hook_idle"
 		if sprite.sprite_frames.has_animation(rest+suffix):
 			name = rest+suffix
@@ -90,15 +97,19 @@ static func select(sprite: AnimatedSprite2D, base: String, direction: int, speed
 	sprite.scale = Vector2.ONE*(ART_SCALE if use_hd else 0.92)
 	sprite.offset = Vector2(0,CELL.y/2.0-BASELINE if use_hd else -52.0)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	if sprite.animation!=name or not sprite.is_playing():
+	if manual:
+		if sprite.animation!=name:
+			sprite.animation = name
+		sprite.pause()
+	elif sprite.animation!=name or not sprite.is_playing():
 		sprite.play(name)
 	sprite.speed_scale = speed
-	return exact
+	return action_available
 
 ## A shared distance phase keeps the left/right walk rows in sync. The
 ## animation advances only when the character actually travels along a floor.
 static func gait(sprite: AnimatedSprite2D, base: String, direction: int, phase: float) -> void:
-	select(sprite,base,direction)
+	select(sprite,base,direction,1.0,true)
 	var count := sprite.sprite_frames.get_frame_count(sprite.animation)
 	if count<=0:
 		return
