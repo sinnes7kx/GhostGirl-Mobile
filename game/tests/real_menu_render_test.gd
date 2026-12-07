@@ -38,6 +38,7 @@ func _run() -> void:
 	await settle()
 	check(menu.landscape.is_visible_in_tree() and not menu.main.is_visible_in_tree() and not menu.portrait.is_visible_in_tree(),"only approved landscape appears")
 	check(menu.landscape.reference.painting==SOURCE.texture("exact_main"),"main uses complete original painting")
+	check(menu.landscape.art.has_node("TitleMist"),"layered title mist present")
 	capture("01_Main")
 	menu.home_art_button("Settings").pressed.emit()
 	await settle()

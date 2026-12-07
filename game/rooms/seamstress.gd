@@ -285,7 +285,8 @@ func _build_ui() -> void:
 		var tab := _button(str(spec[0]),_select_collection_filter.bind(filter_key))
 		tab.toggle_mode = true
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.custom_minimum_size = Vector2(142,58)
+		tab.custom_minimum_size = Vector2(142,66)
+		tab.add_theme_font_size_override("font_size",19 if filter_key=="accessories" else 23)
 		_collection_tabs.add_child(tab)
 		_filter_buttons[filter_key] = tab
 	var row := HBoxContainer.new()
@@ -325,7 +326,9 @@ func _build_ui() -> void:
 	var preview_note := _label("Try on before wearing.\nCosmetic changes only.",17)
 	preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_col.add_child(preview_note)
-	var reset := _button("Current look",_reset_preview)
+	var reset := _button("Reset preview",_reset_preview)
+	reset.custom_minimum_size.y = 64
+	reset.add_theme_font_size_override("font_size",19)
 	preview_col.add_child(reset)
 	var footer := HBoxContainer.new()
 	body.add_child(footer)

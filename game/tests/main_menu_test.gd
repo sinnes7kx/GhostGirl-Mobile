@@ -15,6 +15,7 @@ func _run() -> void:
 	await _settings_reference_fixture()
 	await _motion_fixture()
 	await _feedback_fixture()
+	_test_clean_styles()
 	await _landscape_fixture()
 	var tree := get_tree()
 	var menu := load("res://ui/main_menu.tscn").instantiate() as Control
@@ -296,3 +297,20 @@ func _landscape_fixture() -> void:
 	check(screen.art.position.x>400.0 and screen.art.scale.x==screen.art.scale.y,"ultrawide centers complete artwork")
 	screen.queue_free()
 	await frames(2)
+
+func _test_clean_styles() -> void:
+	var art = preload("res://ui/menu_art.gd")
+	var button := Button.new()
+	art.style_button(button,art.font())
+	check(button.get_theme_stylebox("focus") is StyleBoxEmpty,"button has no duplicate focus rectangle")
+	var toggle := CheckButton.new()
+	art.style_toggle(toggle,art.font(),true)
+	for state in ["normal","hover","pressed","focus","hover_pressed"]:
+		check(toggle.get_theme_stylebox(state) is StyleBoxEmpty,"toggle has no "+state+" rectangle")
+	for key in ["menu_button","toggle_off","toggle_on"]:
+		var source: Texture2D = art.texture(key)
+		if source!=null:
+			var pixels := source.get_image()
+			check(pixels.get_pixel(5,5).a<0.05,"transparent extraction corner "+key)
+	button.free()
+	toggle.free()

@@ -31,6 +31,4 @@ static func apply_button(b: Button) -> void:
 	b.add_theme_stylebox_override("hover", style(BUTTON,20.0,10.0,Color.WHITE))
 	b.add_theme_stylebox_override("pressed", style(BUTTON,20.0,10.0,Color(0.78,0.68,0.81)))
 	b.add_theme_stylebox_override("disabled", style(BUTTON,20.0,10.0,Color(0.65,0.61,0.69,0.65)))
-	var focus := style(BUTTON,20.0,10.0,Color(1.04,1.02,1.04))
-	focus.draw_center = false
-	b.add_theme_stylebox_override("focus", focus)
+	b.add_theme_stylebox_override("focus",StyleBoxEmpty.new())

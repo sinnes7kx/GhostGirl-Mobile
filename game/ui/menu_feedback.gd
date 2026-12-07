@@ -21,9 +21,12 @@ static func attach(button: BaseButton) -> void:
 
 func bind_button(button: BaseButton) -> void:
 	_button = button
+	# Empty focus style prevents duplicate rectangular borders; the shader
+	# still provides visible keyboard focus as well as hover feedback.
+	_button.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	_base_color = button.self_modulate
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	if button.material==null and not button is CheckButton:
+	if button.material==null:
 		var light_material := ShaderMaterial.new()
 		light_material.shader = preload("res://ui/portrait_button.gdshader")
 		button.material = light_material
@@ -69,7 +72,7 @@ func _refresh() -> void:
 	if _held:
 		target = 0.90
 	elif _button.is_hovered() or _button.has_focus():
-		target = 0.42
+		target = 0.64
 	_tween = _button.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_tween.tween_method(_apply_light,_light,target,0.09 if _held else (0.48 if target>_light else 0.65)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 

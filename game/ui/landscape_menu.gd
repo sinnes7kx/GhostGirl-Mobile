@@ -4,6 +4,8 @@ extends Control
 signal action_requested(action: String)
 const SOURCE := preload("res://ui/menu_texture_source.gd")
 const REFERENCE := preload("res://ui/reference_menu.gd")
+const MIST := preload("res://ui/title_mist.gd")
+@export var alternate_painting := false
 const ART_SIZE := Vector2(1672,941)
 const BUTTONS := {
 	"Start": Rect2(692,224,510,120),
@@ -20,7 +22,9 @@ var _buttons: Dictionary = {}
 
 func configure(painting: Texture2D = null) -> bool:
 	if painting==null:
-		painting = SOURCE.texture("exact_main")
+		painting = SOURCE.texture("exact_main_alternate") if alternate_painting else SOURCE.texture("exact_main")
+		if painting==null:
+			painting = SOURCE.texture("exact_main")
 	if painting==null or Vector2(painting.get_size())!=ART_SIZE:
 		hide()
 		return false
@@ -31,6 +35,10 @@ func configure(painting: Texture2D = null) -> bool:
 	if not reference.configure_texture(painting):
 		return false
 	art = reference.canvas
+	MIST.attach(art)
+	var petals := art.get_node_or_null("LivingPetals")
+	if petals!=null:
+		petals.set_density(30)
 	for key: String in BUTTONS:
 		var button: TextureButton = reference.painted_button(key,BUTTONS[key],_activate.bind(key))
 		_buttons[key] = button

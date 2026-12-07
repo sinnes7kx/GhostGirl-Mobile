@@ -101,7 +101,7 @@ func _ready() -> void:
 	_reference_settings.hide()
 	_reference_records = REFERENCE.new()
 	add_child(_reference_records)
-	if _reference_records.configure("exact_records"):
+	if _reference_records.configure("records_backdrop") or _reference_records.configure("exact_records"):
 		_record_view = RECORD_BOARD.new()
 		_reference_records.add_child(_record_view)
 		_record_view.configure(_reference_records,_personal,_show_global,_replay_room,_home,func() -> void: Controls.scene_to(DAILY))

@@ -22,21 +22,42 @@ var _replay: Button
 var _daily: Button
 var _row_buttons: Dictionary = {}
 var _on_replay: Callable
+var _wide := false
+
+func _rect(rect: Rect2) -> Rect2:
+	if not _wide:
+		return rect
+	return Rect2(Vector2(555.0,30.0)+rect.position*Vector2(1.05,0.90),rect.size*Vector2(1.05,0.90))
 
 func configure(reference: Control, personal: Callable, global_tab: Callable, replay: Callable, back: Callable, daily: Callable) -> void:
 	_reference = reference
 	_face = ART.font()
 	_regular = ART.font(false)
 	_on_replay = replay
-	_global_tab = _button("Global",Rect2(179,168,322,82),global_tab)
-	_personal_tab = _button("My Personal Bests",Rect2(514,168,343,81),personal)
+	_wide = reference.art_size.x>1400.0
+	if _wide:
+		var title := _label("Best Times",Rect2(60,28,900,80),50)
+		ART.style_heading(title,_face)
+		var crest := ART.texture("pause_crest")
+		if crest!=null:
+			var ornament := TextureRect.new()
+			ornament.texture = crest
+			ornament.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ornament.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ornament.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			_reference.canvas.add_child(ornament)
+			var bounds := _rect(Rect2(377,112,267,50))
+			ornament.position = bounds.position
+			ornament.size = bounds.size
+	_global_tab = _button("Global",Rect2(82,168,397,76),global_tab)
+	_personal_tab = _button("My Personal Bests",Rect2(516,168,422,76),personal)
 	for tab in [_global_tab,_personal_tab]:
 		tab.toggle_mode = true
 		tab.add_theme_font_size_override("font_size",30)
-	_label("Level:",Rect2(130,262,102,54),28)
-	_label("Sort:",Rect2(568,262,96,54),28)
-	_level = _dropdown(Rect2(239,262,274,54))
-	_sort = _dropdown(Rect2(670,262,250,54))
+	_label("Level:",Rect2(60,262,100,54),28)
+	_label("Sort:",Rect2(543,262,85,54),28)
+	_level = _dropdown(Rect2(166,262,353,54))
+	_sort = _dropdown(Rect2(635,262,323,54))
 	_sort.add_item("Fastest Time")
 	_sort.add_item("Campaign Order")
 	_level.item_selected.connect(func(i: int) -> void:
@@ -53,8 +74,9 @@ func configure(reference: Control, personal: Callable, global_tab: Callable, rep
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_reference.canvas.add_child(_scroll)
-	_scroll.position = Vector2(56,435)
-	_scroll.size = Vector2(910,420)
+	var table_bounds := _rect(Rect2(56,435,910,420))
+	_scroll.position = table_bounds.position
+	_scroll.size = table_bounds.size
 	_rows = VBoxContainer.new()
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rows.add_theme_constant_override("separation",0)
@@ -67,7 +89,7 @@ func configure(reference: Control, personal: Callable, global_tab: Callable, rep
 	_replay.disabled = true
 
 func _label(value: String, rect: Rect2, px: int) -> Label:
-	var label := _reference.text_at(rect,value,px,_regular) as Label
+	var label := _reference.text_at(_rect(rect),value,px,_regular) as Label
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return label
 
@@ -76,37 +98,46 @@ func _button(value: String, rect: Rect2, action: Callable) -> Button:
 	button.text = value
 	ART.style_button(button,_face)
 	_reference.canvas.add_child(button)
-	button.position = rect.position
-	button.size = rect.size
+	var bounds := _rect(rect)
+	button.position = bounds.position
+	button.size = bounds.size
 	button.pressed.connect(action)
 	return button
 
-func _texture_box(asset: String, tint: Color = Color.WHITE) -> StyleBoxTexture:
-	var texture: Texture2D = ART.texture(asset)
-	if texture==null:
-		texture = ART.GOTHIC.BUTTON
-	var box := ART.GOTHIC.style(texture,minf(24.0,texture.get_width()*0.22),minf(15.0,texture.get_height()*0.30),tint)
-	box.set_content_margin_all(5.0)
+# Native rounded surfaces and live fonts, never screenshots of old controls.
+func _surface(active: bool = false) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("302435",0.88) if active else Color("1b1824",0.82)
+	box.border_color = Color("dcb6ce",0.88) if active else Color("b895ad",0.64)
+	box.set_border_width_all(2 if active else 1)
+	box.set_corner_radius_all(15)
+	box.content_margin_left = 16.0
+	box.content_margin_right = 16.0
+	box.content_margin_top = 5.0
+	box.content_margin_bottom = 5.0
 	return box
 
 func _dropdown(rect: Rect2) -> OptionButton:
 	var option := OptionButton.new()
-	ART.style_dropdown(option,_face)
-	option.add_theme_font_size_override("font_size",24)
-	for state in ["normal","hover","pressed","disabled"]:
-		option.add_theme_stylebox_override(state,_texture_box("records_filter"))
+	ART.style_dropdown(option,_regular)
+	option.add_theme_font_size_override("font_size",25)
+	option.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	for state in ["normal","hover","pressed","disabled","hover_pressed"]:
+		option.add_theme_stylebox_override(state,_surface())
+	option.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	_reference.canvas.add_child(option)
-	option.position = rect.position
-	option.size = rect.size
+	var bounds := _rect(rect)
+	option.position = bounds.position
+	option.size = bounds.size
 	return option
 
 func _set_tabs() -> void:
 	for tab in [_global_tab,_personal_tab]:
 		var selected: bool = (tab==_global_tab)==_global
 		tab.set_pressed_no_signal(selected)
-		var art := "records_tab_active" if selected else "records_tab_idle"
 		for state in ["normal","hover","pressed","hover_pressed","disabled"]:
-			tab.add_theme_stylebox_override(state,_texture_box(art,Color.WHITE if state!="hover" else Color(1.08,1.02,1.08)))
+			tab.add_theme_stylebox_override(state,_surface(selected))
+		tab.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	_replay.visible = not _global
 	_daily.visible = _global
 
@@ -199,13 +230,11 @@ func _add_row(rank: String, player: String, level: String, time: String, room: S
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_stylebox_override("normal",_row_style())
 	row.add_theme_stylebox_override("disabled",_row_style())
-	var selected := _texture_box("records_row_selected")
+	var selected := _surface(true)
 	row.add_theme_stylebox_override("pressed",selected)
 	row.add_theme_stylebox_override("hover_pressed",selected)
-	row.add_theme_stylebox_override("hover",selected)
-	var focus := _texture_box("records_row_selected")
-	focus.draw_center = false
-	row.add_theme_stylebox_override("focus",focus)
+	row.add_theme_stylebox_override("hover",_row_style())
+	row.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	_rows.add_child(row)
 	var cells := HBoxContainer.new()
 	cells.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -216,6 +245,8 @@ func _add_row(rank: String, player: String, level: String, time: String, room: S
 	cells.offset_right = -8
 	var values := [rank,player,level,time]
 	var widths := [88,285,340,175]
+	if _wide:
+		widths = [92,299,357,183]
 	for i in 4:
 		var cell := Label.new()
 		cell.text = values[i]
