@@ -17,7 +17,7 @@ const DAILY := "res://rooms/daily_moon_circuit.tscn"
 @export var settings_frame: Texture2D
 @export var interface_font: Font
 ## Keep the exact portrait in landscape only if explicitly requested.
-@export var portrait_in_landscape := false
+@export var portrait_in_landscape := true
 const LANDSCAPE := preload("res://ui/landscape_menu.gd")
 var landscape: Control
 @export var menu_music: AudioStream
