@@ -16,7 +16,8 @@ const DAILY := "res://rooms/daily_moon_circuit.tscn"
 @export var records_portrait: Texture2D
 @export var settings_frame: Texture2D
 @export var interface_font: Font
-@export var portrait_in_landscape := true
+const LANDSCAPE := preload("res://ui/landscape_menu.gd")
+var landscape: Control
 @export var menu_music: AudioStream
 @export_range(-40.0,0.0,0.5) var menu_music_gain_db := -17.0
 var _home_active := true
@@ -74,7 +75,7 @@ func _ready() -> void:
 		_art_notice.offset_bottom = 42.0
 		_art_notice.hide()
 	else:
-		print("Ghost Girl menu: original artwork loaded from "+ART.SOURCE.source_of("portrait_approved"))
+		print("Ghost Girl menu: original artwork loaded from "+ART.SOURCE.source_of("exact_main"))
 	ART.style_heading($Content/Settings/Title,_face)
 	ART.style_heading($Content/Times/Title,_face)
 	for i in StopwatchRecords.ROOMS.size():
@@ -110,11 +111,18 @@ func _ready() -> void:
 	_request.body_size_limit = 65536
 	add_child(_request)
 	_request.request_completed.connect(_on_board)
-	portrait.action_requested.connect(_portrait_action)
+	# Portrait art is retained in the pack but is not the title screen.
+	portrait.hide()
+	landscape = LANDSCAPE.new()
+	landscape.name = "LandscapeMenu"
+	add_child(landscape)
+	landscape.configure()
+	landscape.action_requested.connect(_portrait_action)
+	landscape.hide()
 	resized.connect(_update_home_layout)
 	_home()
-	if portrait.visible:
-		portrait.focus_start()
+	if landscape.visible:
+		landscape.focus_start()
 	else:
 		$Content/Main/Start.grab_focus()
 	_start_music()
@@ -149,12 +157,14 @@ func _portrait_action(action: String) -> void:
 		"Leave": get_tree().quit()
 
 func _update_home_layout() -> void:
-	var use_portrait: bool = _home_active and portrait.available and (portrait_in_landscape or size.y>size.x)
-	portrait.visible = use_portrait
-	main.visible = _home_active and not use_portrait
-	$Backdrop.visible = not use_portrait
+	var use_landscape: bool = _home_active and is_instance_valid(landscape) and landscape.available
+	portrait.hide()
+	if is_instance_valid(landscape):
+		landscape.visible = use_landscape
+	main.visible = _home_active and not use_landscape
+	$Backdrop.visible = not use_landscape and not _home_active
 	if is_instance_valid(_art_notice):
-		_art_notice.visible = _home_active and not use_portrait
+		_art_notice.visible = _home_active and not use_landscape
 	var narrow := size.x/ maxf(size.y,1.0) < 1.15
 	$Content.anchor_left = 0.06 if narrow else 0.39
 	$Content.anchor_right = 0.94
@@ -200,11 +210,16 @@ func _page(page: Control) -> void:
 	_update_home_layout()
 	if _page_tween!=null and _page_tween.is_valid():
 		_page_tween.kill()
-	for panel in [main,settings,times,portrait,_reference_settings,_reference_records]:
+	for panel in [main,settings,times,portrait,landscape,_reference_settings,_reference_records]:
 		panel.modulate.a = 1.0
-	var target: Control = _reference_settings if exact_settings else (_reference_records if exact_times else (portrait if page==main and portrait.visible else page))
+	var target: Control = _reference_settings if exact_settings else (_reference_records if exact_times else (landscape if page==main and landscape.visible else page))
 	_page_tween = MOTION.reveal(target,_page_tween,page_fade_seconds,_has_shown_page)
 	_has_shown_page = true
+
+func home_art_button(action: String) -> BaseButton:
+	if landscape.visible:
+		return landscape.art.get_node_or_null(action) as BaseButton
+	return null
 
 func _home() -> void:
 	_page(main)

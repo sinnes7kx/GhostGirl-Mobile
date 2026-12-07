@@ -5,6 +5,9 @@ extends RefCounted
 const ROOT := "res://art/menu/"
 const PACK := "GhostGirl_Living_Menu_Assets.zip"
 const REQUIRED := {
+	"exact_main":Vector2i(1672,941),
+	"main_backdrop":Vector2i(1672,941),
+	"menu_button":Vector2i(460,103),
 	"portrait_approved":Vector2i(941,1672),
 	"exact_pause":Vector2i(862,941),
 	"exact_settings":Vector2i(810,941),
