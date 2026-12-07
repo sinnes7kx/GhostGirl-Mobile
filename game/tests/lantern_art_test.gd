@@ -30,7 +30,10 @@ func _run() -> void:
 	check(lantern.global_position.distance_to(Vector2(365,598))<10.0 and not lantern._respawning and not gate.is_open,"lost lantern returns home without opening gate")
 	lantern.global_position = Vector2(1240,598)
 	PhysicsServer2D.body_set_state(lantern.get_rid(),PhysicsServer2D.BODY_STATE_TRANSFORM,Transform2D(0.0,lantern.global_position))
-	await frames(90)
+	await frames(18)
+	check(room.get_node("Receiver/ShrineBloom").self_modulate.a>0.02,"first illumination produces a soft textured bloom")
+	await frames(72)
+	check(is_zero_approx(room.get_node("Receiver/ShrineBloom").self_modulate.a),"illumination bloom settles rather than flashing repeatedly")
 	check(gate.is_open and float(art.get("_energy"))>0.95 and room.get_node("Receiver/ShrineHalo").self_modulate.a>0.20,"settled lantern softly lights actual shrine")
 	check(not gate.get_node("Bars").visible,"gate texture rises clear of doorway")
 	check(room.get_node("Receiver/ShrineMotes").self_modulate.a>0.60 and lantern.get_node("LanternMotes") is CPUParticles2D,"native textured motes respond to shrine energy")
@@ -39,6 +42,25 @@ func _run() -> void:
 	await frames(90)
 	check(not gate.is_open and float(art.get("_energy"))<0.05 and gate.get_node("Bars").visible,"removing lantern restores darkness and gate")
 	check(room.get_node("Receiver/ShrineMotes").self_modulate.a<0.03,"shrine particles fade with light")
+	var fall_player := room.get_node("Player") as Player
+	fall_player.global_position = Vector2(910,970)
+	fall_player.velocity = Vector2.ZERO
+	await frames(75)
+	check(fall_player.global_position.distance_to(fall_player.spawn_point)<10.0 and not fall_player._fading,"player falling below pit trigger returns to spawn")
+	# Enter the exit while the shrine is dark. Retreat remains available,
+	# and restoring light must complete without leaving/re-entering.
+	fall_player.global_position = Vector2(1570,620)
+	fall_player.velocity = Vector2.ZERO
+	await frames(20)
+	check(gate.is_open and not room.is_solved,"dark exit permits retreat but never grants completion")
+	lantern.global_position = Vector2(1240,598)
+	PhysicsServer2D.body_set_state(lantern.get_rid(),PhysicsServer2D.BODY_STATE_TRANSFORM,Transform2D(0.0,lantern.global_position))
+	lantern.linear_velocity = Vector2.ZERO
+	for i in 45:
+		if room.is_solved:
+			break
+		await frames(1)
+	check(room.is_solved,"restoring light while already inside exit completes room")
 	# Start a completely fresh attempt and play from the true spawn, without
 	# moving the player or lantern by assigning transforms.
 	room.queue_free()

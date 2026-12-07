@@ -16,6 +16,7 @@ extends Node2D
 @onready var receiver := room.get_node("Receiver") as Node2D
 @onready var shrine_art := receiver.get_node("PaintedShrine") as Sprite2D
 @onready var shrine_light := receiver.get_node("ShrineHalo") as Sprite2D
+@onready var shrine_bloom := receiver.get_node("ShrineBloom") as Sprite2D
 @onready var ring_art := ring.get_node("PaintedRing") as Sprite2D
 @onready var ring_chain := ring.get_node("PaintedChain") as Sprite2D
 @onready var ring_light := ring.get_node("FocusLight") as Sprite2D
@@ -26,6 +27,10 @@ extends Node2D
 @export_range(0.0,1.0,0.05) var mote_strength := 0.66
 var _energy := 0.0
 var _clock := 0.0
+@export_range(0.1,2.0,0.05) var bloom_seconds := 0.9
+@export_range(0.0,0.5,0.01) var bloom_strength := 0.25
+var _bloom_age := 10.0
+var _was_lit := false
 
 func _ready() -> void:
 	set_process(false)
@@ -49,7 +54,16 @@ func _initialize() -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	var blend := 1.0-exp(-4.0*delta/maxf(0.01,light_response_seconds))
-	_energy = lerpf(_energy,1.0 if bool(room.get("_lit")) else 0.0,blend)
+	var lit := bool(room.get("_lit"))
+	if lit and not _was_lit:
+		_bloom_age = 0.0
+	_was_lit = lit
+	_bloom_age += delta
+	var t := clampf(_bloom_age/maxf(0.01,bloom_seconds),0.0,1.0)
+	var pulse := sin(PI*t)*(1.0-t)
+	shrine_bloom.self_modulate.a = bloom_strength*pulse if lit and t<1.0 else 0.0
+	shrine_bloom.scale = Vector2.ONE*(1.0+1.5*(1.0-exp(-3.0*t)))
+	_energy = lerpf(_energy,1.0 if lit else 0.0,blend)
 	var dimensions := bars.texture.get_size()
 	var progress := clampf(gate._lift/maxf(1.0,gate.height-20.0),0.0,1.0)
 	var cut := minf(progress*dimensions.y,dimensions.y-1.0)

@@ -3,3 +3,6 @@ Independent branch based on main. Retains the unique original 2400×1230 paintin
 
 ## Final lighting polish and rendering gate
 The existing full input-only playthrough passed CI at 6b1a7cd. Adds bounded native textured particles (8 lantern, 12 shrine), softly fading with the actual light state. Gates now cancel superseded visual tweens while preserving immediate collision semantics. A graphical fixture captures actual dark/lit room frames, verifies shrine illumination using rendered pixels, and checks interrupted gate animation. CI retains the images as an artifact for review. These captures isolate the world art from UI and fog; they do not substitute for manual visual approval. No new room or binary asset dependency.
+
+## Completion and recovery edge cases
+The prior graphical fixture passed at 3d37a39 (Godot workflow 47740014197). Adds a single textured shrine bloom on real activation, fading to the steady lamp without repeated flashing. Adds player fall recovery below the normal pit trigger, excludes in-transit recovering lanterns from receiver activation, and rechecks the occupied exit when light returns. Existing route and physics are preserved. Tests cover bloom onset/settling, below-pit player recovery and dark exit relighting. New commit must pass the full suite before merge.
