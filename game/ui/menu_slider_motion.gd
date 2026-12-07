@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
 	displayed = lerpf(displayed,slider.value,1.0-exp(-delta*35.0))
 	if absf(displayed-slider.value)<0.0005:
 		displayed = slider.value
-	var target := 1.0 if _dragging else (0.50 if slider.has_focus() or slider.is_hovered() else 0.0)
+	var target := 1.0 if _dragging else (0.50 if slider.has_focus() or Rect2(Vector2.ZERO,slider.size).has_point(slider.get_local_mouse_position()) else 0.0)
 	_glow = lerpf(_glow,target,1.0-exp(-delta*15.0))
 	queue_redraw()
 
