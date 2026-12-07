@@ -17,6 +17,8 @@ var _launch_set := false
 var _visual_age := 0.0
 var cosmetic_style := ""
 var _painted_spell: Texture2D
+var _painted_petal: Texture2D
+var _painted_dust: Texture2D
 const PAINTED := preload("res://art/painted_texture_source.gd")
 @export var flight_speed := SPEED
 @export var travel_range := MAX_RANGE
@@ -36,6 +38,10 @@ func _physics_process(delta: float) -> void:
 	_visual_age += delta
 	if not _launch_set:
 		_painted_spell = PAINTED.world(cosmetic_style) if not cosmetic_style.is_empty() else null
+		if cosmetic_style=="glow_rose_spark":
+			_painted_petal = PAINTED.world("trail_rose_petals")
+		elif cosmetic_style=="glow_pale_wisp":
+			_painted_dust = PAINTED.world("trail_moon_dust")
 		_launch_point = global_position
 		_launch_set = true
 		_record_trail(global_position)
@@ -136,9 +142,21 @@ func _ribbon(width: float,tint: Color,opacity: float) -> void:
 func _draw_trail() -> void:
 	if _trail.size()<2:
 		return
-	_ribbon(24.0,moon_tint,0.16)
-	_ribbon(11.0,moon_tint,0.40)
-	_ribbon(3.2,Color("f1e9ff"),0.84)
+	var rose := cosmetic_style=="glow_rose_spark"
+	var wisp := cosmetic_style=="glow_pale_wisp"
+	_ribbon(29.0 if wisp else 24.0,moon_tint,0.16)
+	_ribbon(8.0 if rose else 11.0,moon_tint,0.40)
+	_ribbon(2.2 if wisp else 3.2,Color("f1e9ff"),0.76)
+	if _painted_petal!=null or _painted_dust!=null:
+		var texture: Texture2D = _painted_petal if rose else _painted_dust
+		for i in range(0,_trail.size(),4):
+			var t := clampf(_trail_age[i]/trail_seconds,0.0,1.0)
+			var drift := Vector2(sin(float(i)*2.399)*t*15.0,t*t*(16.0 if rose else -13.0))
+			var at := to_local(_trail[i])+drift*effect_scale
+			var extent := Vector2.ONE*(9.0+10.0*t)*effect_scale
+			draw_set_transform(at,float(i)*2.399+t*(1.8 if rose else 0.5))
+			draw_texture_rect(texture,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(moon_tint,0.35),(1.0-t)*(1.0-t)*0.70))
+		draw_set_transform(Vector2.ZERO)
 	# Sparse, suspended stardust with a slow outward drift.
 	for i in range(0,_trail.size(),3):
 		var life := _life(i)
@@ -154,6 +172,11 @@ func _draw_launch() -> void:
 	var at := to_local(_launch_point)
 	_glow(at,Vector2.ONE*(46.0+38.0*t)*effect_scale,moon_tint,0.42*life)
 	draw_arc(at,(9.0+23.0*t)*effect_scale,0.0,TAU,48,Color("eee3ff",0.26*life*glow_strength),1.2,true)
+	if _painted_spell!=null:
+		var extent := Vector2.ONE*(26.0+38.0*t)*effect_scale
+		draw_set_transform(at,t*0.8)
+		draw_texture_rect(_painted_spell,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(moon_tint,0.30),life*0.55))
+		draw_set_transform(Vector2.ZERO)
 
 func _draw_impact() -> void:
 	var t := clampf(_impact_age/IMPACT_TIME,0.0,1.0)
@@ -169,6 +192,18 @@ func _draw_impact() -> void:
 		draw_arc(Vector2.ZERO,radius,0.0,TAU,64,Color(ink,0.16*life*glow_strength),5.0,true)
 		draw_arc(Vector2.ZERO,radius,0.0,TAU,64,Color("f4eaff",0.65*life*glow_strength),1.35,true)
 		draw_arc(Vector2.ZERO,(6.0+30.0*spread)*scale_fx,0.0,TAU,48,Color(ink,0.34*life*glow_strength),1.0,true)
+	if _painted_spell!=null:
+		var rose := cosmetic_style=="glow_rose_spark"
+		var texture: Texture2D = _painted_petal if rose else _painted_dust
+		if texture!=null:
+			var count := 8 if _accepted else 3
+			for i in count:
+				var angle := float(i)*TAU/float(count)+0.4
+				var at := Vector2.from_angle(angle)*(7.0+spread*48.0)*scale_fx+Vector2(0,t*t*(17.0 if rose else -20.0))*scale_fx
+				var extent := Vector2.ONE*(12.0+4.0*sin(float(i)*1.9))*scale_fx
+				draw_set_transform(at,angle+t*(2.5 if rose else 0.65))
+				draw_texture_rect(texture,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(ink,0.30),life*0.80))
+			draw_set_transform(Vector2.ZERO)
 	for i in (12 if _accepted else 5):
 		var angle := float(i)*2.399963
 		var axis := Vector2.from_angle(angle)
@@ -192,9 +227,19 @@ func _draw() -> void:
 	_glow(Vector2(2,0)*effect_scale,Vector2(22,13)*effect_scale,Color("fff3ff"),1.0)
 	_glow(Vector2(4,0)*effect_scale,Vector2(10,8)*effect_scale,Color.WHITE,1.0)
 	if _painted_spell!=null:
-		var extent := Vector2.ONE*55.0*effect_scale
-		draw_set_transform(Vector2.ZERO,_age*1.6 if cosmetic_style=="glow_rose_spark" else _axis().angle()+PI*0.5)
-		draw_texture_rect(_painted_spell,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(moon_tint,0.30),0.93))
+		var rose := cosmetic_style=="glow_rose_spark"
+		var extent := Vector2(55.0,55.0)*effect_scale*(0.95+0.07*sin(_age*9.0))
+		if not rose:
+			extent.y *= 1.18+0.12*sin(_age*10.0)
+		draw_set_transform(Vector2.ZERO,_age*2.0 if rose else _axis().angle()+PI*0.5+sin(_age*7.0)*0.10)
+		draw_texture_rect(_painted_spell,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(moon_tint,0.25),0.94))
+		if rose and _painted_petal!=null:
+			for i in 4:
+				var angle := float(i)*TAU/4.0+_age*5.0
+				var at := Vector2.from_angle(angle)*20.0*effect_scale
+				var petal_size := Vector2.ONE*10.0*effect_scale
+				draw_set_transform(at,angle+PI*0.5)
+				draw_texture_rect(_painted_petal,Rect2(-petal_size*0.5,petal_size),false,Color(Color.WHITE.lerp(moon_tint,0.25),0.84))
 	elif cosmetic_style=="glow_rose_spark":
 		for i in 5:
 			var petal := Vector2.from_angle(float(i)*TAU/5.0+_visual_age*3.0)*10.0*effect_scale

@@ -53,7 +53,7 @@ func set_look(value: Dictionary) -> void:
 	accessories.set_look(look.get("headpiece",{}),look.get("companion",{}),look.get("wings",{}),look.get("trail",{}))
 	var hook_instance: Dictionary = look.get("hook",{})
 	_hook = Cosmetics.hook_texture_for(hook_instance) if not hook_instance.is_empty() else null
-	_hook_tint = Color.WHITE.lerp(Cosmetics.look_tint(hook_instance),0.72) if str(hook_instance.get("id","")) in ["hook_silver_thorn","hook_moonclasp"] else Color.WHITE
+	_hook_tint = Color.WHITE.lerp(Cosmetics.look_tint(hook_instance),0.30) if str(hook_instance.get("id","")) in ["hook_silver_thorn","hook_moonclasp"] else Color.WHITE
 	var spell_instance: Dictionary = look.get("spell_glow",{})
 	_spell = Cosmetics.look_texture(str(spell_instance.get("id",""))) if not spell_instance.is_empty() else null
 	_spell_tint = Cosmetics.look_tint(spell_instance)
@@ -67,8 +67,13 @@ func _draw() -> void:
 	if _hook!=null:
 		var at := Vector2(size.x*0.82,size.y*0.57)
 		var extent := Vector2.ONE*minf(52.0,size.x*0.25)
-		draw_texture_rect(_hook,Rect2(at-extent*0.5,extent),false,_hook_tint)
+		draw_set_transform(at,sin(_clock*2.0)*0.07)
+		draw_texture_rect(_hook,Rect2(-extent*0.5,extent),false,_hook_tint)
+		draw_set_transform(Vector2.ZERO)
 	if _spell!=null:
 		var at := Vector2(size.x*0.18,size.y*0.47+sin(_clock*2.0)*5.0)
 		var extent := Vector2.ONE*minf(48.0,size.x*0.23)
-		draw_texture_rect(_spell,Rect2(at-extent*0.5,extent),false,Color(_spell_tint,0.9))
+		var rose: bool = str(look.get("spell_glow",{}).get("id",""))=="glow_rose_spark"
+		draw_set_transform(at,_clock*0.75 if rose else sin(_clock*2.0)*0.10)
+		draw_texture_rect(_spell,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(_spell_tint,0.35),0.9))
+		draw_set_transform(Vector2.ZERO)
