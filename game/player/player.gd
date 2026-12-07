@@ -230,6 +230,7 @@ func _physics_process(delta: float) -> void:
 	var accessories := get_node_or_null("CosmeticAccessories")
 	if accessories!=null:
 		accessories.facing = facing
+		accessories.set_motion(velocity,is_on_floor())
 	if _fading:
 		return
 	_ground_travel = 0.0
@@ -840,6 +841,9 @@ func _draw_hook_aim() -> void:
 		draw_arc(target,23.0,0.0,TAU,32,Color(ink,0.48),1.0,true)
 
 
+const COSMETIC_MOTION := preload("res://effects/cosmetic_motion.gd")
+const PAINTED_FX := preload("res://art/painted_texture_source.gd")
+
 func _draw_hook_tether() -> void:
 	var from := to_local(hand_position())
 	var visuals := _sprite.get_parent() as Node2D
@@ -855,24 +859,40 @@ func _draw_hook_tether() -> void:
 	var head: Texture2D = appearance.head
 	var chain_tint: Color = appearance.chain
 	var chain: Texture2D = preload("res://art/ui/chain.png")
-	var angle := (to - from).angle()
 	# Short, tapered flight trail. No persistent glow rope.
 	for i in range(1, _hook_trail.size()):
 		var strength := float(i) / float(HOOK_TRAIL_LIMIT)
 		draw_line(to_local(_hook_trail[i - 1]), to_local(_hook_trail[i]), Color(chain_tint.lerp(Color.WHITE, 0.4), strength * 0.26), 1.0 + strength * 2.0, true)
-	# Keep the original painted metal strip; a moving specular tint gives it depth.
-	draw_line(from, to, Color(0.07, 0.04, 0.10, 0.65), 2.0, true)
-	draw_set_transform(from, angle)
-	var segment := 34.0
-	for k in ceili(distance / segment):
-		var length := minf(segment, distance - float(k) * segment)
-		var src := Rect2(0, 0, chain.get_width() * length / segment, chain.get_height())
-		var glint := pow(maxf(0.0, cos(float(k) * 1.17 - _hook_fx_clock * TAU)), 6.0)
-		var metal := chain_tint.lerp(Color.WHITE, 0.28 * glint)
-		draw_texture_rect_region(chain, Rect2(float(k) * segment, -4.5, length, 9.0), src, metal)
-	draw_set_transform(to, angle)
-	if head != null:
-		draw_texture_rect(head, Rect2(-31.0, -14.0, 35.0, 28.0), false,Color(appearance.get("head_tint",Color.WHITE)))
+	# Draw a tension-aware curved metal chain between the real hand and tip.
+	# Fully latched hooks remain almost straight. No change to rope physics.
+	var slack := 0.85 if hook_state==Hook.FLYING else 0.10
+	if hook_state==Hook.PULLING:
+		slack = 0.18
+	var bend := COSMETIC_MOTION.chain_bend(from,to,velocity,slack,_hook_fx_clock)
+	var segments := clampi(ceili(distance/29.0),1,64)
+	var previous := from
+	for k in segments:
+		var fraction := float(k+1)/float(segments)
+		var next := COSMETIC_MOTION.chain_point(from,to,bend,fraction)
+		var length := previous.distance_to(next)
+		var link_angle := (next-previous).angle()
+		var glint := pow(maxf(0.0,cos(float(k)*1.17-_hook_fx_clock*TAU)),6.0)
+		var metal := chain_tint.lerp(Color.WHITE,0.30*glint)
+		draw_set_transform(previous,link_angle)
+		draw_texture_rect_region(chain,Rect2(0,-4.5,length+0.5,9),Rect2(0,0,chain.get_width(),chain.get_height()),metal)
+		previous = next
+	var terminal := COSMETIC_MOTION.chain_point(from,to,bend,0.97)
+	var head_angle := (to-terminal).angle()
+	if hook_state==Hook.FLYING:
+		head_angle += sin(_hook_fx_clock*TAU*3.0)*0.075
+	elif _hook_impact_left>0.0:
+		var hit_life := _hook_impact_left/HOOK_IMPACT_DURATION
+		head_angle += sin((1.0-hit_life)*TAU*1.8)*hit_life*0.065
+	draw_set_transform(to,head_angle)
+	if head!=null:
+		var head_tint: Color = appearance.get("head_tint",Color.WHITE)
+		var shimmer := 0.035*pow(maxf(0.0,sin(_hook_fx_clock*TAU*0.5)),8.0)
+		draw_texture_rect(head,Rect2(-31.0,-14.0,35.0,28.0),false,head_tint.lerp(Color.WHITE,shimmer))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -883,7 +903,8 @@ func _draw_hook_impact() -> void:
 	var age := 1.0 - life
 	var origin := to_local(_hook_impact_origin)
 	var tint: Color = Cosmetics.hook_appearance().chain
-	# A brief silver ring and eight small rose-petal shapes fan away from contact.
+	var painted_petal := PAINTED_FX.particle("trail_rose_petals")
+	# A brief silver ring and painted rose petals fan away from contact.
 	draw_arc(origin, 5.0 + age * 23.0, 0.0, TAU, 24, Color(tint.lerp(Color.WHITE, 0.6), life * 0.65), 1.5, true)
 	for i in 8:
 		var angle := (-_hook_impact_direction).angle() + (float(i) / 7.0 - 0.5) * 2.7
@@ -893,7 +914,14 @@ func _draw_hook_impact() -> void:
 		var size := 3.2 * life
 		var petal := PackedVector2Array([p + axis * size * 1.6, p + side * size * 0.65, p - axis * size, p - side * size * 0.65])
 		var color := Color("d990b4") if i % 2 == 0 else tint.lerp(Color.WHITE, 0.55)
-		draw_colored_polygon(petal, Color(color, life * 0.82))
+		if painted_petal!=null:
+			var dims := painted_petal.get_size()
+			var extent := dims/maxf(dims.x,dims.y)*(6.0+size*2.0)
+			draw_set_transform(p,angle+age*2.2)
+			draw_texture_rect(painted_petal,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(color,0.25),life*0.82))
+			draw_set_transform(Vector2.ZERO)
+		else:
+			draw_colored_polygon(petal,Color(color,life*0.82))
 
 
 ## Pit fall: a soft fade and reform at the spawn point. No lives, no game over.

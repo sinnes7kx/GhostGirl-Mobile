@@ -1,7 +1,20 @@
 extends Node2D
 ## Visual-only accessories using the actual animated sprite transform.
-const MAX_TRAIL := 16
-const TRAIL_LIFE := 0.9
+const MOTION := preload("res://effects/cosmetic_motion.gd")
+const PAINTED := preload("res://art/painted_texture_source.gd")
+const WING_MESH := preload("res://effects/painted_wing_mesh.gd")
+const MAX_TRAIL := 24
+const TRAIL_LIFE := 1.15
+
+class Mote:
+	var at := Vector2.ZERO
+	var speed := Vector2.ZERO
+	var age := 0.0
+	var duration := 1.0
+	var angle := 0.0
+	var spin := 0.0
+	var extent := 12.0
+	var phase := 0.0
 var head: Texture2D
 var companion: Texture2D
 var wings: Texture2D
@@ -13,8 +26,22 @@ var trail_tint := Color.WHITE
 var facing := 1
 var _clock := 0.0
 var _sprite: AnimatedSprite2D
-var _wing_sprite: Sprite2D
-var _trail_points: Array[Vector3] = []
+var _wing_mesh: MeshInstance2D
+var _wing_material: ShaderMaterial
+var _lift := Vector2.ZERO
+var _wing_id := ""
+var _trail_id := ""
+var _flap := Vector2(0.86,0.0)
+var _lean := Vector2.ZERO
+var _wing_size := Vector2.ZERO
+var _motion_velocity := Vector2.ZERO
+var _last_speed := Vector2.ZERO
+var _air_impulse := 0.0
+var _was_grounded := true
+var _grounded := true
+var _trail_points: Array[Mote] = []
+var _serial := 0
+var _particle_tex: Texture2D
 var _last_sample := Vector2.ZERO
 var _has_sample := false
 var _head_id := ""
@@ -23,15 +50,27 @@ var _sample_time := 0.0
 
 func bind_sprite(sprite: AnimatedSprite2D) -> void:
 	_sprite = sprite
-	if _wing_sprite==null:
-		_wing_sprite = Sprite2D.new()
-		_wing_sprite.name = "WingsBehindBody"
-		_wing_sprite.z_index = -1
-		_wing_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		add_child(_wing_sprite)
+	if _wing_mesh==null:
+		_wing_mesh = MeshInstance2D.new()
+		_wing_mesh.name = "PaintedWingMesh"
+		_wing_mesh.z_index = -1
+		_wing_mesh.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_wing_material = ShaderMaterial.new()
+		_wing_material.shader = preload("res://effects/painted_wing.gdshader")
+		_wing_mesh.material = _wing_material
+		add_child(_wing_mesh)
+		_configure_wings()
+
+func set_motion(speed: Vector2, grounded: bool) -> void:
+	if grounded!=_grounded:
+		_air_impulse = -0.10 if grounded else 0.14
+	_motion_velocity = speed
+	_grounded = grounded
 
 func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_instance: Dictionary = {}, trail_instance: Dictionary = {}) -> void:
 	_head_id = str(head_instance.get("id",""))
+	_wing_id = str(wing_instance.get("id",""))
+	_trail_id = str(trail_instance.get("id",""))
 	head = Cosmetics.look_texture(_head_id) if not head_instance.is_empty() else null
 	companion = Cosmetics.look_texture(str(companion_instance.get("id",""))) if not companion_instance.is_empty() else null
 	wings = Cosmetics.look_texture(str(wing_instance.get("id",""))) if not wing_instance.is_empty() else null
@@ -42,11 +81,33 @@ func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_in
 	trail_tint = Cosmetics.look_tint(trail_instance)
 	_trail_points.clear()
 	_has_sample = false
-	if _wing_sprite!=null:
-		_wing_sprite.texture = wings
-		_wing_sprite.visible = wings!=null
+	_sample_time = 0.0
+	_flap = Vector2(0.86,0.0)
+	_lean = Vector2.ZERO
+	_lift = Vector2.ZERO
+	_last_speed = _motion_velocity
+	_air_impulse = 0.0
+	_was_grounded = _grounded
+	_particle_tex = PAINTED.particle(_trail_id)
+	if _particle_tex==null:
+		_particle_tex = trail
+	_configure_wings()
 	set_process(head!=null or companion!=null or wings!=null or trail!=null)
 	queue_redraw()
+
+func _configure_wings() -> void:
+	if _wing_mesh==null:
+		return
+	_wing_mesh.visible = wings!=null
+	_wing_mesh.texture = wings
+	if wings==null:
+		_wing_mesh.mesh = null
+		return
+	_wing_size = wings.get_size()
+	# Measured from the installed painted designs. A stationary clasp is
+	# preserved at the mesh root, while the outer feathers/membranes bend.
+	var pivot_y := 0.34 if _wing_id=="wings_nocturne" else 0.46
+	_wing_mesh.mesh = WING_MESH.build(pivot_y)
 
 func _frame_point(uv: Vector2, fallback: Vector2) -> Vector2:
 	if not is_instance_valid(_sprite) or _sprite.sprite_frames==null:
@@ -73,47 +134,103 @@ func _process(delta: float) -> void:
 	_clock += minf(delta,0.1)
 	var alpha := _sprite.modulate.a if is_instance_valid(_sprite) else 1.0
 	self_modulate.a = alpha
-	if _wing_sprite!=null and wings!=null:
-		var factor := _body_scale()
-		_wing_sprite.position = _frame_point(Vector2(0.5,0.47),Vector2(0,-55))
-		_wing_sprite.rotation = _sprite.rotation*0.75 if is_instance_valid(_sprite) else 0.0
-		_wing_sprite.scale = Vector2((86.0+4.0*sin(_clock*4.0))*factor/wings.get_width(),76.0*factor/wings.get_height())
-		_wing_sprite.modulate = Color(wings_tint,0.86*alpha)
+	if alpha<0.7:
+		_air_impulse = 0.0
+		_last_speed = Vector2.ZERO
+	if _wing_mesh!=null and wings!=null:
+		_update_wings(delta,alpha)
 	if trail!=null:
 		_update_trail(delta,alpha)
 	queue_redraw()
 
-func _update_trail(delta: float, alpha: float) -> void:
-	for i in range(_trail_points.size()-1,-1,-1):
-		_trail_points[i].z += delta
-		if _trail_points[i].z>=TRAIL_LIFE:
-			_trail_points.remove_at(i)
-	_sample_time += delta
-	var at := to_global(_frame_point(Vector2(0.5,0.88),Vector2(0,-6)))
+func _update_wings(delta: float, alpha: float) -> void:
+	var factor := _body_scale()
+	var pale := _wing_id=="wings_pale_moth"
+	var speed := _motion_velocity
+	var grounded := _grounded
 	if preview_motion:
-		at = to_global(Vector2(25.0*sin(_clock*2.7),-4.0))
+		speed = Vector2(sin(_clock*1.5)*100.0,cos(_clock*1.5)*70.0)
+		grounded = false
+	var dt := clampf(delta,0.001,0.10)
+	var acceleration := (speed-_last_speed)/dt
+	_last_speed = speed
+	if grounded!=_was_grounded:
+		_air_impulse = -0.10 if grounded else 0.14
+	_was_grounded = grounded
+	_air_impulse = move_toward(_air_impulse,0.0,dt*0.48)
+	var target := MOTION.wing_target(speed,grounded,pale,_clock)+_air_impulse
+	_flap = MOTION.spring(_flap,clampf(target,0.52,1.14),dt,92.0 if pale else 47.0,14.0 if pale else 11.0)
+	var drag := clampf(-speed.x/850.0-acceleration.x/18000.0,-0.27,0.27)
+	_lean = MOTION.spring(_lean,drag,dt,68.0 if pale else 42.0,13.0)
+	var lift_target := clampf(-speed.y/3000.0-acceleration.y/22000.0,-0.18,0.18) if not grounded else 0.0
+	_lift = MOTION.spring(_lift,lift_target,dt,65.0 if pale else 38.0,11.0)
+	var anchor := _frame_point(Vector2(0.5,0.45),Vector2(0,-57))
+	var body_angle := _sprite.rotation if is_instance_valid(_sprite) else 0.0
+	var extent := 95.0 if pale else 88.0
+	_wing_mesh.position = anchor
+	_wing_mesh.rotation = body_angle
+	_wing_mesh.scale = Vector2(extent,extent*_wing_size.y/maxf(_wing_size.x,1.0))*factor
+	_wing_mesh.modulate = Color(Color.WHITE.lerp(wings_tint,0.32),0.92*alpha)
+	_wing_material.set_shader_parameter("spread",clampf(_flap.x,0.52,1.14))
+	_wing_material.set_shader_parameter("drag",_lean.x)
+	_wing_material.set_shader_parameter("lift",_lift.x)
+	_wing_material.set_shader_parameter("flutter",sin(_clock*(5.2 if pale else 2.6))*(0.035 if pale else 0.015))
+
+func _update_trail(delta: float, alpha: float) -> void:
+	var dt := minf(delta,0.10)
+	var rose := _trail_id=="trail_rose_petals"
+	for i in range(_trail_points.size()-1,-1,-1):
+		var mote := _trail_points[i]
+		mote.age += dt
+		if mote.age>=mote.duration:
+			_trail_points.remove_at(i)
+			continue
+		mote.speed.x += sin(mote.age*4.0+mote.phase)*(15.0 if rose else 8.0)*dt
+		mote.speed.y += (26.0 if rose else -10.0)*dt
+		mote.speed *= exp(-dt*(0.6 if rose else 0.85))
+		mote.at += mote.speed*dt
+		mote.angle += mote.spin*dt
+	_sample_time += dt
+	# Sample the stable body origin, not individual foot animation bob.
+	var at := to_global(Vector2(0,-12))
+	var movement := _motion_velocity
+	if preview_motion:
+		at = to_global(Vector2(27.0*sin(_clock*2.7),-12.0))
+		movement = Vector2(cos(_clock*2.7)*72.0,0)
 	if not _has_sample or alpha<0.7 or at.distance_to(_last_sample)>180.0:
 		_trail_points.clear()
 		_last_sample = at
 		_has_sample = true
-		return
-	if _sample_time>=0.055 and at.distance_to(_last_sample)>=7.0:
 		_sample_time = 0.0
-		_trail_points.append(Vector3(at.x,at.y,0.0))
+		return
+	if _sample_time>=0.045 and at.distance_to(_last_sample)>=7.0 and movement.length()>12.0:
+		_sample_time = 0.0
+		_serial = (_serial+1)%10000
+		var mote := Mote.new()
+		var phase := float(_serial)*2.399963
+		mote.phase = phase
+		mote.at = at+Vector2(sin(phase)*5.0,cos(phase)*5.0)
+		mote.speed = -movement*0.09+Vector2(sin(phase)*15.0,(-12.0 if rose else -24.0)+cos(phase)*9.0)
+		mote.duration = TRAIL_LIFE+(0.20 if not rose else 0.0)+sin(phase)*0.15
+		mote.angle = phase
+		mote.spin = (1.7 if rose else 0.55)*cos(phase)
+		mote.extent = (13.0 if rose else 10.0)+sin(phase)*3.0
+		_trail_points.append(mote)
 		_last_sample = at
 		if _trail_points.size()>MAX_TRAIL:
 			_trail_points.pop_front()
 
 func _draw() -> void:
 	var factor := _body_scale()
-	if trail!=null:
-		for i in _trail_points.size():
-			var point := _trail_points[i]
-			var life := clampf(1.0-point.z/TRAIL_LIFE,0.0,1.0)
-			var at := to_local(Vector2(point.x,point.y))+Vector2(sin(float(i)*2.1)*7.0,-point.z*12.0)
-			var extent := Vector2.ONE*(9.0+life*7.0)*factor
-			draw_set_transform(at,point.z*2.1+float(i))
-			draw_texture_rect(trail,Rect2(-extent*0.5,extent),false,Color(trail_tint,life*0.72))
+	if _particle_tex!=null:
+		for mote: Mote in _trail_points:
+			var progress := clampf(mote.age/mote.duration,0.0,1.0)
+			var life := smoothstep(0.0,0.10,progress)*(1.0-smoothstep(0.35,1.0,progress))
+			var shimmer := 1.0 if _trail_id=="trail_rose_petals" else 0.68+0.32*sin(mote.age*9.0+mote.phase)
+			var dims := _particle_tex.get_size()
+			var extent := dims/maxf(dims.x,dims.y)*mote.extent*factor*(0.78+0.30*sin(progress*PI))
+			draw_set_transform(to_local(mote.at),mote.angle)
+			draw_texture_rect(_particle_tex,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(trail_tint,0.44),life*shimmer*0.78))
 		draw_set_transform(Vector2.ZERO)
 	if head!=null:
 		var uv := Vector2(0.5,0.17)
