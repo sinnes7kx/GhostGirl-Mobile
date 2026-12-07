@@ -109,7 +109,10 @@ func _configure_wings() -> void:
 		var layer: Sprite2D = _wing_sprite if side==0 else _wing_right
 		layer.texture = region
 		layer.centered = false
-		layer.offset = Vector2(-mid if side==0 else 0.0,-_wing_size.y*0.45)
+		# The painted moth clasp is near 45% height; the feathered clasp
+		# sits higher at 35%. Pivot at the actual center ornament.
+		var pivot_y := 0.35 if _wing_id=="wings_nocturne" else 0.45
+		layer.offset = Vector2(-mid if side==0 else 0.0,-_wing_size.y*pivot_y)
 
 func _frame_point(uv: Vector2, fallback: Vector2) -> Vector2:
 	if not is_instance_valid(_sprite) or _sprite.sprite_frames==null:
