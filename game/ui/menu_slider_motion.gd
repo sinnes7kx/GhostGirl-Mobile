@@ -57,15 +57,18 @@ func _draw() -> void:
 	var fill := slider.get_theme_stylebox("grabber_area")
 	if rose==null or rail==null or fill==null:
 		return
-	var thumb := minf(44.0,minf(float(rose.get_width()),size.y))
+	var native := bool(slider.get_meta("reference_pixels",false))
+	var thumb := minf(52.0 if native else 44.0,minf(float(rose.get_width()),size.y))
 	var left := thumb*0.5
 	var width := maxf(1.0,size.x-thumb)
 	var fraction := clampf((displayed-slider.min_value)/maxf(slider.max_value-slider.min_value,0.0001),0.0,1.0)
 	var cx := left+width*fraction
 	var center := size.y*0.5
-	draw_style_box(rail,Rect2(left,center-8.0,width,16.0))
+	var rail_height := 18.0 if native else 16.0
+	var track_rect := Rect2(left,center-rail_height*0.5,width,rail_height)
+	draw_style_box(rail,track_rect)
 	if fraction>0.0:
-		draw_style_box(fill,Rect2(left,center-8.0,maxf(1.0,width*fraction),16.0))
+		draw_style_box(fill,Rect2(left,track_rect.position.y,maxf(1.0,width*fraction),rail_height))
 	if _glow>0.02:
 		for i in 4:
 			draw_circle(Vector2(cx,center),thumb*(0.53+0.12*i),Color(1.0,0.43,0.73,_glow*0.022))

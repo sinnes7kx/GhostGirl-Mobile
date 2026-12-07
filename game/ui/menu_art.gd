@@ -110,11 +110,13 @@ static func _rail(name: String,tint: Color) -> StyleBoxTexture:
 	box.content_margin_bottom = 5.0
 	return box
 
-static func style_slider(slider: HSlider) -> void:
+static func style_slider(slider: HSlider, reference_pixels: bool = false) -> void:
 	slider.add_theme_stylebox_override("slider",_rail("slider_track",Color.WHITE))
 	slider.add_theme_stylebox_override("grabber_area",_rail("slider_fill",Color.WHITE))
 	slider.add_theme_stylebox_override("grabber_area_highlight",_rail("slider_fill",Color(1.18,1.09,1.14)))
-	var rose := _small_icon("slider_rose",_asset("slider_rose",GOTHIC.WATCH),Vector2i(44,44))
+	var rose := _asset("slider_rose",GOTHIC.WATCH)
+	if not reference_pixels or texture("slider_rose")==null:
+		rose = _small_icon("slider_rose",rose,Vector2i(44,44))
 	slider.add_theme_icon_override("grabber",rose)
 	slider.add_theme_icon_override("grabber_highlight",rose)
 	slider.add_theme_icon_override("grabber_disabled",rose)
@@ -126,14 +128,18 @@ static func style_slider(slider: HSlider) -> void:
 			if changed:
 				FEEDBACK.play_note(slider,"option"))
 	if texture("slider_rose")!=null:
+		slider.set_meta("reference_pixels",reference_pixels)
 		ROSE_MOTION.attach(slider)
 
-static func style_toggle(toggle: CheckButton,face: Font) -> void:
+static func style_toggle(toggle: CheckButton,face: Font,reference_pixels: bool = false) -> void:
 	toggle.add_theme_font_override("font",face)
 	toggle.add_theme_font_size_override("font_size",24)
 	toggle.add_theme_color_override("font_color",Color("eee3ec"))
-	var on := _small_icon("toggle_on",_asset("toggle_on",GOTHIC.BUTTON),Vector2i(110,48))
-	var off := _small_icon("toggle_off",_asset("toggle_off",GOTHIC.PANEL),Vector2i(110,48))
+	var on := _asset("toggle_on",GOTHIC.BUTTON)
+	var off := _asset("toggle_off",GOTHIC.PANEL)
+	if not reference_pixels or texture("toggle_on")==null or texture("toggle_off")==null:
+		on = _small_icon("toggle_on",on,Vector2i(110,48))
+		off = _small_icon("toggle_off",off,Vector2i(110,48))
 	for suffix in ["","_disabled"]:
 		toggle.add_theme_icon_override("checked"+suffix,on)
 		toggle.add_theme_icon_override("unchecked"+suffix,off)

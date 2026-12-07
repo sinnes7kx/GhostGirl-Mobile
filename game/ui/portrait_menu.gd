@@ -17,6 +17,8 @@ const REGIONS := {
 }
 @export var approved_art: Texture2D
 @export var clean_backdrop: Texture2D
+## The complete approved painting is the default, not the inpainted variant.
+@export var use_clean_backdrop := false
 @export var surround_texture: Texture2D
 @export var mist_texture: Texture2D
 @export_range(0.0,0.35,0.01) var mist_opacity := 0.13
@@ -31,14 +33,16 @@ func _texture(name: String) -> Texture2D:
 
 func _ready() -> void:
 	var source := approved_art if approved_art!=null else _texture("portrait_approved")
-	var backdrop := clean_backdrop if clean_backdrop!=null else _texture("portrait_backdrop")
+	var backdrop: Texture2D
+	if use_clean_backdrop:
+		backdrop = clean_backdrop if clean_backdrop!=null else _texture("portrait_backdrop")
 	available = source!=null and Vector2(source.get_size())==ART_SIZE
 	if not available:
 		hide()
 		return
 	$Surround.texture = surround_texture if surround_texture!=null else _texture("portrait_surround")
-	# The original complete painting is sufficient even if the optional clean
-	# mist backing is absent. Button atlas regions remain the exact source.
+	# The complete painting retains the original lettering, outlines and fine
+	# details between buttons. Atlas overlays use the very same source pixels.
 	$Art/Backdrop.texture = backdrop if backdrop!=null and Vector2(backdrop.get_size())==ART_SIZE else source
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var noise := mist_texture if mist_texture!=null else _texture("portrait_mist")
@@ -84,7 +88,7 @@ func _update_mist() -> void:
 func _layout() -> void:
 	if not available:
 		return
-	var factor := minf(size.x/ART_SIZE.x,size.y/ART_SIZE.y)
+	var factor := minf(maxf(1.0,size.x)/ART_SIZE.x,maxf(1.0,size.y)/ART_SIZE.y)
 	art.scale = Vector2.ONE*factor
 	art.position = (size-ART_SIZE*factor)*0.5
 
