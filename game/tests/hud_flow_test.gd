@@ -36,7 +36,7 @@ func _run() -> void:
 	check(tree.paused and hud._pause_home.visible and not hud._pause_settings.visible,"pause opens illustrated home only")
 	hud._show_pause_settings()
 	check(hud._pause_settings.visible and not hud._pause_home.visible,"settings replaces pause rather than sharing its panel")
-	var sliders := hud._pause_settings.find_children("*","HSlider",true,false)
+	var sliders: Array[Node] = hud._pause_settings.find_children("*","HSlider",true,false)
 	check(not sliders.is_empty() and sliders[0].get_theme_stylebox("slider") is StyleBoxTexture,"pause uses texture-backed sliders")
 	hud._show_pause_home()
 	hud._close_pause()
