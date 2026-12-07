@@ -15,6 +15,9 @@
 
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
 
+[ext_resource type="Script" path="res://rooms/painted_backdrop.gd" id="13_paint"]
+[ext_resource type="PackedScene" path="res://props/gallery_skin.tscn" id="14_gallery"]
+
 [node name="MoonLockConservatory" type="Node2D"]
 self_modulate = Color(1,1,1,0)
 script = ExtResource("1")
@@ -31,7 +34,9 @@ offset_bottom = 1080.0
 mouse_filter = 2
 texture = ExtResource("11")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 6
+script = ExtResource("13_paint")
+preferred_painting = "res://art/clockwork_nave/moon_lock_repaint.webp"
 
 [node name="WallLeft" parent="." instance=ExtResource("2")]
 position = Vector2(-40,-100)
@@ -124,3 +129,11 @@ fog_floor = 970.0
 layer = 2
 script = ExtResource("8")
 next_room = "res://rooms/long_chain.tscn"
+
+[node name="GallerySkin" parent="StartGallery" instance=ExtResource("14_gallery")]
+
+[node name="GallerySkin" parent="ReservoirFloor" instance=ExtResource("14_gallery")]
+
+[node name="GallerySkin" parent="UpperGallery" instance=ExtResource("14_gallery")]
+
+[node name="GallerySkin" parent="ExitGallery" instance=ExtResource("14_gallery")]
