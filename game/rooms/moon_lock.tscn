@@ -119,6 +119,8 @@ ray_intensity = 0.38
 ray_spread = 0.18
 smoke_opacity = 0.18
 fog_floor = 970.0
+ambient_profile = "conservatory"
+smoke_tint = Color(0.66,0.62,0.81,1)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2

@@ -12,6 +12,10 @@ extends CanvasLayer
 @export var smoke_tint := Color(0.62, 0.62, 0.72, 1.0)
 @export var ray_tint := Color(0.78, 0.72, 0.94, 1.0)
 @export var enabled := true
+@export var ambient_profile := ""
+@export var ambient_bounds := Rect2()
+const AMBIENT := preload("res://effects/room_ambient.gd")
+var _ambient: Node2D
 
 const RAYS := preload("res://effects/volumetric_godrays.gdshader")
 const SMOKE := preload("res://effects/atmospheric_smoke.gdshader")
@@ -46,9 +50,22 @@ func _ready() -> void:
 	_rays.set_shader_parameter("intensity", ray_intensity)
 	_rays.set_shader_parameter("spread", ray_spread)
 	_rays.set_shader_parameter("ray_tint", ray_tint)
+	if not ambient_profile.is_empty():
+		var region := ambient_bounds
+		if not region.has_area() and get_parent() is Room:
+			region = Rect2((get_parent() as Room).bounds)
+		if region.has_area():
+			_ambient = AMBIENT.new()
+			_ambient.name = "RoomAmbient"
+			get_child(1).add_child(_ambient)
+			_ambient.configure(ambient_profile,region,self)
 	visible = enabled
-	set_process(enabled)
+	visibility_changed.connect(_sync_visibility)
+	_sync_visibility()
 	_process(0.0)
+
+func _sync_visibility() -> void:
+	set_process(enabled and visible)
 
 func _overlay(shader: Shader) -> ShaderMaterial:
 	var rect := ColorRect.new()
@@ -69,12 +86,19 @@ func _process(_delta: float) -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
 	var canvas := vp.get_canvas_transform()
+	var sources := Array(light_world_positions)
+	if sources.size()>3:
+		var center := canvas.affine_inverse()*(size*0.5)
+		sources.sort_custom(func(a: Vector2,b: Vector2) -> bool: return a.distance_squared_to(center)<b.distance_squared_to(center))
 	for i in 3:
 		var uv := Vector2(-10.0, -10.0)
-		if i < light_world_positions.size():
-			uv = (canvas * light_world_positions[i]) / size
+		if i < sources.size():
+			uv = (canvas * (sources[i] as Vector2)) / size
 		_rays.set_shader_parameter("light_pos_%d" % (i + 1), uv)
 	var inverse := canvas.affine_inverse()
 	var origin := inverse * Vector2.ZERO
 	_smoke.set_shader_parameter("world_origin", origin)
-	_smoke.set_shader_parameter("world_extent", inverse * size - origin)
+	var extent := inverse*size-origin
+	_smoke.set_shader_parameter("world_extent",extent)
+	_rays.set_shader_parameter("world_origin",origin)
+	_rays.set_shader_parameter("world_extent",extent)

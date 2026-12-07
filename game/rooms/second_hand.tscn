@@ -119,6 +119,8 @@ ray_intensity = 0.3
 ray_spread = 0.16
 smoke_opacity = 0.15
 fog_floor = 620.0
+ambient_profile = "clockwork"
+smoke_tint = Color(0.66,0.59,0.51,1)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2

@@ -3,6 +3,7 @@ extends Node2D
 ## A puzzle room: draws the moonlit hall behind its children and reports when it is solved.
 
 signal solved
+const BACKDROP_FIT := preload("res://effects/backdrop_fit.gd")
 
 @export var room_name := "The Weighed Door"
 @export var bounds := Rect2i(0, 0, 1600, 720)
@@ -24,6 +25,13 @@ func watch_count() -> String:
 
 
 func _ready() -> void:
+	# Keep authored world-space painting rectangles and collision coordinates.
+	# Lantern Bride has an exact-ratio, intentionally aligned cover painting.
+	for child in get_children():
+		if child is TextureRect and String(child.name).ends_with("Painting"):
+			var painting := child as TextureRect
+			var exact_cover := painting.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_COVERED and painting.texture!=null and absf(painting.size.aspect()-Vector2(painting.texture.get_size()).aspect())<0.002
+			BACKDROP_FIT.attach(painting,exact_cover)
 	var player := get_node_or_null("Player") as Player
 	if player:
 		player.set_camera_limits(camera_bounds if camera_bounds.has_area() else bounds, camera_zoom)

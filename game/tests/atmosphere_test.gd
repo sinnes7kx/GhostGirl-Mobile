@@ -30,6 +30,8 @@ func _run() -> void:
 	atmosphere.ray_intensity = 0.24
 	atmosphere.ray_spread = 0.12
 	atmosphere.smoke_opacity = 0.12
+	atmosphere.ambient_profile = "conservatory"
+	atmosphere.ambient_bounds = Rect2(0,0,1600,820)
 	add_child(atmosphere)
 	var hud := CanvasLayer.new()
 	hud.layer = 2
@@ -42,10 +44,12 @@ func _run() -> void:
 	await settle()
 	check(atmosphere._noise.get_image() != null, "noise generated")
 	check(atmosphere.get_child_count() == 2, "two shader overlays")
+	check(is_instance_valid(atmosphere._ambient) and atmosphere._ambient.is_processing(),"themed ambient runs in visible atmosphere")
 	for child in atmosphere.get_children():
 		check(child.size.is_equal_approx(get_viewport_rect().size) and child.mouse_filter == Control.MOUSE_FILTER_IGNORE, "overlay covers viewport and ignores input")
 	atmosphere.hide()
 	await settle()
+	check(not atmosphere._ambient.is_processing(),"hidden atmosphere sleeps")
 	var off := get_viewport().get_texture().get_image()
 	atmosphere.show()
 	await settle()
@@ -64,6 +68,8 @@ func _run() -> void:
 	check((after - before).is_equal_approx(Vector2(130,100)), "fog world coordinates follow camera")
 	var expected_uv := (get_viewport().get_canvas_transform() * atmosphere.light_world_positions[0]) / get_viewport_rect().size
 	check(atmosphere._rays.get_shader_parameter("light_pos_1").is_equal_approx(expected_uv), "godray sources follow camera")
+	var extent: Vector2 = atmosphere._rays.get_shader_parameter("world_extent")
+	check(extent.is_equal_approx(atmosphere._smoke.get_shader_parameter("world_extent")),"rays and fog share world-space aspect and zoom")
 	var capture := OS.get_environment("GHOST_GIRL_CAPTURE_DIR")
 	if not capture.is_empty():
 		off.save_png(capture.path_join("Atmosphere_Off.png"))

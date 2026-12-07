@@ -1,6 +1,7 @@
 extends Control
 ## Artwork is independent of every native, scene-owned button and record.
 const ART := preload("res://ui/menu_art.gd")
+const BACKDROP_FIT := preload("res://effects/backdrop_fit.gd")
 const PREFS := preload("res://ui/menu_preferences.gd")
 const REFERENCE := preload("res://ui/reference_menu.gd")
 var _reference_settings: Control
@@ -46,6 +47,7 @@ func _ready() -> void:
 	_main_art = background_texture if background_texture!=null else ART.backdrop("main_backdrop")
 	_records_art = records_background if records_background!=null else ART.texture("records_backdrop")
 	$Backdrop.texture = _main_art
+	BACKDROP_FIT.attach($Backdrop as TextureRect)
 	$RecordPortrait.texture = records_portrait
 	# The recovered pack already paints Ghost Girl into its records backdrop.
 	var frame := settings_frame if settings_frame!=null else ART.texture("settings_frame")
@@ -170,7 +172,8 @@ func _page(page: Control) -> void:
 	if exact_settings:
 		_reference_settings.sync_settings()
 	$SettingsFrame.visible = page==settings and not exact_settings and $SettingsFrame.texture!=null
-	$Backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	$Backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	BACKDROP_FIT.refresh($Backdrop as TextureRect)
 	if exact_times:
 		$RecordPortrait.hide()
 	$Content/Times/Title.visible = not exact_times

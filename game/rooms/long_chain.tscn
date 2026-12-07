@@ -130,6 +130,8 @@ ray_intensity = 0.34
 ray_spread = 0.17
 smoke_opacity = 0.18
 fog_floor = 850.0
+ambient_profile = "tower_wind"
+smoke_tint = Color(0.52,0.61,0.75,1)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
