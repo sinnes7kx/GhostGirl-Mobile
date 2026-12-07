@@ -6,6 +6,10 @@ var gate: Gate
 var gear: Crate
 var bars: Sprite2D
 var cog: Sprite2D
+var _cog_spinning := false
+var _cog_angle := 0.0
+const PAINTED := preload("res://art/painted_texture_source.gd")
+const COG := preload("res://art/clockwork_nave/clock_gear.png")
 var receiver: Sprite2D
 var doorway: Sprite2D
 func _ready() -> void:
@@ -16,7 +20,13 @@ func _ready() -> void:
 	doorway = _sprite(self, WING + "clock_doorway.png", Vector2(1468,226), Vector2(120,340), -1)
 	doorway.modulate.a = 0.0
 	gear.self_modulate.a = 0.0
-	cog = _sprite(gear, WING + "clock_gear.png", Vector2(-24,-24),Vector2(48,48), 2)
+	cog = Sprite2D.new()
+	var painted_cog := PAINTED.clockwork("throwing_cog")
+	cog.texture = painted_cog if painted_cog!=null else COG
+	cog.scale = Vector2(48,48)/cog.texture.get_size()
+	cog.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	cog.z_index = 2
+	gear.add_child(cog)
 	receiver = _sprite(room.get_node("Socket"), ART + "plate.png", Vector2(-68,-11),Vector2(136,19),1)
 	bars = _sprite(gate,ART+"gate_bars.png",Vector2(-56,-gate.height),Vector2(112,gate.height))
 	bars.region_enabled = true
@@ -33,7 +43,7 @@ func _sprite(parent: Node2D,path: String,pos: Vector2,dimensions: Vector2,layer:
 	s.z_index = layer
 	parent.add_child(s)
 	return s
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var tex_size := bars.texture.get_size()
 	var progress := clampf(gate._lift / maxf(gate.height-20.0,1.0),0.0,1.0)
 	var cut := minf(progress*tex_size.y,tex_size.y-1.0)
@@ -43,3 +53,12 @@ func _process(_delta: float) -> void:
 	var latched := bool(room.get("mechanism_latched"))
 	receiver.modulate = Color(1.35,1.18,0.9) if latched else Color.WHITE
 	cog.modulate = Color(1.25,1.12,1.3) if gear.highlighted else Color.WHITE
+	var flying := not latched and not gear.freeze and gear.modulate.a>0.95 and bool(room.get("gear_was_thrown")) and gear.linear_velocity.length()>75.0
+	if flying:
+		_cog_angle = fposmod(_cog_angle+delta*clampf(gear.linear_velocity.x/100.0,-9.0,9.0),TAU)
+	elif _cog_spinning and not gear.freeze and gear.modulate.a>0.95:
+		GameplayFeedback.play_at(gear,"land",gear.global_position,0.85)
+	if latched or gear.freeze or gear.modulate.a<0.95:
+		_cog_angle = 0.0
+	cog.rotation = _cog_angle
+	_cog_spinning = flying

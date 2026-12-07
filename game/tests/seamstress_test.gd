@@ -21,7 +21,7 @@ func _run() -> void:
 	check(hub._preview_id == dress.id and hub._preview_color == Color.WHITE.lerp(Color(str(dress.tints[0][1])),0.55),"temporary dress preview")
 	check(cos.owned.size() == before and cos.equipped == equipped,"preview does not grant or equip")
 	hub._try_on(hook)
-	check(hub._preview_id == hook.id and hub._preview_color == cos.dress_color(),"hook preview does not recolor character")
+	check(hub._preview_id == hook.id and hub._preview_look.get("dress",{}).get("id","")==dress.id,"preview combines hook and dress")
 	hub._close_shop()
 	check(hub._preview_id.is_empty() and not hub._shop.visible,"closing restores current look")
 	hub._open_shop(false)
@@ -44,5 +44,36 @@ func _run() -> void:
 	check(not store.is_available(),"unconnected billing stays unavailable")
 	hub._close_shop()
 	check(cos.owned.size() == before and cos.equipped == equipped,"hub creates no rewards or purchases")
+	hub._open_shop(false)
+	hub._open_collection("*")
+	hub._browse_looks = true
+	hub._refresh_cards()
+	check(hub._cards.get_child_count()>=before,"unowned preview catalogue accessible")
+	for slot in ["dress","hook","spell_glow","headpiece","companion"]:
+		var count := 0
+		for entry: Dictionary in cos.CATALOG:
+			if entry.slot==slot:
+				count += 1
+		check(count>=3,"at least three choices for "+slot)
+	for id in ["hook_silver_thorn","hook_moonclasp","glow_rose_spark","glow_pale_wisp","halo_thorn","halo_moon","companion_pale_moth","companion_rose_wisp"]:
+		check(cos.look_texture(id)!=null,"imported cosmetic "+id)
+		hub._try_on(cos.item(id))
+		check(hub._mirror.look.get(str(cos.item(id).slot),{}).get("id","")==id and hub._mirror.body.sprite_frames!=null,"character and cosmetic preview "+id)
+	for id in ["wings_pale_moth","wings_nocturne","trail_rose_petals","trail_moon_dust"]:
+		check(cos.look_texture(id)!=null,"new wearable asset "+id)
+		hub._try_on(cos.item(id),1)
+		check(hub._mirror.look.get(str(cos.item(id).slot),{}).get("tint",-1)==1,"tint preview "+id)
+	check(hub._mirror.accessories.wings!=null and hub._mirror.accessories.trail!=null,"real layered wings and trail preview")
+	var painted := preload("res://art/painted_texture_source.gd")
+	if OS.get_environment("GHOST_GIRL_REQUIRE_PAINTED_ART")=="1":
+		check(painted.missing_world().is_empty(),"all required raster gameplay artwork installed")
+		for id: String in painted.PAINTED_IDS:
+			var world: Texture2D = painted.world(id)
+			var card: Texture2D = painted.icon(id)
+			check(world!=null and card!=null and world!=card,"separate painted world and wardrobe art "+id)
+			if world!=null:
+				check(world.get_image().detect_alpha()!=Image.ALPHA_NONE,"transparent gameplay artwork "+id)
+	hub._close_shop()
+	check(cos.owned.size()==before and cos.equipped==equipped and hub._preview_id.is_empty(),"try-on leaves saved wardrobe unchanged")
 	print("RESULT %d failures" % failures)
 	quit(failures)

@@ -215,11 +215,21 @@ func _build_frames() -> SpriteFrames:
 func _apply_look() -> void:
 	if _sprite:
 		_sprite.modulate = Cosmetics.dress_color()
+	var accessories := get_node_or_null("CosmeticAccessories")
+	if accessories==null:
+		accessories = preload("res://effects/cosmetic_accessories.gd").new()
+		accessories.name = "CosmeticAccessories"
+		add_child(accessories)
+	accessories.bind_sprite(_sprite)
+	accessories.set_look(Cosmetics.worn_instance("headpiece"),Cosmetics.worn_instance("companion"),Cosmetics.worn_instance("wings"),Cosmetics.worn_instance("trail"))
 
 
 # ---------------------------------------------------------------------------- per frame
 
 func _physics_process(delta: float) -> void:
+	var accessories := get_node_or_null("CosmeticAccessories")
+	if accessories!=null:
+		accessories.facing = facing
 	if _fading:
 		return
 	_ground_travel = 0.0
@@ -734,7 +744,9 @@ func _release_moon_spell() -> void:
 	orb.flight_speed = spell_speed
 	orb.travel_range = spell_range
 	orb.hit_radius = spell_hit_radius
-	orb.moon_tint = spell_color
+	var look := Cosmetics.spell_appearance()
+	orb.moon_tint = spell_color if str(look.style).is_empty() else Color(look.tint)
+	orb.cosmetic_style = str(look.style)
 	orb.trail_seconds = spell_trail_seconds
 	orb.effect_scale = spell_effect_scale
 	orb.glow_strength = spell_glow_strength
@@ -860,7 +872,7 @@ func _draw_hook_tether() -> void:
 		draw_texture_rect_region(chain, Rect2(float(k) * segment, -4.5, length, 9.0), src, metal)
 	draw_set_transform(to, angle)
 	if head != null:
-		draw_texture_rect(head, Rect2(-31.0, -14.0, 35.0, 28.0), false)
+		draw_texture_rect(head, Rect2(-31.0, -14.0, 35.0, 28.0), false,Color(appearance.get("head_tint",Color.WHITE)))
 	draw_set_transform(Vector2.ZERO)
 
 
