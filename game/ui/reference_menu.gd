@@ -35,11 +35,13 @@ func configure_texture(texture: Texture2D, extra_bottom: float = 0.0) -> bool:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	canvas = Control.new()
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(canvas)
 	canvas.size = art_size
 	var picture := TextureRect.new()
 	picture.texture = painting
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(picture)
 	picture.position = Vector2.ZERO
@@ -52,7 +54,7 @@ func configure_texture(texture: Texture2D, extra_bottom: float = 0.0) -> bool:
 func _fit() -> void:
 	if not available:
 		return
-	var fit := minf(size.x/art_size.x,maxf(1.0,size.y-bottom_space)/art_size.y)
+	var fit := minf(maxf(1.0,size.x)/art_size.x,maxf(1.0,size.y-bottom_space)/art_size.y)
 	canvas.scale = Vector2.ONE*fit
 	canvas.position = (size-Vector2(0,bottom_space)-art_size*fit)*0.5
 

@@ -358,7 +358,7 @@ func _show_pause_settings() -> void:
 	_pause_settings_area.show()
 	_pause_home.hide()
 	_pause_settings.show()
-	_pause_painting.texture = _pause_settings_art if _pause_settings_art!=null else GOTHIC.PANEL
+	_pause_painting.texture = _pause_settings_art if _pause_settings_art!=null else MENU_ART.backdrop("settings_card")
 	_fade_pause_page(_exact_settings if _exact_settings.available else _pause_settings)
 
 func _show_advanced_pause_settings() -> void:

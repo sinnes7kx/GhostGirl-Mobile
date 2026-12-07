@@ -1,20 +1,28 @@
 extends RefCounted
-## Optional imported artwork from the user's interface references. Always keep
+## Original artwork from the user's interface references. Always keep
 ## the buttons, text and values live, independent of decorative textures.
 const GOTHIC := preload("res://ui/gothic_theme.gd")
 const ROOT := "res://art/menu/"
+const SOURCE := preload("res://ui/menu_texture_source.gd")
+static var _dark_backdrop: Texture2D
 const FEEDBACK := preload("res://ui/menu_feedback.gd")
 const ROSE_MOTION := preload("res://ui/menu_slider_motion.gd")
 static var _icons: Dictionary = {}
 # Hold immutable font resources across controls and scene transitions.
 static var _faces: Dictionary = {}
 static func texture(name: String) -> Texture2D:
-	var path := ROOT+name+".webp"
-	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return SOURCE.texture(name)
 
 static func backdrop(name: String) -> Texture2D:
 	var art := texture(name)
-	return art if art!=null else load("res://art/weighed_door/hall_background.jpg") as Texture2D
+	if art!=null:
+		return art
+	# Never masquerade a gameplay screenshot as the designed interface.
+	if _dark_backdrop==null:
+		var image := Image.create_empty(2,2,false,Image.FORMAT_RGBA8)
+		image.fill(Color("14101b"))
+		_dark_backdrop = ImageTexture.create_from_image(image)
+	return _dark_backdrop
 
 static func font(italic: bool = true) -> SystemFont:
 	if _faces.has(italic):
