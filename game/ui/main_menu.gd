@@ -15,7 +15,7 @@ const DAILY := "res://rooms/daily_moon_circuit.tscn"
 @export_range(-40.0,0.0,0.5) var menu_music_gain_db := -17.0
 var _home_active := true
 var _page_tween: Tween
-@export_range(0.0,0.4,0.01) var page_fade_seconds := 0.18
+@export_range(0.0,0.4,0.01) var page_fade_seconds := 0.24
 @onready var portrait = $PortraitMenu
 @onready var music := $MenuMusic as AudioStreamPlayer
 var _face: Font
@@ -40,11 +40,14 @@ func _ready() -> void:
 	_records_art = records_background if records_background!=null else ART.texture("records_backdrop")
 	$Backdrop.texture = _main_art
 	$RecordPortrait.texture = records_portrait
+	# The recovered pack already paints Ghost Girl into its records backdrop.
 	var frame := settings_frame if settings_frame!=null else ART.texture("settings_frame")
 	$SettingsFrame.texture = frame
 	$RecordPortrait.hide()
 	$SettingsFrame.hide()
 	ART.style_tree($Content,_face)
+	if not portrait.available:
+		push_warning("Approved menu artwork missing. Install GhostGirl_PR36_Living_Interface_Assets.zip at the repository root before exporting.")
 	ART.style_heading($Content/Settings/Title,_face)
 	ART.style_heading($Content/Times/Title,_face)
 	for i in StopwatchRecords.ROOMS.size():
@@ -111,6 +114,11 @@ func _update_home_layout() -> void:
 	portrait.visible = use_portrait
 	main.visible = _home_active and not use_portrait
 	$Backdrop.visible = not use_portrait
+	var narrow := size.x/ maxf(size.y,1.0) < 1.15
+	$Content.anchor_left = 0.06 if narrow else 0.39
+	$Content.anchor_right = 0.94
+	$SettingsFrame.anchor_left = 0.035 if narrow else 0.37
+	$SettingsFrame.anchor_right = 0.965 if narrow else 0.96
 
 func _setup_settings() -> void:
 	for name in PREFS.BUSES:
@@ -138,10 +146,11 @@ func _page(page: Control) -> void:
 		_page_tween.kill()
 	for panel in [main,settings,times,portrait]:
 		panel.modulate.a = 1.0
-	if page_fade_seconds>0.0 and page!=main:
-		page.modulate.a = 0.3
+	if page_fade_seconds>0.0:
+		var target: Control = portrait if page==main and portrait.visible else page
+		target.modulate.a = 0.58
 		_page_tween = create_tween()
-		_page_tween.tween_property(page,"modulate:a",1.0,page_fade_seconds).set_trans(Tween.TRANS_SINE)
+		_page_tween.tween_property(target,"modulate:a",1.0,page_fade_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _home() -> void:
 	_page(main)
@@ -175,7 +184,7 @@ func _clear_rows() -> void:
 
 func _row(left: String,right: String,accent := Color("eee3ec")) -> void:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",ART.GOTHIC.style(ART.GOTHIC.PANEL,12.0,8.0,Color(1.0,0.93,0.98,0.72)))
+	panel.add_theme_stylebox_override("panel",ART.record_row())
 	panel.custom_minimum_size.y = 42.0
 	board.add_child(panel)
 	var item := HBoxContainer.new()

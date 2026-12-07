@@ -39,7 +39,7 @@ func _ready() -> void:
 	Controls.parlour_return_path = ""
 	var entry_mode := Controls.parlour_entry_mode
 	Controls.parlour_entry_mode = ""
-	_font.font_names = PackedStringArray(["Georgia", "Noto Serif", "DejaVu Serif", "serif"])
+	_font = MENU_ART.font()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	if ResourceLoader.exists(ROOM_ART):
 		_art = load(ROOM_ART) as Texture2D
@@ -163,6 +163,9 @@ func _label(value: String, px: int = 18) -> Label:
 	return l
 
 const GOTHIC := preload("res://ui/gothic_theme.gd")
+const MENU_ART := preload("res://ui/menu_art.gd")
+var _shop_title: Label
+var _shop_tween: Tween
 
 func _style(tint: Color = GOLD) -> StyleBoxTexture:
 	var s := GOTHIC.style(GOTHIC.PANEL, 22.0, 22.0, Color.WHITE.lerp(tint, 0.25))
@@ -175,7 +178,8 @@ func _button(value: String, action: Callable) -> Button:
 	b.custom_minimum_size = Vector2(0,48)
 	b.add_theme_font_override("font",_font)
 	b.add_theme_font_size_override("font_size",19)
-	GOTHIC.apply_button(b)
+	MENU_ART.style_button(b,_font)
+	b.add_theme_font_size_override("font_size",22)
 	b.pressed.connect(action)
 	return b
 
@@ -211,22 +215,34 @@ func _build_ui() -> void:
 	_shop.color = Color("100d17",0.88)
 	_shop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_shop)
+	var wardrobe_art := TextureRect.new()
+	wardrobe_art.texture = MENU_ART.texture("main_backdrop")
+	wardrobe_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	wardrobe_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	wardrobe_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wardrobe_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shop.add_child(wardrobe_art)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for edge in ["left","right","top","bottom"]:
 		margin.add_theme_constant_override("margin_"+edge,24)
 	_shop.add_child(margin)
+	var layout_wardrobe := func() -> void:
+		margin.anchor_left = 0.34 if wardrobe_art.texture!=null and _shop.size.x>_shop.size.y*1.35 else 0.0
+	_shop.resized.connect(layout_wardrobe)
+	layout_wardrobe.call()
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",_style())
+	panel.add_theme_stylebox_override("panel",MENU_ART.record_row(Color("bd879f")))
 	margin.add_child(panel)
 	var body := VBoxContainer.new()
 	panel.add_child(body)
 	var top := HBoxContainer.new()
 	body.add_child(top)
-	var title := _label("The Wardrobe of Memories",26)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(title)
-	top.add_child(_button("Close",_close_shop))
+	_shop_title = _label("Wardrobe",34)
+	MENU_ART.style_heading(_shop_title,_font)
+	_shop_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(_shop_title)
+	top.add_child(_button("Back",_close_shop))
 	_preview = _label("",17)
 	body.add_child(_preview)
 	var row := HBoxContainer.new()
@@ -241,7 +257,7 @@ func _build_ui() -> void:
 	_cards.add_theme_constant_override("separation",10)
 	scroll.add_child(_cards)
 	_preview_icon = TextureRect.new()
-	_preview_icon.custom_minimum_size = Vector2(180,120)
+	_preview_icon.custom_minimum_size = Vector2(116,120)
 	_preview_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	row.add_child(_preview_icon)
@@ -252,10 +268,19 @@ func _build_ui() -> void:
 var _store_mode := true
 func _open_shop(store_mode: bool) -> void:
 	_store_mode = store_mode
+	_shop_title.text = "Shop" if store_mode else "Wardrobe"
 	_refresh_cards()
 	_shop.show()
+	if _shop_tween!=null and _shop_tween.is_valid():
+		_shop_tween.kill()
+	_shop.modulate.a = 0.58
+	_shop_tween = create_tween()
+	_shop_tween.tween_property(_shop,"modulate:a",1.0,0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _close_shop() -> void:
+	if _shop_tween!=null and _shop_tween.is_valid():
+		_shop_tween.kill()
+	_shop.modulate.a = 1.0
 	_shop.hide()
 	_reset_preview()
 
@@ -317,7 +342,7 @@ func _refresh_cards() -> void:
 
 func _add_card(entry: Dictionary, index: int) -> void:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel",_style(_cos.TIER_COLORS[int(entry.tier)]))
+	card.add_theme_stylebox_override("panel",MENU_ART.record_row(_cos.TIER_COLORS[int(entry.tier)]))
 	_cards.add_child(card)
 	var row := HBoxContainer.new()
 	card.add_child(row)
@@ -466,13 +491,14 @@ func _refresh_record_rows() -> void:
 			choice.add_item(name_of_decoration)
 		choice.select(_records.decoration(i))
 		choice.item_selected.connect(func(value: int) -> void: _records.set_decoration(i,value); _refresh_display())
+		MENU_ART.style_dropdown(choice,_font)
 		row.add_child(choice)
 	for i in StopwatchRecords.ROOMS.size():
 		var room: String = StopwatchRecords.ROOMS[i]
 		var data := _records.entry(room)
 		var tier: int = data.tier
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel",_style(StopwatchRecords.COLORS[tier] if tier>=0 else Color("8d829d")))
+		card.add_theme_stylebox_override("panel",MENU_ART.record_row(StopwatchRecords.COLORS[tier] if tier>=0 else Color("8d829d")))
 		_record_rows.add_child(card)
 		var row := HBoxContainer.new()
 		card.add_child(row)
@@ -500,6 +526,7 @@ func _refresh_record_rows() -> void:
 		display.disabled = tier<0
 		display.select(_records.displayed_rooms().find(room)+1)
 		display.item_selected.connect(func(slot: int) -> void: _place_trophy(room,slot))
+		MENU_ART.style_dropdown(display,_font)
 		row.add_child(display)
 		row.add_child(_button("Replay",func() -> void: get_tree().change_scene_to_file("res://rooms/"+room+".tscn")))
 
