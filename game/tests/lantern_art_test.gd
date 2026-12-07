@@ -33,10 +33,12 @@ func _run() -> void:
 	await frames(90)
 	check(gate.is_open and float(art.get("_energy"))>0.95 and room.get_node("Receiver/ShrineHalo").self_modulate.a>0.20,"settled lantern softly lights actual shrine")
 	check(not gate.get_node("Bars").visible,"gate texture rises clear of doorway")
+	check(room.get_node("Receiver/ShrineMotes").self_modulate.a>0.60 and lantern.get_node("LanternMotes") is CPUParticles2D,"native textured motes respond to shrine energy")
 	lantern.global_position = Vector2(1090,598)
 	PhysicsServer2D.body_set_state(lantern.get_rid(),PhysicsServer2D.BODY_STATE_TRANSFORM,Transform2D(0.0,lantern.global_position))
 	await frames(90)
 	check(not gate.is_open and float(art.get("_energy"))<0.05 and gate.get_node("Bars").visible,"removing lantern restores darkness and gate")
+	check(room.get_node("Receiver/ShrineMotes").self_modulate.a<0.03,"shrine particles fade with light")
 	# Start a completely fresh attempt and play from the true spawn, without
 	# moving the player or lantern by assigning transforms.
 	room.queue_free()

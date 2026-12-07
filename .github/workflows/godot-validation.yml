@@ -54,3 +54,14 @@ jobs:
           export XDG_CONFIG_HOME="$(mktemp -d)"
           timeout 120s xvfb-run -a -s '-screen 0 1600x900x24' godot --path game --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/atmosphere_test.tscn 2>&1 | tee "$RUNNER_TEMP/atmosphere.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/atmosphere.log"; then exit 1; fi
+          export GHOST_GIRL_CAPTURE_DIR="$RUNNER_TEMP/room-captures"
+          mkdir -p "$GHOST_GIRL_CAPTURE_DIR"
+          timeout 120s xvfb-run -a -s '-screen 0 1600x900x24' godot --path game --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/lantern_render_test.tscn 2>&1 | tee "$RUNNER_TEMP/lantern_render.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/lantern_render.log"; then exit 1; fi
+      - name: Retain rendered room comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lantern-bride-render-comparison
+          path: ${{ runner.temp }}/room-captures/
+          if-no-files-found: ignore

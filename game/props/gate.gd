@@ -9,6 +9,7 @@ extends StaticBody2D
 var is_open := false
 var _shape: CollisionShape2D
 var _lift := 0.0
+var _motion: Tween
 
 
 func _ready() -> void:
@@ -33,13 +34,19 @@ func close_gate() -> void:
 	set_open(false)
 
 func set_open(open: bool) -> void:
-	if is_open != open:
-		GameplayFeedback.play_at(self,"gate",global_position+Vector2(0,-height*0.5),1.0 if open else 0.7)
+	if is_open==open:
+		return
+	GameplayFeedback.play_at(self,"gate",global_position+Vector2(0,-height*0.5),1.0 if open else 0.7)
 	is_open = open
 	_shape.set_deferred("disabled", open)
-	var tw := create_tween()
-	tw.tween_property(self, "_lift", height - 20.0 if open else 0.0, animation_duration).set_trans(Tween.TRANS_SINE)
-	tw.parallel().tween_method(func(_v: float) -> void: queue_redraw(), 0.0, 1.0, animation_duration)
+	if _motion!=null and _motion.is_valid():
+		_motion.kill()
+	var target := maxf(0.0,height-20.0) if open else 0.0
+	# Continue from the visible position; never let competing tweens fight.
+	var duration := maxf(0.025,animation_duration*absf(target-_lift)/maxf(1.0,height-20.0))
+	_motion = create_tween()
+	_motion.tween_property(self,"_lift",target,duration).set_trans(Tween.TRANS_SINE)
+	_motion.parallel().tween_method(func(_v: float) -> void: queue_redraw(),0.0,1.0,duration)
 
 
 func _draw() -> void:

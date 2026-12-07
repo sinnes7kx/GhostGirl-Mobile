@@ -21,6 +21,9 @@ extends Node2D
 @onready var ring_light := ring.get_node("FocusLight") as Sprite2D
 @onready var watch_art := watch.get_node("PaintedWatch") as Sprite2D
 @onready var veil := $Darkness as ColorRect
+@onready var lantern_motes := cargo.get_node("LanternMotes") as CPUParticles2D
+@onready var shrine_motes := receiver.get_node("ShrineMotes") as CPUParticles2D
+@export_range(0.0,1.0,0.05) var mote_strength := 0.66
 var _energy := 0.0
 var _clock := 0.0
 
@@ -57,6 +60,8 @@ func _process(delta: float) -> void:
 	lantern_art.modulate = lantern_art.modulate.lerp(Color(1.13,1.06,1.12) if cargo.highlighted else Color.WHITE,blend)
 	shrine_art.modulate = Color(0.72,0.69,0.80).lerp(Color(1.13,1.04,0.92),_energy)
 	shrine_light.self_modulate.a = shrine_glow*_energy
+	lantern_motes.self_modulate.a = mote_strength*flicker
+	shrine_motes.self_modulate.a = mote_strength*_energy
 	ring_art.modulate = ring_art.modulate.lerp(Color(1.18,1.12,1.22) if ring.highlighted else Color.WHITE,blend)
 	ring_light.self_modulate.a = lerpf(ring_light.self_modulate.a,0.18 if ring.highlighted else 0.0,blend)
 	watch_art.visible = bool(watch.get("revealed")) and not bool(watch.get("collected"))
