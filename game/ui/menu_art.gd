@@ -3,6 +3,7 @@ extends RefCounted
 ## the buttons, text and values live, independent of decorative textures.
 const GOTHIC := preload("res://ui/gothic_theme.gd")
 const ROOT := "res://art/menu/"
+static var _icons: Dictionary = {}
 static func texture(name: String) -> Texture2D:
 	var path := ROOT+name+".webp"
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
@@ -47,6 +48,32 @@ static func _asset(name: String,fallback: Texture2D) -> Texture2D:
 	var result := texture(name)
 	return result if result!=null else fallback
 
+static func _small_icon(name: String,source: Texture2D,extent: Vector2i) -> Texture2D:
+	var key := name+str(extent)
+	if _icons.has(key):
+		return _icons[key] as Texture2D
+	var image := source.get_image()
+	if image==null:
+		return source
+	if image.is_compressed() and image.decompress()!=OK:
+		return source
+	var dimensions := Vector2(image.get_size())
+	var fit := minf(1.0,minf(float(extent.x)/dimensions.x,float(extent.y)/dimensions.y))
+	if fit<1.0:
+		image.resize(maxi(1,roundi(dimensions.x*fit)),maxi(1,roundi(dimensions.y*fit)),Image.INTERPOLATE_LANCZOS)
+	var result := ImageTexture.create_from_image(image)
+	_icons[key] = result
+	return result
+
+static func _focus() -> StyleBoxTexture:
+	var box := GOTHIC.style(_asset("menu_button",GOTHIC.BUTTON),20,10,Color(1.28,1.08,1.22))
+	box.draw_center = false
+	box.content_margin_left = 0.0
+	box.content_margin_right = 0.0
+	box.content_margin_top = 0.0
+	box.content_margin_bottom = 0.0
+	return box
+
 static func _rail(name: String,tint: Color) -> StyleBoxTexture:
 	var source := _asset(name,GOTHIC.BUTTON)
 	var box := GOTHIC.style(source, minf(8.0,source.get_width()*0.22),minf(6.0,source.get_height()*0.3),tint)
@@ -58,24 +85,25 @@ static func style_slider(slider: HSlider) -> void:
 	slider.add_theme_stylebox_override("slider",_rail("slider_track",Color.WHITE))
 	slider.add_theme_stylebox_override("grabber_area",_rail("slider_fill",Color.WHITE))
 	slider.add_theme_stylebox_override("grabber_area_highlight",_rail("slider_fill",Color(1.18,1.09,1.14)))
-	var rose := _asset("slider_rose",GOTHIC.WATCH)
+	var rose := _small_icon("slider_rose",_asset("slider_rose",GOTHIC.WATCH),Vector2i(44,44))
 	slider.add_theme_icon_override("grabber",rose)
 	slider.add_theme_icon_override("grabber_highlight",rose)
 	slider.add_theme_icon_override("grabber_disabled",rose)
-	slider.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	slider.add_theme_stylebox_override("focus",_focus())
 	slider.custom_minimum_size.y = maxf(slider.custom_minimum_size.y,48.0)
 
 static func style_toggle(toggle: CheckButton,face: Font) -> void:
 	toggle.add_theme_font_override("font",face)
 	toggle.add_theme_font_size_override("font_size",24)
 	toggle.add_theme_color_override("font_color",Color("eee3ec"))
-	var on := _asset("toggle_on",GOTHIC.BUTTON)
-	var off := _asset("toggle_off",GOTHIC.PANEL)
+	var on := _small_icon("toggle_on",_asset("toggle_on",GOTHIC.BUTTON),Vector2i(110,48))
+	var off := _small_icon("toggle_off",_asset("toggle_off",GOTHIC.PANEL),Vector2i(110,48))
 	for suffix in ["","_disabled"]:
 		toggle.add_theme_icon_override("checked"+suffix,on)
 		toggle.add_theme_icon_override("unchecked"+suffix,off)
 	for state in ["normal","hover","pressed","disabled","focus","hover_pressed"]:
 		toggle.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	toggle.add_theme_stylebox_override("focus",_focus())
 	toggle.custom_minimum_size.y = maxf(toggle.custom_minimum_size.y,56.0)
 
 static func style_dropdown(option: OptionButton,face: Font) -> void:

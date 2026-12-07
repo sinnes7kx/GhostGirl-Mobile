@@ -37,6 +37,7 @@ func _run() -> void:
 	var prefs = preload("res://ui/menu_preferences.gd")
 	check(menu.get_node("Content/Settings/SFX/Slider").get_theme_stylebox("slider") is StyleBoxTexture,"settings slider is textured")
 	check(menu.get_node("Content/Settings/Tutorials/Toggle").has_theme_icon_override("checked"),"tutorial switch uses texture")
+	check(menu.get_node("Content/Settings/Tutorials/Toggle").get_theme_icon("unchecked").get_height()<=48 and menu.get_node("Content/Settings/SFX/Slider").get_theme_icon("grabber").get_height()<=44,"textured controls remain compact with or without artwork pack")
 	check(menu.levels.get_popup().get_theme_stylebox("panel") is StyleBoxTexture,"leaderboard selector has textured popup")
 	var previous: float = prefs.volume("SFX")
 	var slider := menu.get_node("Content/Settings/SFX/Slider") as HSlider
