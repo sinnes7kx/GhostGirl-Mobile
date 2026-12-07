@@ -4,9 +4,13 @@ extends AnimatableBody2D
 @export var lower_y := 962.0
 @export var upper_y := 430.0
 const DECK := preload("res://art/clockwork_nave/clock_deck.png")
-const PAINTED := preload("res://art/painted_texture_source.gd")
+const PAINT := preload("res://art/lift_paint.gd")
 ## Authored deck material varies by biome. Use an imported raster deck texture.
 @export_enum("Gothic","Aztec") var deck_biome := "Gothic"
+## Optional painted suspension for shaft layouts without existing rail art.
+@export var show_suspension := false
+@export_range(0.0,400.0,1.0) var suspension_ceiling_offset := 90.0
+const CHAIN := preload("res://art/weighed_door/chain.png")
 var _painted_deck: Texture2D
 const GLOW := preload("res://art/effects/moon_glow.tres")
 var _visual_clock := 0.0
@@ -25,7 +29,7 @@ var _time := 0.0
 @onready var player: Player = get_parent().get_node("Player")
 func _ready() -> void:
 	powered = initially_powered
-	_painted_deck = PAINTED.clockwork("elevator_deck_"+deck_biome.to_lower())
+	_painted_deck = PAINT.deck(deck_biome,deck_texture)
 	collision_layer = 1
 	collision_mask = 0
 	sync_to_physics = false
@@ -98,10 +102,29 @@ func _process(delta: float) -> void:
 	_last_visual_state = _state
 
 func _draw() -> void:
-	# Preserve the exact collision deck and authored texture; the trim is cosmetic.
-	var surface: Texture2D = deck_texture if deck_texture!=null else (_painted_deck if _painted_deck!=null else DECK)
-	draw_texture_rect(surface,Rect2(-75,0,150,28),false)
+	# Optional chain artwork extends from a fixed shaft anchor. It has no body
+	# or collision, and stays behind the moving deck.
+	if show_suspension:
+		_draw_suspension()
+	var surface: Texture2D = _painted_deck if _painted_deck!=null else PAINT.deck(deck_biome,deck_texture)
+	var rect := PAINT.bounds(surface,deck_biome,deck_texture!=null)
+	draw_texture_rect(surface,rect,false)
 	if powered:
-		var pulse := 0.64+0.12*sin(_visual_clock*2.2)
-		draw_texture_rect(GLOW,Rect2(-20,5,40,36),false,Color("c4adf2",pulse))
-		draw_circle(Vector2(0,23),2.1,Color("f7e7ff",pulse))
+		var pulse := 0.48+0.10*sin(_visual_clock*2.2)
+		var center := PAINT.indicator(deck_biome,rect,deck_texture!=null or surface==DECK)
+		var glow := PAINT.glow_color(deck_biome)
+		draw_texture_rect(GLOW,Rect2(center-Vector2(12,12),Vector2(24,24)),false,Color(glow,pulse))
+		draw_texture_rect(GLOW,Rect2(center-Vector2(3.5,3.5),Vector2(7,7)),false,Color(glow.lerp(Color.WHITE,0.42),pulse*0.8))
+
+func _draw_suspension() -> void:
+	var anchor := minf(upper_y,lower_y)-suspension_ceiling_offset
+	var length := clampf(position.y-anchor,0.0,3600.0)
+	var tint := Color("b4a18c") if deck_biome=="Aztec" else Color("b9a2c2")
+	# Preserve the real painted link proportions and clip the last segment.
+	var step := 46.0
+	var count := ceili(length/step)
+	for x in [-64.0,64.0]:
+		for i in count:
+			var segment := minf(step,length-float(i)*step)
+			var region := Rect2(0,0,CHAIN.get_width(),CHAIN.get_height()*segment/step)
+			draw_texture_rect_region(CHAIN,Rect2(x-4,-length+float(i)*step,8,segment),region,tint)

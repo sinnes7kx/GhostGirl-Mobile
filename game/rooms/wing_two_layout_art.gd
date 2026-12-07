@@ -1,5 +1,6 @@
 @tool
 extends Node2D
+const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 ## Painted archive, provisional observatory. Geometry remains independent.
 const STONE := preload("res://art/clockwork_nave/moon_gallery.png")
 const CRATE := preload("res://art/weighed_door/crate.png")
@@ -40,6 +41,7 @@ func _ready() -> void:
 	bars.region_enabled = true
 	bars.region_rect = Rect2(Vector2.ZERO,BARS.get_size())
 	gate.add_child(bars)
+	PROP_PAINT.apply_sprite(bars,"gate",gate.prop_biome,gate.height)
 	var header := Sprite2D.new()
 	header.texture = HEADER
 	header.centered = false
@@ -67,7 +69,7 @@ func _process(delta: float) -> void:
 			_refresh_floors()
 			queue_redraw()
 		return
-	var sz := BARS.get_size()
+	var sz := bars.texture.get_size()
 	var progress := clampf(gate._lift / maxf(gate.height-20.0,1.0),0.0,1.0)
 	var cut := minf(progress*sz.y,sz.y-1.0)
 	bars.region_rect = Rect2(0,cut,sz.x,sz.y-cut)
@@ -120,8 +122,14 @@ func _draw() -> void:
 			draw_line(Vector2(x,390),Vector2(x,850),Color("a18a69"),3,true)
 		var cargo: Crate = room.get_node("Crate")
 		var plate: PressurePlate = room.get_node("Plate")
-		draw_texture_rect(CRATE,Rect2(cargo.position-Vector2(22,22),Vector2(44,44)),false,Color(1.2,1.1,1.25) if cargo.highlighted else Color.WHITE)
-		draw_texture_rect(PLATE,Rect2(plate.position-Vector2(105,12),Vector2(210,18)),false,Color(1.4,1.2,0.8) if room.get("receiver_latched") else Color.WHITE)
+		var weight := PROP_PAINT.installed("weight",cargo.prop_biome)
+		var pad := PROP_PAINT.installed("plate",plate.prop_biome)
+		var weight_rect := PROP_PAINT.weight_rect(weight,44.0) if weight!=null else Rect2(-22,-22,44,44)
+		var pad_rect := PROP_PAINT.plate_rect(pad,plate.width) if pad!=null else Rect2(-105,-12,210,18)
+		weight_rect.position += cargo.position
+		pad_rect.position += plate.position
+		draw_texture_rect(weight if weight!=null else CRATE,weight_rect,false,Color(1.2,1.1,1.25) if cargo.highlighted else Color.WHITE)
+		draw_texture_rect(pad if pad!=null else PLATE,pad_rect,false,Color(1.4,1.2,0.8) if room.get("receiver_latched") else Color.WHITE)
 		# Vertical guide marks convey the drop shaft, not a fake trajectory.
 		for y in range(410,800,55):
 			draw_line(Vector2(710,y),Vector2(710,y+15),Color(0.82,0.71,0.55,0.45),2,true)

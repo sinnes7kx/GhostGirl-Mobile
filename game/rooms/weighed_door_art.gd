@@ -1,4 +1,5 @@
 extends Node2D
+const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 ## Scene-owned art only: no runtime-created architectural sprites or collision.
 ## The original puzzle stays intact. Move/replace the visible nodes in Godot.
 @export_range(0.05,0.6,0.01) var plate_response_seconds := 0.18
@@ -21,6 +22,9 @@ func _ready() -> void:
 	_initialize.call_deferred()
 
 func _initialize() -> void:
+	PROP_PAINT.apply_sprite(crate_art,"weight",crate.prop_biome,44.0)
+	PROP_PAINT.apply_sprite(plate_art,"plate",plate.prop_biome,plate.width)
+	PROP_PAINT.apply_sprite(bars,"gate",gate.prop_biome,gate.height)
 	_plate_rest = plate_art.position
 	for path in ["../Ring","../SecretRing"]:
 		var ring := get_node(path) as HookRing

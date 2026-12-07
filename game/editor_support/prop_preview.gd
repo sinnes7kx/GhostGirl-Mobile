@@ -1,6 +1,8 @@
 @tool
 extends Node2D
 ## Editor-only visual guide. Never runs puzzle logic or appears in the game.
+const LIFT_PAINT := preload("res://art/lift_paint.gd")
+const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 @export var kind := "block"
 var _last := ""
 var _textures: Dictionary = {}
@@ -24,7 +26,7 @@ func _process(_delta: float) -> void:
 	if not Engine.is_editor_hint():
 		return
 	var signature := kind
-	for key in ["size","width","height","length","chain_length","lower_y","upper_y","launch_velocity","cargo_launch_velocity","watch_id","kind","surface_texture","ring_texture","chain_texture"]:
+	for key in ["size","width","height","length","chain_length","lower_y","upper_y","launch_velocity","cargo_launch_velocity","watch_id","kind","surface_texture","ring_texture","chain_texture","deck_biome","deck_texture","prop_biome","bars_texture"]:
 		for property in get_parent().get_property_list():
 			if property.name==key:
 				signature += str(get_parent().get(key))
@@ -86,16 +88,31 @@ func _draw() -> void:
 	match kind:
 		"block":
 			_box(Rect2(Vector2.ZERO,_value("size",Vector2(200,100))),Color("8abfce"))
-		"crate", "moon_prism":
+		"crate":
+			var biome := str(_value("prop_biome","Gothic"))
+			var custom := _value("surface_texture",null) as Texture2D
+			var texture := PROP_PAINT.art("weight",biome,custom)
+			var rect := PROP_PAINT.weight_rect(texture,44.0) if custom==null and PROP_PAINT.installed("weight",biome)==texture else Rect2(-22,-22,44,44)
+			draw_texture_rect(texture,rect,false)
+			_box(Rect2(-22,-22,44,44),ink)
+		"moon_prism":
 			_art(root+"crate.png",Rect2(-22,-22,44,44))
 			_box(Rect2(-22,-22,44,44),ink)
 		"gate":
 			var h: float = _value("height",220.0)
-			_art(root+"gate_bars.png",Rect2(-24,-h,48,h))
+			var biome := str(_value("prop_biome","Gothic"))
+			var custom := _value("bars_texture",null) as Texture2D
+			var texture := PROP_PAINT.art("gate",biome,custom)
+			var rect := PROP_PAINT.gate_rect(texture,h) if custom==null and PROP_PAINT.installed("gate",biome)==texture else Rect2(-24,-h,48,h)
+			draw_texture_rect(texture,rect,false)
 			_box(Rect2(-15,-h,30,h),ink)
 		"pressure_plate":
 			var w: float = _value("width",120.0)
-			_art(root+"plate.png",Rect2(-w*0.5,-12,w,16))
+			var biome := str(_value("prop_biome","Gothic"))
+			var custom := _value("surface_texture",null) as Texture2D
+			var texture := PROP_PAINT.art("plate",biome,custom)
+			var rect := PROP_PAINT.plate_rect(texture,w) if custom==null and PROP_PAINT.installed("plate",biome)==texture else Rect2(-w*0.5,-12,w,16)
+			draw_texture_rect(texture,rect,false)
 			_box(Rect2(-w*0.5,-24,w,24),Color("e2be86"))
 		"zone":
 			var rect := Rect2(Vector2.ZERO,_value("size",Vector2(100,100)))
@@ -120,14 +137,18 @@ func _draw() -> void:
 			var length: float = _value("length",320.0)
 			_box(Rect2(0,0,length,28),ink)
 			_label_at(Vector2(5,-5),"Moon bridge")
-		"moon_lift","reflection_lift","clock_hand":
+		"moon_lift","reflection_lift":
+			var biome: String = str(_value("deck_biome","Gothic"))
+			var custom: Texture2D = _value("deck_texture",null) as Texture2D
+			var deck: Texture2D = LIFT_PAINT.deck(biome,custom)
+			draw_texture_rect(deck,LIFT_PAINT.bounds(deck,biome,custom!=null),false)
+			var lower: float = _value("lower_y",position.y)
+			var upper: float = _value("upper_y",position.y-400.0)
+			var y: float = get_parent().position.y
+			draw_line(Vector2(0,lower-y),Vector2(0,upper-y),ink,2,true)
+			_box(Rect2(-75,upper-y,150,18),ink)
+		"clock_hand":
 			_art("res://art/clockwork_nave/clock_deck.png",Rect2(-75,0,150,28))
-			if kind!="clock_hand":
-				var lower: float = _value("lower_y",position.y)
-				var upper: float = _value("upper_y",position.y-400.0)
-				var y: float = get_parent().position.y
-				draw_line(Vector2(0,lower-y),Vector2(0,upper-y),ink,2,true)
-				_box(Rect2(-75,upper-y,150,18),ink)
 		"moon_catapult":
 			var w: float = _value("width",100.0)
 			_art("res://art/clockwork_nave/clock_deck.png",Rect2(-w*0.5,-4,w,18))

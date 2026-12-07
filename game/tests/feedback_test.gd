@@ -11,6 +11,7 @@ func frames(n: int) -> void:
 		await get_tree().physics_frame
 func _run() -> void:
 	await _interaction_fixture()
+	_test_painted_props()
 	var room := load("res://rooms/moonwoven_passage.tscn").instantiate() as Room
 	add_child(room)
 	var p := room.get_node("Player") as Player
@@ -92,3 +93,18 @@ func _interaction_fixture() -> void:
 	check(plate._contact_light==0.0 and not plate.is_processing(),"plate sleeps after release")
 	plate.queue_free()
 	await frames(2)
+
+func _test_painted_props() -> void:
+	var paint := preload("res://art/biome_prop_paint.gd")
+	for biome: String in ["Gothic","Aztec"]:
+		for kind: String in ["gate","plate","weight"]:
+			var tex: Texture2D = paint.art(kind,biome)
+			check(tex!=null,"raster prop art "+biome+" "+kind)
+			if OS.get_environment("GHOST_GIRL_REQUIRE_PAINTED_PROPS")=="1":
+				var installed: Texture2D = paint.installed(kind,biome)
+				check(installed!=null and installed.get_image().detect_alpha()!=Image.ALPHA_NONE,"installed transparent painting "+biome+" "+kind)
+		var weight := paint.weight_rect(paint.art("weight",biome),44.0)
+		check(is_equal_approx(weight.end.y,22.0) and is_equal_approx(weight.size.x,44.0),"weight painting fits collision footprint "+biome)
+		var gate := paint.gate_rect(paint.art("gate",biome),220.0,20.0)
+		check(is_equal_approx(gate.end.y,-20.0),"gate painting follows actual lift "+biome)
+	check(paint.art("gate","Aztec",paint.OLD_GATE)==paint.OLD_GATE,"custom texture override remains authoritative")

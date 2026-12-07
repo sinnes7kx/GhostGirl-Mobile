@@ -1,4 +1,5 @@
 extends Node2D
+const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 ## Presentation only: floors, rings, gate and receiver follow the existing puzzle bodies.
 const ART := "res://art/weighed_door/"
 const WING := "res://art/clockwork_nave/"
@@ -53,6 +54,9 @@ func _ready() -> void:
 	# The doorway is scenery, the narrow gate collision stays unchanged.
 	_sprite(self,WING+"clock_doorway.png",Vector2(130,160),Vector2(120,230),-1)
 	bars = _sprite(gate,ART+"gate_bars.png",Vector2(-39,-gate.height),Vector2(78,gate.height),1)
+	PROP_PAINT.apply_sprite(cargo_art,"weight",cargo.prop_biome,44.0)
+	PROP_PAINT.apply_sprite(plate_art,"plate",str(plate.get("prop_biome")),float(plate.get("width")))
+	PROP_PAINT.apply_sprite(bars,"gate",gate.prop_biome,gate.height)
 	bars.region_enabled = true
 	bars.region_rect = Rect2(Vector2.ZERO,bars.texture.get_size())
 	_sprite(gate,ART+"gate_header.png",Vector2(-48,-gate.height-8),Vector2(96,15),2)
