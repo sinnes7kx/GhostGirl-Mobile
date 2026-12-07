@@ -23,6 +23,7 @@ var _home_active := true
 var _page_tween: Tween
 const MOTION := preload("res://ui/menu_motion.gd")
 var _has_shown_page := false
+var _art_notice: Label
 @export_range(0.0,0.4,0.01) var page_fade_seconds := 0.24
 @onready var portrait = $PortraitMenu
 @onready var music := $MenuMusic as AudioStreamPlayer
@@ -47,7 +48,9 @@ func _ready() -> void:
 	_main_art = background_texture if background_texture!=null else ART.backdrop("main_backdrop")
 	_records_art = records_background if records_background!=null else ART.texture("records_backdrop")
 	$Backdrop.texture = _main_art
-	BACKDROP_FIT.attach($Backdrop as TextureRect)
+	# Menu compositions must not use the room edge-extension shader.
+	BACKDROP_FIT.attach($Backdrop as TextureRect,true)
+	$Backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	$RecordPortrait.texture = records_portrait
 	# The recovered pack already paints Ghost Girl into its records backdrop.
 	var frame := settings_frame if settings_frame!=null else ART.texture("settings_frame")
@@ -55,8 +58,23 @@ func _ready() -> void:
 	$RecordPortrait.hide()
 	$SettingsFrame.hide()
 	ART.style_tree($Content,_face)
-	if not portrait.available:
-		push_warning("Approved menu artwork missing. Install the latest GhostGirl reference menu artwork pack at the repository root before exporting.")
+	var missing := ART.SOURCE.missing_required()
+	if not missing.is_empty():
+		push_warning("Menu artwork missing or wrong size: "+", ".join(missing)+" | Project: "+ProjectSettings.globalize_path("res://"))
+		_art_notice = Label.new()
+		_art_notice.name = "ArtworkMissingNotice"
+		_art_notice.text = "Menu artwork unavailable · see Output for missing files"
+		_art_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_art_notice.add_theme_color_override("font_color",Color("ead8e4"))
+		_art_notice.add_theme_font_size_override("font_size",18)
+		_art_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_art_notice)
+		_art_notice.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		_art_notice.offset_top = 12.0
+		_art_notice.offset_bottom = 42.0
+		_art_notice.hide()
+	else:
+		print("Ghost Girl menu: original artwork loaded from "+ART.SOURCE.source_of("portrait_approved"))
 	ART.style_heading($Content/Settings/Title,_face)
 	ART.style_heading($Content/Times/Title,_face)
 	for i in StopwatchRecords.ROOMS.size():
@@ -135,6 +153,8 @@ func _update_home_layout() -> void:
 	portrait.visible = use_portrait
 	main.visible = _home_active and not use_portrait
 	$Backdrop.visible = not use_portrait
+	if is_instance_valid(_art_notice):
+		_art_notice.visible = _home_active and not use_portrait
 	var narrow := size.x/ maxf(size.y,1.0) < 1.15
 	$Content.anchor_left = 0.06 if narrow else 0.39
 	$Content.anchor_right = 0.94
@@ -172,7 +192,7 @@ func _page(page: Control) -> void:
 	if exact_settings:
 		_reference_settings.sync_settings()
 	$SettingsFrame.visible = page==settings and not exact_settings and $SettingsFrame.texture!=null
-	$Backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	$Backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	BACKDROP_FIT.refresh($Backdrop as TextureRect)
 	if exact_times:
 		$RecordPortrait.hide()

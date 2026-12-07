@@ -10,7 +10,7 @@ func _run() -> void:
 	var menu = load("res://ui/portrait_menu.tscn").instantiate()
 	# The binary texture pack is installed separately. A same-size fixture
 	# exercises layout and input even on a clean code-only checkout.
-	if not ResourceLoader.exists("res://art/menu/portrait_approved.webp"):
+	if preload("res://ui/menu_texture_source.gd").texture("portrait_approved")==null:
 		var pixels := Image.create_empty(941,1672,false,Image.FORMAT_RGBA8)
 		pixels.fill(Color("55445f"))
 		menu.approved_art = ImageTexture.create_from_image(pixels)

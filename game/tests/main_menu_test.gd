@@ -10,6 +10,7 @@ func frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
 func _run() -> void:
+	_test_texture_sources()
 	await _reference_fixture()
 	await _motion_fixture()
 	var tree := get_tree()
@@ -20,7 +21,7 @@ func _run() -> void:
 	check(menu.get_node("Content/Main/First/Wardrobe") is Button and menu.get_node("Content/Main/First/BestTimes") is Button,"native side-by-side wardrobe and best times buttons")
 	check(menu.get_node("Backdrop").texture!=null,"real artwork or existing painting fallback loads")
 	check(menu.get_node("Content/Main/Start").has_node("EtherealFeedback"),"native buttons use shared feedback")
-	if ResourceLoader.exists("res://art/menu/portrait_approved.webp"):
+	if preload("res://ui/menu_texture_source.gd").texture("portrait_approved")!=null:
 		check(menu.portrait.available,"installed approved portrait is valid and used")
 	if menu.portrait.available:
 		check(menu.portrait.visible and not menu.main.visible,"approved portrait is the actual default main page")
@@ -29,7 +30,7 @@ func _run() -> void:
 		menu.get_node("Content/Main/First/BestTimes").pressed.emit()
 	await frames(5)
 	check(menu.times.visible and menu.levels.item_count==StopwatchRecords.ROOMS.size() and menu.board.get_child_count()>=2,"all saved campaign personal bests available")
-	if ResourceLoader.exists("res://art/menu/exact_records.webp"):
+	if preload("res://ui/menu_texture_source.gd").texture("exact_records")!=null:
 		check(menu._reference_records.visible and menu._record_view._rows.get_child_count()==StopwatchRecords.ROOMS.size(),"reference table shows actual campaign levels")
 	menu.get_node("Content/Times/Tabs/Global").pressed.emit()
 	await frames(4)
@@ -42,7 +43,7 @@ func _run() -> void:
 		menu.get_node("Content/Main/Second/Settings").pressed.emit()
 	await frames(3)
 	check(menu.settings.visible and not menu.main.visible,"separate settings screen")
-	if ResourceLoader.exists("res://art/menu/exact_settings.webp"):
+	if preload("res://ui/menu_texture_source.gd").texture("exact_settings")!=null:
 		check(menu._reference_settings.visible and not menu.get_node("Content").visible,"reference settings replaces generic visuals")
 		check(menu._reference_settings.canvas.get_node("MasterSlider") is HSlider,"reference settings has real editable slider")
 	var prefs = preload("res://ui/menu_preferences.gd")
@@ -64,6 +65,8 @@ func _run() -> void:
 	var hub := tree.current_scene
 	check(is_instance_valid(hub) and hub.scene_file_path.ends_with("seamstress.tscn") and hub._shop.visible and not hub._store_mode,"wardrobe opens actual owned cosmetics")
 	check(hub._return_path.ends_with("main_menu.tscn"),"parlour returns to menu")
+	if preload("res://ui/menu_texture_source.gd").texture("exact_wardrobe_live")!=null:
+		check(hub._wardrobe_reference.visible and hub._wardrobe_reference.available,"original wardrobe painting is actually visible")
 	tree.current_scene = self
 	hub.queue_free()
 	await frames(5)
@@ -190,3 +193,30 @@ func _motion_fixture() -> void:
 	check(is_equal_approx(page.modulate.a,1.0),"shared transition settles fully visible")
 	page.queue_free()
 	await frames(2)
+
+func _test_texture_sources() -> void:
+	var source = preload("res://ui/menu_texture_source.gd")
+	var pixels := Image.create_empty(24,16,false,Image.FORMAT_RGBA8)
+	pixels.fill(Color("bd8eaa"))
+	var bytes := pixels.save_webp_to_buffer(false)
+	var file_path := "user://menu_source_fixture.webp"
+	var writer := FileAccess.open(file_path,FileAccess.WRITE)
+	writer.store_buffer(bytes)
+	writer.close()
+	var raw_texture: Texture2D = source.texture_from_file(file_path)
+	check(raw_texture!=null and raw_texture.get_size()==Vector2(24,16),"unimported WebP source loads at native size")
+	var archive_path := "user://menu_source_fixture.zip"
+	var zip := ZIPPacker.new()
+	check(zip.open(archive_path)==OK,"fixture archive opens")
+	zip.start_file("game/art/menu/test.webp")
+	zip.write_file(bytes)
+	zip.close_file()
+	zip.close()
+	var packed_texture: Texture2D = source.texture_from_archive(archive_path,"game/art/menu/test.webp")
+	check(packed_texture!=null and packed_texture.get_size()==Vector2(24,16),"original pack WebP decodes directly from ZIP")
+	check(source.texture_from_archive(archive_path,"game/art/menu/missing.webp")==null,"missing archive member returns no texture")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(file_path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(archive_path))
+	if OS.get_environment("GHOST_GIRL_REQUIRE_MENU_ART")=="1":
+		var missing: PackedStringArray = source.missing_required()
+		check(missing.is_empty(),"REQUIRED real menu artwork: "+", ".join(missing))

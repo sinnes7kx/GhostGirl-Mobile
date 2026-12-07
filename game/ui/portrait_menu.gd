@@ -4,7 +4,7 @@ extends Control
 ## are in the approved painting's native pixel space, uniformly scaled.
 signal action_requested(action: String)
 const ART_SIZE := Vector2(941,1672)
-const ROOT := "res://art/menu/"
+const SOURCE := preload("res://ui/menu_texture_source.gd")
 const FEEDBACK := preload("res://ui/menu_feedback.gd")
 const PETALS := preload("res://ui/menu_petals.gd")
 const REGIONS := {
@@ -27,18 +27,20 @@ var available := false
 @onready var mist := $Art/Mist as ColorRect
 
 func _texture(name: String) -> Texture2D:
-	var path := ROOT+name+".webp"
-	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return SOURCE.texture(name)
 
 func _ready() -> void:
 	var source := approved_art if approved_art!=null else _texture("portrait_approved")
 	var backdrop := clean_backdrop if clean_backdrop!=null else _texture("portrait_backdrop")
-	available = source!=null and backdrop!=null and Vector2(source.get_size())==ART_SIZE and Vector2(backdrop.get_size())==ART_SIZE
+	available = source!=null and Vector2(source.get_size())==ART_SIZE
 	if not available:
 		hide()
 		return
 	$Surround.texture = surround_texture if surround_texture!=null else _texture("portrait_surround")
-	$Art/Backdrop.texture = backdrop
+	# The original complete painting is sufficient even if the optional clean
+	# mist backing is absent. Button atlas regions remain the exact source.
+	$Art/Backdrop.texture = backdrop if backdrop!=null and Vector2(backdrop.get_size())==ART_SIZE else source
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var noise := mist_texture if mist_texture!=null else _texture("portrait_mist")
 	mist.visible = noise!=null
 	var material := mist.material.duplicate() as ShaderMaterial

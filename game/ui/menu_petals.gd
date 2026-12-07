@@ -1,7 +1,7 @@
 extends Control
 ## A handful of original painted rose petals, moving only while the page is visible.
 ## Input and existing art are untouched; no particle nodes or fullscreen shader.
-const ASSET := "res://art/menu/menu_petal.webp"
+const SOURCE := preload("res://ui/menu_texture_source.gd")
 var _petal: Texture2D
 var _clock := 0.0
 var _phase := 0.0
@@ -9,7 +9,7 @@ var _rng := RandomNumberGenerator.new()
 var _seeds: Array[Vector4] = []
 
 static func attach(parent: Control) -> void:
-	if parent.has_node("LivingPetals") or not ResourceLoader.exists(ASSET):
+	if parent.has_node("LivingPetals") or SOURCE.texture("menu_petal")==null:
 		return
 	var layer := Control.new()
 	layer.set_script(load("res://ui/menu_petals.gd"))
@@ -21,7 +21,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_NONE
 	clip_contents = true
-	_petal = load(ASSET) as Texture2D
+	_petal = SOURCE.texture("menu_petal")
 	_rng.seed = 6317
 	_phase = _rng.randf()
 	for i in 9:
