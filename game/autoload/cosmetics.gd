@@ -66,6 +66,14 @@ const CATALOG := [
 		"tints": [["Pearl","eee2ee"],["Lavender","c6b4ed"],["Dusk","a3a2cb"]], "sku": ""},
 	{"id": "companion_rose_wisp", "name": "Rose Wisp Companion", "slot": "companion", "tier": Tier.ROSE,
 		"tints": [["Rose","e9a2cf"],["Moon-blue","b6c8ef"],["Wine","af799e"]], "sku": ""},
+	{"id":"wings_pale_moth","name":"Pale Moth Wings","slot":"wings","tier":Tier.LACE,
+		"tints":[["Pearl","eee5f5"],["Lavender","bfa7e5"],["Moon-blue","a8c0eb"]],"sku":""},
+	{"id":"wings_nocturne","name":"Nocturne Wings","slot":"wings","tier":Tier.ROSE,
+		"tints":[["Dusk","b8a2cb"],["Wine","b388a6"],["Silver","d1c9df"]],"sku":""},
+	{"id":"trail_rose_petals","name":"Falling Rose Petals","slot":"trail","tier":Tier.LACE,
+		"tints":[["Rose","dca0c3"],["Wine","aa678c"],["Pearl","e9d8e9"]],"sku":""},
+	{"id":"trail_moon_dust","name":"Moon Dust","slot":"trail","tier":Tier.ROSE,
+		"tints":[["Moon-blue","bbd0f7"],["Lavender","c9b0f1"],["Silver","e6e3ff"]],"sku":""},
 ]
 ## Tint odds by index: the first tint is common, the last is rare.
 const TINT_ODDS := [70.0, 25.0, 5.0]
@@ -341,7 +349,7 @@ func hook_appearance() -> Dictionary:
 	if instance.id == SECRET_HOOK:
 		return {"head":secret_hook_texture(),"chain":Color("e5c692")}
 	if instance.id in ["hook_silver_thorn","hook_moonclasp"]:
-		return {"head":look_texture(str(instance.id)),"chain":CHAIN_COLORS[clampi(int(instance.get("chain_variant",0)),0,CHAIN_COLORS.size()-1)]}
+		return {"head":look_texture(str(instance.id)),"head_tint":Color.WHITE.lerp(look_tint(instance),0.72),"chain":CHAIN_COLORS[clampi(int(instance.get("chain_variant",0)),0,CHAIN_COLORS.size()-1)]}
 	return {
 		"head": _hook_head(int(instance.get("tint", 0))),
 		"chain": CHAIN_COLORS[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_COLORS.size()-1)]
@@ -431,3 +439,18 @@ func look_texture(id: String) -> Texture2D:
 				_variant_art[id] = tex
 				return tex
 	return null
+
+func hook_texture_for(instance: Dictionary) -> Texture2D:
+	var id := str(instance.get("id",""))
+	if id.is_empty() or id=="hook_bleeding_heart":
+		return _hook_head(int(instance.get("tint",0)))
+	return look_texture(id)
+
+func equipped_look() -> Dictionary:
+	var result := {}
+	for slot: String in ["dress","hook","spell_glow","headpiece","companion","wings","trail"]:
+		result[slot] = worn_instance(slot).duplicate(true)
+	return result
+
+func dress_color_for(instance: Dictionary) -> Color:
+	return Color.WHITE.lerp(look_tint(instance),0.55) if not instance.is_empty() else Color.WHITE

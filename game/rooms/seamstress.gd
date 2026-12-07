@@ -24,7 +24,10 @@ var _font := SystemFont.new()
 var _preview_id := ""
 var _preview_color := Color.WHITE
 var _preview_icon: TextureRect
-var _preview_overlay: TextureRect
+var _mirror: Control
+var _preview_look: Dictionary = {}
+var _preview_entry: Dictionary = {}
+var _tint_picker: OptionButton
 var _browse_looks := false
 var _time := 0.0
 var _x := 0.44
@@ -316,25 +319,26 @@ func _build_ui() -> void:
 	preview_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_col.add_child(preview_title)
 	_preview_icon = TextureRect.new()
-	_preview_icon.custom_minimum_size = Vector2(208,192)
+	_preview_icon.custom_minimum_size = Vector2(208,235)
+	_preview_icon.self_modulate.a = 0.0
 	_preview_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_preview_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_preview_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview_col.add_child(_preview_icon)
-	_preview_overlay = TextureRect.new()
-	_preview_overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_preview_overlay.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_preview_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_preview_icon.add_child(_preview_overlay)
-	_preview_overlay.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_preview_overlay.offset_left = -85
-	_preview_overlay.offset_right = -12
-	_preview_overlay.offset_top = 8
-	_preview_overlay.offset_bottom = 81
-	_preview_overlay.hide()
+	_mirror = preload("res://ui/wardrobe_mirror.gd").new()
+	_preview_icon.add_child(_mirror)
+	_mirror.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_preview = _label("",21)
 	_preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_col.add_child(_preview)
+	_tint_picker = OptionButton.new()
+	MENU_ART.style_dropdown(_tint_picker,_font)
+	_tint_picker.add_theme_font_size_override("font_size",19)
+	preview_col.add_child(_tint_picker)
+	_tint_picker.item_selected.connect(func(index: int) -> void:
+		if not _preview_entry.is_empty():
+			_try_on(_preview_entry,index))
+	_tint_picker.hide()
 	var preview_note := _label("Try on before wearing.\nCosmetic changes only.",17)
 	preview_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	preview_col.add_child(preview_note)
@@ -360,10 +364,8 @@ func _build_ui() -> void:
 		if not _carousel.configure(_wardrobe_reference,_cos,_close_shop,_open_collection.bind("*")):
 			_wardrobe_reference.painted_button("Hook",Rect2(438,175,294,416),_open_collection.bind("hook"))
 			_wardrobe_reference.painted_button("Spell",Rect2(735,223,214,320),_open_collection.bind("spell_glow"))
-			for spec in [["Halo",Rect2(954,223,220,320)],["Wings",Rect2(1178,223,222,320)],["Trail",Rect2(1408,223,213,320)]]:
-				var locked: TextureButton = _wardrobe_reference.painted_button(spec[0],spec[1],Callable())
-				locked.disabled = true
-				locked.tooltip_text = str(spec[0])+" · not implemented yet"
+			for spec in [["Halo",Rect2(954,223,220,320),"headpiece"],["Wings",Rect2(1178,223,222,320),"wings"],["Trail",Rect2(1408,223,213,320),"trail"]]:
+				_wardrobe_reference.painted_button(spec[0],spec[1],_open_collection.bind(spec[2]))
 			_wardrobe_reference.painted_button("Previous collection",Rect2(378,357,65,90),_open_collection.bind("*"))
 			_wardrobe_reference.painted_button("Next collection",Rect2(1620,352,48,100),_open_collection.bind("*"))
 			_wardrobe_reference.painted_button("Back",Rect2(710,826,264,83),_close_shop)
@@ -388,7 +390,7 @@ func _collection_surface(accent: Color,opacity: float = 0.60) -> StyleBoxFlat:
 	return surface
 
 func _matches_slot(slot: String) -> bool:
-	return _wardrobe_filter in ["","*"] or slot==_wardrobe_filter or (_wardrobe_filter=="accessories" and slot in ["headpiece","companion"])
+	return _wardrobe_filter in ["","*"] or slot==_wardrobe_filter or (_wardrobe_filter=="accessories" and slot in ["headpiece","companion","wings","trail"])
 
 func _select_collection_filter(slot: String) -> void:
 	if _store_mode:
@@ -481,12 +483,15 @@ func _close_shop() -> void:
 
 func _reset_preview() -> void:
 	_preview_id = ""
+	_preview_entry.clear()
+	_preview_look = _cos.equipped_look()
 	_preview_color = _cos.dress_color()
 	if is_instance_valid(_preview):
 		_preview.text = "Current look"
 		_preview_icon.texture = _idle_frames[0]
 		_preview_icon.modulate = _preview_color
-		_preview_overlay.hide()
+		_mirror.set_look(_preview_look)
+		_tint_picker.hide()
 
 func _fixed_owned(entry: Dictionary) -> bool:
 	for inst: Dictionary in _cos.owned:
@@ -495,22 +500,18 @@ func _fixed_owned(entry: Dictionary) -> bool:
 	return false
 
 func _try_on(entry: Dictionary, tint: int = 0) -> void:
-	_preview_id = entry.id
-	var c := Color(str(entry.tints[tint][1]))
-	_preview_color = Color.WHITE.lerp(c,0.55) if entry.slot == "dress" else _cos.dress_color()
+	tint = clampi(tint,0,entry.tints.size()-1)
+	_preview_id = str(entry.id)
+	_preview_entry = entry.duplicate(true)
+	_preview_look[str(entry.slot)] = {"id":entry.id,"tint":tint}
+	_preview_color = _cos.dress_color_for(_preview_look.get("dress",{}))
 	_preview.text = "%s · %s\nPreview only" % [entry.name,entry.tints[tint][0]]
-	_preview_icon.texture = _idle_frames[0]
-	_preview_icon.modulate = _preview_color
-	_preview_overlay.hide()
-	if entry.slot != "dress":
-		var tex: Texture2D = _cos.look_texture(str(entry.id))
-		_preview_overlay.texture = tex
-		_preview_overlay.modulate = c
-		_preview_overlay.visible = tex!=null
-		# Head ornaments sit above the portrait; other slots retain the
-		# visible character and show their actual texture beside her.
-		_preview_overlay.offset_left = -143 if entry.slot=="headpiece" else -85
-		_preview_overlay.offset_right = -70 if entry.slot=="headpiece" else -12
+	_mirror.set_look(_preview_look)
+	_tint_picker.clear()
+	for choice: Array in entry.tints:
+		_tint_picker.add_item(str(choice[0]))
+	_tint_picker.select(tint)
+	_tint_picker.show()
 
 func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 	if entry.id == _cos.SECRET_HOOK:

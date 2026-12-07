@@ -220,7 +220,8 @@ func _apply_look() -> void:
 		accessories = preload("res://effects/cosmetic_accessories.gd").new()
 		accessories.name = "CosmeticAccessories"
 		add_child(accessories)
-	accessories.set_look(Cosmetics.worn_instance("headpiece"),Cosmetics.worn_instance("companion"))
+	accessories.bind_sprite(_sprite)
+	accessories.set_look(Cosmetics.worn_instance("headpiece"),Cosmetics.worn_instance("companion"),Cosmetics.worn_instance("wings"),Cosmetics.worn_instance("trail"))
 
 
 # ---------------------------------------------------------------------------- per frame
@@ -871,7 +872,7 @@ func _draw_hook_tether() -> void:
 		draw_texture_rect_region(chain, Rect2(float(k) * segment, -4.5, length, 9.0), src, metal)
 	draw_set_transform(to, angle)
 	if head != null:
-		draw_texture_rect(head, Rect2(-31.0, -14.0, 35.0, 28.0), false)
+		draw_texture_rect(head, Rect2(-31.0, -14.0, 35.0, 28.0), false,Color(appearance.get("head_tint",Color.WHITE)))
 	draw_set_transform(Vector2.ZERO)
 
 

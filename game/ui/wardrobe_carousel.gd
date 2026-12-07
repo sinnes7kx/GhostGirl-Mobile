@@ -3,7 +3,7 @@ extends Node
 ## selected category changes with a short, interruptible slide/dissolve.
 const ART := preload("res://ui/menu_art.gd")
 const FEEDBACK := preload("res://ui/menu_feedback.gd")
-const SLOTS := ["hook","spell_glow","halo","wings","trail"]
+const SLOTS := ["hook","spell_glow","headpiece","wings","trail"]
 const NAMES := ["Hook","Spell","Halo","Wings","Trail"]
 const CARD_RECTS := [Rect2(438,175,294,397),Rect2(735,223,214,320),Rect2(954,223,220,320),Rect2(1178,223,222,320),Rect2(1408,223,213,320)]
 var available := false
@@ -150,8 +150,6 @@ func _select(value: int, direction: int, animate: bool) -> void:
 func _collect_variants(preferred: int) -> void:
 	_variants.clear()
 	_variant_position = 0
-	if category>=2:
-		return
 	_variants.append(-1)
 	for i in _cos.owned.size():
 		var entry: Dictionary = _cos.item(str(_cos.owned[i].id))
@@ -172,7 +170,7 @@ func _cycle_variant() -> void:
 		_icon.create_tween().tween_property(_icon,"modulate:a",1.0,0.18)
 
 func _equip_selected() -> void:
-	if category>=2 or _variants.is_empty():
+	if _variants.is_empty():
 		return
 	var slot: String = SLOTS[category]
 	var index := selected_index()
@@ -198,20 +196,13 @@ func _render_details() -> void:
 	_icon.modulate = Color.WHITE
 	for i in 5:
 		_cards[i].tooltip_text = NAMES[posmod(category+i,5)] if i>0 else "Tap to browse owned "+NAMES[category]+" variants"
-	if category>=2:
-		_name.text = NAMES[category]
-		_detail.text = "Not available yet"
-		_state.text = "Unavailable"
-		_hint.text = ""
-		_equip.disabled = true
-		return
 	var index := selected_index()
 	var equipped_index := int(_cos.equipped.get(SLOTS[category],-1))
 	_equip.disabled = index==equipped_index
 	_state.text = "✓  Equipped" if index==equipped_index else "Equip"
 	_hint.text = "Tap card · %d / %d" % [_variant_position+1,_variants.size()] if _variants.size()>1 else ""
 	if index<0:
-		_name.text = "Rose Hook" if category==0 else "Moonlight Spell"
+		_name.text = ["Rose Hook","Moonlight Spell","No headpiece","No wings","No trail"][category]
 		_detail.text = "Default"
 		return
 	var instance: Dictionary = _cos.owned[index]
@@ -219,18 +210,9 @@ func _render_details() -> void:
 	_name.text = str(entry.get("name","Cosmetic"))
 	var tint_index := int(instance.get("tint",0))
 	_detail.text = str(entry.tints[tint_index][0])
-	var texture: Texture2D
-	if category==0 and str(entry.id)==_cos.SECRET_HOOK:
-		texture = _cos.secret_hook_texture()
-	elif category==0:
-		var path: String = _cos.HOOK_HEAD_PATHS[clampi(tint_index,0,_cos.HOOK_HEAD_PATHS.size()-1)]
-		if ResourceLoader.exists(path):
-			texture = load(path) as Texture2D
-	else:
-		var path := "res://art/parlour/%s.png" % entry.id
-		if ResourceLoader.exists(path):
-			texture = load(path) as Texture2D
-			_icon.modulate = Color(str(entry.tints[tint_index][1]))
+	var texture: Texture2D = _cos.hook_texture_for(instance) if category==0 else _cos.look_texture(str(entry.id))
+	if category!=0 or str(entry.id) in ["hook_silver_thorn","hook_moonclasp"]:
+		_icon.modulate = Color(str(entry.tints[tint_index][1]))
 	if texture!=null:
 		_icon.texture = texture
 		_icon_backing.show()
