@@ -38,6 +38,7 @@ func _ready() -> void:
 		_return_path = Controls.parlour_return_path
 	Controls.parlour_return_path = ""
 	var entry_mode := Controls.parlour_entry_mode
+	_direct_entry = entry_mode=="wardrobe" or entry_mode=="shop"
 	Controls.parlour_entry_mode = ""
 	_font = MENU_ART.font()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -166,6 +167,13 @@ const GOTHIC := preload("res://ui/gothic_theme.gd")
 const MENU_ART := preload("res://ui/menu_art.gd")
 var _shop_title: Label
 var _shop_tween: Tween
+const REFERENCE := preload("res://ui/reference_menu.gd")
+var _wardrobe_reference: Control
+var _wardrobe_filter := ""
+var _wardrobe_name: Label
+var _wardrobe_detail: Label
+var _wardrobe_state: Label
+var _direct_entry := false
 
 func _style(tint: Color = GOLD) -> StyleBoxTexture:
 	var s := GOTHIC.style(GOTHIC.PANEL, 22.0, 22.0, Color.WHITE.lerp(tint, 0.25))
@@ -263,21 +271,70 @@ func _build_ui() -> void:
 	row.add_child(_preview_icon)
 	_status = _label("",16)
 	body.add_child(_status)
+	_wardrobe_reference = REFERENCE.new()
+	_shop.add_child(_wardrobe_reference)
+	if _wardrobe_reference.configure("exact_wardrobe_live"):
+		_wardrobe_reference.painted_button("Hook",Rect2(438,175,294,416),_open_collection.bind("hook"))
+		_wardrobe_reference.painted_button("Spell",Rect2(735,223,214,320),_open_collection.bind("spell_glow"))
+		for spec in [["Halo",Rect2(954,223,220,320)],["Wings",Rect2(1178,223,222,320)],["Trail",Rect2(1408,223,213,320)]]:
+			var locked: TextureButton = _wardrobe_reference.painted_button(spec[0],spec[1],Callable())
+			locked.disabled = true
+			locked.tooltip_text = str(spec[0])+" · not implemented yet"
+		_wardrobe_reference.painted_button("Previous collection",Rect2(378,357,65,90),_open_collection.bind("*"))
+		_wardrobe_reference.painted_button("Next collection",Rect2(1620,352,48,100),_open_collection.bind("*"))
+		_wardrobe_reference.painted_button("Back",Rect2(710,826,264,83),_close_shop)
+		_wardrobe_reference.painted_button("Equipped hook",Rect2(1124,651,375,85),_open_collection.bind("hook"))
+		_wardrobe_name = _wardrobe_reference.text_at(Rect2(510,620,300,42),"",29)
+		_wardrobe_detail = _wardrobe_reference.text_at(Rect2(543,675,235,37),"",23)
+		_wardrobe_state = _wardrobe_reference.text_at(Rect2(1170,667,275,45),"",28)
+	_wardrobe_reference.hide()
 	_shop.hide()
 
 var _store_mode := true
 func _open_shop(store_mode: bool) -> void:
 	_store_mode = store_mode
+	_wardrobe_filter = ""
 	_shop_title.text = "Shop" if store_mode else "Wardrobe"
 	_refresh_cards()
 	_shop.show()
+	_wardrobe_reference.visible = not store_mode and _wardrobe_reference.available
+	if _wardrobe_reference.visible:
+		_sync_wardrobe_reference()
 	if _shop_tween!=null and _shop_tween.is_valid():
 		_shop_tween.kill()
 	_shop.modulate.a = 0.58
 	_shop_tween = create_tween()
 	_shop_tween.tween_property(_shop,"modulate:a",1.0,0.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
+func _open_collection(slot: String) -> void:
+	_wardrobe_filter = slot
+	_wardrobe_reference.hide()
+	_refresh_cards()
+	_shop_title.text = "Hook" if slot=="hook" else ("Spell" if slot=="spell_glow" else "Wardrobe collection")
+
+func _sync_wardrobe_reference() -> void:
+	if not _wardrobe_reference.available:
+		return
+	var index := int(_cos.equipped.get("hook",-1))
+	if index>=0 and index<_cos.owned.size():
+		var inst: Dictionary = _cos.owned[index]
+		var entry: Dictionary = _cos.item(inst.id)
+		_wardrobe_name.text = str(entry.get("name","Rose Hook"))
+		_wardrobe_detail.text = str(_cos.TIER_NAMES[int(entry.get("tier",0))])
+	else:
+		_wardrobe_name.text = "Rose Hook"
+		_wardrobe_detail.text = "Default"
+	_wardrobe_state.text = "✓  Equipped"
+
 func _close_shop() -> void:
+	if _wardrobe_filter!="" and not _store_mode and _wardrobe_reference.available:
+		_wardrobe_filter = ""
+		_sync_wardrobe_reference()
+		_wardrobe_reference.show()
+		return
+	if _direct_entry:
+		get_tree().change_scene_to_file(_return_path)
+		return
 	if _shop_tween!=null and _shop_tween.is_valid():
 		_shop_tween.kill()
 	_shop.modulate.a = 1.0
@@ -335,8 +392,10 @@ func _refresh_cards() -> void:
 		_cards.add_child(restore)
 	else:
 		for i in _cos.owned.size():
-			_add_card(_cos.item(_cos.owned[i].id),i)
-		if _cos.owned.is_empty():
+			var entry: Dictionary = _cos.item(_cos.owned[i].id)
+			if _wardrobe_filter in ["","*"] or str(entry.get("slot",""))==_wardrobe_filter:
+				_add_card(entry,i)
+		if _cards.get_child_count()==0:
 			_cards.add_child(_label("Your memories await. Earn cosmetics by solving puzzles."))
 		_status.text = "Thread: %d · owned cosmetics only" % _cos.thread
 

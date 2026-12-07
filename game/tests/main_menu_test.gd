@@ -38,6 +38,9 @@ func _run() -> void:
 		menu.get_node("Content/Main/Second/Settings").pressed.emit()
 	await frames(3)
 	check(menu.settings.visible and not menu.main.visible,"separate settings screen")
+	if ResourceLoader.exists("res://art/menu/exact_settings.webp"):
+		check(menu._reference_settings.visible and not menu.get_node("Content").visible,"reference settings replaces generic visuals")
+		check(menu._reference_settings.canvas.get_node("MasterSlider") is HSlider,"reference settings has real editable slider")
 	var prefs = preload("res://ui/menu_preferences.gd")
 	check(menu.get_node("Content/Settings/SFX/Slider").get_theme_stylebox("slider") is StyleBoxTexture,"settings slider is textured")
 	check(menu.get_node("Content/Settings/Tutorials/Toggle").has_theme_icon_override("checked"),"tutorial switch uses texture")
