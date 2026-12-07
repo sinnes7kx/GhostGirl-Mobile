@@ -34,8 +34,15 @@ func _run() -> void:
 	check(float(hud._title_material.get_shader_parameter("gleam"))==0.0,"title gleam finishes without repeating")
 	hud._open_pause()
 	check(tree.paused and hud._pause_home.visible and not hud._pause_settings.visible,"pause opens illustrated home only")
+	var source = preload("res://ui/menu_texture_source.gd")
+	if source.texture("exact_pause")!=null:
+		check(hud._exact_pause.available and hud._exact_pause.is_visible_in_tree() and not hud._pause_canvas.is_visible_in_tree(),"real pause painting replaces the generated UI")
+		check(hud._exact_pause.painting.get_size()==Vector2(862,941),"pause retains source resolution")
 	hud._show_pause_settings()
 	check(hud._pause_settings.visible and not hud._pause_home.visible,"settings replaces pause rather than sharing its panel")
+	if source.texture("exact_settings")!=null:
+		check(hud._exact_settings.available and hud._exact_settings.is_visible_in_tree() and not hud._pause_canvas.is_visible_in_tree(),"real settings painting replaces generated controls")
+		check(hud._exact_settings.canvas.get_node("MasterSlider") is HSlider,"painted settings still has native editable sliders")
 	var sliders: Array[Node] = hud._pause_settings.find_children("*","HSlider",true,false)
 	check(not sliders.is_empty() and sliders[0].get_theme_stylebox("slider") is StyleBoxTexture,"pause uses texture-backed sliders")
 	hud._show_pause_home()
