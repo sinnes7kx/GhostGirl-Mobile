@@ -26,13 +26,12 @@ static func style_button(button: Button,face: Font) -> void:
 	button.add_theme_color_override("font_disabled_color",Color("8d8297"))
 	var art := texture("menu_button")
 	if art==null:
-		GOTHIC.apply_button(button)
-		return
+		art = GOTHIC.BUTTON
 	for state in ["normal","hover","pressed","disabled","focus"]:
 		var tint := Color.WHITE
 		match state:
 			"hover": tint = Color(1.22,1.10,1.22)
-			"pressed": tint = Color(0.82,0.74,0.90)
+			"pressed": tint = Color(1.12,0.91,1.10) if button.toggle_mode else Color(0.82,0.74,0.90)
 			"disabled": tint = Color(0.62,0.60,0.69,0.72)
 			"focus": tint = Color(1.3,1.15,1.3)
 		var style := GOTHIC.style(art,44.0,12.0,tint)
@@ -43,3 +42,83 @@ static func style_button(button: Button,face: Font) -> void:
 		if state=="focus":
 			style.draw_center = false
 		button.add_theme_stylebox_override(state,style)
+
+static func _asset(name: String,fallback: Texture2D) -> Texture2D:
+	var result := texture(name)
+	return result if result!=null else fallback
+
+static func _rail(name: String,tint: Color) -> StyleBoxTexture:
+	var source := _asset(name,GOTHIC.BUTTON)
+	var box := GOTHIC.style(source, minf(8.0,source.get_width()*0.22),minf(6.0,source.get_height()*0.3),tint)
+	box.content_margin_top = 5.0
+	box.content_margin_bottom = 5.0
+	return box
+
+static func style_slider(slider: HSlider) -> void:
+	slider.add_theme_stylebox_override("slider",_rail("slider_track",Color.WHITE))
+	slider.add_theme_stylebox_override("grabber_area",_rail("slider_fill",Color.WHITE))
+	slider.add_theme_stylebox_override("grabber_area_highlight",_rail("slider_fill",Color(1.18,1.09,1.14)))
+	var rose := _asset("slider_rose",GOTHIC.WATCH)
+	slider.add_theme_icon_override("grabber",rose)
+	slider.add_theme_icon_override("grabber_highlight",rose)
+	slider.add_theme_icon_override("grabber_disabled",rose)
+	slider.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	slider.custom_minimum_size.y = maxf(slider.custom_minimum_size.y,48.0)
+
+static func style_toggle(toggle: CheckButton,face: Font) -> void:
+	toggle.add_theme_font_override("font",face)
+	toggle.add_theme_font_size_override("font_size",24)
+	toggle.add_theme_color_override("font_color",Color("eee3ec"))
+	var on := _asset("toggle_on",GOTHIC.BUTTON)
+	var off := _asset("toggle_off",GOTHIC.PANEL)
+	for suffix in ["","_disabled"]:
+		toggle.add_theme_icon_override("checked"+suffix,on)
+		toggle.add_theme_icon_override("unchecked"+suffix,off)
+	for state in ["normal","hover","pressed","disabled","focus","hover_pressed"]:
+		toggle.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	toggle.custom_minimum_size.y = maxf(toggle.custom_minimum_size.y,56.0)
+
+static func style_dropdown(option: OptionButton,face: Font) -> void:
+	style_button(option,face)
+	option.add_theme_font_size_override("font_size",23)
+	var arrow := texture("dropdown_arrow")
+	if arrow!=null:
+		option.add_theme_icon_override("arrow",arrow)
+	option.add_theme_constant_override("arrow_margin",20)
+	var popup := option.get_popup()
+	popup.add_theme_font_override("font",face)
+	popup.add_theme_font_size_override("font_size",23)
+	popup.add_theme_color_override("font_color",Color("eee3ec"))
+	popup.add_theme_color_override("font_hover_color",Color("fff0fa"))
+	popup.add_theme_stylebox_override("panel",GOTHIC.panel())
+	popup.add_theme_stylebox_override("hover",GOTHIC.style(_asset("menu_button",GOTHIC.BUTTON),20,10,Color(1.12,1.0,1.1)))
+	popup.add_theme_constant_override("v_separation",10)
+
+static func style_heading(label: Label,face: Font) -> void:
+	label.add_theme_font_override("font",face)
+	label.add_theme_color_override("font_color",Color("f4e3ed"))
+	label.add_theme_color_override("font_outline_color",Color("120d17"))
+	label.add_theme_constant_override("outline_size",5)
+	label.add_theme_color_override("font_shadow_color",Color(0.0,0.0,0.0,0.75))
+	label.add_theme_constant_override("shadow_offset_x",2)
+	label.add_theme_constant_override("shadow_offset_y",5)
+	label.add_theme_constant_override("shadow_outline_size",4)
+
+static func style_tree(root: Node,face: Font) -> void:
+	for node in root.find_children("*","Control",true,false):
+		if node is CheckButton:
+			style_toggle(node,face)
+		elif node is OptionButton:
+			style_dropdown(node,face)
+		elif node is HSlider:
+			style_slider(node)
+		elif node is Button:
+			style_button(node,face)
+		elif node is Label:
+			node.add_theme_font_override("font",face)
+			node.add_theme_color_override("font_color",Color("f0e5f1"))
+		elif node is VScrollBar:
+			node.add_theme_stylebox_override("scroll",_rail("slider_track",Color(1,1,1,0.65)))
+			node.add_theme_stylebox_override("grabber",GOTHIC.style(GOTHIC.BUTTON,4,8))
+			node.add_theme_stylebox_override("grabber_highlight",GOTHIC.style(GOTHIC.BUTTON,4,8,Color(1.2,1.08,1.15)))
+			node.add_theme_stylebox_override("grabber_pressed",GOTHIC.style(GOTHIC.BUTTON,4,8))

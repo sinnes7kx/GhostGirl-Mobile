@@ -14,6 +14,8 @@ const DAILY := "res://rooms/daily_moon_circuit.tscn"
 @export var menu_music: AudioStream
 @export_range(-40.0,0.0,0.5) var menu_music_gain_db := -17.0
 var _home_active := true
+var _page_tween: Tween
+@export_range(0.0,0.4,0.01) var page_fade_seconds := 0.18
 @onready var portrait = $PortraitMenu
 @onready var music := $MenuMusic as AudioStreamPlayer
 var _face: Font
@@ -42,12 +44,9 @@ func _ready() -> void:
 	$SettingsFrame.texture = frame
 	$RecordPortrait.hide()
 	$SettingsFrame.hide()
-	for button in find_children("*","Button",true,false):
-		if not button is CheckButton and not button is OptionButton:
-			ART.style_button(button as Button,_face)
-	for node in find_children("*","Label",true,false):
-		node.add_theme_font_override("font",_face)
-		node.add_theme_color_override("font_color",Color("f0e5f1"))
+	ART.style_tree($Content,_face)
+	ART.style_heading($Content/Settings/Title,_face)
+	ART.style_heading($Content/Times/Title,_face)
 	for i in StopwatchRecords.ROOMS.size():
 		levels.add_item(StopwatchRecords.NAMES[i],i)
 	levels.item_selected.connect(func(_index: int) -> void: _personal())
@@ -123,6 +122,7 @@ func _setup_settings() -> void:
 			PREFS.set_volume(name,v)
 			value.text = "%d%%" % roundi(v*100.0))
 	var tutorials := $Content/Settings/Tutorials/Toggle as CheckButton
+	tutorials.text = ""
 	tutorials.set_pressed_no_signal(PREFS.tutorials())
 	tutorials.toggled.connect(PREFS.set_tutorials)
 
@@ -134,6 +134,14 @@ func _page(page: Control) -> void:
 	$Backdrop.texture = _records_art if page==times and _records_art!=null else _main_art
 	$RecordPortrait.visible = page==times and records_portrait!=null
 	$SettingsFrame.visible = page==settings and $SettingsFrame.texture!=null
+	if _page_tween!=null and _page_tween.is_valid():
+		_page_tween.kill()
+	for panel in [main,settings,times,portrait]:
+		panel.modulate.a = 1.0
+	if page_fade_seconds>0.0 and page!=main:
+		page.modulate.a = 0.3
+		_page_tween = create_tween()
+		_page_tween.tween_property(page,"modulate:a",1.0,page_fade_seconds).set_trans(Tween.TRANS_SINE)
 
 func _home() -> void:
 	_page(main)
@@ -166,9 +174,12 @@ func _clear_rows() -> void:
 		child.queue_free()
 
 func _row(left: String,right: String,accent := Color("eee3ec")) -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel",ART.GOTHIC.style(ART.GOTHIC.PANEL,12.0,8.0,Color(1.0,0.93,0.98,0.72)))
+	panel.custom_minimum_size.y = 42.0
+	board.add_child(panel)
 	var item := HBoxContainer.new()
-	item.custom_minimum_size.y = 42.0
-	board.add_child(item)
+	panel.add_child(item)
 	for i in 2:
 		var label := Label.new()
 		label.text = left if i==0 else right
