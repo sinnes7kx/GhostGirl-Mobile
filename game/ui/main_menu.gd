@@ -10,6 +10,12 @@ const DAILY := "res://rooms/daily_moon_circuit.tscn"
 @export var records_portrait: Texture2D
 @export var settings_frame: Texture2D
 @export var interface_font: Font
+@export var portrait_in_landscape := true
+@export var menu_music: AudioStream
+@export_range(-40.0,0.0,0.5) var menu_music_gain_db := -17.0
+var _home_active := true
+@onready var portrait = $PortraitMenu
+@onready var music := $MenuMusic as AudioStreamPlayer
 var _face: Font
 var _main_art: Texture2D
 var _records_art: Texture2D
@@ -63,8 +69,49 @@ func _ready() -> void:
 	_request.body_size_limit = 65536
 	add_child(_request)
 	_request.request_completed.connect(_on_board)
+	portrait.action_requested.connect(_portrait_action)
+	resized.connect(_update_home_layout)
 	_home()
-	$Content/Main/Start.grab_focus()
+	if portrait.visible:
+		portrait.focus_start()
+	else:
+		$Content/Main/Start.grab_focus()
+	_start_music()
+
+func _start_music() -> void:
+	var track := menu_music
+	var path := "res://audio/moonlit_menu.ogg"
+	if track==null and ResourceLoader.exists(path):
+		track = load(path) as AudioStream
+	if track==null:
+		return
+	if track is AudioStreamOggVorbis:
+		track = track.duplicate() as AudioStreamOggVorbis
+		track.loop = true
+	music.stream = track
+	music.bus = &"Music"
+	music.volume_db = menu_music_gain_db
+	music.play()
+
+func _exit_tree() -> void:
+	if is_instance_valid(music):
+		music.stop()
+		music.stream = null
+
+func _portrait_action(action: String) -> void:
+	match action:
+		"Start": _start()
+		"Wardrobe": _open_parlour("wardrobe")
+		"BestTimes": _open_times()
+		"Settings": _open_settings()
+		"Shop": _open_parlour("shop")
+		"Leave": get_tree().quit()
+
+func _update_home_layout() -> void:
+	var use_portrait: bool = _home_active and portrait.available and (portrait_in_landscape or size.y>size.x)
+	portrait.visible = use_portrait
+	main.visible = _home_active and not use_portrait
+	$Backdrop.visible = not use_portrait
 
 func _setup_settings() -> void:
 	for name in PREFS.BUSES:
@@ -80,7 +127,8 @@ func _setup_settings() -> void:
 	tutorials.toggled.connect(PREFS.set_tutorials)
 
 func _page(page: Control) -> void:
-	main.visible = page==main
+	_home_active = page==main
+	_update_home_layout()
 	settings.visible = page==settings
 	times.visible = page==times
 	$Backdrop.texture = _records_art if page==times and _records_art!=null else _main_art
@@ -202,6 +250,6 @@ func _on_board(result: int,code: int,_headers: PackedStringArray,body: PackedByt
 		_row("No ranked runs yet","")
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and not main.visible:
+	if event.is_action_pressed("ui_cancel") and not _home_active:
 		_home()
 		get_viewport().set_input_as_handled()
