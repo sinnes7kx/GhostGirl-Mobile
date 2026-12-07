@@ -29,6 +29,12 @@ func walk_to(p: Player, target: float, limit: int = 1200) -> void:
 	Input.action_release(action)
 	await frames(15)
 
+func tap_spell() -> void:
+	Input.action_press("spell")
+	await frames(2)
+	Input.action_release("spell")
+	await frames(60)
+
 func _run() -> void:
 	var room := load("res://rooms/hall_of_reflections.tscn").instantiate() as Room
 	add_child(room)
@@ -36,74 +42,75 @@ func _run() -> void:
 	var lift := room.get_node("EntryLift") as MoonLift
 	var gate := room.get_node("Gate") as Gate
 	await frames(15)
-	check(room.bounds.size == Vector2i(4200,3000) and p.is_on_floor(), "large four-floor chamber starts grounded")
-	check(not room.first_powered and not gate.is_open, "initial beam misses both receivers")
+	check(room.bounds.size == Vector2i(1440,1120) and p.is_on_floor(),"compact two-floor chamber starts grounded")
+	check(room.beam.size()>=2 and room.beam[0]==Vector2(180,900),"beam starts at lower-floor lantern")
+	check(not room.first_powered and not gate.is_open and not lift.powered,"initial beam misses both receivers")
+	var lifts := 0
+	for child in room.get_children():
+		if child is MoonLift:
+			lifts += 1
+	check(lifts==1 and room.MIRRORS.size()==2,"only one lift and two mirrors")
 	var materials: Array[Texture2D] = room.get_node("Architecture")._materials
 	var all_loaded := materials.size()==3
 	for material in materials:
 		all_loaded = all_loaded and material!=null and material.get_size()==Vector2(256,256)
-	check(all_loaded,"three original raster architecture materials imported")
-	check(room.get_node("Architecture")._stone!=null and room.get_node("Architecture")._lantern!=null,"painted floor and lantern textures imported")
+	check(all_loaded,"original raster architecture materials retained")
 	room._on_exit()
-	check(not room.is_solved, "unpowered exit cannot complete room")
-	await cast_at(p, Vector2(200,2600), 1)
-	check(room.orientations == [-1,1,1,-1], "remote spell cannot turn mirrors")
-	# Board using movement and jump, without relocating to another floor.
-	await walk_to(p, 355.0)
+	check(not room.is_solved,"unpowered exit cannot complete room")
+	# Start with real spell input at the lower floor, without teleporting.
+	p.facing = 1
+	await tap_spell()
+	check(room.orientations==[-1,-1] and room.first_powered and room.active_receiver==0,"lower mirror sends moonlight up to first receiver")
+	check(lift.powered and room.get_node("PrismGate").is_open,"first receiver enables lift and nearby prism alcove")
+	check(room.beam.size()==4 and room.beam[2].y<room.beam[1].y,"two reflections travel from bottom to upper gallery")
+	# Verify the existing solid optical occlusion, without touching saved states.
+	var obstruction := Block.new()
+	obstruction.position = Vector2(620,680)
+	obstruction.size = Vector2(60,40)
+	room.add_child(obstruction)
+	await frames(4)
+	check(room.active_receiver==-1,"solid obstruction blocks rising beam")
+	obstruction.queue_free()
+	await frames(4)
+	check(room.active_receiver==0,"unobstructed beam reaches upper receiver again")
+	# Board the adjacent lift with real movement and jump.
+	await walk_to(p,825.0,350)
 	Input.action_press("jump")
 	Input.action_press("move_right")
 	await frames(10)
 	Input.action_release("jump")
 	Input.action_release("move_right")
-	await frames(300)
-	check(lift.phase >= 0.99 and absf(p.global_position.y-1900.0) < 12.0, "entry lift carries actual player to lower gallery")
-	await walk_to(p, 1060.0)
-	check(absf(p.global_position.y - 1900.0) < 6.0 and p.global_position.x > 970.0, "walk across beam-transparent optical grille without falling")
-	# The main circuit still checks real spell input, including optical occlusion.
-	await cast_at(p, Vector2(3030,500), 1)
-	check(room.orientations[0] == 1 and room.first_powered and room.active_receiver == 0, "crown reflection powers first receiver")
-	check(room.get_node("GalleryGate").is_open and room.get_node("PrismGate").is_open, "first receiver opens middle gate and prism alcove")
-	await cast_at(p, Vector2(3030,1200), 1)
-	check(room.orientations[1] == -1 and not room.sanctuary_powered, "second mirror redirects beam west")
-	await cast_at(p, Vector2(780,1200), 1)
-	check(room.orientations[2] == -1 and not room.sanctuary_powered, "third mirror redirects beam down")
-	await cast_at(p, Vector2(780,1900), 1)
-	check(room.orientations[3] == 1 and room.active_receiver == 1 and not room.sanctuary_powered and not gate.is_open, "unfiltered fourth reflection cannot open sanctuary")
-	check(room.beam.size() == 6, "real four-bounce light circuit through walkable grilles")
+	await frames(250)
+	check(lift.phase>=0.99 and absf(p.global_position.y-490.0)<12.0,"single lift carries actual player upstairs")
+	await walk_to(p,765.0,120)
+	check(absf(p.global_position.y-490.0)<8.0,"player reaches upper mirror")
+	p.facing = -1
+	await tap_spell()
+	check(room.orientations==[-1,1] and room.active_receiver==1 and not gate.is_open and not room.sanctuary_powered,"upper mirror redirects left, unfiltered beam cannot open exit")
 	var prism := room.get_node("MoonPrism") as Crate
-	# Inject a lost-object position only to exercise the recovery mechanism.
-	var lost := Vector2(3400,2578)
+	# Simulate a missed throw only for recovery coverage.
+	var lost := Vector2(1120,958)
 	prism.global_position = lost
 	PhysicsServer2D.body_set_state(prism.get_rid(),PhysicsServer2D.BODY_STATE_TRANSFORM,Transform2D(0.0,lost))
 	await frames(65)
-	check(prism.global_position.distance_to(Vector2(3450,1878)) < 12.0 and not room._prism_recovering, "lost prism returns to its accessible alcove")
-	# The actual carry and set-down inputs must transport the physical prism.
-	p.global_position = Vector2(3395,1900)
-	p.velocity = Vector2.ZERO
-	await frames(12)
+	check(prism.global_position.distance_to(Vector2(285,468))<12.0 and not room._prism_recovering,"lost prism returns to upper alcove")
+	await walk_to(p,340.0,350)
+	check(absf(p.global_position.y-490.0)<8.0,"walk across optical grille without falling")
+	p.facing = -1
 	Input.action_press("hand")
 	await frames(2)
 	Input.action_release("hand")
 	await frames(55)
-	check(p.carried == prism and not room.prism_transmitting, "actual hand pickup carries crystal without charging receiver")
-	await walk_to(p,2494.0)
-	check(p.carried == prism and absf(p.global_position.y-1900.0)<8.0, "walk carries crystal across lower gallery")
+	check(p.carried==prism and not room.prism_transmitting,"real hand pickup")
+	await walk_to(p,436.0,120)
+	p.facing = 1
 	Input.action_press("hand")
 	await frames(65)
 	Input.action_release("hand")
 	await frames(65)
-	check(p.carried == null and room.prism_transmitting and room.sanctuary_powered and gate.is_open, "settled crystal filters real beam and opens sanctuary")
-	await cast_at(p, Vector2(400,1900), 1)
-	await frames(240)
-	check(lift.phase < 0.01 and p.global_position.y > 2500.0, "cast on upper lift deck returns rider to sanctuary")
-	await frames(90)
-	check(lift.phase < 0.01, "returned lift stays docked until player leaves or requests ascent")
-	await cast_at(p, Vector2(540,1900), -1)
-	await frames(220)
-	check(lift.phase > 0.99 and absf(p.global_position.y - 1900.0) < 6.0, "upper landing can recall empty lift from below")
-	p.global_position = Vector2(4100,2600)
-	p.velocity = Vector2.ZERO
-	await frames(20)
-	check(room.is_solved, "actual exit completes reflected circuit")
+	check(p.carried==null and room.prism_transmitting and room.sanctuary_powered and gate.is_open,"physical prism on nearby cradle opens exit")
+	# Exit is on this same floor; no return trip or second elevator required.
+	await walk_to(p,55.0,350)
+	check(room.is_solved,"walk through upper west exit after circuit is filtered")
 	print("RESULT %d failures" % failures)
-	await preload("res://tests/test_shutdown.gd").finish(self, failures)
+	await preload("res://tests/test_shutdown.gd").finish(self,failures)

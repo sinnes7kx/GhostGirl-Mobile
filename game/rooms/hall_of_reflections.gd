@@ -1,27 +1,27 @@
 extends Room
-## First playable reflection chamber. Original geometry, provisional architectural art.
+## Compact two-floor reflection chamber. Moonlight starts in the sanctuary.
 ## Mirrors are rotated by the real moon spell. The beam reflects geometrically and is
 ## stopped by solid bodies; neither receiver is activated by a proximity shortcut.
-const SOURCE := Vector2(1400, 420)
-const MIRRORS := [Vector2(3150,420), Vector2(3150,1120), Vector2(900,1120), Vector2(900,1820)]
-const RECEIVERS := [Vector2(3800,1120), Vector2(2700,1820)]
+const SOURCE := Vector2(180,900)
+const MIRRORS := [Vector2(650,900), Vector2(650,410)]
+const RECEIVERS := [Vector2(1200,410), Vector2(185,410)]
 const MIRROR_HALF := 31.0
-const RAY_LENGTH := 6500.0
-const PRISM_CRADLE := Vector2(2450,1878)
+const RAY_LENGTH := 2400.0
+const PRISM_CRADLE := Vector2(480,468)
 const PRISM_TOLERANCE := 48.0
 var prism_transmitting := false
 var _prism_recovering := false
 var _filtered_start := Vector2.ZERO
-var orientations: Array[int] = [-1, 1, 1, -1]
+var orientations: Array[int] = [1, -1]
 var beam := PackedVector2Array()
 var first_powered := false
 var sanctuary_powered := false
 var active_receiver := -1
-var _mirror_angles: Array[float] = [-PI/4, PI/4, PI/4, -PI/4]
+var _mirror_angles: Array[float] = [PI/4, -PI/4]
 var _visual_time := 0.0
 @onready var player: Player = $Player
 @onready var gate: Gate = $Gate
-@onready var gallery_gate: Gate = $GalleryGate
+@onready var lift: MoonLift = $EntryLift
 @onready var watch: Node2D = $HiddenWatch
 @onready var prism = $MoonPrism
 @onready var prism_gate: Gate = $PrismGate
@@ -32,9 +32,8 @@ func _ready() -> void:
 		add_spell_target(MIRRORS[i],_turn_mirror.bind(i),func() -> bool: return not is_solved)
 	# Layer 4 is used exclusively by the optically open walkable grilles.
 	player.collision_mask |= 8
-	for lift: MoonLift in [$EntryLift, $MiddleLift, $CrownLift]:
-		lift.powered = true
-		add_lift_receivers(lift)
+	lift.powered = false
+	add_lift_receivers(lift)
 
 func _turn_mirror(index: int) -> void:
 	orientations[index] *= -1
@@ -46,8 +45,9 @@ func _physics_process(_delta: float) -> void:
 	_update_prism_filter()
 	if active_receiver == 0 and not first_powered:
 		first_powered = true
-		gallery_gate.set_open(true)
+		lift.enable_lift()
 		prism_gate.set_open(true)
+		GameplayFeedback.play_at(self,"bridge",RECEIVERS[0],0.85)
 	if active_receiver == 1 and first_powered and prism_transmitting and not sanctuary_powered:
 		sanctuary_powered = true
 		gate.set_open(true)
@@ -55,7 +55,7 @@ func _physics_process(_delta: float) -> void:
 
 func _recover_prism_if_lost() -> void:
 	# A missed throw into the sanctuary or a shaft cannot strand the crystal.
-	if not prism.freeze and not _prism_recovering and (prism.global_position.y > 2050.0 or prism.global_position.y < 1300.0 or prism.global_position.x < 0.0 or prism.global_position.x > 4200.0):
+	if not prism.freeze and not _prism_recovering and (prism.global_position.y > 565.0 or prism.global_position.y < 80.0 or prism.global_position.x < 0.0 or prism.global_position.x > float(bounds.end.x)):
 		_prism_recovering = true
 		prism.respawn()
 
@@ -142,10 +142,10 @@ func _on_exit() -> void:
 
 func puzzle_hint() -> String:
 	if not first_powered:
-		return "Reach the crown gallery. Shoot a landing crystal to call its lift; cast on the deck to change floors. Cast toward a mirror to rotate it."
+		return "Cast toward the lower mirror to send moonlight upstairs. The first receiver powers the lift."
 	if not sanctuary_powered:
-		return "The first receiver is charged. Bring the crystal from the eastern alcove to its brass cradle, and redirect moonlight through it."
-	return "The sanctuary below is open."
+		return "Ride the lift upstairs. Turn the upper mirror toward the left receiver, then carry the nearby prism to its brass cradle. Hold Hand to set it down."
+	return "The west gallery exit is open."
 
 func watch_count() -> String:
 	return "1/1" if watch.collected else "0/1"
@@ -171,8 +171,16 @@ func _draw() -> void:
 		draw_line(edge,edge+Vector2(0,-16),Color("b99972"),3,true)
 		draw_circle(edge+Vector2(0,-17),3.0,Color("e9d0ad"))
 	draw_arc(PRISM_CRADLE+Vector2(0,-58),30,0,TAU,36,Color(0.78,0.62,0.91,0.25),1.5,true)
-	draw_circle(SOURCE,30,Color(0.74,0.65,1.0,0.20))
+	# Ground-floor moon lantern on a brass pedestal, visibly emitting right.
+	var base := SOURCE+Vector2(0,80)
+	draw_rect(Rect2(base-Vector2(26,7),Vector2(52,7)),Color("87715a"))
+	draw_rect(Rect2(SOURCE+Vector2(-9,20),Vector2(18,53)),Color("514155"))
+	draw_line(SOURCE+Vector2(-7,22),base+Vector2(-7,-8),Color("c4aa85"),2,true)
+	draw_texture_rect(preload("res://art/effects/moon_glow.tres"),Rect2(SOURCE-Vector2(55,55),Vector2(110,110)),false,Color("cdb7ff",0.58))
+	draw_circle(SOURCE,24,Color("382d49"))
+	draw_arc(SOURCE,23,0,TAU,48,Color("b79b79"),3,true)
 	draw_circle(SOURCE,13,Color("eee9ff"))
+	draw_line(SOURCE+Vector2(16,0),SOURCE+Vector2(29,0),Color("fff1ff"),3,true)
 	for i in MIRRORS.size():
 		var center: Vector2 = MIRRORS[i]
 		var tangent := Vector2.from_angle(_mirror_angles[i])

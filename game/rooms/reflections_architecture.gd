@@ -88,13 +88,15 @@ func _draw() -> void:
 	if _materials.size()!=3 or _materials.has(null):
 		return
 	# Wall runs behind every gallery and shaft, with no gaps between painted bands.
-	draw_texture_rect(_materials[0],Rect2(0,0,4200,3000),true,Color(0.72,0.67,0.82))
-	for row in 4:
-		var bottom := float([500,1200,1900,2600][row])
-		var top := 0.0 if row==0 else float([0,500,1200,1900][row])+80.0
+	var room_bounds: Rect2i = get_parent().get("bounds")
+	var width := float(room_bounds.size.x)
+	draw_texture_rect(_materials[0],Rect2(room_bounds),true,Color(0.72,0.67,0.82))
+	for row in 2:
+		var bottom := float([490,980][row])
+		var top := 0.0 if row==0 else 546.0
 		var h := bottom-top-100.0
-		var count := [8,7,9,8][row] as int
-		var span := 4200.0/float(count)
+		var count := 3
+		var span := width/float(count)
 		for j in count:
 			var x := (float(j)+0.5)*span
 			var w := span*0.30
@@ -106,8 +108,8 @@ func _draw() -> void:
 				if _glow!=null:
 					draw_texture_rect(_glow,Rect2(lantern_pos-Vector2(90,80),Vector2(180,160)),false,Color(1.0,0.83,0.7,0.40))
 				draw_texture_rect(_lantern,Rect2(lantern_pos-Vector2(17,31),Vector2(34,62)),false)
-		draw_texture_rect(_materials[1],Rect2(0,bottom-28,4200,16),true,Color(0.65,0.59,0.75))
-		draw_line(Vector2(0,bottom-30),Vector2(4200,bottom-30),Color("99839a"),2,true)
+		draw_texture_rect(_materials[1],Rect2(0,bottom-28,width,16),true,Color(0.65,0.59,0.75))
+		draw_line(Vector2(0,bottom-30),Vector2(width,bottom-30),Color("99839a"),2,true)
 	for child in get_parent().get_children():
 		if not child is Block or String(child.name).begins_with("Wall") or String(child.name)=="Ceiling":
 			continue
@@ -119,7 +121,7 @@ func _draw() -> void:
 				var w := minf(115.0,b.size.x-x)
 				draw_texture_rect_region(_stone,Rect2(p+Vector2(x,0),Vector2(w,minf(b.size.y,95.0))),Rect2(0,0,_stone.get_width()*w/115.0,_stone.get_height()),Color(0.87,0.83,0.95))
 		draw_line(p,p+Vector2(b.size.x,0),Color("b4a9bd"),2,true)
-	for rail in [Vector3(400,1900,2600),Vector3(2100,1200,1900),Vector3(400,500,1200)]:
+	for rail in [Vector3(870,490,980)]:
 		for x in [rail.x-77.0,rail.x+77.0]:
 			draw_line(Vector2(x,rail.y),Vector2(x,rail.z),Color("372b35"),9,true)
 			draw_line(Vector2(x,rail.y),Vector2(x,rail.z),Color("a28a69"),3,true)
