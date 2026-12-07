@@ -113,11 +113,13 @@ func build_settings(back: Callable, shop: Callable, wardrobe: Callable, tutorial
 		slider.name = bus+"Slider"
 		slider.max_value = 1.0
 		slider.step = 0.01
-		ART.style_slider(slider)
+		ART.style_slider(slider,true)
 		canvas.add_child(slider)
-		slider.position = Vector2(373,ys[i])
-		slider.size = Vector2(296,54)
-		var value := text_at(Rect2(680,ys[i],60,54),"",23)
+		# Native rose is 52 px wide. The rail itself begins at x376 and
+		# ends at x667, exactly as in the supplied Settings reference.
+		slider.position = Vector2(350,ys[i])
+		slider.size = Vector2(343,54)
+		var value := text_at(Rect2(686,ys[i],52,54),"",23)
 		_sliders[bus] = slider
 		_values[bus] = value
 		slider.drag_started.connect(func() -> void: slider.set_meta("volume_dragging",true))
@@ -134,14 +136,14 @@ func build_settings(back: Callable, shop: Callable, wardrobe: Callable, tutorial
 		slider.tree_exiting.connect(_commit_drag.bind(slider,bus))
 	_toggle = CheckButton.new()
 	_toggle.name = "TutorialsToggle"
-	ART.style_toggle(_toggle,ART.font())
+	ART.style_toggle(_toggle,ART.font(),true)
 	canvas.add_child(_toggle)
 	_toggle.position = Vector2(594,485)
-	_toggle.size = Vector2(126,56)
-	_toggle_text = text_at(Rect2(599,488,66,50),"",23)
+	_toggle.size = Vector2(130,56)
+	_toggle_text = text_at(Rect2(599,488,64,50),"",23)
 	_toggle.toggled.connect(func(on: bool) -> void:
 		PREFS.set_tutorials(on)
-		_toggle_text.text = "On" if on else "Off"
+		_update_toggle_label(on)
 		if tutorial_changed.is_valid():
 			tutorial_changed.call(on))
 	painted_button("Shop",Rect2(99,582,318,95),shop)
@@ -176,4 +178,8 @@ func sync_settings() -> void:
 		value.text = "%d%%" % roundi(slider.value*100.0)
 	if is_instance_valid(_toggle):
 		_toggle.set_pressed_no_signal(PREFS.tutorials())
-		_toggle_text.text = "On" if _toggle.button_pressed else "Off"
+		_update_toggle_label(_toggle.button_pressed)
+
+func _update_toggle_label(on: bool) -> void:
+	_toggle_text.text = "On" if on else "Off"
+	_toggle_text.position.x = 599.0 if on else 654.0

@@ -12,6 +12,7 @@ func frames(n: int) -> void:
 func _run() -> void:
 	_test_texture_sources()
 	await _reference_fixture()
+	await _settings_reference_fixture()
 	await _motion_fixture()
 	var tree := get_tree()
 	var menu := load("res://ui/main_menu.tscn").instantiate() as Control
@@ -220,3 +221,28 @@ func _test_texture_sources() -> void:
 	if OS.get_environment("GHOST_GIRL_REQUIRE_MENU_ART")=="1":
 		var missing: PackedStringArray = source.missing_required()
 		check(missing.is_empty(),"REQUIRED real menu artwork: "+", ".join(missing))
+
+func _settings_reference_fixture() -> void:
+	var source = preload("res://ui/menu_texture_source.gd")
+	var reference = preload("res://ui/reference_menu.gd").new()
+	add_child(reference)
+	var real: Texture2D = source.texture("exact_settings")
+	reference.configure_texture(real if real!=null else _fixture_texture(Vector2i(810,941),Color("201924")))
+	reference.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	reference.size = Vector2(1280,720)
+	var noop := func() -> void: pass
+	reference.build_settings(noop,noop,noop)
+	await frames(2)
+	for key: String in reference._sliders:
+		var slider: HSlider = reference._sliders[key]
+		check(slider.position.x==350.0 and slider.size.x==343.0,"reference rail geometry "+key)
+		if source.texture("slider_rose")!=null:
+			check(slider.get_theme_icon("grabber")==source.texture("slider_rose"),"original rose at native resolution "+key)
+	var original: bool = reference._toggle.button_pressed
+	reference._toggle.button_pressed = true
+	check(reference._toggle_text.text=="On" and reference._toggle_text.position.x==599.0,"On label stays clear of right knob")
+	reference._toggle.button_pressed = false
+	check(reference._toggle_text.text=="Off" and reference._toggle_text.position.x==654.0,"Off label stays clear of left knob")
+	reference._toggle.button_pressed = original
+	reference.queue_free()
+	await frames(2)

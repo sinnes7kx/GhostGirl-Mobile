@@ -19,6 +19,8 @@ func _run() -> void:
 	add_child(menu)
 	await get_tree().process_frame
 	check(menu.available,"portrait scene resolves its textures")
+	var expected: Texture2D = menu.approved_art if menu.approved_art!=null else menu._texture("portrait_approved")
+	check(menu.art.get_node("Backdrop").texture==expected,"complete approved source is rendered without reconstruction")
 	menu.size = Vector2(1280,720)
 	menu._layout()
 	check(is_equal_approx(menu.art.scale.x,menu.art.scale.y) and menu.art.position.x>400.0,"landscape centers whole portrait without stretching")
