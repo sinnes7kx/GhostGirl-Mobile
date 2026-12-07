@@ -15,6 +15,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	_stage = Node2D.new()
+	# Keep behind-body wings above the painted UI backdrop.
+	_stage.z_index = 1
 	add_child(_stage)
 	body = AnimatedSprite2D.new()
 	body.sprite_frames = ATLASES.build()
