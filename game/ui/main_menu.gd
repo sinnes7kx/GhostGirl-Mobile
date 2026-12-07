@@ -2,6 +2,9 @@ extends Control
 ## Artwork is independent of every native, scene-owned button and record.
 const ART := preload("res://ui/menu_art.gd")
 const PREFS := preload("res://ui/menu_preferences.gd")
+const REFERENCE := preload("res://ui/reference_menu.gd")
+var _reference_settings: Control
+var _reference_records: Texture2D
 const MENU := "res://ui/main_menu.tscn"
 const HUB := "res://rooms/seamstress.tscn"
 const DAILY := "res://rooms/daily_moon_circuit.tscn"
@@ -15,7 +18,7 @@ const DAILY := "res://rooms/daily_moon_circuit.tscn"
 @export_range(-40.0,0.0,0.5) var menu_music_gain_db := -17.0
 var _home_active := true
 var _page_tween: Tween
-@export_range(0.0,0.4,0.01) var page_fade_seconds := 0.18
+@export_range(0.0,0.4,0.01) var page_fade_seconds := 0.24
 @onready var portrait = $PortraitMenu
 @onready var music := $MenuMusic as AudioStreamPlayer
 var _face: Font
@@ -40,11 +43,14 @@ func _ready() -> void:
 	_records_art = records_background if records_background!=null else ART.texture("records_backdrop")
 	$Backdrop.texture = _main_art
 	$RecordPortrait.texture = records_portrait
+	# The recovered pack already paints Ghost Girl into its records backdrop.
 	var frame := settings_frame if settings_frame!=null else ART.texture("settings_frame")
 	$SettingsFrame.texture = frame
 	$RecordPortrait.hide()
 	$SettingsFrame.hide()
 	ART.style_tree($Content,_face)
+	if not portrait.available:
+		push_warning("Approved menu artwork missing. Install GhostGirl_PR36_Living_Interface_Assets.zip at the repository root before exporting.")
 	ART.style_heading($Content/Settings/Title,_face)
 	ART.style_heading($Content/Times/Title,_face)
 	for i in StopwatchRecords.ROOMS.size():
@@ -63,6 +69,12 @@ func _ready() -> void:
 	daily.pressed.connect(func() -> void: get_tree().change_scene_to_file(DAILY))
 	$Content/Times/Replay.pressed.connect(_replay)
 	_setup_settings()
+	_reference_settings = REFERENCE.new()
+	add_child(_reference_settings)
+	if _reference_settings.configure("exact_settings"):
+		_reference_settings.build_settings(_home,_open_parlour.bind("shop"),_open_parlour.bind("wardrobe"))
+	_reference_settings.hide()
+	_reference_records = ART.texture("exact_records")
 	_request = HTTPRequest.new()
 	_request.timeout = 8.0
 	_request.body_size_limit = 65536
@@ -111,6 +123,20 @@ func _update_home_layout() -> void:
 	portrait.visible = use_portrait
 	main.visible = _home_active and not use_portrait
 	$Backdrop.visible = not use_portrait
+	var narrow := size.x/ maxf(size.y,1.0) < 1.15
+	$Content.anchor_left = 0.06 if narrow else 0.39
+	$Content.anchor_right = 0.94
+	$SettingsFrame.anchor_left = 0.035 if narrow else 0.37
+	$SettingsFrame.anchor_right = 0.965 if narrow else 0.96
+	$Content.anchor_top = 0.10
+	$Content.anchor_bottom = 0.90
+	if times.visible and not _home_active and _reference_records!=null:
+		var fit := minf(size.x/1022.0,size.y/986.0)
+		var origin := (size-Vector2(1022,986)*fit)*0.5
+		$Content.anchor_left = (origin.x+72.0*fit)/maxf(size.x,1.0)
+		$Content.anchor_right = (origin.x+950.0*fit)/maxf(size.x,1.0)
+		$Content.anchor_top = (origin.y+186.0*fit)/maxf(size.y,1.0)
+		$Content.anchor_bottom = (origin.y+913.0*fit)/maxf(size.y,1.0)
 
 func _setup_settings() -> void:
 	for name in PREFS.BUSES:
@@ -133,15 +159,28 @@ func _page(page: Control) -> void:
 	times.visible = page==times
 	$Backdrop.texture = _records_art if page==times and _records_art!=null else _main_art
 	$RecordPortrait.visible = page==times and records_portrait!=null
-	$SettingsFrame.visible = page==settings and $SettingsFrame.texture!=null
+	var exact_settings: bool = page==settings and _reference_settings.available
+	_reference_settings.visible = exact_settings
+	$Content.visible = not exact_settings
+	if exact_settings:
+		_reference_settings.sync_settings()
+	$SettingsFrame.visible = page==settings and not exact_settings and $SettingsFrame.texture!=null
+	var exact_times := page==times and _reference_records!=null
+	$Backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if exact_times else TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if exact_times:
+		$Backdrop.texture = _reference_records
+		$RecordPortrait.hide()
+	$Content/Times/Title.visible = not exact_times
+	_update_home_layout()
 	if _page_tween!=null and _page_tween.is_valid():
 		_page_tween.kill()
-	for panel in [main,settings,times,portrait]:
+	for panel in [main,settings,times,portrait,_reference_settings]:
 		panel.modulate.a = 1.0
-	if page_fade_seconds>0.0 and page!=main:
-		page.modulate.a = 0.3
+	if page_fade_seconds>0.0:
+		var target: Control = _reference_settings if exact_settings else (portrait if page==main and portrait.visible else page)
+		target.modulate.a = 0.58
 		_page_tween = create_tween()
-		_page_tween.tween_property(page,"modulate:a",1.0,page_fade_seconds).set_trans(Tween.TRANS_SINE)
+		_page_tween.tween_property(target,"modulate:a",1.0,page_fade_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _home() -> void:
 	_page(main)
@@ -175,7 +214,7 @@ func _clear_rows() -> void:
 
 func _row(left: String,right: String,accent := Color("eee3ec")) -> void:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",ART.GOTHIC.style(ART.GOTHIC.PANEL,12.0,8.0,Color(1.0,0.93,0.98,0.72)))
+	panel.add_theme_stylebox_override("panel",ART.record_row())
 	panel.custom_minimum_size.y = 42.0
 	board.add_child(panel)
 	var item := HBoxContainer.new()

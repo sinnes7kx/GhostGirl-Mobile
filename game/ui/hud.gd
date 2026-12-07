@@ -45,8 +45,11 @@ var _pause_settings_art: Texture2D
 var _pause_home_area: MarginContainer
 var _pause_settings_area: MarginContainer
 var _pause_tween: Tween
-@export_range(0.0,0.4,0.01) var pause_fade_seconds := 0.18
+@export_range(0.0,0.4,0.01) var pause_fade_seconds := 0.24
 const MENU_ART := preload("res://ui/menu_art.gd")
+const REFERENCE := preload("res://ui/reference_menu.gd")
+var _exact_pause: Control
+var _exact_settings: Control
 const PREFS := preload("res://ui/menu_preferences.gd")
 var _room: Room
 var _player: Node
@@ -239,7 +242,7 @@ func _build_pause() -> void:
 	_pause_button(_pause_home,"Settings",_show_pause_settings)
 	_pause_button(_pause_home,"Restart",_restart_room)
 	_pause_button(_pause_home,"Leave",func() -> void: _go_to_room("res://ui/main_menu.tscn"))
-	_pause_button(_pause_home,"Wardrobe",_open_parlour.bind("wardrobe"))
+	_pause_button(_pause_home,"Shop",_open_parlour.bind("shop"))
 
 	_pause_settings = VBoxContainer.new()
 	_pause_settings.add_theme_constant_override("separation",10)
@@ -299,6 +302,14 @@ func _build_pause() -> void:
 	_pause_button(links,"Shop",_open_parlour.bind("shop"))
 	_pause_button(_pause_settings,"Back",_show_pause_home)
 	MENU_ART.style_tree(_pause_settings,MENU_ART.font())
+	_exact_pause = REFERENCE.new()
+	_menu.add_child(_exact_pause)
+	if _exact_pause.configure("exact_pause"):
+		_exact_pause.build_pause(_close_pause,_show_pause_settings,func() -> void: _go_to_room("res://ui/main_menu.tscn"),_open_parlour.bind("shop"))
+	_exact_settings = REFERENCE.new()
+	_menu.add_child(_exact_settings)
+	if _exact_settings.configure("exact_settings",56.0):
+		_exact_settings.build_settings(_show_pause_home,_open_parlour.bind("shop"),_open_parlour.bind("wardrobe"),_apply_tutorial,_show_advanced_pause_settings)
 	_show_pause_home()
 	_menu.hide()
 
@@ -323,25 +334,45 @@ func _fade_pause_page(page: Control) -> void:
 	page.modulate.a = 1.0
 	if not _menu.visible or pause_fade_seconds<=0.0:
 		return
-	page.modulate.a = 0.30
+	page.modulate.a = 0.58
 	_pause_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_pause_tween.tween_property(page,"modulate:a",1.0,pause_fade_seconds).set_trans(Tween.TRANS_SINE)
+	_pause_tween.tween_property(page,"modulate:a",1.0,pause_fade_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _show_pause_home() -> void:
+	_exact_pause.visible = _exact_pause.available
+	_exact_settings.hide()
+	_pause_canvas.visible = not _exact_pause.available
 	_pause_home_area.show()
 	_pause_settings_area.hide()
 	_pause_home.show()
 	_pause_settings.hide()
 	_pause_painting.texture = _pause_home_art if _pause_home_art!=null else MENU_ART.backdrop("pause_backdrop")
-	_fade_pause_page(_pause_home)
+	_fade_pause_page(_exact_pause if _exact_pause.available else _pause_home)
 
 func _show_pause_settings() -> void:
+	_exact_pause.hide()
+	_exact_settings.visible = _exact_settings.available
+	_pause_canvas.visible = not _exact_settings.available
+	if _exact_settings.available:
+		_exact_settings.sync_settings()
 	_pause_home_area.hide()
 	_pause_settings_area.show()
 	_pause_home.hide()
 	_pause_settings.show()
 	_pause_painting.texture = _pause_settings_art if _pause_settings_art!=null else GOTHIC.PANEL
+	_fade_pause_page(_exact_settings if _exact_settings.available else _pause_settings)
+
+func _show_advanced_pause_settings() -> void:
+	_exact_settings.hide()
+	_pause_canvas.show()
+	_pause_settings_area.show()
+	_pause_settings.show()
 	_fade_pause_page(_pause_settings)
+
+func _apply_tutorial(on: bool) -> void:
+	var hint := _room.get_node_or_null("Crate/IntroHint") if is_instance_valid(_room) else null
+	if hint!=null and hint.has_method("set_tutorial_enabled"):
+		hint.call("set_tutorial_enabled",on)
 
 func _open_parlour(mode: String) -> void:
 	Controls.parlour_entry_mode = mode
@@ -390,7 +421,7 @@ func _open_pause() -> void:
 	_show_pause_home()
 	_menu.show()
 	_layout_pause()
-	_fade_pause_page(_pause_home)
+	_fade_pause_page(_exact_pause if _exact_pause.available else _pause_home)
 	get_tree().paused = true
 
 func _close_pause() -> void:

@@ -17,6 +17,9 @@ func _run() -> void:
 	await frames(10)
 	check(menu.get_node("Content/Main/First/Wardrobe") is Button and menu.get_node("Content/Main/First/BestTimes") is Button,"native side-by-side wardrobe and best times buttons")
 	check(menu.get_node("Backdrop").texture!=null,"real artwork or existing painting fallback loads")
+	check(menu.get_node("Content/Main/Start").has_node("EtherealFeedback"),"native buttons use shared feedback")
+	if ResourceLoader.exists("res://art/menu/portrait_approved.webp"):
+		check(menu.portrait.available,"installed approved portrait is valid and used")
 	if menu.portrait.available:
 		check(menu.portrait.visible and not menu.main.visible,"approved portrait is the actual default main page")
 		menu.portrait.art.get_node("BestTimes").pressed.emit()
@@ -27,6 +30,7 @@ func _run() -> void:
 	menu.get_node("Content/Times/Tabs/Global").pressed.emit()
 	await frames(4)
 	check(menu._global and menu.daily.visible and menu.board.get_child_count()>0,"daily global view never invents leaderboard entries")
+	check(menu.board.get_child(0).get_theme_stylebox("panel") is StyleBoxFlat,"record rows avoid stretched ornament textures")
 	menu.get_node("Content/Times/Back").pressed.emit()
 	if menu.portrait.available:
 		menu.portrait.art.get_node("Settings").pressed.emit()
@@ -34,6 +38,9 @@ func _run() -> void:
 		menu.get_node("Content/Main/Second/Settings").pressed.emit()
 	await frames(3)
 	check(menu.settings.visible and not menu.main.visible,"separate settings screen")
+	if ResourceLoader.exists("res://art/menu/exact_settings.webp"):
+		check(menu._reference_settings.visible and not menu.get_node("Content").visible,"reference settings replaces generic visuals")
+		check(menu._reference_settings.canvas.get_node("MasterSlider") is HSlider,"reference settings has real editable slider")
 	var prefs = preload("res://ui/menu_preferences.gd")
 	check(menu.get_node("Content/Settings/SFX/Slider").get_theme_stylebox("slider") is StyleBoxTexture,"settings slider is textured")
 	check(menu.get_node("Content/Settings/Tutorials/Toggle").has_theme_icon_override("checked"),"tutorial switch uses texture")

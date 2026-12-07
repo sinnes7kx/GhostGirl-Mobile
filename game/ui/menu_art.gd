@@ -3,6 +3,7 @@ extends RefCounted
 ## the buttons, text and values live, independent of decorative textures.
 const GOTHIC := preload("res://ui/gothic_theme.gd")
 const ROOT := "res://art/menu/"
+const FEEDBACK := preload("res://ui/menu_feedback.gd")
 static var _icons: Dictionary = {}
 static func texture(name: String) -> Texture2D:
 	var path := ROOT+name+".webp"
@@ -35,7 +36,7 @@ static func style_button(button: Button,face: Font) -> void:
 			"pressed": tint = Color(1.12,0.91,1.10) if button.toggle_mode else Color(0.82,0.74,0.90)
 			"disabled": tint = Color(0.62,0.60,0.69,0.72)
 			"focus": tint = Color(1.3,1.15,1.3)
-		var style := GOTHIC.style(art,44.0,12.0,tint)
+		var style := GOTHIC.style(art,minf(76.0,art.get_width()*0.22),minf(32.0,art.get_height()*0.40),tint)
 		style.content_margin_left = 18.0
 		style.content_margin_right = 18.0
 		style.content_margin_top = 6.0
@@ -43,6 +44,20 @@ static func style_button(button: Button,face: Font) -> void:
 		if state=="focus":
 			style.draw_center = false
 		button.add_theme_stylebox_override(state,style)
+	FEEDBACK.attach(button)
+
+## Quiet record/card surfaces: never stretch a rose frame across a short row.
+static func record_row(accent: Color = Color("ac789e")) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("19141f",0.86)
+	box.border_color = Color(accent,0.55)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(7)
+	box.content_margin_left = 14.0
+	box.content_margin_right = 14.0
+	box.content_margin_top = 8.0
+	box.content_margin_bottom = 8.0
+	return box
 
 static func _asset(name: String,fallback: Texture2D) -> Texture2D:
 	var result := texture(name)
@@ -91,6 +106,11 @@ static func style_slider(slider: HSlider) -> void:
 	slider.add_theme_icon_override("grabber_disabled",rose)
 	slider.add_theme_stylebox_override("focus",_focus())
 	slider.custom_minimum_size.y = maxf(slider.custom_minimum_size.y,48.0)
+	if not slider.has_meta("ethereal_feedback"):
+		slider.set_meta("ethereal_feedback",true)
+		slider.drag_ended.connect(func(changed: bool) -> void:
+			if changed:
+				FEEDBACK.play_note(slider))
 
 static func style_toggle(toggle: CheckButton,face: Font) -> void:
 	toggle.add_theme_font_override("font",face)
@@ -105,6 +125,7 @@ static func style_toggle(toggle: CheckButton,face: Font) -> void:
 		toggle.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	toggle.add_theme_stylebox_override("focus",_focus())
 	toggle.custom_minimum_size.y = maxf(toggle.custom_minimum_size.y,56.0)
+	FEEDBACK.attach(toggle)
 
 static func style_dropdown(option: OptionButton,face: Font) -> void:
 	style_button(option,face)

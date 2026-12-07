@@ -5,6 +5,7 @@ extends Control
 signal action_requested(action: String)
 const ART_SIZE := Vector2(941,1672)
 const ROOT := "res://art/menu/"
+const FEEDBACK := preload("res://ui/menu_feedback.gd")
 const REGIONS := {
 	"Start": Rect2(400,540,448,135),
 	"Wardrobe": Rect2(350,687,287,120),
@@ -57,12 +58,7 @@ func _ready() -> void:
 		button.material = glow
 		if not Engine.is_editor_hint():
 			button.pressed.connect(func() -> void: action_requested.emit(key))
-			button.mouse_entered.connect(_refresh_button.bind(button))
-			button.mouse_exited.connect(_refresh_button.bind(button))
-			button.button_down.connect(_refresh_button.bind(button))
-			button.button_up.connect(_refresh_button.bind(button))
-			button.focus_entered.connect(_refresh_button.bind(button))
-			button.focus_exited.connect(_refresh_button.bind(button))
+			FEEDBACK.attach(button)
 	resized.connect(_layout)
 	_layout()
 	_update_mist()
@@ -83,11 +79,6 @@ func _layout() -> void:
 	var factor := minf(size.x/ART_SIZE.x,size.y/ART_SIZE.y)
 	art.scale = Vector2.ONE*factor
 	art.position = (size-ART_SIZE*factor)*0.5
-
-func _refresh_button(button: TextureButton) -> void:
-	var strength := -0.13 if button.button_pressed else (0.18 if button.is_hovered() or button.has_focus() else 0.0)
-	var glow := button.material as ShaderMaterial
-	glow.set_shader_parameter("highlight",strength)
 
 func focus_start() -> void:
 	if available:
