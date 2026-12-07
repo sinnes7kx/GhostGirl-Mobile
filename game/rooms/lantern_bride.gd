@@ -10,13 +10,17 @@ extends Room
 var _lit := false
 var _return_pending := false
 @export var lantern_recovery_x := 1390.0
+@export var lantern_loss_y := 940.0
 @onready var watch: Node2D = $HiddenWatch
 
 func _physics_process(_delta: float) -> void:
 	if is_solved:
 		return
+	# Catch any fast missed throw that escaped the existing pit trigger.
+	if not lantern.freeze and not lantern._respawning and lantern.global_position.y>lantern_loss_y:
+		lantern.respawn()
 	# A throw through the temporarily open gate must never strand the lantern.
-	if not lantern.freeze and lantern.global_position.x > gate.global_position.x + 8.0 and not _return_pending:
+	if not lantern.freeze and not lantern._respawning and lantern.global_position.x > gate.global_position.x + 8.0 and not _return_pending:
 		_return_pending = true
 		_return_lantern.call_deferred()
 	watch.update_watch(player, lantern)
@@ -30,7 +34,7 @@ func _physics_process(_delta: float) -> void:
 
 func _return_lantern() -> void:
 	_return_pending = false
-	if lantern.freeze or lantern.global_position.x <= gate.global_position.x + 8.0:
+	if is_solved or lantern.freeze or lantern._respawning or lantern.global_position.x <= gate.global_position.x + 8.0:
 		return
 	var safe := Vector2(lantern_recovery_x, receiver.global_position.y - Crate.SIZE * 0.5 - 2.0)
 	PhysicsServer2D.body_set_state(lantern.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, safe))
