@@ -4,6 +4,7 @@ extends RefCounted
 const GOTHIC := preload("res://ui/gothic_theme.gd")
 const ROOT := "res://art/menu/"
 const FEEDBACK := preload("res://ui/menu_feedback.gd")
+const ROSE_MOTION := preload("res://ui/menu_slider_motion.gd")
 static var _icons: Dictionary = {}
 # Hold immutable font resources across controls and scene transitions.
 static var _faces: Dictionary = {}
@@ -115,7 +116,9 @@ static func style_slider(slider: HSlider) -> void:
 		slider.set_meta("ethereal_feedback",true)
 		slider.drag_ended.connect(func(changed: bool) -> void:
 			if changed:
-				FEEDBACK.play_note(slider))
+				FEEDBACK.play_note(slider,"option"))
+	if texture("slider_rose")!=null:
+		ROSE_MOTION.attach(slider)
 
 static func style_toggle(toggle: CheckButton,face: Font) -> void:
 	toggle.add_theme_font_override("font",face)

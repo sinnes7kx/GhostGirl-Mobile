@@ -4,6 +4,7 @@ extends Control
 const ART := preload("res://ui/menu_art.gd")
 const PREFS := preload("res://ui/menu_preferences.gd")
 const FEEDBACK := preload("res://ui/menu_feedback.gd")
+const PETALS := preload("res://ui/menu_petals.gd")
 var canvas: Control
 var painting: Texture2D
 var available := false
@@ -43,6 +44,7 @@ func configure_texture(texture: Texture2D, extra_bottom: float = 0.0) -> bool:
 	canvas.add_child(picture)
 	picture.position = Vector2.ZERO
 	picture.size = art_size
+	PETALS.attach(canvas)
 	resized.connect(_fit)
 	_fit()
 	return true
@@ -116,9 +118,18 @@ func build_settings(back: Callable, shop: Callable, wardrobe: Callable, tutorial
 		var value := text_at(Rect2(680,ys[i],60,54),"",23)
 		_sliders[bus] = slider
 		_values[bus] = value
+		slider.drag_started.connect(func() -> void: slider.set_meta("volume_dragging",true))
 		slider.value_changed.connect(func(v: float) -> void:
-			PREFS.set_volume(bus,v)
+			if bool(slider.get_meta("volume_dragging",false)):
+				PREFS.preview_volume(bus,v)
+			else:
+				PREFS.set_volume(bus,v)
 			value.text = "%d%%" % roundi(v*100.0))
+		slider.drag_ended.connect(func(_changed: bool) -> void: _commit_drag(slider,bus))
+		slider.visibility_changed.connect(func() -> void:
+			if not slider.is_visible_in_tree():
+				_commit_drag(slider,bus))
+		slider.tree_exiting.connect(_commit_drag.bind(slider,bus))
 	_toggle = CheckButton.new()
 	_toggle.name = "TutorialsToggle"
 	ART.style_toggle(_toggle,ART.font())
@@ -149,6 +160,11 @@ func build_settings(back: Callable, shop: Callable, wardrobe: Callable, tutorial
 		extra.offset_bottom = -8
 		extra.pressed.connect(advanced)
 	sync_settings()
+
+func _commit_drag(slider: HSlider,bus: String) -> void:
+	if bool(slider.get_meta("volume_dragging",false)):
+		slider.set_meta("volume_dragging",false)
+		PREFS.set_volume(bus,slider.value)
 
 func sync_settings() -> void:
 	for bus: String in _sliders:

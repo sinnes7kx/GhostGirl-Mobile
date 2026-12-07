@@ -11,6 +11,7 @@ func frames(n: int) -> void:
 		await get_tree().process_frame
 func _run() -> void:
 	await _reference_fixture()
+	await _motion_fixture()
 	var tree := get_tree()
 	var menu := load("res://ui/main_menu.tscn").instantiate() as Control
 	tree.root.add_child(menu)
@@ -150,3 +151,42 @@ func _reference_fixture() -> void:
 	reference.queue_free()
 	await frames(2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://reference_fixture_records.cfg"))
+
+func _motion_fixture() -> void:
+	var page := Control.new()
+	add_child(page)
+	page.size = Vector2(480,240)
+	var slider := HSlider.new()
+	slider.max_value = 1.0
+	slider.step = 0.01
+	var art = preload("res://ui/menu_art.gd")
+	art.style_slider(slider)
+	page.add_child(slider)
+	slider.size = Vector2(290,54)
+	var motion = preload("res://ui/menu_slider_motion.gd")
+	motion.attach(slider)
+	await frames(2)
+	var overlay = slider.get_node("RoseMotion")
+	slider.value = 0.83
+	check(is_equal_approx(slider.value,0.83) and overlay.displayed<0.83,"slider updates real value instantly, only art eases")
+	await frames(24)
+	check(absf(overlay.displayed-0.83)<0.002,"rose catches up to slider without overshoot")
+	slider.hide()
+	check(not overlay.is_processing(),"hidden slider animation sleeps")
+	slider.show()
+	check(overlay.is_processing() and is_equal_approx(overlay.displayed,slider.value),"reopened slider starts at saved value")
+	page.hide()
+	await frames(2)
+	check(not overlay.is_processing(),"hidden ancestor page suspends rose animation")
+	slider.value = 0.41
+	page.show()
+	await frames(2)
+	check(overlay.is_processing() and is_equal_approx(overlay.displayed,0.41),"reopening ancestor page restores current rose value")
+	var transition = preload("res://ui/menu_motion.gd")
+	var first: Tween = transition.reveal(page,null,0.24)
+	var second: Tween = transition.reveal(page,first,0.24)
+	check(not first.is_valid() and second.is_valid(),"rapid page changes cancel previous transition")
+	await frames(20)
+	check(is_equal_approx(page.modulate.a,1.0),"shared transition settles fully visible")
+	page.queue_free()
+	await frames(2)

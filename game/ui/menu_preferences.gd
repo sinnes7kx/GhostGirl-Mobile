@@ -26,6 +26,10 @@ static func _apply_bus(name: String,value: float) -> void:
 	AudioServer.set_bus_mute(index,value<=0.0)
 	AudioServer.set_bus_volume_db(index,linear_to_db(maxf(value,0.001)))
 
+static func preview_volume(name: String,value: float) -> void:
+	if BUSES.has(name):
+		_apply_bus(name,clampf(value,0.0,1.0))
+
 static func set_volume(name: String,value: float) -> void:
 	if not BUSES.has(name):
 		return
