@@ -10,6 +10,7 @@ func frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
 func _run() -> void:
+	await _reference_fixture()
 	var tree := get_tree()
 	var menu := load("res://ui/main_menu.tscn").instantiate() as Control
 	tree.root.add_child(menu)
@@ -67,3 +68,82 @@ func _run() -> void:
 	await frames(5)
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)
+
+# Run the real reference-coordinate UI code even on CI's binary-free checkout.
+# In-memory test paintings are never shipped or used as game artwork.
+func _fixture_texture(dimensions: Vector2i, tint: Color) -> Texture2D:
+	var pixels := Image.create_empty(dimensions.x,dimensions.y,false,Image.FORMAT_RGBA8)
+	pixels.fill(tint)
+	return ImageTexture.create_from_image(pixels)
+
+func _reference_fixture() -> void:
+	var reference_script = preload("res://ui/reference_menu.gd")
+	var art = preload("res://ui/menu_art.gd")
+	var wardrobe = reference_script.new()
+	add_child(wardrobe)
+	var actual: Texture2D = art.texture("exact_wardrobe_live")
+	var painting: Texture2D = actual if actual!=null else _fixture_texture(Vector2i(1672,941),Color("201924"))
+	check(wardrobe.configure_texture(painting),"reference painting configures native coordinates")
+	wardrobe.size = Vector2(1280,720)
+	var cos = preload("res://autoload/cosmetics.gd").new()
+	cos.save_path = "user://reference_fixture_wardrobe.json"
+	cos.owned.append({"id":"hook_bleeding_heart","tier":2,"tint":1,"wear":0,"shimmer":false,"roll_seed":42})
+	var carousel = preload("res://ui/wardrobe_carousel.gd").new()
+	wardrobe.add_child(carousel)
+	var strips: Array[Texture2D] = []
+	for i in 5:
+		var texture: Texture2D = art.texture("wardrobe_carousel_%d" % i)
+		strips.append(texture if texture!=null else _fixture_texture(Vector2i(1185,420),Color(0.1+0.02*i,0.07,0.13)))
+	var backing: Texture2D = art.texture("wardrobe_item_backing")
+	if backing==null:
+		backing = _fixture_texture(Vector2i(250,253),Color("201924"))
+	check(carousel.configure(wardrobe,cos,func() -> void: pass,func() -> void: pass,strips,backing),"five reference carousel states load")
+	check(carousel.category==0 and carousel.selected_index()==-1 and carousel._equip.disabled,"default Hook selected without fake ownership")
+	carousel._cards[0].pressed.emit()
+	check(carousel.selected_index()==0 and not carousel._equip.disabled and cos.equipped.is_empty(),"tap previews real owned variant without equipping")
+	carousel._equip.pressed.emit()
+	check(int(cos.equipped.get("hook",-1))==0 and carousel._equip.disabled,"equip updates actual cosmetic selection")
+	carousel._cards[0].pressed.emit()
+	carousel._equip.pressed.emit()
+	check(cos.equipped.is_empty() and cos.owned.size()==1,"default restores appearance but preserves ownership")
+	wardrobe.canvas.get_node("Next category").pressed.emit()
+	check(carousel.category==1,"right arrow navigates to Spell")
+	carousel._cards[1].pressed.emit()
+	check(carousel.category==2 and carousel._equip.disabled,"future Halo slot is honestly unavailable")
+	for i in 9:
+		carousel._rotate(1)
+	await frames(20)
+	check(carousel._current.position.is_equal_approx(Vector2.ZERO) and is_equal_approx(carousel._current.modulate.a,1.0),"rapid carousel transitions settle without drift")
+	wardrobe.queue_free()
+	await frames(2)
+	cos.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://reference_fixture_wardrobe.json"))
+	var reference = reference_script.new()
+	add_child(reference)
+	var record_art: Texture2D = art.texture("exact_records")
+	reference.configure_texture(record_art if record_art!=null else _fixture_texture(Vector2i(1022,986),Color("201924")))
+	reference.size = Vector2(1280,720)
+	var records := StopwatchRecords.new("user://reference_fixture_records.cfg")
+	records.record_clear(StopwatchRecords.ROOMS[0],8500,false)
+	records.record_clear(StopwatchRecords.ROOMS[1],6300,false)
+	var table = preload("res://ui/reference_records.gd").new()
+	reference.add_child(table)
+	var replayed: Array[String] = []
+	table.configure(reference,func() -> void: pass,func() -> void: pass,func(room: String) -> void: replayed.append(room),func() -> void: pass,func() -> void: pass)
+	table.show_personal(records)
+	check(table._rows.get_child_count()==StopwatchRecords.ROOMS.size() and table._selected_room==StopwatchRecords.ROOMS[1],"all-level fastest sort uses real stored times")
+	table._sort.select(1)
+	table._sort.item_selected.emit(1)
+	check(table._rows.get_child(0)==table._row_buttons[StopwatchRecords.ROOMS[0]],"campaign order sort works")
+	table._level.select(1)
+	table._level.item_selected.emit(1)
+	check(table._rows.get_child_count()==1 and table._selected_room==StopwatchRecords.ROOMS[0],"level filter selects real room")
+	table._replay.pressed.emit()
+	check(replayed==[StopwatchRecords.ROOMS[0]],"replay routes to selected room")
+	table.show_global_rows([{"name":"Fixture A","ms":9000},{"name":"Fixture B","ms":7000}],"fixture")
+	check(table._rows.get_child_count()==2 and table._level.disabled and not table._replay.visible,"global daily service rows remain distinct from campaign")
+	table.show_global_status("Online leaderboard not configured","")
+	check(table._rows.get_child_count()==0,"offline table never invents leaderboard entries")
+	reference.queue_free()
+	await frames(2)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://reference_fixture_records.cfg"))
