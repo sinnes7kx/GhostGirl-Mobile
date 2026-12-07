@@ -20,6 +20,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var t := clampf(_age/_duration,0.0,1.0)
 	var life := (1.0-t)*(1.0-t)
+	# Skip subpixel geometry before its vertices become indistinguishable.
+	if life<=0.015:
+		return
 	var mechanical := kind in ["gate","plate","support","land","throw","pickup"]
 	var tint := Color("d0b38c") if mechanical else Color("e2bcff")
 	if kind=="spell_miss":
@@ -43,5 +46,5 @@ func _draw() -> void:
 		var size := (1.5+float(i%3)*0.6)*life*scale_fx
 		if mechanical:
 			draw_circle(p,maxf(0.5,size),Color(tint,life*0.25))
-		else:
+		elif size>=0.15:
 			draw_colored_polygon(PackedVector2Array([p+axis*size*2,p+side*size*0.65,p-axis*size*2,p-side*size*0.65]),Color(tint if i%3!=0 else Color("fff2fa"),life*0.48))

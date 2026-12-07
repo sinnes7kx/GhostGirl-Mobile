@@ -64,9 +64,38 @@ func _run() -> void:
 		hub._try_on(cos.item(id),1)
 		check(hub._mirror.look.get(str(cos.item(id).slot),{}).get("tint",-1)==1,"tint preview "+id)
 	check(hub._mirror.accessories.wings!=null and hub._mirror.accessories.trail!=null,"real layered wings and trail preview")
+	var fx: Node2D = hub._mirror.accessories
+	check(fx._wing_mesh.texture==fx.wings and fx._wing_mesh.mesh!=null,"continuous painted wing mesh retains the entire original texture")
+	var wing_arrays: Array = fx._wing_mesh.mesh.surface_get_arrays(0)
+	check(wing_arrays[Mesh.ARRAY_VERTEX].size()==221 and wing_arrays[Mesh.ARRAY_INDEX].size()==1152,"subdivided mesh supports smooth root-pinned bending")
+	var motion := preload("res://effects/cosmetic_motion.gd")
+	var spring := Vector2(0.86,0.0)
+	for n in 120:
+		spring = motion.spring(spring,1.0,1.0/60.0,92.0,14.0)
+	check(absf(spring.x-1.0)<0.01 and absf(spring.y)<0.02,"wing spring converges without instability")
+	check(motion.wing_target(Vector2(0,-550),false,true,0.0)>motion.wing_target(Vector2(0,550),false,true,0.0),"wings respond differently to rising and falling")
+	var start := Vector2(2,3)
+	var finish := Vector2(200,20)
+	var bend := motion.chain_bend(start,finish,Vector2(0,180),0.85,0.4)
+	check(motion.chain_point(start,finish,bend,0.0)==start and motion.chain_point(start,finish,bend,1.0)==finish,"curved chain endpoints match actual hand and tip")
+	check(motion.chain_point(start,finish,bend,0.5).distance_to(start.lerp(finish,0.5))>1.0,"slack chain has visible curvature")
+	for n in 180:
+		fx._clock += 1.0/60.0
+		fx._update_trail(1.0/60.0,1.0)
+	check(fx._trail_points.size()>0 and fx._trail_points.size()<=fx.MAX_TRAIL,"preview trail emits bounded moving particles")
+	fx.preview_motion = false
+	fx.set_motion(Vector2.ZERO,true)
+	for n in 120:
+		fx._update_trail(1.0/60.0,1.0)
+	check(fx._trail_points.is_empty(),"idle trail particles expire without new emission")
 	var painted := preload("res://art/painted_texture_source.gd")
 	if OS.get_environment("GHOST_GIRL_REQUIRE_PAINTED_ART")=="1":
 		check(painted.missing_world().is_empty(),"all required raster gameplay artwork installed")
+		var petal: Texture2D = painted.particle("trail_rose_petals")
+		var dust: Texture2D = painted.particle("trail_moon_dust")
+		check(petal!=null and petal.get_size()==Vector2(172,99),"isolated painted petal retains original aspect")
+		check(dust!=null and dust.get_size()==Vector2(48,48),"moon dust uses isolated painted star")
+		check(painted.particle("trail_rose_petals")==petal,"particle extraction cached")
 		for id: String in painted.PAINTED_IDS:
 			var world: Texture2D = painted.world(id)
 			var card: Texture2D = painted.icon(id)

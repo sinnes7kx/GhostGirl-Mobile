@@ -32,3 +32,40 @@ static func missing_world() -> PackedStringArray:
 	if clockwork("throwing_cog")==null:
 		missing.append("throwing_cog")
 	return missing
+
+## Isolate real painted particle motifs once, without re-drawing the source.
+## The source packs contain a single main petal and a few stray edge flecks,
+## and a whole moon-dust ribbon. Don't emit the entire ribbon as each mote.
+static func particle(id: String) -> Texture2D:
+	var key := "particle:"+id
+	if _cache.has(key):
+		return _cache[key] as Texture2D
+	var source := world(id)
+	if source==null:
+		return null
+	var pixels := source.get_image()
+	if pixels==null or (pixels.is_compressed() and pixels.decompress()!=OK):
+		return source
+	pixels.convert(Image.FORMAT_RGBA8)
+	var crop: Image
+	if id=="trail_rose_petals" and pixels.get_size()==Vector2i(192,192):
+		crop = pixels.get_region(Rect2i(5,46,172,99))
+		for y in range(14):
+			for x in range(151,172):
+				var ink := crop.get_pixel(x,y)
+				ink.a *= 1.0-smoothstep(151.0,155.0,float(x))*(1.0-smoothstep(9.0,13.0,float(y)))
+				crop.set_pixel(x,y,ink)
+	elif id=="trail_moon_dust" and pixels.get_size()==Vector2i(256,256):
+		# Isolated star near (168,27), not the large curved nebula.
+		crop = pixels.get_region(Rect2i(144,3,48,48))
+		for y in crop.get_height():
+			for x in crop.get_width():
+				var ink := crop.get_pixel(x,y)
+				var edge := minf(minf(float(x),47.0-float(x)),minf(float(y),47.0-float(y)))
+				ink.a *= smoothstep(0.0,7.0,edge)
+				crop.set_pixel(x,y,ink)
+	else:
+		return source
+	var result := ImageTexture.create_from_image(crop)
+	_cache[key] = result
+	return result
