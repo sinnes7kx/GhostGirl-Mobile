@@ -128,14 +128,14 @@ func _button(caption: String,parent: VBoxContainer,action: Callable) -> Button:
 	var button := Button.new()
 	button.text = caption
 	button.custom_minimum_size.y = 42
-	GOTHIC.apply_button(button)
+	preload("res://ui/menu_art.gd").style_button(button,preload("res://ui/menu_art.gd").font())
 	parent.add_child(button)
 	button.pressed.connect(action)
 	return button
 
 func _leave() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://ui/main_menu.tscn")
+	Controls.scene_to("res://ui/main_menu.tscn")
 
 func _begin_practice() -> void:
 	if _busy:
@@ -256,7 +256,7 @@ func daily_result() -> void:
 	_practice.text = "Replay daily"
 	if _practice.pressed.is_connected(_begin_practice):
 		_practice.pressed.disconnect(_begin_practice)
-		_practice.pressed.connect(func() -> void: get_tree().reload_current_scene())
+		_practice.pressed.connect(func() -> void: Controls.restart_scene())
 	if not token.is_empty():
 		_practice.disabled = true
 		_back.disabled = true

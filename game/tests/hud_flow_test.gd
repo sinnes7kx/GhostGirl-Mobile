@@ -54,16 +54,19 @@ func _run() -> void:
 	key.physical_keycode = KEY_R
 	key.pressed = true
 	hud._unhandled_key_input(key)
-	await frames(20)
+	check(Controls.scene_veil.active and not Controls.scene_to("res://rooms/lantern_bride.tscn"),"restart veil rejects competing scene requests")
+	await frames(65)
 	room = tree.current_scene as Room
-	check(is_instance_valid(room) and room.get_instance_id()!=old_id and room.scene_file_path.ends_with("weighed_door.tscn"),"restart reloads actual room immediately")
+	check(not Controls.scene_veil.active and not tree.paused,"restart fade settles and unpauses")
+	check(is_instance_valid(room) and room.get_instance_id()!=old_id and room.scene_file_path.ends_with("weighed_door.tscn"),"restart reloads actual room after eased veil")
 	check(absf(room.get_node("Crate").position.x-404.0)<8.0 and not room.is_solved,"restart resets puzzle objects")
 	hud = room.get_node("HUD")
 	check(hud.completion_destination().ends_with("lantern_bride.tscn"),"campaign uses configured next room")
 	room._on_exit()
-	check(hud._transitioning and hud._fade.visible and not hud.reward.visible,"completion starts veil without reward or continue prompt")
-	await frames(65)
+	check(hud._transitioning and Controls.scene_veil.active and not hud.reward.visible,"completion starts veil without reward or continue prompt")
+	await frames(85)
 	room = tree.current_scene as Room
+	check(not Controls.scene_veil.active and not tree.paused,"level transition reveals and resumes new room")
 	check(is_instance_valid(room) and room.scene_file_path.ends_with("lantern_bride.tscn"),"campaign advances automatically after fade")
 	if is_instance_valid(room):
 		var next_hud = room.get_node("HUD")

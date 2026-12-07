@@ -24,7 +24,7 @@ var _page_tween: Tween
 const MOTION := preload("res://ui/menu_motion.gd")
 var _has_shown_page := false
 var _art_notice: Label
-@export_range(0.0,0.4,0.01) var page_fade_seconds := 0.24
+@export_range(0.0,1.0,0.01) var page_fade_seconds := 0.38
 @onready var portrait = $PortraitMenu
 @onready var music := $MenuMusic as AudioStreamPlayer
 var _face: Font
@@ -90,7 +90,7 @@ func _ready() -> void:
 	$Content/Times/Back.pressed.connect(_home)
 	$Content/Times/Tabs/Personal.pressed.connect(_personal)
 	$Content/Times/Tabs/Global.pressed.connect(_show_global)
-	daily.pressed.connect(func() -> void: get_tree().change_scene_to_file(DAILY))
+	daily.pressed.connect(func() -> void: Controls.scene_to(DAILY))
 	$Content/Times/Replay.pressed.connect(_replay)
 	_setup_settings()
 	_reference_settings = REFERENCE.new()
@@ -103,7 +103,7 @@ func _ready() -> void:
 	if _reference_records.configure("exact_records"):
 		_record_view = RECORD_BOARD.new()
 		_reference_records.add_child(_record_view)
-		_record_view.configure(_reference_records,_personal,_show_global,_replay_room,_home,func() -> void: get_tree().change_scene_to_file(DAILY))
+		_record_view.configure(_reference_records,_personal,_show_global,_replay_room,_home,func() -> void: Controls.scene_to(DAILY))
 	_reference_records.hide()
 	_request = HTTPRequest.new()
 	_request.timeout = 8.0
@@ -224,12 +224,12 @@ func _start() -> void:
 		if int(records.entry(room_id).clears)==0:
 			id = room_id
 			break
-	get_tree().change_scene_to_file("res://rooms/"+id+".tscn")
+	Controls.scene_to("res://rooms/"+id+".tscn")
 
 func _open_parlour(mode: String) -> void:
 	Controls.parlour_return_path = MENU
 	Controls.parlour_entry_mode = mode
-	get_tree().change_scene_to_file(HUB)
+	Controls.scene_to(HUB)
 
 func _clear_rows() -> void:
 	for child in board.get_children():
@@ -280,7 +280,7 @@ func _replay() -> void:
 
 func _replay_room(room: String) -> void:
 	if StopwatchRecords.ROOMS.has(room):
-		get_tree().change_scene_to_file("res://rooms/"+room+".tscn")
+		Controls.scene_to("res://rooms/"+room+".tscn")
 
 func _record_status(message: String, day: String = "") -> void:
 	if is_instance_valid(_record_view):

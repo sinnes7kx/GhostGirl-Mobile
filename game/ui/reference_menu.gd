@@ -119,7 +119,7 @@ func build_settings(back: Callable, shop: Callable, wardrobe: Callable, tutorial
 		# ends at x667, exactly as in the supplied Settings reference.
 		slider.position = Vector2(350,ys[i])
 		slider.size = Vector2(343,54)
-		var value := text_at(Rect2(686,ys[i],52,54),"",23)
+		var value := text_at(Rect2(686,ys[i],52,54),"",23,ART.font(false))
 		_sliders[bus] = slider
 		_values[bus] = value
 		slider.drag_started.connect(func() -> void: slider.set_meta("volume_dragging",true))
@@ -140,7 +140,7 @@ func build_settings(back: Callable, shop: Callable, wardrobe: Callable, tutorial
 	canvas.add_child(_toggle)
 	_toggle.position = Vector2(594,485)
 	_toggle.size = Vector2(130,56)
-	_toggle_text = text_at(Rect2(599,488,64,50),"",23)
+	_toggle_text = text_at(Rect2(599,488,64,50),"",23,ART.font(false))
 	_toggle.toggled.connect(func(on: bool) -> void:
 		PREFS.set_tutorials(on)
 		_update_toggle_label(on)

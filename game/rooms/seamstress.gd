@@ -162,7 +162,7 @@ func _draw() -> void:
 func _label(value: String, px: int = 18) -> Label:
 	var l := Label.new()
 	l.text = value
-	l.add_theme_font_override("font",_font)
+	l.add_theme_font_override("font",MENU_ART.font(px>=27))
 	l.add_theme_font_size_override("font_size",px)
 	l.add_theme_color_override("font_color",BONE)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -228,7 +228,7 @@ func _build_ui() -> void:
 	nav.add_child(_button("Wardrobe",func() -> void: _open_shop(false)))
 	nav.add_child(_button("Stopwatches",_open_records))
 	nav.add_child(_button("Seamstress",func() -> void: _open_shop(true)))
-	nav.add_child(_button("Leave",func() -> void: get_tree().change_scene_to_file(_return_path)))
+	nav.add_child(_button("Leave",func() -> void: Controls.scene_to(_return_path)))
 	_shop = ColorRect.new()
 	_shop.color = Color("100d17",0.88)
 	_shop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -415,7 +415,7 @@ func _open_shop(store_mode: bool) -> void:
 	_collection_canvas.visible = not _wardrobe_reference.visible
 	if _wardrobe_reference.visible:
 		_sync_wardrobe_reference()
-	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.24,true)
+	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.38,true)
 
 func _open_collection(slot: String) -> void:
 	_wardrobe_filter = slot
@@ -423,7 +423,7 @@ func _open_collection(slot: String) -> void:
 	_collection_canvas.show()
 	_refresh_cards()
 	_shop_title.text = "Wardrobe collection"
-	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.24,true)
+	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.38,true)
 
 func _sync_wardrobe_reference() -> void:
 	if not _wardrobe_reference.available:
@@ -448,10 +448,10 @@ func _close_shop() -> void:
 		_sync_wardrobe_reference()
 		_wardrobe_reference.show()
 		_collection_canvas.hide()
-		_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.24,true)
+		_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.38,true)
 		return
 	if _direct_entry:
-		get_tree().change_scene_to_file(_return_path)
+		Controls.scene_to(_return_path)
 		return
 	if _shop_tween!=null and _shop_tween.is_valid():
 		_shop_tween.kill()
@@ -660,7 +660,7 @@ func _open_records() -> void:
 	_records = StopwatchRecords.new()
 	_refresh_record_rows()
 	_record_panel.show()
-	_records_tween = MENU_MOTION.reveal(_record_panel,_records_tween,0.24,true)
+	_records_tween = MENU_MOTION.reveal(_record_panel,_records_tween,0.38,true)
 
 func _refresh_record_rows() -> void:
 	for child in _record_rows.get_children():
@@ -713,7 +713,7 @@ func _refresh_record_rows() -> void:
 		display.item_selected.connect(func(slot: int) -> void: _place_trophy(room,slot))
 		MENU_ART.style_dropdown(display,_font)
 		row.add_child(display)
-		row.add_child(_button("Replay",func() -> void: get_tree().change_scene_to_file("res://rooms/"+room+".tscn")))
+		row.add_child(_button("Replay",func() -> void: Controls.scene_to("res://rooms/"+room+".tscn")))
 
 func _place_trophy(room: String,choice: int) -> void:
 	if choice==0:

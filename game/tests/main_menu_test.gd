@@ -63,10 +63,11 @@ func _run() -> void:
 		menu.portrait.art.get_node("Wardrobe").pressed.emit()
 	else:
 		menu.get_node("Content/Main/First/Wardrobe").pressed.emit()
-	await frames(10)
+	await frames(80)
 	var hub := tree.current_scene
 	check(is_instance_valid(hub) and hub.scene_file_path.ends_with("seamstress.tscn") and hub._shop.visible and not hub._store_mode,"wardrobe opens actual owned cosmetics")
 	check(hub._return_path.ends_with("main_menu.tscn"),"parlour returns to menu")
+	check(not Controls.scene_veil.active and not tree.paused,"menu-to-parlour scene fade completed")
 	if preload("res://ui/menu_texture_source.gd").texture("exact_wardrobe_live")!=null:
 		check(hub._wardrobe_reference.visible and hub._wardrobe_reference.available,"original wardrobe painting is actually visible")
 	tree.current_scene = self

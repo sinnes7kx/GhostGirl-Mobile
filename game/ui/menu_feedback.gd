@@ -69,9 +69,9 @@ func _refresh() -> void:
 	if _held:
 		target = 0.90
 	elif _button.is_hovered() or _button.has_focus():
-		target = 0.76
+		target = 0.42
 	_tween = _button.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_tween.tween_method(_apply_light,_light,target,0.07 if _held else (0.13 if target>_light else 0.22)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_method(_apply_light,_light,target,0.09 if _held else (0.48 if target>_light else 0.65)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _resize_light() -> void:
 	if is_instance_valid(_button) and _button.material is ShaderMaterial:
@@ -84,7 +84,7 @@ func _apply_light(value: float) -> void:
 	if _button.material is ShaderMaterial and (_button.material as ShaderMaterial).shader==preload("res://ui/portrait_button.gdshader"):
 		(_button.material as ShaderMaterial).set_shader_parameter("highlight",value)
 	else:
-		_button.self_modulate = _base_color * Color(1.0+value*0.27,1.0+value*0.12,1.0+value*0.25,1.0)
+		_button.self_modulate = _base_color * Color(1.0+value*0.18,1.0+value*0.08,1.0+value*0.16,1.0)
 
 static func sound_for(kind: String) -> AudioStream:
 	if _sounds.has(kind):
@@ -115,7 +115,7 @@ static func play_note(origin: Node, kind: String = "confirm") -> void:
 		player.max_polyphony = 1
 		owner_node.add_child(player)
 	var now := Time.get_ticks_msec()
-	var cooldown := 220 if kind=="veil" else (160 if kind=="hover" else 85)
+	var cooldown := 220 if kind=="veil" else (250 if kind=="hover" else 85)
 	if now-int(player.get_meta("last_note",-1000))<cooldown:
 		return
 	player.set_meta("last_note",now)
@@ -123,7 +123,7 @@ static func play_note(origin: Node, kind: String = "confirm") -> void:
 	if bool(_original_sounds.get(kind,false)):
 		player.volume_db = -22.0 if kind=="veil" else (-18.0 if kind=="option" else -14.0)
 	else:
-		player.volume_db = -32.0 if kind=="hover" else (-30.0 if kind=="veil" else -24.0)
+		player.volume_db = -35.0 if kind=="hover" else (-30.0 if kind=="veil" else -24.0)
 	player.play()
 
 ## Original short bell-like tones, smooth envelopes and no sharp click.
