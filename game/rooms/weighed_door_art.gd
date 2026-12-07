@@ -1,0 +1,64 @@
+extends Node2D
+## Scene-owned art only: no runtime-created architectural sprites or collision.
+## The original puzzle stays intact. Move/replace the visible nodes in Godot.
+@export_range(0.05,0.6,0.01) var plate_response_seconds := 0.18
+@export_range(0.0,1.0,0.05) var anchor_highlight := 0.22
+@onready var gate := get_node("../Gate") as Gate
+@onready var plate := get_node("../Plate") as PressurePlate
+@onready var crate := get_node("../Crate") as Crate
+@onready var bars := get_node("../Gate/Bars") as Sprite2D
+@onready var plate_art := get_node("../Plate/PaintedPlate") as Sprite2D
+@onready var plate_light := get_node("../Plate/ContactLight") as Sprite2D
+@onready var crate_art := get_node("../Crate/PaintedCrate") as Sprite2D
+var _rings: Array[HookRing] = []
+var _plate_rest := Vector2.ZERO
+var _plate_energy := 0.0
+
+func _ready() -> void:
+	# EnvironmentArt precedes the optional SecretRing in the scene tree.
+	# Resolve both imported ring textures after every sibling has run _ready.
+	set_process(false)
+	_initialize.call_deferred()
+
+func _initialize() -> void:
+	_plate_rest = plate_art.position
+	for path in ["../Ring","../SecretRing"]:
+		var ring := get_node(path) as HookRing
+		_rings.append(ring)
+		# Prefer the user-supplied silver artwork when it exists; honor the
+		# ring Inspector overrides, without changing any latch coordinates.
+		var face := ring.get_node("PaintedRing") as Sprite2D
+		var chain := ring.get_node("PaintedChain") as Sprite2D
+		face.texture = ring._ring_texture
+		chain.texture = ring._chain_texture
+		if face.texture!=null:
+			var size := face.texture.get_size()
+			face.scale = Vector2.ONE*minf(42.0/size.x,44.0/size.y)
+		if chain.texture!=null:
+			var factor := 10.0/chain.texture.get_width()
+			chain.scale = Vector2.ONE*factor
+			chain.position = Vector2(-5.0,-ring.chain_length)
+			chain.region_rect = Rect2(Vector2.ZERO,Vector2(chain.texture.get_width(),maxf(0.0,ring.chain_length-20.0)/factor))
+	_process(0.0)
+	set_process(true)
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(gate):
+		return
+	var tex_size := bars.texture.get_size()
+	var progress := clampf(gate._lift/maxf(1.0,gate.height-20.0),0.0,1.0)
+	var cut := minf(progress*tex_size.y,tex_size.y-1.0)
+	bars.region_rect = Rect2(0,cut,tex_size.x,tex_size.y-cut)
+	bars.visible = progress<0.999
+	# Frame-rate independent, restrained light response.
+	var blend := 1.0-exp(-delta/maxf(0.01,plate_response_seconds)*4.0)
+	_plate_energy = lerpf(_plate_energy,1.0 if plate.pressed else 0.0,blend)
+	plate_art.position = _plate_rest+Vector2(0,3.0*_plate_energy)
+	plate_art.modulate = Color.WHITE.lerp(Color(1.14,1.05,0.93),_plate_energy)
+	plate_light.self_modulate.a = 0.18*_plate_energy
+	crate_art.modulate = crate_art.modulate.lerp(Color(1.13,1.06,1.17) if crate.highlighted else Color.WHITE,blend)
+	for ring in _rings:
+		var face := ring.get_node("PaintedRing") as Sprite2D
+		var glow := ring.get_node("FocusLight") as Sprite2D
+		face.modulate = face.modulate.lerp(Color(1.18,1.12,1.22) if ring.highlighted else Color.WHITE,blend)
+		glow.self_modulate.a = lerpf(glow.self_modulate.a,anchor_highlight if ring.highlighted else 0.0,blend)

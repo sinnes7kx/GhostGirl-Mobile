@@ -17,24 +17,38 @@ func _run() -> void:
 	await frames(10)
 	check(menu.get_node("Content/Main/First/Wardrobe") is Button and menu.get_node("Content/Main/First/BestTimes") is Button,"native side-by-side wardrobe and best times buttons")
 	check(menu.get_node("Backdrop").texture!=null,"real artwork or existing painting fallback loads")
-	menu.get_node("Content/Main/First/BestTimes").pressed.emit()
+	if menu.portrait.available:
+		check(menu.portrait.visible and not menu.main.visible,"approved portrait is the actual default main page")
+		menu.portrait.art.get_node("BestTimes").pressed.emit()
+	else:
+		menu.get_node("Content/Main/First/BestTimes").pressed.emit()
 	await frames(5)
 	check(menu.times.visible and menu.levels.item_count==StopwatchRecords.ROOMS.size() and menu.board.get_child_count()>=2,"all saved campaign personal bests available")
 	menu.get_node("Content/Times/Tabs/Global").pressed.emit()
 	await frames(4)
 	check(menu._global and menu.daily.visible and menu.board.get_child_count()>0,"daily global view never invents leaderboard entries")
 	menu.get_node("Content/Times/Back").pressed.emit()
-	menu.get_node("Content/Main/Second/Settings").pressed.emit()
+	if menu.portrait.available:
+		menu.portrait.art.get_node("Settings").pressed.emit()
+	else:
+		menu.get_node("Content/Main/Second/Settings").pressed.emit()
 	await frames(3)
 	check(menu.settings.visible and not menu.main.visible,"separate settings screen")
 	var prefs = preload("res://ui/menu_preferences.gd")
+	check(menu.get_node("Content/Settings/SFX/Slider").get_theme_stylebox("slider") is StyleBoxTexture,"settings slider is textured")
+	check(menu.get_node("Content/Settings/Tutorials/Toggle").has_theme_icon_override("checked"),"tutorial switch uses texture")
+	check(menu.get_node("Content/Settings/Tutorials/Toggle").get_theme_icon("unchecked").get_height()<=48 and menu.get_node("Content/Settings/SFX/Slider").get_theme_icon("grabber").get_height()<=44,"textured controls remain compact with or without artwork pack")
+	check(menu.levels.get_popup().get_theme_stylebox("panel") is StyleBoxTexture,"leaderboard selector has textured popup")
 	var previous: float = prefs.volume("SFX")
 	var slider := menu.get_node("Content/Settings/SFX/Slider") as HSlider
 	slider.value = 0.42
 	check(absf(prefs.volume("SFX")-0.42)<0.001 and absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX"))-linear_to_db(0.42))<0.01,"SFX slider changes real audio bus and persists")
 	slider.value = previous
 	menu.get_node("Content/Settings/Back").pressed.emit()
-	menu.get_node("Content/Main/First/Wardrobe").pressed.emit()
+	if menu.portrait.available:
+		menu.portrait.art.get_node("Wardrobe").pressed.emit()
+	else:
+		menu.get_node("Content/Main/First/Wardrobe").pressed.emit()
 	await frames(10)
 	var hub := tree.current_scene
 	check(is_instance_valid(hub) and hub.scene_file_path.ends_with("seamstress.tscn") and hub._shop.visible and not hub._store_mode,"wardrobe opens actual owned cosmetics")

@@ -30,6 +30,9 @@ var _casting := false
 const HOOK_COOLDOWN := 0.22
 var _hook_cooldown := 0.0
 var _foot_distance := 0.0
+var _gait_phase := 0.0
+var _ground_travel := 0.0
+var _contact_speed := 0.0
 var _foot_side := false
 var _cast_released := false
 var _cast_facing := 1
@@ -121,6 +124,8 @@ var _chain_tick := 0.0
 @export_range(0.0,1.0,0.05) var spell_glow_strength := 0.85
 @export_group("Presentation")
 @export var visual_scale := Vector2.ONE
+## Distance travelled during a complete eight-frame walking cycle.
+@export_range(80.0,240.0,1.0) var walk_cycle_distance := 160.0
 @export_range(-40.0,12.0,0.5) var effects_gain_db := 0.0
 @export_range(-40.0,12.0,0.5) var hook_gain_db := 0.0
 @export var show_feedback_particles := true
@@ -221,6 +226,8 @@ func _apply_look() -> void:
 func _physics_process(delta: float) -> void:
 	if _fading:
 		return
+	_ground_travel = 0.0
+	_contact_speed = 0.0
 	_hook_cooldown = maxf(0.0,_hook_cooldown-delta)
 	if not is_instance_valid(carried):
 		carried = null
@@ -252,7 +259,7 @@ func _physics_process(delta: float) -> void:
 	_update_candidate()
 	if Input.is_action_just_pressed("spell"):
 		start_spell_cast()
-	_air.update(delta, is_on_floor(), hook_state != Hook.IDLE or carried != null or _object_phase != ObjectPhase.NONE or _casting)
+	_air.update(delta,is_on_floor(),hook_state!=Hook.IDLE or carried!=null or _object_phase!=ObjectPhase.NONE or _casting,_contact_speed,velocity.x)
 	_animate(axis, delta)
 	_update_carried_object()
 	queue_redraw()
@@ -280,18 +287,24 @@ func _walk(delta: float, axis: float) -> void:
 		if Input.is_action_just_released("jump") and velocity.y < -200.0:
 			velocity.y *= 0.55  # short hop on tap, full hop on hold
 	var fall_speed := velocity.y
+	_contact_speed = maxf(0.0,fall_speed)
 	var before_x := global_position.x
 	move_and_slide()
 	if _catapult_active and (is_on_floor() or is_on_wall() or is_on_ceiling()):
 		_catapult_active = false
-	if was_grounded and is_on_floor() and absf(axis)>0.1 and absf(velocity.x)>45.0:
-		_foot_distance += absf(global_position.x-before_x)
-		if _foot_distance>=54.0:
-			_foot_distance = fmod(_foot_distance,54.0)
+	if was_grounded and is_on_floor():
+		_ground_travel = absf(global_position.x-before_x)
+	if is_on_floor() and _ground_travel>0.05 and absf(velocity.x)>30.0:
+		var stride := maxf(1.0,walk_cycle_distance)
+		_gait_phase = fposmod(_gait_phase+_ground_travel/stride,1.0)
+		_foot_distance += _ground_travel
+		if _foot_distance>=stride*0.5:
+			_foot_distance = fmod(_foot_distance,stride*0.5)
 			_foot_side = not _foot_side
 			GameplayFeedback.play_at(self,"step_a" if _foot_side else "step_b",global_position,0.65,false)
 	else:
 		_foot_distance = 0.0
+		_gait_phase = 0.0
 	if not was_grounded and is_on_floor() and fall_speed>190.0:
 		GameplayFeedback.play_at(self,"land",global_position,clampf(fall_speed/650.0,0.35,1.0))
 
@@ -636,19 +649,23 @@ func _update_carried_object() -> void:
 	var position_offset := _carry_rest_offset()
 	if ObjectAnimation.has_art(_sprite):
 		if _object_phase == ObjectPhase.PICKUP:
-			position_offset = ObjectAnimation.offset_for("object_pickup", _object_frame, _object_facing)
-			var blend := clampf((_object_time * ObjectAnimation.FPS - 2.0) / 2.0, 0.0, 1.0)
+			position_offset = ObjectAnimation.smooth_offset("object_pickup",_object_time*ObjectAnimation.FPS,_object_facing)
+			var blend := smoothstep(0.0,1.0,clampf((_object_time*ObjectAnimation.FPS-2.0)/2.0,0.0,1.0))
 			carried.global_position = _object_start.lerp(global_position + position_offset, blend)
 			return
 		elif _object_phase == ObjectPhase.DROP:
-			position_offset = ObjectAnimation.offset_for("object_pickup", _object_frame, _object_facing)
-			var blend := clampf((_object_time * ObjectAnimation.FPS - 2.0) / 2.0, 0.0, 1.0)
+			# Reverse chronology: interpolate toward the next lower key pose.
+			position_offset = ObjectAnimation.offset_for("object_pickup",_object_frame,_object_facing)
+			var next_offset := ObjectAnimation.offset_for("object_pickup",maxi(0,_object_frame-1),_object_facing)
+			position_offset += ((next_offset-position_offset)*smoothstep(0.0,1.0,fposmod(_object_time*ObjectAnimation.FPS,1.0))).limit_length(4.0)
+			var blend := smoothstep(0.0,1.0,clampf((_object_time*ObjectAnimation.FPS-2.0)/2.0,0.0,1.0))
 			carried.global_position = (global_position + position_offset).lerp(global_position + Vector2(44 * _object_facing, -24), blend)
 			return
 		elif _object_phase == ObjectPhase.THROW:
-			position_offset = ObjectAnimation.offset_for("object_throw", _object_frame, _object_facing)
+			position_offset = ObjectAnimation.smooth_offset("object_throw",_object_time*ObjectAnimation.FPS,_object_facing)
 		else:
-			position_offset = ObjectAnimation.offset_for("object_carry", _object_frame, facing)
+			var phase := _gait_phase*8.0 if _ground_travel>0.05 and absf(velocity.x)>30.0 and is_on_floor() else 0.0
+			position_offset = ObjectAnimation.smooth_offset("object_carry",phase,facing,true)
 	carried.global_position = global_position + position_offset
 
 
@@ -666,6 +683,7 @@ func start_spell_cast() -> bool:
 	_cast_released = false
 	_cast_facing = facing
 	_sprite.rotation = 0.0
+	_sprite.position = Vector2.ZERO
 	AnimationAtlases.select(_sprite, "spell_cast", _cast_facing)
 	_sprite.set_frame_and_progress(0, 0.0)
 	_release_moon_spell()
@@ -729,9 +747,8 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 			ObjectAnimation.pose(_sprite, base, _object_frame, _object_facing)
 			return
 		if carried != null:
-			var walking := absf(velocity.x) > 30.0 and is_on_floor()
-			_carry_time = _carry_time + delta * clampf(absf(velocity.x) / walk_speed, 0.6, 1.2) if walking else 0.0
-			_object_frame = int(_carry_time * 12.0) % 8
+			var walking := _ground_travel>0.05 and absf(velocity.x)>30.0 and is_on_floor()
+			_object_frame = clampi(int(_gait_phase*8.0),0,7) if walking else 0
 			ObjectAnimation.pose(_sprite, "object_carry", _object_frame, facing)
 			return
 	if hook_state == Hook.SWINGING and is_instance_valid(hook_target):
@@ -753,12 +770,14 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 		return
 	if not _fading and hook_state == Hook.IDLE and carried == null and _air.present(_sprite, velocity, facing):
 		return
-	var walking := absf(velocity.x) > 30.0 and is_on_floor()
+	var walking := _ground_travel>0.05 and absf(velocity.x)>30.0 and is_on_floor()
 	var base := "walk" if walking else "idle"
 	if hook_state == Hook.IDLE and carried == null:
 		base = "hook_walk" if walking else "hook_idle"
-	var speed := clampf(absf(velocity.x) / walk_speed, 0.6, 1.2) if walking else 1.0
-	AnimationAtlases.select(_sprite, base, facing, speed)
+	if walking:
+		AnimationAtlases.gait(_sprite,base,facing,_gait_phase)
+	else:
+		AnimationAtlases.select(_sprite,base,facing)
 	_sprite.rotation = clampf(velocity.x / 2500.0, -0.3, 0.3) if hook_state == Hook.SWINGING else 0.0
 
 
@@ -795,9 +814,12 @@ func _draw_hook_aim() -> void:
 
 
 func _draw_hook_tether() -> void:
-	var from := _hook_action.visual_hand(_sprite, to_local(hand_position()))
+	var from := to_local(hand_position())
+	var visuals := _sprite.get_parent() as Node2D
 	if hook_state == Hook.SWINGING and _hook_swing.active:
-		from = _hook_swing.grip(_sprite)
+		from = to_local(visuals.to_global(_hook_swing.grip(_sprite)))
+	elif String(_sprite.animation).begins_with("hook_use_") and _sprite.frame>=3 and _sprite.frame<=5:
+		from = to_local(visuals.to_global(_hook_action.visual_hand(_sprite,Vector2.ZERO)))
 	var to := to_local(hook_tip)
 	var distance := from.distance_to(to)
 	if distance < 1.0:
@@ -854,6 +876,9 @@ func fade_and_respawn() -> void:
 		return
 	_fading = true
 	_air.reset()
+	_gait_phase = 0.0
+	_foot_distance = 0.0
+	_ground_travel = 0.0
 	_cancel_object_action()
 	_casting = false
 	release_hook(false)

@@ -24,6 +24,78 @@ func _run() -> void:
 	add_child(player)
 	await frames(12)
 	check(player.is_on_floor(), "grounded at start")
+	# Presentation-only fixtures compare actual authored contact poses under
+	# controlled impact inputs. Full player jump/hook fixtures follow below.
+	var gentle := Air.new()
+	gentle.update(0.02,true,false)
+	gentle.update(0.10,false,false,200.0)
+	gentle.update(0.016,true,false,220.0)
+	var hard := Air.new()
+	hard.update(0.02,true,false)
+	hard.update(0.25,false,false,730.0)
+	hard.update(0.016,true,false,730.0)
+	var moving := Air.new()
+	moving.update(0.02,true,false)
+	moving.update(0.25,false,false,730.0)
+	moving.update(0.016,true,false,730.0,260.0)
+	check(gentle.landing_duration<hard.landing_duration and hard.landing_impact>gentle.landing_impact,"landing recovery reflects actual fall severity")
+	check(moving.landing_duration<hard.landing_duration and moving.landing_duration>=0.10,"running landing shortens presentation recovery")
+	var arc := Air.new()
+	arc.update(0.02,true,false)
+	arc.update(0.20,false,false,0.0)
+	arc.present(player._sprite,Vector2(0,200),1)
+	arc.present(player._sprite,Vector2(0,-120),1)
+	check(player._sprite.frame==4,"midair correction never rewinds takeoff animation")
+	arc.reset()
+	check(arc._air_pose==0 and arc.landing_impact==0.0,"reset clears presentation impact and arc chronology")
+	await frames(2)
+	# Resume an already selected paused idle, and simulate missing optional art
+	# on an independent SpriteFrames copy without modifying the shared assets.
+	var atlases = preload("res://player/animation_atlases.gd")
+	player._sprite.pause()
+	atlases.select(player._sprite,"hook_idle",1)
+	check(player._sprite.is_playing(),"paused same-name idle resumes")
+	var originals := player._sprite.sprite_frames
+	var copy := originals.duplicate() as SpriteFrames
+	player._sprite.sprite_frames = copy
+	copy.remove_animation("hook_walk_left")
+	check(atlases.select(player._sprite,"hook_walk",-1) and player._sprite.animation=="hook_walk_right" and player._sprite.flip_h,"missing direction uses approved opposite HD action art")
+	copy.remove_animation("hook_jump_left")
+	check(atlases.select(player._sprite,"hook_jump",-1,1.0,true) and player._sprite.animation=="hook_jump_right" and player._sprite.flip_h and not player._sprite.is_playing(),"missing jump direction keeps actual jump pose in manual mode")
+	player._sprite.set_frame_and_progress(4,0.0)
+	atlases.select(player._sprite,"hook_jump",-1,1.0,true)
+	check(player._sprite.frame==4 and not player._sprite.is_playing(),"manual pose selection does not restart playback")
+	player._sprite.sprite_frames = originals
+	atlases.select(player._sprite,"hook_idle",1)
+	var starting_x := player.position.x
+	Input.action_press("move_right")
+	await frames(24)
+	var walking_frame := player._sprite.frame
+	check(player._sprite.animation=="hook_walk_right" and walking_frame>0 and player.position.x>starting_x,"distance-driven authored walk advances")
+	Input.action_release("move_right")
+	await frames(16)
+	check(player._sprite.animation=="hook_idle_right" and player._sprite.is_playing(),"stopping restores animated idle")
+	# A solid wall prevents both gait progress and audible foot contacts.
+	var wall := StaticBody2D.new()
+	var wall_shape := CollisionShape2D.new()
+	var wall_rect := RectangleShape2D.new()
+	wall_rect.size = Vector2(20,300)
+	wall_shape.shape = wall_rect
+	wall.add_child(wall_shape)
+	wall.position = player.position+Vector2(45,-110)
+	add_child(wall)
+	Input.action_press("move_right")
+	await frames(30)
+	var stalled_x := player.position.x
+	var bank := player.get_node("GameplayFeedback") as GameplayFeedback
+	var cues := bank._serial
+	await frames(24)
+	check(absf(player.position.x-stalled_x)<0.2 and player._sprite.animation=="hook_idle_right" and bank._serial==cues,"blocked feet do not run or trigger footsteps")
+	Input.action_release("move_right")
+	wall.queue_free()
+	player.position = Vector2(500,620)
+	player.velocity = Vector2.ZERO
+	await frames(12)
 	for base in ["hook_jump", "hook_release"]:
 		for row in 2:
 			var name: String = base + ("_right" if row == 0 else "_left")

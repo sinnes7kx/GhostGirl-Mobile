@@ -33,6 +33,18 @@ func _run() -> void:
 	add_child(c)
 	await frames(12)
 	check(A.has_art(p._sprite), "all six directional animations loaded")
+	var anchor := A.offset_for("object_carry",2,1)
+	var between := A.smooth_offset("object_carry",2.5,1,true)
+	check(between.distance_to(anchor)>0.01 and between.distance_to(anchor)<=4.01,"held object interpolates within the displayed grip tolerance")
+	check(A.smooth_offset("object_throw",4.0,1).is_equal_approx(A.offset_for("object_throw",4,1)),"release key position stays exact")
+	var original_frames := p._sprite.sprite_frames
+	var partial := original_frames.duplicate() as SpriteFrames
+	partial.remove_animation("object_pickup_left")
+	p._sprite.sprite_frames = partial
+	check(A.has_art(p._sprite),"one missing direction does not disable object animation")
+	A.pose(p._sprite,"object_pickup",3,-1)
+	check(p._sprite.animation=="object_pickup_right" and p._sprite.flip_h and p._sprite.frame==3,"fallback pickup retains matching mirrored action and frame")
+	p._sprite.sprite_frames = original_frames
 	for base: String in ["object_pickup", "object_carry", "object_throw"]:
 		for row in 2:
 			var name := base + ("_right" if row == 0 else "_left")
