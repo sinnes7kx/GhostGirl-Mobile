@@ -15,6 +15,12 @@ var _plate_rest := Vector2.ZERO
 var _plate_energy := 0.0
 
 func _ready() -> void:
+	# EnvironmentArt precedes the optional SecretRing in the scene tree.
+	# Resolve both imported ring textures after every sibling has run _ready.
+	set_process(false)
+	_initialize.call_deferred()
+
+func _initialize() -> void:
 	_plate_rest = plate_art.position
 	for path in ["../Ring","../SecretRing"]:
 		var ring := get_node(path) as HookRing
@@ -34,6 +40,7 @@ func _ready() -> void:
 			chain.position = Vector2(-5.0,-ring.chain_length)
 			chain.region_rect = Rect2(Vector2.ZERO,Vector2(chain.texture.get_width(),maxf(0.0,ring.chain_length-20.0)/factor))
 	_process(0.0)
+	set_process(true)
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(gate):
