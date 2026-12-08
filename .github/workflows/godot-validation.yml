@@ -13,6 +13,8 @@ jobs:
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Require committed original menu and raster cosmetic assets
+        run: python3 tests/check_required_artwork.py
       - name: Check scene resources and image headers
         run: python3 tests/check_resource_paths.py
       - name: Validate daily seed generator and leaderboard storage
@@ -44,6 +46,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export GHOST_GIRL_REQUIRE_MENU_ART=1
+          export GHOST_GIRL_REQUIRE_PAINTED_ART=1
           for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test lantern_art_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test moonwoven_test borrowed_light_test feedback_test hud_flow_test stopwatch_test ancient_reliquary_test secret_reward_test hook_aim_test builder_test ranged_spell_test portrait_menu_test main_menu_test seamstress_test animation_atlases_test; do
             echo "::group::$test"
             export XDG_DATA_HOME="$(mktemp -d)"
@@ -64,6 +68,16 @@ jobs:
           mkdir -p "$GHOST_GIRL_CAPTURE_DIR"
           timeout 120s xvfb-run -a -s '-screen 0 1600x900x24' godot --path . --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/lantern_render_test.tscn 2>&1 | tee "$RUNNER_TEMP/lantern_render.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/lantern_render.log"; then exit 1; fi
+      - name: Render actual approved menu, pause, settings and wardrobe
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          export GHOST_GIRL_CAPTURE_DIR="$RUNNER_TEMP/room-captures/menu"
+          mkdir -p "$GHOST_GIRL_CAPTURE_DIR"
+          timeout 150s xvfb-run -a -s '-screen 0 1600x900x24' godot --path . --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/real_menu_render_test.tscn 2>&1 | tee "$RUNNER_TEMP/real_menu_render.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL ' "$RUNNER_TEMP/real_menu_render.log"; then exit 1; fi
       - name: Play the first campaign mission in the graphical engine
         shell: bash
         run: |

@@ -79,6 +79,7 @@ func painted_button(id: String, rect: Rect2, action: Callable) -> TextureButton:
 	var glow := ShaderMaterial.new()
 	glow.shader = preload("res://ui/portrait_button.gdshader")
 	glow.set_shader_parameter("button_size",rect.size)
+	glow.set_shader_parameter("painted_overlay",true)
 	button.material = glow
 	FEEDBACK.attach(button)
 	if action.is_valid():

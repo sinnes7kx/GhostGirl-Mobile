@@ -237,12 +237,14 @@ func _draw() -> void:
 		if is_instance_valid(_sprite) and String(_sprite.animation).begins_with("hook_swing"):
 			uv.y = 0.29
 		var at := _frame_point(uv,Vector2(0,-96))
-		var extent := Vector2.ONE*38.0*factor
+		var dims := head.get_size()
+		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*38.0*factor
 		if _head_id.begins_with("halo_"):
 			at.y -= 9.0*factor
 		# Preserve painted values instead of crushing black lace into a flat tint.
 		draw_texture_rect(head,Rect2(at-extent*0.5,extent),false,Color.WHITE.lerp(head_tint,0.28))
 	if companion!=null:
 		var at := _frame_point(Vector2(0.5,0.47),Vector2(0,-62))+Vector2(-float(facing)*45.0,-8.0+sin(_clock*2.0)*5.0)*factor
-		var extent := Vector2.ONE*26.0*factor
+		var dims := companion.get_size()
+		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*26.0*factor
 		draw_texture_rect(companion,Rect2(at-extent*0.5,extent),false,Color.WHITE.lerp(companion_tint,0.30))

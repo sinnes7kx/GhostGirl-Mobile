@@ -66,13 +66,15 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _hook!=null:
 		var at := Vector2(size.x*0.82,size.y*0.57)
-		var extent := Vector2.ONE*minf(52.0,size.x*0.25)
+		var dims := _hook.get_size()
+		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*minf(52.0,size.x*0.25)
 		draw_set_transform(at,sin(_clock*2.0)*0.07)
 		draw_texture_rect(_hook,Rect2(-extent*0.5,extent),false,_hook_tint)
 		draw_set_transform(Vector2.ZERO)
 	if _spell!=null:
 		var at := Vector2(size.x*0.18,size.y*0.47+sin(_clock*2.0)*5.0)
-		var extent := Vector2.ONE*minf(48.0,size.x*0.23)
+		var dims := _spell.get_size()
+		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*minf(48.0,size.x*0.23)
 		var rose: bool = str(look.get("spell_glow",{}).get("id",""))=="glow_rose_spark"
 		draw_set_transform(at,_clock*0.75 if rose else sin(_clock*2.0)*0.10)
 		draw_texture_rect(_spell,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(_spell_tint,0.35),0.9))

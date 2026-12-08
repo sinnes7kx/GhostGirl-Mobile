@@ -39,6 +39,10 @@ func _run() -> void:
 	check(menu.landscape.is_visible_in_tree() and not menu.main.is_visible_in_tree() and not menu.portrait.is_visible_in_tree(),"only approved landscape appears")
 	check(menu.landscape.reference.painting==SOURCE.texture("exact_main"),"main uses complete original painting")
 	check(menu.landscape.art.has_node("TitleMist"),"layered title mist present")
+	for key: String in menu.landscape.BUTTONS:
+		var button: TextureButton = menu.landscape._buttons[key]
+		var material := button.material as ShaderMaterial
+		check(material!=null and bool(material.get_shader_parameter("painted_overlay")),"painted "+key+" highlight does not cover backdrop with opaque crop")
 	capture("01_Main")
 	menu.home_art_button("Settings").pressed.emit()
 	await settle()
