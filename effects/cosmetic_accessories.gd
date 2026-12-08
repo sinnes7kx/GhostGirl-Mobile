@@ -71,10 +71,10 @@ func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_in
 	_head_id = str(head_instance.get("id",""))
 	_wing_id = str(wing_instance.get("id",""))
 	_trail_id = str(trail_instance.get("id",""))
-	head = Cosmetics.look_texture(_head_id) if not head_instance.is_empty() else null
-	companion = Cosmetics.look_texture(str(companion_instance.get("id",""))) if not companion_instance.is_empty() else null
-	wings = Cosmetics.look_texture(str(wing_instance.get("id",""))) if not wing_instance.is_empty() else null
-	trail = Cosmetics.look_texture(str(trail_instance.get("id",""))) if not trail_instance.is_empty() else null
+	head = Cosmetics.look_texture(_head_id) if not head_instance.is_empty() and Cosmetics.cosmetic_art_available(_head_id) else null
+	companion = Cosmetics.look_texture(str(companion_instance.get("id",""))) if not companion_instance.is_empty() and Cosmetics.cosmetic_art_available(str(companion_instance.get("id",""))) else null
+	wings = Cosmetics.look_texture(_wing_id) if not wing_instance.is_empty() and Cosmetics.cosmetic_art_available(_wing_id) else null
+	trail = Cosmetics.look_texture(_trail_id) if not trail_instance.is_empty() and Cosmetics.cosmetic_art_available(_trail_id) else null
 	head_tint = Cosmetics.look_tint(head_instance)
 	companion_tint = Cosmetics.look_tint(companion_instance)
 	wings_tint = Cosmetics.look_tint(wing_instance)
@@ -88,7 +88,7 @@ func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_in
 	_last_speed = _motion_velocity
 	_air_impulse = 0.0
 	_was_grounded = _grounded
-	_particle_tex = PAINTED.particle(_trail_id)
+	_particle_tex = PAINTED.particle(_trail_id) if trail!=null else null
 	if _particle_tex==null:
 		_particle_tex = trail
 	_configure_wings()
@@ -240,8 +240,9 @@ func _draw() -> void:
 		var extent := Vector2.ONE*38.0*factor
 		if _head_id.begins_with("halo_"):
 			at.y -= 9.0*factor
-		draw_texture_rect(head,Rect2(at-extent*0.5,extent),false,head_tint)
+		# Preserve painted values instead of crushing black lace into a flat tint.
+		draw_texture_rect(head,Rect2(at-extent*0.5,extent),false,Color.WHITE.lerp(head_tint,0.28))
 	if companion!=null:
 		var at := _frame_point(Vector2(0.5,0.47),Vector2(0,-62))+Vector2(-float(facing)*45.0,-8.0+sin(_clock*2.0)*5.0)*factor
 		var extent := Vector2.ONE*26.0*factor
-		draw_texture_rect(companion,Rect2(at-extent*0.5,extent),false,companion_tint)
+		draw_texture_rect(companion,Rect2(at-extent*0.5,extent),false,Color.WHITE.lerp(companion_tint,0.30))

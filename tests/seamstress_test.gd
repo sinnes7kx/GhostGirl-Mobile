@@ -55,19 +55,33 @@ func _run() -> void:
 			if entry.slot==slot:
 				count += 1
 		check(count>=3,"at least three choices for "+slot)
-	for id in ["hook_silver_thorn","hook_moonclasp","glow_rose_spark","glow_pale_wisp","halo_thorn","halo_moon","companion_pale_moth","companion_rose_wisp"]:
-		check(cos.look_texture(id)!=null,"imported cosmetic "+id)
-		hub._try_on(cos.item(id))
-		check(hub._mirror.look.get(str(cos.item(id).slot),{}).get("id","")==id and hub._mirror.body.sprite_frames!=null,"character and cosmetic preview "+id)
-	for id in ["wings_pale_moth","wings_nocturne","trail_rose_petals","trail_moon_dust"]:
-		check(cos.look_texture(id)!=null,"new wearable asset "+id)
-		hub._try_on(cos.item(id),1)
-		check(hub._mirror.look.get(str(cos.item(id).slot),{}).get("tint",-1)==1,"tint preview "+id)
-	check(hub._mirror.accessories.wings!=null and hub._mirror.accessories.trail!=null,"real layered wings and trail preview")
+	var painted := preload("res://art/painted_texture_source.gd")
+	var strict := OS.get_environment("GHOST_GIRL_REQUIRE_PAINTED_ART")=="1"
+	var missing: PackedStringArray = painted.missing_cosmetics()
+	for id: String in painted.PAINTED_IDS:
+		var texture: Texture2D = cos.look_texture(id)
+		var world: Texture2D = painted.world(id)
+		var card: Texture2D = painted.icon(id)
+		check(texture==world,"raster-only cosmetic resolver "+id)
+		if cos.cosmetic_art_available(id):
+			check(world!=null and card!=null and world!=card,"separate painted world and wardrobe art "+id)
+			check(world.get_image().detect_alpha()!=Image.ALPHA_NONE,"transparent world sprite "+id)
+			hub._try_on(cos.item(id),1)
+			check(hub._mirror.look.get(str(cos.item(id).slot),{}).get("id","")==id and hub._mirror.look.get(str(cos.item(id).slot),{}).get("tint",-1)==1,"actual raster preview "+id)
+		else:
+			var before_preview: Dictionary = hub._preview_look.duplicate(true)
+			hub._try_on(cos.item(id),1)
+			check(hub._preview_look==before_preview and "Artwork not installed" in hub._preview.text,"missing asset explicitly reported, no fake preview "+id)
+			if strict:
+				check(false,"required artwork missing "+id)
 	var fx: Node2D = hub._mirror.accessories
-	check(fx._wing_mesh.texture==fx.wings and fx._wing_mesh.mesh!=null,"continuous painted wing mesh retains the entire original texture")
-	var wing_arrays: Array = fx._wing_mesh.mesh.surface_get_arrays(0)
+	var wing_mesh := preload("res://effects/painted_wing_mesh.gd").build(0.34)
+	var wing_arrays: Array = wing_mesh.surface_get_arrays(0)
 	check(wing_arrays[Mesh.ARRAY_VERTEX].size()==221 and wing_arrays[Mesh.ARRAY_INDEX].size()==1152,"subdivided mesh supports smooth root-pinned bending")
+	if fx.wings!=null:
+		check(fx._wing_mesh.texture==fx.wings and fx._wing_mesh.mesh!=null,"real painted wing texture and mesh")
+	else:
+		check(not fx._wing_mesh.visible and fx._wing_mesh.mesh==null,"no fake wings without texture")
 	var motion := preload("res://effects/cosmetic_motion.gd")
 	var spring := Vector2(0.86,0.0)
 	for n in 120:
@@ -79,29 +93,28 @@ func _run() -> void:
 	var bend := motion.chain_bend(start,finish,Vector2(0,180),0.85,0.4)
 	check(motion.chain_point(start,finish,bend,0.0)==start and motion.chain_point(start,finish,bend,1.0)==finish,"curved chain endpoints match actual hand and tip")
 	check(motion.chain_point(start,finish,bend,0.5).distance_to(start.lerp(finish,0.5))>1.0,"slack chain has visible curvature")
-	for n in 180:
-		fx._clock += 1.0/60.0
-		fx._update_trail(1.0/60.0,1.0)
-	check(fx._trail_points.size()>0 and fx._trail_points.size()<=fx.MAX_TRAIL,"preview trail emits bounded moving particles")
-	fx.preview_motion = false
-	fx.set_motion(Vector2.ZERO,true)
-	for n in 120:
-		fx._update_trail(1.0/60.0,1.0)
-	check(fx._trail_points.is_empty(),"idle trail particles expire without new emission")
-	var painted := preload("res://art/painted_texture_source.gd")
-	if OS.get_environment("GHOST_GIRL_REQUIRE_PAINTED_ART")=="1":
+	if fx.trail!=null:
+		for n in 180:
+			fx._clock += 1.0/60.0
+			fx._update_trail(1.0/60.0,1.0)
+		check(fx._trail_points.size()>0 and fx._trail_points.size()<=fx.MAX_TRAIL,"preview trail emits bounded moving particles")
+		fx.preview_motion = false
+		fx.set_motion(Vector2.ZERO,true)
+		for n in 120:
+			fx._update_trail(1.0/60.0,1.0)
+		check(fx._trail_points.is_empty(),"idle trail particles expire without new emission")
+	else:
+		check(fx._particle_tex==null and fx._trail_points.is_empty(),"no fake trail with missing texture")
+	if strict:
+		check(missing.is_empty(),"all 13 complete painted cosmetic pairs installed")
 		check(painted.missing_world().is_empty(),"all required raster gameplay artwork installed")
 		var petal: Texture2D = painted.particle("trail_rose_petals")
 		var dust: Texture2D = painted.particle("trail_moon_dust")
 		check(petal!=null and petal.get_size()==Vector2(172,99),"isolated painted petal retains original aspect")
 		check(dust!=null and dust.get_size()==Vector2(48,48),"moon dust uses isolated painted star")
 		check(painted.particle("trail_rose_petals")==petal,"particle extraction cached")
-		for id: String in painted.PAINTED_IDS:
-			var world: Texture2D = painted.world(id)
-			var card: Texture2D = painted.icon(id)
-			check(world!=null and card!=null and world!=card,"separate painted world and wardrobe art "+id)
-			if world!=null:
-				check(world.get_image().detect_alpha()!=Image.ALPHA_NONE,"transparent gameplay artwork "+id)
+	else:
+		print("RASTER COVERAGE: %d/13 complete pairs; strict installed-art verification requires the PNG pack" % (13-missing.size()))
 	hub._close_shop()
 	check(cos.owned.size()==before and cos.equipped==equipped and hub._preview_id.is_empty(),"try-on leaves saved wardrobe unchanged")
 	print("RESULT %d failures" % failures)

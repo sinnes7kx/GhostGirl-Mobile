@@ -350,8 +350,10 @@ func hook_appearance() -> Dictionary:
 	if instance.id == SECRET_HOOK:
 		return {"head":secret_hook_texture(),"chain":Color("e5c692")}
 	if instance.id in ["hook_silver_thorn","hook_moonclasp"]:
+		if not cosmetic_art_available(str(instance.id)):
+			return {"head":_hook_head(0),"chain":CHAIN_COLORS[0]}
 		var texture := look_texture(str(instance.id))
-		return {"head":texture if texture!=null else _hook_head(0),"head_tint":Color.WHITE.lerp(look_tint(instance),0.30),"chain":CHAIN_COLORS[clampi(int(instance.get("chain_variant",0)),0,CHAIN_COLORS.size()-1)]}
+		return {"head":texture,"head_tint":Color.WHITE.lerp(look_tint(instance),0.30),"chain":CHAIN_COLORS[clampi(int(instance.get("chain_variant",0)),0,CHAIN_COLORS.size()-1)]}
 	return {
 		"head": _hook_head(int(instance.get("tint", 0))),
 		"chain": CHAIN_COLORS[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_COLORS.size()-1)]
@@ -424,29 +426,34 @@ func look_tint(instance: Dictionary, fallback: Color = Color.WHITE) -> Color:
 
 func spell_appearance() -> Dictionary:
 	var inst := worn_instance("spell_glow")
-	return {"tint":look_tint(inst),"style":str(inst.get("id",""))}
+	var id := str(inst.get("id",""))
+	# Missing art is an installation problem, not an alternative cosmetic.
+	if not cosmetic_art_available(id):
+		return {"tint":Color("c6afff"),"style":""}
+	return {"tint":look_tint(inst),"style":id}
 
 func icon_texture(id: String) -> Texture2D:
 	return PAINTED.icon(id)
+
+func cosmetic_art_available(id: String) -> bool:
+	return id not in PAINTED.PAINTED_IDS or PAINTED.available(id)
 
 func look_texture(id: String) -> Texture2D:
 	var painted := PAINTED.world(id)
 	if painted!=null:
 		return painted
+	if id in PAINTED.PAINTED_IDS:
+		return null # no legacy vector or baked icon substitutions
 	if id==SECRET_HOOK:
 		return secret_hook_texture()
 	if id=="hook_bleeding_heart":
 		return _hook_head(0)
 	if _variant_art.has(id):
 		return _variant_art[id] as Texture2D
-	for extension: String in ["png","svg"]:
-		var path: String = "res://art/parlour/"+id+"."+extension
-		if ResourceLoader.exists(path,"Texture2D"):
-			var tex := load(path) as Texture2D
-			if tex!=null:
-				_variant_art[id] = tex
-				return tex
-	return null
+	var tex := PAINTED.png("res://art/parlour/"+id+".png")
+	if tex!=null:
+		_variant_art[id] = tex
+	return tex
 
 func hook_texture_for(instance: Dictionary) -> Texture2D:
 	var id := str(instance.get("id",""))

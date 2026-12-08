@@ -503,6 +503,9 @@ func _fixed_owned(entry: Dictionary) -> bool:
 	return false
 
 func _try_on(entry: Dictionary, tint: int = 0) -> void:
+	if not _cos.cosmetic_art_available(str(entry.id)):
+		_preview.text = "Artwork not installed · "+str(entry.name)
+		return
 	tint = clampi(tint,0,entry.tints.size()-1)
 	_preview_id = str(entry.id)
 	_preview_entry = entry.duplicate(true)
@@ -581,6 +584,9 @@ func _add_card(entry: Dictionary, index: int) -> void:
 	info.add_child(_label("%s · %s · %s" % [_cos.TIER_NAMES[int(entry.tier)],entry.tints[tint][0],_cos.WEARS[int(_cos.owned[index].wear)] if index >= 0 else "Pristine"],16))
 	var buttons := HBoxContainer.new()
 	info.add_child(buttons)
+	if not _cos.cosmetic_art_available(str(entry.id)):
+		info.add_child(_label("Artwork not installed · ownership preserved",17))
+		return
 	buttons.add_child(_button("Try on",func() -> void: _try_on(entry,tint)))
 	if index >= 0:
 		var worn: bool = int(_cos.equipped.get(str(entry.slot),-1))==index

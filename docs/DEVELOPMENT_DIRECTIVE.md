@@ -35,3 +35,7 @@ PR #54's pre-migration painted-prop revision `452f8787f155426af6cbcb638110ff6a2d
 
 
 See [M01_BASELINE.md](M01_BASELINE.md) for engine availability, observed test results and the graphical mission playtest. M01 remains open; no new gameplay scope started.
+
+
+## Raster-only cosmetic requirement (owner confirmed)
+Remove all 13 legacy cosmetic SVG assets and the vector fallback. Required world sprites are transparent PNGs with separate painted wardrobe cards. Do not claim a missing cosmetic works from a default or a test image. Preserve ownership and equipped indices even when local art is missing, show an explicit installation message and render no substitute accessory. Dress color variants remain existing tint variants until authored skin atlases are made; do not describe them as finished textured skins. The approved main menu and existing progression are unchanged in this scope.
