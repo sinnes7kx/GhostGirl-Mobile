@@ -302,11 +302,11 @@ func _build_pause() -> void:
 	_pause_button(links,"Shop",_open_parlour.bind("shop"))
 	_pause_button(_pause_settings,"Back",_show_pause_home)
 	MENU_ART.style_tree(_pause_settings,MENU_ART.font())
-	_exact_pause = REFERENCE.new()
+	_exact_pause = preload("res://ui/pause_menu.tscn").instantiate()
 	_menu.add_child(_exact_pause)
 	if _exact_pause.configure("exact_pause"):
 		_exact_pause.build_pause(_close_pause,_show_pause_settings,func() -> void: _go_to_room("res://ui/main_menu.tscn"),_open_parlour.bind("shop"))
-	_exact_settings = REFERENCE.new()
+	_exact_settings = preload("res://ui/settings_menu.tscn").instantiate()
 	_menu.add_child(_exact_settings)
 	if _exact_settings.configure("exact_settings",56.0):
 		_exact_settings.build_settings(_show_pause_home,_open_parlour.bind("shop"),_open_parlour.bind("wardrobe"),_apply_tutorial,_show_advanced_pause_settings)

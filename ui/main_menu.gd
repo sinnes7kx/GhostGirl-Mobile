@@ -94,8 +94,7 @@ func _ready() -> void:
 	daily.pressed.connect(func() -> void: Controls.scene_to(DAILY))
 	$Content/Times/Replay.pressed.connect(_replay)
 	_setup_settings()
-	_reference_settings = REFERENCE.new()
-	add_child(_reference_settings)
+	_reference_settings = $SettingsMenu
 	if _reference_settings.configure("exact_settings"):
 		_reference_settings.build_settings(_home,_open_parlour.bind("shop"),_open_parlour.bind("wardrobe"))
 	_reference_settings.hide()
