@@ -1,9 +1,9 @@
-extends SceneTree
+extends Node
 const Atlases = preload("res://player/animation_atlases.gd")
 const Orb = preload("res://player/moon_orb_effect.gd")
 var failures := 0
 
-func _initialize() -> void:
+func _ready() -> void:
 	_run.call_deferred()
 
 func check(ok: bool, message: String) -> void:
@@ -26,15 +26,17 @@ func _run() -> void:
 			check(ok, name + " regions, order and loop")
 	var sprite := AnimatedSprite2D.new()
 	sprite.sprite_frames = frames
-	root.add_child(sprite)
+	add_child(sprite)
 	check(Atlases.select(sprite, "hook_idle", -1) and sprite.animation == "hook_idle_left" and not sprite.flip_h, "left row uses authored mirror only")
 	check(is_equal_approx((335.0 - 362.0/2.0 + sprite.offset.y) * sprite.scale.y, 0.0), "foot anchor at origin")
 	check(Atlases.select(sprite, "spell_cast", 1) and sprite.animation == "spell_cast_right", "cast selected")
-	await create_timer(0.9).timeout
+	await get_tree().create_timer(0.9).timeout
 	check(not sprite.is_playing() and sprite.frame == 7, "cast completes once on last frame")
 	var orb := Orb.new()
-	root.add_child(orb)
-	await create_timer(0.9).timeout
-	check(not is_instance_valid(orb), "separate orb expires")
+	add_child(orb)
+	await get_tree().create_timer(0.25).timeout
+	check(is_instance_valid(orb) and orb.position.x>0.0, "separate orb travels before expiry")
+	await get_tree().create_timer(1.75).timeout
+	check(not is_instance_valid(orb), "separate orb expires after flight and impact")
 	print("RESULT %d failures" % failures)
-	quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self,failures)
