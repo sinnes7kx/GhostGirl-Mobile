@@ -17,6 +17,7 @@ func _run() -> void:
 	await _feedback_fixture()
 	_test_clean_styles()
 	await _landscape_fixture()
+	await _editor_settings_fixture()
 	var tree := get_tree()
 	var menu := load("res://ui/main_menu.tscn").instantiate() as Control
 	tree.root.add_child(menu)
@@ -300,6 +301,45 @@ func _landscape_fixture() -> void:
 	await frames(2)
 	check(screen.art.position.x>400.0 and screen.art.scale.x==screen.art.scale.y,"ultrawide centers complete artwork")
 	screen.queue_free()
+	await frames(2)
+
+func _editor_settings_fixture() -> void:
+	var settings_scene := preload("res://ui/settings_menu.tscn").instantiate()
+	add_child(settings_scene)
+	var slider := settings_scene.get_node("Canvas/MasterSlider") as HSlider
+	var value := settings_scene.get_node("Canvas/MasterValue") as Label
+	var toggle_label := settings_scene.get_node("Canvas/TutorialsValue") as Label
+	slider.position += Vector2(4,3)
+	value.position += Vector2(1,2)
+	toggle_label.position.x += 8.0
+	var slider_rect := slider.get_rect()
+	var value_rect := value.get_rect()
+	var label_x := toggle_label.position.x
+	settings_scene.toggle_off_shift = 48.0
+	check(settings_scene.configure("exact_settings"),"editor settings painting loaded")
+	settings_scene.build_settings(Callable(),Callable(),Callable())
+	check(settings_scene._sliders["Master"]==slider and slider.get_rect()==slider_rect,"authored settings slider survives runtime setup")
+	check(settings_scene._values["Master"]==value and value.get_rect()==value_rect,"authored value label survives runtime setup")
+	var prefs := preload("res://ui/menu_preferences.gd")
+	var old_tutorial := prefs.tutorials()
+	settings_scene._toggle.button_pressed = false
+	check(toggle_label.position.x==label_x+48.0 and toggle_label.text=="Off","authored toggle label and offset drive live layout")
+	settings_scene._toggle.button_pressed = old_tutorial
+	var old_volume := prefs.volume("Master")
+	slider.value = 0.63
+	check(absf(prefs.volume("Master")-0.63)<0.001,"scene-owned settings slider persists volume")
+	slider.value = old_volume
+	settings_scene.queue_free()
+	await frames(2)
+	var pause_scene := preload("res://ui/pause_menu.tscn").instantiate()
+	add_child(pause_scene)
+	var continue_button := pause_scene.get_node("Canvas/Continue") as TextureButton
+	continue_button.position += Vector2(4,2)
+	var continue_rect := continue_button.get_rect()
+	check(pause_scene.configure("exact_pause"),"editor pause painting loaded")
+	pause_scene.build_pause(Callable(),Callable(),Callable(),Callable())
+	check(pause_scene.canvas.get_node("Continue")==continue_button and continue_button.get_rect()==continue_rect,"authored pause hotspot survives runtime setup")
+	pause_scene.queue_free()
 	await frames(2)
 
 func _test_clean_styles() -> void:

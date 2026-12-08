@@ -14,9 +14,13 @@ var _sliders: Dictionary = {}
 var _values: Dictionary = {}
 var _toggle: CheckButton
 var _toggle_text: Label
+var _toggle_on_x := 599.0
+@export var toggle_off_shift := 55.0
 
 func configure(asset: String, extra_bottom: float = 0.0) -> bool:
-	return configure_texture(ART.texture(asset),extra_bottom)
+	var picture := get_node_or_null("Canvas/Painting") as TextureRect
+	var chosen := picture.texture if picture!=null and picture.texture!=null else ART.texture(asset)
+	return configure_texture(chosen,extra_bottom)
 
 func configure_texture(texture: Texture2D, extra_bottom: float = 0.0) -> bool:
 	painting = texture
@@ -121,17 +125,20 @@ func build_settings(back: Callable, shop: Callable, wardrobe: Callable, tutorial
 	var ys := [251.0,314.0,376.0]
 	for i in PREFS.BUSES.size():
 		var bus: String = PREFS.BUSES[i]
-		var slider := HSlider.new()
-		slider.name = bus+"Slider"
+		var slider := canvas.get_node_or_null(bus+"Slider") as HSlider
+		if slider==null:
+			slider = HSlider.new()
+			slider.name = bus+"Slider"
+			canvas.add_child(slider)
+			slider.position = Vector2(350,ys[i])
+			slider.size = Vector2(343,54)
 		slider.max_value = 1.0
 		slider.step = 0.01
 		ART.style_slider(slider,true)
-		canvas.add_child(slider)
-		# Native rose is 52 px wide. The rail itself begins at x376 and
-		# ends at x667, exactly as in the supplied Settings reference.
-		slider.position = Vector2(350,ys[i])
-		slider.size = Vector2(343,54)
-		var value := text_at(Rect2(686,ys[i],52,54),"",23,ART.font(false))
+		var value := canvas.get_node_or_null(bus+"Value") as Label
+		if value==null:
+			value = text_at(Rect2(686,ys[i],52,54),"",23,ART.font(false))
+			value.name = bus+"Value"
 		_sliders[bus] = slider
 		_values[bus] = value
 		slider.drag_started.connect(func() -> void: slider.set_meta("volume_dragging",true))
@@ -146,13 +153,19 @@ func build_settings(back: Callable, shop: Callable, wardrobe: Callable, tutorial
 			if not slider.is_visible_in_tree():
 				_commit_drag(slider,bus))
 		slider.tree_exiting.connect(_commit_drag.bind(slider,bus))
-	_toggle = CheckButton.new()
-	_toggle.name = "TutorialsToggle"
+	_toggle = canvas.get_node_or_null("TutorialsToggle") as CheckButton
+	if _toggle==null:
+		_toggle = CheckButton.new()
+		_toggle.name = "TutorialsToggle"
+		canvas.add_child(_toggle)
+		_toggle.position = Vector2(594,485)
+		_toggle.size = Vector2(130,56)
 	ART.style_toggle(_toggle,ART.font(),true)
-	canvas.add_child(_toggle)
-	_toggle.position = Vector2(594,485)
-	_toggle.size = Vector2(130,56)
-	_toggle_text = text_at(Rect2(599,488,64,50),"",23,ART.font(false))
+	_toggle_text = canvas.get_node_or_null("TutorialsValue") as Label
+	if _toggle_text==null:
+		_toggle_text = text_at(Rect2(599,488,64,50),"",23,ART.font(false))
+		_toggle_text.name = "TutorialsValue"
+	_toggle_on_x = _toggle_text.position.x
 	_toggle.toggled.connect(func(on: bool) -> void:
 		PREFS.set_tutorials(on)
 		_update_toggle_label(on)
@@ -161,20 +174,26 @@ func build_settings(back: Callable, shop: Callable, wardrobe: Callable, tutorial
 	painted_button("Shop",Rect2(99,582,318,95),shop)
 	painted_button("Wardrobe",Rect2(424,582,326,95),wardrobe)
 	painted_button("Back",Rect2(248,729,329,88),back)
+	var extra := get_node_or_null("MoreControls") as Button
 	if advanced.is_valid():
-		var extra := Button.new()
-		extra.text = "More controls"
+		if extra==null:
+			extra = Button.new()
+			extra.name = "MoreControls"
+			extra.text = "More controls"
+			add_child(extra)
+			extra.anchor_left = 0.5
+			extra.anchor_right = 0.5
+			extra.anchor_top = 1.0
+			extra.anchor_bottom = 1.0
+			extra.offset_left = -110
+			extra.offset_right = 110
+			extra.offset_top = -52
+			extra.offset_bottom = -8
 		ART.style_button(extra,ART.font())
-		add_child(extra)
-		extra.anchor_left = 0.5
-		extra.anchor_right = 0.5
-		extra.anchor_top = 1.0
-		extra.anchor_bottom = 1.0
-		extra.offset_left = -110
-		extra.offset_right = 110
-		extra.offset_top = -52
-		extra.offset_bottom = -8
+		extra.show()
 		extra.pressed.connect(advanced)
+	elif extra!=null:
+		extra.hide()
 	sync_settings()
 
 func _commit_drag(slider: HSlider,bus: String) -> void:
@@ -194,4 +213,4 @@ func sync_settings() -> void:
 
 func _update_toggle_label(on: bool) -> void:
 	_toggle_text.text = "On" if on else "Off"
-	_toggle_text.position.x = 599.0 if on else 654.0
+	_toggle_text.position.x = _toggle_on_x if on else _toggle_on_x+toggle_off_shift
