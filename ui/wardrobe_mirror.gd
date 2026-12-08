@@ -19,7 +19,7 @@ func _ready() -> void:
 	_stage.z_index = 1
 	add_child(_stage)
 	body = AnimatedSprite2D.new()
-	body.sprite_frames = ATLASES.build()
+	body.sprite_frames = preload("res://player/ghost_girl_frames.tres")
 	_stage.add_child(body)
 	ATLASES.select(body,"hook_idle",1)
 	accessories = ACCESSORIES.new()

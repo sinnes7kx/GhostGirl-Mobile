@@ -28,22 +28,29 @@ func configure_texture(texture: Texture2D, extra_bottom: float = 0.0) -> bool:
 	bottom_space = extra_bottom
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var shade := ColorRect.new()
-	shade.color = Color("100d17")
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(shade)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	canvas = Control.new()
+	canvas = get_node_or_null("Canvas") as Control
+	if canvas==null:
+		var shade := ColorRect.new()
+		shade.name = "Shade"
+		shade.color = Color("100d17")
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(shade)
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		canvas = Control.new()
+		canvas.name = "Canvas"
+		add_child(canvas)
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	add_child(canvas)
 	canvas.size = art_size
-	var picture := TextureRect.new()
+	var picture := canvas.get_node_or_null("Painting") as TextureRect
+	if picture==null:
+		picture = TextureRect.new()
+		picture.name = "Painting"
+		canvas.add_child(picture)
 	picture.texture = painting
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(picture)
 	picture.position = Vector2.ZERO
 	picture.size = art_size
 	PETALS.attach(canvas)
@@ -59,8 +66,13 @@ func _fit() -> void:
 	canvas.position = (size-Vector2(0,bottom_space)-art_size*fit)*0.5
 
 func painted_button(id: String, rect: Rect2, action: Callable) -> TextureButton:
-	var button := TextureButton.new()
-	button.name = id
+	var button := canvas.get_node_or_null(id) as TextureButton
+	if button==null:
+		button = TextureButton.new()
+		button.name = id
+		canvas.add_child(button)
+	else:
+		rect = button.get_rect()
 	button.tooltip_text = id
 	button.ignore_texture_size = true
 	button.stretch_mode = TextureButton.STRETCH_SCALE
@@ -73,7 +85,6 @@ func painted_button(id: String, rect: Rect2, action: Callable) -> TextureButton:
 	button.texture_pressed = atlas
 	button.texture_disabled = atlas
 	button.focus_mode = Control.FOCUS_ALL
-	canvas.add_child(button)
 	button.position = rect.position
 	button.size = rect.size
 	var glow := ShaderMaterial.new()

@@ -6,6 +6,25 @@ const WING_MESH := preload("res://effects/painted_wing_mesh.gd")
 const MAX_TRAIL := 24
 const TRAIL_LIFE := 1.15
 
+@export_group("Headpiece placement")
+@export var head_anchor := Vector2(0.5,0.17)
+@export var swing_head_anchor := Vector2(0.5,0.29)
+@export_range(10.0,100.0,1.0) var headpiece_size := 38.0
+@export var halo_height := 9.0
+@export_group("Companion placement")
+@export var companion_anchor := Vector2(0.5,0.47)
+@export_range(10.0,100.0,1.0) var companion_size := 26.0
+@export var companion_offset := Vector2(45.0,-8.0)
+@export var companion_bob := 5.0
+@export_group("Wings")
+@export var wing_anchor := Vector2(0.5,0.45)
+@export_range(20.0,180.0,1.0) var moth_wing_size := 95.0
+@export_range(20.0,180.0,1.0) var nocturne_wing_size := 88.0
+@export_group("Trail")
+@export var trail_offset := Vector2(0,-12)
+@export_range(0.2,2.0,0.05) var trail_lifetime := TRAIL_LIFE
+@export_range(2.0,20.0,1.0) var trail_spacing := 7.0
+
 class Mote:
 	var at := Vector2.ZERO
 	var speed := Vector2.ZERO
@@ -164,9 +183,9 @@ func _update_wings(delta: float, alpha: float) -> void:
 	_lean = MOTION.spring(_lean,drag,dt,68.0 if pale else 42.0,13.0)
 	var lift_target := clampf(-speed.y/3000.0-acceleration.y/22000.0,-0.18,0.18) if not grounded else 0.0
 	_lift = MOTION.spring(_lift,lift_target,dt,65.0 if pale else 38.0,11.0)
-	var anchor := _frame_point(Vector2(0.5,0.45),Vector2(0,-57))
+	var anchor := _frame_point(wing_anchor,Vector2(0,-57))
 	var body_angle := _sprite.rotation if is_instance_valid(_sprite) else 0.0
-	var extent := 95.0 if pale else 88.0
+	var extent := moth_wing_size if pale else nocturne_wing_size
 	_wing_mesh.position = anchor
 	_wing_mesh.rotation = body_angle
 	_wing_mesh.scale = Vector2(extent,extent*_wing_size.y/maxf(_wing_size.x,1.0))*factor
@@ -192,7 +211,7 @@ func _update_trail(delta: float, alpha: float) -> void:
 		mote.angle += mote.spin*dt
 	_sample_time += dt
 	# Sample the stable body origin, not individual foot animation bob.
-	var at := to_global(Vector2(0,-12))
+	var at := to_global(trail_offset)
 	var movement := _motion_velocity
 	if preview_motion:
 		at = to_global(Vector2(27.0*sin(_clock*2.7),-12.0))
@@ -203,7 +222,7 @@ func _update_trail(delta: float, alpha: float) -> void:
 		_has_sample = true
 		_sample_time = 0.0
 		return
-	if _sample_time>=0.045 and at.distance_to(_last_sample)>=7.0 and movement.length()>12.0:
+	if _sample_time>=0.045 and at.distance_to(_last_sample)>=trail_spacing and movement.length()>12.0:
 		_sample_time = 0.0
 		_serial = (_serial+1)%10000
 		var mote := Mote.new()
@@ -211,7 +230,7 @@ func _update_trail(delta: float, alpha: float) -> void:
 		mote.phase = phase
 		mote.at = at+Vector2(sin(phase)*5.0,cos(phase)*5.0)
 		mote.speed = -movement*0.09+Vector2(sin(phase)*15.0,(-12.0 if rose else -24.0)+cos(phase)*9.0)
-		mote.duration = TRAIL_LIFE+(0.20 if not rose else 0.0)+sin(phase)*0.15
+		mote.duration = trail_lifetime+(0.20 if not rose else 0.0)+sin(phase)*0.15
 		mote.angle = phase
 		mote.spin = (1.7 if rose else 0.55)*cos(phase)
 		mote.extent = (13.0 if rose else 10.0)+sin(phase)*3.0
@@ -233,18 +252,18 @@ func _draw() -> void:
 			draw_texture_rect(_particle_tex,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(trail_tint,0.44),life*shimmer*0.78))
 		draw_set_transform(Vector2.ZERO)
 	if head!=null:
-		var uv := Vector2(0.5,0.17)
+		var uv := head_anchor
 		if is_instance_valid(_sprite) and String(_sprite.animation).begins_with("hook_swing"):
-			uv.y = 0.29
+			uv = swing_head_anchor
 		var at := _frame_point(uv,Vector2(0,-96))
 		var dims := head.get_size()
-		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*38.0*factor
+		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*headpiece_size*factor
 		if _head_id.begins_with("halo_"):
-			at.y -= 9.0*factor
+			at.y -= halo_height*factor
 		# Preserve painted values instead of crushing black lace into a flat tint.
 		draw_texture_rect(head,Rect2(at-extent*0.5,extent),false,Color.WHITE.lerp(head_tint,0.28))
 	if companion!=null:
-		var at := _frame_point(Vector2(0.5,0.47),Vector2(0,-62))+Vector2(-float(facing)*45.0,-8.0+sin(_clock*2.0)*5.0)*factor
+		var at := _frame_point(companion_anchor,Vector2(0,-62))+Vector2(-float(facing)*companion_offset.x,companion_offset.y+sin(_clock*2.0)*companion_bob)*factor
 		var dims := companion.get_size()
-		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*26.0*factor
+		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*companion_size*factor
 		draw_texture_rect(companion,Rect2(at-extent*0.5,extent),false,Color.WHITE.lerp(companion_tint,0.30))

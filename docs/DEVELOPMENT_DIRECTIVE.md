@@ -42,3 +42,7 @@ Remove all 13 legacy cosmetic SVG assets and the vector fallback. Required world
 
 
 - Keep approved menu, cosmetic and gameplay artwork under version control in the repository itself. No fresh checkout should depend on manually installed external texture packs. Fail CI on missing approved artwork, and render the real menus and cosmetics before acceptance.
+
+
+## Editor-first authoring
+Use native Godot .tscn nodes and .tres resources for authorable game visuals, animation clips, placement and settings. Scripts provide behavior, not hidden replacements for authored layout. Keep approved paintings and raster assets. New editable scene nodes must be the ones the live game uses. Document where to edit, expose visual knobs in the Inspector, and test that scene overrides survive runtime setup. Migrate incrementally rather than rewriting the campaign.

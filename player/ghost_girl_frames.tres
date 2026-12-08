@@ -1,0 +1,918 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://art/player/idle_right.png" id="tex_idle"]
+[ext_resource type="Texture2D" path="res://art/player/walk_right.png" id="tex_walk"]
+[ext_resource type="Texture2D" path="res://art/player/hd/hook_idle.png" id="tex_hook_idle"]
+[ext_resource type="Texture2D" path="res://art/player/hd/hook_walk.png" id="tex_hook_walk"]
+[ext_resource type="Texture2D" path="res://art/player/hd/spell_cast.png" id="tex_spell_cast"]
+[ext_resource type="Texture2D" path="res://art/player/hd/hook_use.png" id="tex_hook_use"]
+[ext_resource type="Texture2D" path="res://art/player/hd/hook_swing.png" id="tex_hook_swing"]
+[ext_resource type="Texture2D" path="res://art/player/hd/object_pickup.png" id="tex_object_pickup"]
+[ext_resource type="Texture2D" path="res://art/player/hd/object_carry.png" id="tex_object_carry"]
+[ext_resource type="Texture2D" path="res://art/player/hd/object_throw.png" id="tex_object_throw"]
+[ext_resource type="Texture2D" path="res://art/player/hd/hook_jump.png" id="tex_hook_jump"]
+[ext_resource type="Texture2D" path="res://art/player/hd/hook_release.png" id="tex_hook_release"]
+
+[sub_resource type="AtlasTexture" id="idle_0"]
+atlas = ExtResource("tex_idle")
+region = Rect2(0, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_1"]
+atlas = ExtResource("tex_idle")
+region = Rect2(128, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_2"]
+atlas = ExtResource("tex_idle")
+region = Rect2(256, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_3"]
+atlas = ExtResource("tex_idle")
+region = Rect2(384, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_4"]
+atlas = ExtResource("tex_idle")
+region = Rect2(512, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_5"]
+atlas = ExtResource("tex_idle")
+region = Rect2(640, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_6"]
+atlas = ExtResource("tex_idle")
+region = Rect2(768, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="idle_7"]
+atlas = ExtResource("tex_idle")
+region = Rect2(896, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_0"]
+atlas = ExtResource("tex_walk")
+region = Rect2(0, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_1"]
+atlas = ExtResource("tex_walk")
+region = Rect2(128, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_2"]
+atlas = ExtResource("tex_walk")
+region = Rect2(256, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_3"]
+atlas = ExtResource("tex_walk")
+region = Rect2(384, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_4"]
+atlas = ExtResource("tex_walk")
+region = Rect2(512, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_5"]
+atlas = ExtResource("tex_walk")
+region = Rect2(640, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_6"]
+atlas = ExtResource("tex_walk")
+region = Rect2(768, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="walk_7"]
+atlas = ExtResource("tex_walk")
+region = Rect2(896, 0, 128, 110)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_right_0"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(2, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_right_1"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(273, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_right_2"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(544, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_right_3"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(815, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_right_4"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(1086, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_right_5"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(1357, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_right_6"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(1628, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_right_7"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(1899, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_left_0"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(2, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_left_1"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(273, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_left_2"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(544, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_left_3"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(815, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_left_4"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(1086, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_left_5"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(1357, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_left_6"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(1628, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_idle_left_7"]
+atlas = ExtResource("tex_hook_idle")
+region = Rect2(1899, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_right_0"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(2, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_right_1"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(273, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_right_2"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(544, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_right_3"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(815, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_right_4"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(1086, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_right_5"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(1357, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_right_6"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(1628, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_right_7"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(1899, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_left_0"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(2, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_left_1"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(273, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_left_2"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(544, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_left_3"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(815, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_left_4"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(1086, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_left_5"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(1357, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_left_6"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(1628, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_walk_left_7"]
+atlas = ExtResource("tex_hook_walk")
+region = Rect2(1899, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_right_0"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(2, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_right_1"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(273, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_right_2"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(544, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_right_3"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(815, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_right_4"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(1086, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_right_5"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(1357, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_right_6"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(1628, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_right_7"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(1899, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_left_0"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(2, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_left_1"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(273, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_left_2"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(544, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_left_3"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(815, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_left_4"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(1086, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_left_5"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(1357, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_left_6"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(1628, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="spell_cast_left_7"]
+atlas = ExtResource("tex_spell_cast")
+region = Rect2(1899, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_right_0"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(2, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_right_1"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(273, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_right_2"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(544, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_right_3"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(815, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_right_4"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(1086, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_right_5"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(1357, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_right_6"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(1628, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_right_7"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(1899, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_left_0"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(2, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_left_1"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(273, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_left_2"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(544, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_left_3"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(815, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_left_4"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(1086, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_left_5"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(1357, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_left_6"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(1628, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_use_left_7"]
+atlas = ExtResource("tex_hook_use")
+region = Rect2(1899, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_right_0"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(2, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_right_1"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(273, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_right_2"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(544, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_right_3"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(815, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_right_4"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(1086, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_right_5"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(1357, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_right_6"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(1628, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_right_7"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(1899, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_left_0"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(2, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_left_1"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(273, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_left_2"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(544, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_left_3"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(815, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_left_4"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(1086, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_left_5"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(1357, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_left_6"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(1628, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_swing_left_7"]
+atlas = ExtResource("tex_hook_swing")
+region = Rect2(1899, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_right_0"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(2, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_right_1"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(273, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_right_2"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(544, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_right_3"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(815, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_right_4"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(1086, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_right_5"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(1357, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_right_6"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(1628, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_right_7"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(1899, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_left_0"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(2, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_left_1"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(273, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_left_2"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(544, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_left_3"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(815, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_left_4"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(1086, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_left_5"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(1357, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_left_6"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(1628, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_pickup_left_7"]
+atlas = ExtResource("tex_object_pickup")
+region = Rect2(1899, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_right_0"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(2, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_right_1"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(273, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_right_2"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(544, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_right_3"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(815, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_right_4"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(1086, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_right_5"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(1357, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_right_6"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(1628, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_right_7"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(1899, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_left_0"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(2, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_left_1"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(273, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_left_2"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(544, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_left_3"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(815, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_left_4"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(1086, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_left_5"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(1357, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_left_6"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(1628, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_carry_left_7"]
+atlas = ExtResource("tex_object_carry")
+region = Rect2(1899, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_right_0"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(2, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_right_1"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(273, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_right_2"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(544, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_right_3"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(815, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_right_4"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(1086, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_right_5"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(1357, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_right_6"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(1628, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_right_7"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(1899, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_left_0"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(2, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_left_1"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(273, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_left_2"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(544, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_left_3"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(815, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_left_4"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(1086, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_left_5"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(1357, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_left_6"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(1628, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="object_throw_left_7"]
+atlas = ExtResource("tex_object_throw")
+region = Rect2(1899, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_right_0"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(2, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_right_1"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(273, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_right_2"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(544, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_right_3"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(815, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_right_4"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(1086, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_right_5"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(1357, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_right_6"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(1628, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_right_7"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(1899, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_left_0"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(2, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_left_1"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(273, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_left_2"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(544, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_left_3"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(815, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_left_4"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(1086, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_left_5"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(1357, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_left_6"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(1628, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_jump_left_7"]
+atlas = ExtResource("tex_hook_jump")
+region = Rect2(1899, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_right_0"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(2, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_right_1"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(273, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_right_2"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(544, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_right_3"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(815, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_right_4"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(1086, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_right_5"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(1357, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_right_6"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(1628, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_right_7"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(1899, 0, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_left_0"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(2, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_left_1"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(273, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_left_2"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(544, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_left_3"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(815, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_left_4"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(1086, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_left_5"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(1357, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_left_6"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(1628, 362, 271, 362)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="hook_release_left_7"]
+atlas = ExtResource("tex_hook_release")
+region = Rect2(1899, 362, 271, 362)
+filter_clip = true
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("idle_0")}, {"duration": 1.0, "texture": SubResource("idle_1")}, {"duration": 1.0, "texture": SubResource("idle_2")}, {"duration": 1.0, "texture": SubResource("idle_3")}, {"duration": 1.0, "texture": SubResource("idle_4")}, {"duration": 1.0, "texture": SubResource("idle_5")}, {"duration": 1.0, "texture": SubResource("idle_6")}, {"duration": 1.0, "texture": SubResource("idle_7")}], "loop": true, "name": &"idle", "speed": 8.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("walk_0")}, {"duration": 1.0, "texture": SubResource("walk_1")}, {"duration": 1.0, "texture": SubResource("walk_2")}, {"duration": 1.0, "texture": SubResource("walk_3")}, {"duration": 1.0, "texture": SubResource("walk_4")}, {"duration": 1.0, "texture": SubResource("walk_5")}, {"duration": 1.0, "texture": SubResource("walk_6")}, {"duration": 1.0, "texture": SubResource("walk_7")}], "loop": true, "name": &"walk", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_idle_right_0")}, {"duration": 1.0, "texture": SubResource("hook_idle_right_1")}, {"duration": 1.0, "texture": SubResource("hook_idle_right_2")}, {"duration": 1.0, "texture": SubResource("hook_idle_right_3")}, {"duration": 1.0, "texture": SubResource("hook_idle_right_4")}, {"duration": 1.0, "texture": SubResource("hook_idle_right_5")}, {"duration": 1.0, "texture": SubResource("hook_idle_right_6")}, {"duration": 1.0, "texture": SubResource("hook_idle_right_7")}], "loop": true, "name": &"hook_idle_right", "speed": 8.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_idle_left_0")}, {"duration": 1.0, "texture": SubResource("hook_idle_left_1")}, {"duration": 1.0, "texture": SubResource("hook_idle_left_2")}, {"duration": 1.0, "texture": SubResource("hook_idle_left_3")}, {"duration": 1.0, "texture": SubResource("hook_idle_left_4")}, {"duration": 1.0, "texture": SubResource("hook_idle_left_5")}, {"duration": 1.0, "texture": SubResource("hook_idle_left_6")}, {"duration": 1.0, "texture": SubResource("hook_idle_left_7")}], "loop": true, "name": &"hook_idle_left", "speed": 8.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_walk_right_0")}, {"duration": 1.0, "texture": SubResource("hook_walk_right_1")}, {"duration": 1.0, "texture": SubResource("hook_walk_right_2")}, {"duration": 1.0, "texture": SubResource("hook_walk_right_3")}, {"duration": 1.0, "texture": SubResource("hook_walk_right_4")}, {"duration": 1.0, "texture": SubResource("hook_walk_right_5")}, {"duration": 1.0, "texture": SubResource("hook_walk_right_6")}, {"duration": 1.0, "texture": SubResource("hook_walk_right_7")}], "loop": true, "name": &"hook_walk_right", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_walk_left_0")}, {"duration": 1.0, "texture": SubResource("hook_walk_left_1")}, {"duration": 1.0, "texture": SubResource("hook_walk_left_2")}, {"duration": 1.0, "texture": SubResource("hook_walk_left_3")}, {"duration": 1.0, "texture": SubResource("hook_walk_left_4")}, {"duration": 1.0, "texture": SubResource("hook_walk_left_5")}, {"duration": 1.0, "texture": SubResource("hook_walk_left_6")}, {"duration": 1.0, "texture": SubResource("hook_walk_left_7")}], "loop": true, "name": &"hook_walk_left", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("spell_cast_right_0")}, {"duration": 1.0, "texture": SubResource("spell_cast_right_1")}, {"duration": 1.0, "texture": SubResource("spell_cast_right_2")}, {"duration": 1.0, "texture": SubResource("spell_cast_right_3")}, {"duration": 1.0, "texture": SubResource("spell_cast_right_4")}, {"duration": 1.0, "texture": SubResource("spell_cast_right_5")}, {"duration": 1.0, "texture": SubResource("spell_cast_right_6")}, {"duration": 1.0, "texture": SubResource("spell_cast_right_7")}], "loop": false, "name": &"spell_cast_right", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("spell_cast_left_0")}, {"duration": 1.0, "texture": SubResource("spell_cast_left_1")}, {"duration": 1.0, "texture": SubResource("spell_cast_left_2")}, {"duration": 1.0, "texture": SubResource("spell_cast_left_3")}, {"duration": 1.0, "texture": SubResource("spell_cast_left_4")}, {"duration": 1.0, "texture": SubResource("spell_cast_left_5")}, {"duration": 1.0, "texture": SubResource("spell_cast_left_6")}, {"duration": 1.0, "texture": SubResource("spell_cast_left_7")}], "loop": false, "name": &"spell_cast_left", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_use_right_0")}, {"duration": 1.0, "texture": SubResource("hook_use_right_1")}, {"duration": 1.0, "texture": SubResource("hook_use_right_2")}, {"duration": 1.0, "texture": SubResource("hook_use_right_3")}, {"duration": 1.0, "texture": SubResource("hook_use_right_4")}, {"duration": 1.0, "texture": SubResource("hook_use_right_5")}, {"duration": 1.0, "texture": SubResource("hook_use_right_6")}, {"duration": 1.0, "texture": SubResource("hook_use_right_7")}], "loop": false, "name": &"hook_use_right", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_use_left_0")}, {"duration": 1.0, "texture": SubResource("hook_use_left_1")}, {"duration": 1.0, "texture": SubResource("hook_use_left_2")}, {"duration": 1.0, "texture": SubResource("hook_use_left_3")}, {"duration": 1.0, "texture": SubResource("hook_use_left_4")}, {"duration": 1.0, "texture": SubResource("hook_use_left_5")}, {"duration": 1.0, "texture": SubResource("hook_use_left_6")}, {"duration": 1.0, "texture": SubResource("hook_use_left_7")}], "loop": false, "name": &"hook_use_left", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_swing_right_0")}, {"duration": 1.0, "texture": SubResource("hook_swing_right_1")}, {"duration": 1.0, "texture": SubResource("hook_swing_right_2")}, {"duration": 1.0, "texture": SubResource("hook_swing_right_3")}, {"duration": 1.0, "texture": SubResource("hook_swing_right_4")}, {"duration": 1.0, "texture": SubResource("hook_swing_right_5")}, {"duration": 1.0, "texture": SubResource("hook_swing_right_6")}, {"duration": 1.0, "texture": SubResource("hook_swing_right_7")}], "loop": false, "name": &"hook_swing_right", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_swing_left_0")}, {"duration": 1.0, "texture": SubResource("hook_swing_left_1")}, {"duration": 1.0, "texture": SubResource("hook_swing_left_2")}, {"duration": 1.0, "texture": SubResource("hook_swing_left_3")}, {"duration": 1.0, "texture": SubResource("hook_swing_left_4")}, {"duration": 1.0, "texture": SubResource("hook_swing_left_5")}, {"duration": 1.0, "texture": SubResource("hook_swing_left_6")}, {"duration": 1.0, "texture": SubResource("hook_swing_left_7")}], "loop": false, "name": &"hook_swing_left", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("object_pickup_right_0")}, {"duration": 1.0, "texture": SubResource("object_pickup_right_1")}, {"duration": 1.0, "texture": SubResource("object_pickup_right_2")}, {"duration": 1.0, "texture": SubResource("object_pickup_right_3")}, {"duration": 1.0, "texture": SubResource("object_pickup_right_4")}, {"duration": 1.0, "texture": SubResource("object_pickup_right_5")}, {"duration": 1.0, "texture": SubResource("object_pickup_right_6")}, {"duration": 1.0, "texture": SubResource("object_pickup_right_7")}], "loop": false, "name": &"object_pickup_right", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("object_pickup_left_0")}, {"duration": 1.0, "texture": SubResource("object_pickup_left_1")}, {"duration": 1.0, "texture": SubResource("object_pickup_left_2")}, {"duration": 1.0, "texture": SubResource("object_pickup_left_3")}, {"duration": 1.0, "texture": SubResource("object_pickup_left_4")}, {"duration": 1.0, "texture": SubResource("object_pickup_left_5")}, {"duration": 1.0, "texture": SubResource("object_pickup_left_6")}, {"duration": 1.0, "texture": SubResource("object_pickup_left_7")}], "loop": false, "name": &"object_pickup_left", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("object_carry_right_0")}, {"duration": 1.0, "texture": SubResource("object_carry_right_1")}, {"duration": 1.0, "texture": SubResource("object_carry_right_2")}, {"duration": 1.0, "texture": SubResource("object_carry_right_3")}, {"duration": 1.0, "texture": SubResource("object_carry_right_4")}, {"duration": 1.0, "texture": SubResource("object_carry_right_5")}, {"duration": 1.0, "texture": SubResource("object_carry_right_6")}, {"duration": 1.0, "texture": SubResource("object_carry_right_7")}], "loop": true, "name": &"object_carry_right", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("object_carry_left_0")}, {"duration": 1.0, "texture": SubResource("object_carry_left_1")}, {"duration": 1.0, "texture": SubResource("object_carry_left_2")}, {"duration": 1.0, "texture": SubResource("object_carry_left_3")}, {"duration": 1.0, "texture": SubResource("object_carry_left_4")}, {"duration": 1.0, "texture": SubResource("object_carry_left_5")}, {"duration": 1.0, "texture": SubResource("object_carry_left_6")}, {"duration": 1.0, "texture": SubResource("object_carry_left_7")}], "loop": true, "name": &"object_carry_left", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("object_throw_right_0")}, {"duration": 1.0, "texture": SubResource("object_throw_right_1")}, {"duration": 1.0, "texture": SubResource("object_throw_right_2")}, {"duration": 1.0, "texture": SubResource("object_throw_right_3")}, {"duration": 1.0, "texture": SubResource("object_throw_right_4")}, {"duration": 1.0, "texture": SubResource("object_throw_right_5")}, {"duration": 1.0, "texture": SubResource("object_throw_right_6")}, {"duration": 1.0, "texture": SubResource("object_throw_right_7")}], "loop": false, "name": &"object_throw_right", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("object_throw_left_0")}, {"duration": 1.0, "texture": SubResource("object_throw_left_1")}, {"duration": 1.0, "texture": SubResource("object_throw_left_2")}, {"duration": 1.0, "texture": SubResource("object_throw_left_3")}, {"duration": 1.0, "texture": SubResource("object_throw_left_4")}, {"duration": 1.0, "texture": SubResource("object_throw_left_5")}, {"duration": 1.0, "texture": SubResource("object_throw_left_6")}, {"duration": 1.0, "texture": SubResource("object_throw_left_7")}], "loop": false, "name": &"object_throw_left", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_jump_right_0")}, {"duration": 1.0, "texture": SubResource("hook_jump_right_1")}, {"duration": 1.0, "texture": SubResource("hook_jump_right_2")}, {"duration": 1.0, "texture": SubResource("hook_jump_right_3")}, {"duration": 1.0, "texture": SubResource("hook_jump_right_4")}, {"duration": 1.0, "texture": SubResource("hook_jump_right_5")}, {"duration": 1.0, "texture": SubResource("hook_jump_right_6")}, {"duration": 1.0, "texture": SubResource("hook_jump_right_7")}], "loop": false, "name": &"hook_jump_right", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_jump_left_0")}, {"duration": 1.0, "texture": SubResource("hook_jump_left_1")}, {"duration": 1.0, "texture": SubResource("hook_jump_left_2")}, {"duration": 1.0, "texture": SubResource("hook_jump_left_3")}, {"duration": 1.0, "texture": SubResource("hook_jump_left_4")}, {"duration": 1.0, "texture": SubResource("hook_jump_left_5")}, {"duration": 1.0, "texture": SubResource("hook_jump_left_6")}, {"duration": 1.0, "texture": SubResource("hook_jump_left_7")}], "loop": false, "name": &"hook_jump_left", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_release_right_0")}, {"duration": 1.0, "texture": SubResource("hook_release_right_1")}, {"duration": 1.0, "texture": SubResource("hook_release_right_2")}, {"duration": 1.0, "texture": SubResource("hook_release_right_3")}, {"duration": 1.0, "texture": SubResource("hook_release_right_4")}, {"duration": 1.0, "texture": SubResource("hook_release_right_5")}, {"duration": 1.0, "texture": SubResource("hook_release_right_6")}, {"duration": 1.0, "texture": SubResource("hook_release_right_7")}], "loop": false, "name": &"hook_release_right", "speed": 12.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("hook_release_left_0")}, {"duration": 1.0, "texture": SubResource("hook_release_left_1")}, {"duration": 1.0, "texture": SubResource("hook_release_left_2")}, {"duration": 1.0, "texture": SubResource("hook_release_left_3")}, {"duration": 1.0, "texture": SubResource("hook_release_left_4")}, {"duration": 1.0, "texture": SubResource("hook_release_left_5")}, {"duration": 1.0, "texture": SubResource("hook_release_left_6")}, {"duration": 1.0, "texture": SubResource("hook_release_left_7")}], "loop": false, "name": &"hook_release_left", "speed": 12.0}]
