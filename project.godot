@@ -6,7 +6,7 @@ config_version=5
 config/name="Ghost Girl Mobile"
 config/description="Side-scrolling puzzle prototype: Rose Hook, carry, throw."
 run/main_scene="res://ui/main_menu.tscn"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.5", "GL Compatibility")
 
 [autoload]
 
