@@ -10,20 +10,20 @@ var _hook_tint := Color.WHITE
 var _spell_tint := Color.WHITE
 var _clock := 0.0
 var look: Dictionary = {}
+@export var body_anchor := Vector2(0.5,0.82)
+@export_range(0.5,2.0,0.05) var body_size_multiplier := 1.0
+@export var hook_anchor := Vector2(0.82,0.57)
+@export_range(12.0,100.0,1.0) var hook_size := 52.0
+@export var spell_anchor := Vector2(0.18,0.47)
+@export_range(12.0,100.0,1.0) var spell_size := 48.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
-	_stage = Node2D.new()
-	# Keep behind-body wings above the painted UI backdrop.
-	_stage.z_index = 1
-	add_child(_stage)
-	body = AnimatedSprite2D.new()
-	body.sprite_frames = preload("res://player/ghost_girl_frames.tres")
-	_stage.add_child(body)
+	_stage = $Stage
+	body = $Stage/Body
 	ATLASES.select(body,"hook_idle",1)
-	accessories = ACCESSORIES.new()
-	_stage.add_child(accessories)
+	accessories = $Stage/Accessories
 	accessories.bind_sprite(body)
 	accessories.preview_motion = true
 	resized.connect(_fit)
@@ -34,8 +34,8 @@ func _ready() -> void:
 func _fit() -> void:
 	if _stage==null:
 		return
-	_stage.position = Vector2(size.x*0.5,size.y*0.82)
-	_stage.scale = Vector2.ONE*maxf(0.4,minf(size.x/150.0,size.y/144.0))
+	_stage.position = size*body_anchor
+	_stage.scale = Vector2.ONE*maxf(0.4,minf(size.x/150.0,size.y/144.0))*body_size_multiplier
 
 func _visibility() -> void:
 	set_process(is_visible_in_tree())
@@ -65,16 +65,16 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if _hook!=null:
-		var at := Vector2(size.x*0.82,size.y*0.57)
+		var at := size*hook_anchor
 		var dims := _hook.get_size()
-		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*minf(52.0,size.x*0.25)
+		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*minf(hook_size,size.x*0.25)
 		draw_set_transform(at,sin(_clock*2.0)*0.07)
 		draw_texture_rect(_hook,Rect2(-extent*0.5,extent),false,_hook_tint)
 		draw_set_transform(Vector2.ZERO)
 	if _spell!=null:
-		var at := Vector2(size.x*0.18,size.y*0.47+sin(_clock*2.0)*5.0)
+		var at := size*spell_anchor+Vector2(0,sin(_clock*2.0)*5.0)
 		var dims := _spell.get_size()
-		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*minf(48.0,size.x*0.23)
+		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*minf(spell_size,size.x*0.23)
 		var rose: bool = str(look.get("spell_glow",{}).get("id",""))=="glow_rose_spark"
 		draw_set_transform(at,_clock*0.75 if rose else sin(_clock*2.0)*0.10)
 		draw_texture_rect(_spell,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(_spell_tint,0.35),0.9))

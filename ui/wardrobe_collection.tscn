@@ -1,0 +1,234 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://art/menu/main_backdrop.webp" id="1"]
+[ext_resource type="Texture2D" path="res://art/menu/pause_crest.webp" id="2"]
+[ext_resource type="PackedScene" path="res://ui/wardrobe_mirror.tscn" id="3"]
+
+[sub_resource type="SystemFont" id="Face"]
+font_names = PackedStringArray("Cormorant Garamond", "Garamond", "Georgia", "Noto Serif", "DejaVu Serif", "serif")
+font_italic = true
+
+[sub_resource type="SystemFont" id="Regular"]
+font_names = PackedStringArray("Cormorant Garamond", "Garamond", "Georgia", "Noto Serif", "DejaVu Serif", "serif")
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 15.0
+content_margin_top = 15.0
+content_margin_right = 15.0
+content_margin_bottom = 15.0
+bg_color = Color(0.098, 0.0784, 0.1216, 0.6)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.796, 0.635, 0.729, 0.55)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_left = 13
+corner_radius_bottom_right = 13
+
+[node name="CollectionCanvas" type="Control"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1672.0
+offset_bottom = 941.0
+mouse_filter = 2
+texture_filter = 2
+
+[node name="Painting" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("1")
+
+[node name="CollectionContent" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 622.0
+offset_top = 88.0
+offset_right = 1586.0
+offset_bottom = 858.0
+theme_override_constants/separation = 18
+
+[node name="Header" type="HBoxContainer" parent="CollectionContent"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="CollectionContent/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
+text = "Wardrobe"
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="CollectionContent/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(196, 64)
+text = "Back"
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 22
+
+[node name="Crest" type="TextureRect" parent="CollectionContent"]
+layout_mode = 2
+custom_minimum_size = Vector2(267, 42)
+size_flags_horizontal = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("2")
+
+[node name="CategoryFilters" type="HBoxContainer" parent="CollectionContent"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="All" type="Button" parent="CollectionContent/CategoryFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(142, 66)
+toggle_mode = true
+text = "All"
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 23
+
+[node name="Dresses" type="Button" parent="CollectionContent/CategoryFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(142, 66)
+toggle_mode = true
+text = "Dresses"
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 23
+
+[node name="Hooks" type="Button" parent="CollectionContent/CategoryFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(142, 66)
+toggle_mode = true
+text = "Hooks"
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 23
+
+[node name="Spells" type="Button" parent="CollectionContent/CategoryFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(142, 66)
+toggle_mode = true
+text = "Spells"
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 23
+
+[node name="Accessories" type="Button" parent="CollectionContent/CategoryFilters"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(142, 66)
+toggle_mode = true
+text = "Accessories"
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 19
+
+[node name="ItemArea" type="HBoxContainer" parent="CollectionContent"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 22
+
+[node name="OwnedItems" type="ScrollContainer" parent="CollectionContent/ItemArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Cards" type="VBoxContainer" parent="CollectionContent/ItemArea/OwnedItems"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="Preview" type="PanelContainer" parent="CollectionContent/ItemArea"]
+layout_mode = 2
+custom_minimum_size = Vector2(244, 0)
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="Content" type="VBoxContainer" parent="CollectionContent/ItemArea/Preview"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CollectionContent/ItemArea/Preview/Content"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
+text = "Mirror"
+autowrap_mode = 3
+
+[node name="PreviewIcon" type="TextureRect" parent="CollectionContent/ItemArea/Preview/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(208, 235)
+self_modulate = Color(1, 1, 1, 0)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Mirror" parent="CollectionContent/ItemArea/Preview/Content/PreviewIcon" instance=ExtResource("3")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+
+[node name="SelectedLook" type="Label" parent="CollectionContent/ItemArea/Preview/Content"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_fonts/font = SubResource("Regular")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
+text = "Current look"
+autowrap_mode = 3
+
+[node name="TintPicker" type="OptionButton" parent="CollectionContent/ItemArea/Preview/Content"]
+visible = false
+layout_mode = 2
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 19
+
+[node name="Note" type="Label" parent="CollectionContent/ItemArea/Preview/Content"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_fonts/font = SubResource("Regular")
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
+text = "Try on before wearing.\nCosmetic changes only."
+autowrap_mode = 3
+
+[node name="Reset" type="Button" parent="CollectionContent/ItemArea/Preview/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(142, 64)
+text = "Reset preview"
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 19
+
+[node name="Browse" type="Button" parent="CollectionContent/ItemArea/Preview/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(142, 52)
+text = "Browse looks"
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 22
+
+[node name="Footer" type="HBoxContainer" parent="CollectionContent"]
+layout_mode = 2
+
+[node name="Status" type="Label" parent="CollectionContent/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = SubResource("Regular")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
+text = ""
+autowrap_mode = 3

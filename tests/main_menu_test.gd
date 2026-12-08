@@ -89,7 +89,7 @@ func _fixture_texture(dimensions: Vector2i, tint: Color) -> Texture2D:
 func _reference_fixture() -> void:
 	var reference_script = preload("res://ui/reference_menu.gd")
 	var art = preload("res://ui/menu_art.gd")
-	var wardrobe = reference_script.new()
+	var wardrobe = preload("res://ui/wardrobe_menu.tscn").instantiate()
 	add_child(wardrobe)
 	var actual: Texture2D = art.texture("exact_wardrobe_live")
 	var painting: Texture2D = actual if actual!=null else _fixture_texture(Vector2i(1672,941),Color("201924"))
@@ -99,8 +99,12 @@ func _reference_fixture() -> void:
 	var cos = preload("res://autoload/cosmetics.gd").new()
 	cos.save_path = "user://reference_fixture_wardrobe.json"
 	cos.owned.append({"id":"hook_bleeding_heart","tier":2,"tint":1,"wear":0,"shimmer":false,"roll_seed":42})
-	var carousel = preload("res://ui/wardrobe_carousel.gd").new()
-	wardrobe.add_child(carousel)
+	var carousel = wardrobe.get_node("Carousel")
+	var authored_card := wardrobe.canvas.get_node("CarouselCard0") as Button
+	authored_card.position += Vector2(4,3)
+	var authored_rect := authored_card.get_rect()
+	var authored_strip := wardrobe.canvas.get_node("CarouselBand/Current") as TextureRect
+	authored_strip.position.x += 3.0
 	var strips: Array[Texture2D] = []
 	for i in 5:
 		var texture: Texture2D = art.texture("wardrobe_carousel_%d" % i)
@@ -109,6 +113,7 @@ func _reference_fixture() -> void:
 	if backing==null:
 		backing = _fixture_texture(Vector2i(250,253),Color("201924"))
 	check(carousel.configure(wardrobe,cos,func() -> void: pass,func() -> void: pass,strips,backing),"five reference carousel states load")
+	check(carousel._cards[0]==authored_card and authored_card.get_rect()==authored_rect,"authored wardrobe card survives runtime binding")
 	check(carousel.category==0 and carousel.selected_index()==-1 and carousel._equip.disabled,"default Hook selected without fake ownership")
 	carousel._cards[0].pressed.emit()
 	check(carousel.selected_index()==0 and not carousel._equip.disabled and cos.equipped.is_empty(),"tap previews real owned variant without equipping")
@@ -124,7 +129,7 @@ func _reference_fixture() -> void:
 	for i in 9:
 		carousel._rotate(1)
 	await frames(20)
-	check(carousel._current.position.is_equal_approx(Vector2.ZERO) and is_equal_approx(carousel._current.modulate.a,1.0),"rapid carousel transitions settle without drift")
+	check(carousel._current.position.is_equal_approx(Vector2(3,0)) and is_equal_approx(carousel._current.modulate.a,1.0),"rapid carousel transitions settle without drift")
 	wardrobe.queue_free()
 	await frames(2)
 	cos.free()

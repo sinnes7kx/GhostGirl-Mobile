@@ -17,6 +17,9 @@ func _run() -> void:
 	var hook: Dictionary = cos.item("hook_bleeding_heart")
 	hub._open_shop(true)
 	check(hub._cards.get_child_count() == store.products().size()+1,"catalog SKU cards and restore control")
+	check(hub._collection_canvas.scene_file_path=="res://ui/wardrobe_collection.tscn","collection uses native authored scene")
+	check(hub._mirror.scene_file_path=="res://ui/wardrobe_mirror.tscn" and hub._mirror.body==hub._mirror.get_node("Stage/Body"),"mirror uses authored character and accessories")
+	check(hub._cards.get_child(0).scene_file_path=="res://ui/cosmetic_card.tscn","store cards instantiate editable template")
 	hub._try_on(dress)
 	check(hub._preview_id == dress.id and hub._preview_color == Color.WHITE.lerp(Color(str(dress.tints[0][1])),0.55),"temporary dress preview")
 	check(cos.owned.size() == before and cos.equipped == equipped,"preview does not grant or equip")
@@ -49,6 +52,12 @@ func _run() -> void:
 	hub._browse_looks = true
 	hub._refresh_cards()
 	check(hub._cards.get_child_count()>=before,"unowned preview catalogue accessible")
+	for card in hub._cards.get_children():
+		check(card.scene_file_path=="res://ui/cosmetic_card.tscn","owned and unowned cards use same authored template")
+	var first_card: Node = hub._cards.get_child(0)
+	var first_try := first_card.get_node("Row/Info/Actions/TryOn") as Button
+	first_try.pressed.emit()
+	check(not hub._preview_id.is_empty() and cos.owned.size()==before and cos.equipped==equipped,"authored card Try on routes to temporary preview")
 	for slot in ["dress","hook","spell_glow","headpiece","companion"]:
 		var count := 0
 		for entry: Dictionary in cos.CATALOG:

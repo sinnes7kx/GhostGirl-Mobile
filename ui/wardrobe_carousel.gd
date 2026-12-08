@@ -6,6 +6,11 @@ const FEEDBACK := preload("res://ui/menu_feedback.gd")
 const SLOTS := ["hook","spell_glow","headpiece","wings","trail"]
 const NAMES := ["Hook","Spell","Halo","Wings","Trail"]
 const CARD_RECTS := [Rect2(438,175,294,397),Rect2(735,223,214,320),Rect2(954,223,220,320),Rect2(1178,223,222,320),Rect2(1408,223,213,320)]
+@export var category_textures: Array[Texture2D] = []
+@export_range(0.0,48.0,1.0) var slide_distance := 16.0
+@export_range(0.05,0.6,0.01) var slide_seconds := 0.22
+var _current_origin := Vector2.ZERO
+var _previous_origin := Vector2.ZERO
 var available := false
 var category := 0
 var _reference: Control
@@ -32,77 +37,52 @@ func configure(reference: Control, cosmetics: Node, back: Callable, collection: 
 	if not reference.available:
 		return false
 	for i in 5:
-		var texture: Texture2D = injected[i] if injected.size()==5 else ART.texture("wardrobe_carousel_%d" % i)
+		var texture: Texture2D = injected[i] if injected.size()==5 else (category_textures[i] if category_textures.size()==5 else ART.texture("wardrobe_carousel_%d" % i))
 		if texture==null or Vector2(texture.get_size())!=Vector2(1185,420):
 			_textures.clear()
 			return false
 		_textures.append(texture)
-	if backing==null:
-		backing = ART.texture("wardrobe_item_backing")
-	if backing==null:
+	_band = reference.canvas.get_node("CarouselBand")
+	_previous = _band.get_node("Previous")
+	_current = _band.get_node("Current")
+	_current_origin = _current.position
+	_previous_origin = _previous.position
+	_previous.texture = _textures[0]
+	_current.texture = _textures[0]
+	_icon_backing = reference.canvas.get_node("ItemBacking")
+	_icon = reference.canvas.get_node("ItemIcon")
+	if backing!=null:
+		_icon_backing.texture = backing
+	if _icon_backing.texture==null:
 		_textures.clear()
 		return false
 	available = true
-	_band = Control.new()
-	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_band.clip_contents = true
-	reference.canvas.add_child(_band)
-	_band.position = Vector2(438,170)
-	_band.size = Vector2(1185,420)
-	_previous = _picture(_band,Rect2(0,0,1185,420),_textures[0])
-	_current = _picture(_band,Rect2(0,0,1185,420),_textures[0])
 	var glow := ShaderMaterial.new()
 	glow.shader = preload("res://ui/wardrobe_carousel.gdshader")
 	_current.material = glow
 	_previous.hide()
-	_icon_backing = _picture(reference.canvas,Rect2(463,285,250,253),backing)
-	_icon = _picture(reference.canvas,Rect2(474,295,228,233),null)
-	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	for i in 5:
-		var card := _hit(CARD_RECTS[i],_card_pressed.bind(i))
-		card.name = "CarouselCard%d" % i
+		var card := _hit("CarouselCard%d" % i,_card_pressed.bind(i))
 		_cards.append(card)
-	reference.painted_button("Previous category",Rect2(378,357,60,90),_rotate.bind(-1))
-	reference.painted_button("Next category",Rect2(1623,352,48,100),_rotate.bind(1))
-	reference.painted_button("Back",Rect2(710,826,264,83),back)
+	for spec in [["Previous category",Rect2(378,357,60,90),_rotate.bind(-1)],["Next category",Rect2(1623,352,48,100),_rotate.bind(1)],["Back",Rect2(710,826,264,83),back]]:
+		reference.painted_button(spec[0],spec[1],spec[2])
 	_equip = reference.painted_button("Equip selection",Rect2(1124,651,375,85),_equip_selected)
-	_name = reference.text_at(Rect2(467,620,390,42),"",29)
+	_name = reference.canvas.get_node("ItemName")
 	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_detail = reference.text_at(Rect2(479,675,365,37),"",23)
+	_detail = reference.canvas.get_node("ItemDetail")
 	_detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_state = reference.text_at(Rect2(1170,667,275,45),"",28)
-	_hint = reference.text_at(Rect2(470,721,380,34),"",19)
-	var all := _hit(Rect2(924,748,225,47),collection)
-	all.name = "AllCosmetics"
-	all.text = "All cosmetics"
-	all.add_theme_font_override("font",ART.font())
-	all.add_theme_font_size_override("font_size",22)
-	all.add_theme_color_override("font_color",Color("d5bdcf"))
+	_state = reference.canvas.get_node("EquipState")
+	_hint = reference.canvas.get_node("VariantHint")
+	var all := _hit("AllCosmetics",collection)
 	all.tooltip_text = "Browse dresses, ribbons, companions and all owned items"
 	_cos.equipped_changed.connect(_equipped_changed)
 	_cos.collection_changed.connect(_collection_changed)
 	reset()
 	return true
 
-func _picture(parent: Control, rect: Rect2, texture: Texture2D) -> TextureRect:
-	var result := TextureRect.new()
-	result.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	result.texture = texture
-	parent.add_child(result)
-	result.position = rect.position
-	result.size = rect.size
-	return result
-
-func _hit(rect: Rect2, action: Callable) -> Button:
-	var button := Button.new()
+func _hit(id: String, action: Callable) -> Button:
+	var button := _reference.canvas.get_node(id) as Button
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.add_theme_stylebox_override("normal",StyleBoxEmpty.new())
-	for state in ["hover","pressed","focus","hover_pressed"]:
-		button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
-	_reference.canvas.add_child(button)
-	button.position = rect.position
-	button.size = rect.size
 	FEEDBACK.attach(button)
 	button.pressed.connect(action)
 	return button
@@ -127,19 +107,19 @@ func _select(value: int, direction: int, animate: bool) -> void:
 	category = clampi(value,0,4)
 	_current.texture = _textures[category]
 	_previous.texture = before
-	_previous.position = Vector2.ZERO
-	_current.position = Vector2.ZERO
+	_previous.position = _previous_origin
+	_current.position = _current_origin
 	_current.modulate.a = 1.0
 	_previous.hide()
 	_collect_variants(int(_cos.equipped.get(SLOTS[category],-1)))
 	_render_details()
 	if animate and before!=_current.texture:
 		_previous.show()
-		_current.position.x = 16.0*direction
+		_current.position.x = _current_origin.x+slide_distance*direction
 		_current.modulate.a = 0.0
 		_transition = _current.create_tween().set_parallel(true)
-		_transition.tween_property(_current,"position:x",0.0,0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_transition.tween_property(_current,"modulate:a",1.0,0.20).set_trans(Tween.TRANS_SINE)
+		_transition.tween_property(_current,"position:x",_current_origin.x,slide_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_transition.tween_property(_current,"modulate:a",1.0,slide_seconds*0.91).set_trans(Tween.TRANS_SINE)
 		_transition.chain().tween_callback(_previous.hide)
 
 func _collect_variants(preferred: int) -> void:
