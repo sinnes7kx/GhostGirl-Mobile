@@ -53,7 +53,56 @@ func _run() -> void:
 	menu.home_art_button("BestTimes").pressed.emit()
 	await settle()
 	check(menu._reference_records.is_visible_in_tree(),"visible approved records")
+	var records = menu._record_view
+	check(menu._reference_records.painting==SOURCE.texture("records_backdrop"),"records uses full landscape painting")
+	check(menu._reference_records.art_size==Vector2(1672,941),"records keeps landscape artwork dimensions")
+	var portrait_image: Image = SOURCE.texture("records_backdrop").get_image()
+	var approved_image: Image = SOURCE.texture("main_backdrop").get_image()
+	check(portrait_image.get_data()==approved_image.get_data(),"records uses intact approved character and outer frame")
+	for key: String in ["records_tab_active","records_tab_idle","records_filter","records_row_selected"]:
+		var ornament_image: Image = SOURCE.texture(key).get_image()
+		if ornament_image.is_compressed():
+			ornament_image.decompress()
+		var extent: Vector2i = ornament_image.get_size()-Vector2i.ONE
+		check(ornament_image.get_pixel(0,0).a<0.08 and ornament_image.get_pixel(extent.x,extent.y).a<0.08,"transparent ornament corners: "+key)
+	for button: Button in [records._replay,records._back]:
+		var bounds: Rect2 = button.get_global_rect()
+		check(bounds.size.y>=56 and Rect2(Vector2.ZERO,get_viewport().get_visible_rect().size).encloses(bounds),"large in-bounds footer: "+button.text)
+	check(records._personal_tab.get_theme_stylebox("normal").texture==SOURCE.texture("records_tab_active") and records._global_tab.get_theme_stylebox("normal").texture==SOURCE.texture("records_tab_idle"),"selected tab has separate illuminated painted ornament")
+	var face := records._replay.get_theme_font("font") as FontVariation
+	check(face!=null and face.base_font is SystemFont and (face.base_font as SystemFont).font_italic and face.spacing_glyph==2,"records uses spaced italic serif presentation")
+	check(menu._reference_records.canvas.get_node("LeaderboardsTitle").text=="Leaderboards","records page title is Leaderboards")
+	for control: BaseButton in [records._global_tab,records._personal_tab,records._level,records._sort,records._replay,records._back]:
+		check(control.has_node("EtherealFeedback") and (control.material as ShaderMaterial).shader==preload("res://ui/portrait_button.gdshader"),"shared home-menu interaction shader: "+control.name)
+		check(control.get_theme_color("font_color")==Color("ebc4cd"),"shared rose ink: "+control.name)
+		check(control.get_theme_stylebox("focus") is StyleBoxEmpty,"no focus rectangle: "+control.name)
+	var title: Label = menu._reference_records.canvas.get_node("LeaderboardsTitle")
+	var title_face := title.get_theme_font("font") as FontVariation
+	check(title_face!=null and (title_face.base_font as SystemFont).font_weight==400 and title_face.variation_embolden<0.0 and title.get_theme_constant("outline_size")==0,"lighter regular-weight Leaderboards title")
+	var row: Button = records._rows.get_child(0)
+	var cells: Control = row.get_node("Cells")
+	for i in 4:
+		var cell: Label = cells.get_child(i)
+		var heading: Label = records._headings[i]
+		check(cell.horizontal_alignment==HORIZONTAL_ALIGNMENT_CENTER and cell.vertical_alignment==VERTICAL_ALIGNMENT_CENTER,"centered table cell: "+heading.text)
+		check(absf(cell.get_global_rect().get_center().x-heading.get_global_rect().get_center().x)<1.5,"aligned column heading: "+heading.text)
+	check(cells.get_child(1).get_theme_font_size("font_size")==29 and cells.get_child(2).get_theme_font_size("font_size")==27,"player and level names reduced by one font pixel")
+	check(records._global_tab.size.x<336.0*1.05 and records._personal_tab.size.x<470.0*1.05 and records._replay.size.x<411.0*1.05 and records._back.size.x<395.0*1.05,"narrower tab and footer frames")
 	capture("03_Best_Times")
+	# Drive the actual mouse over the native control in the graphical viewport.
+	Input.warp_mouse(records._global_tab.get_global_rect().get_center())
+	for i in 55:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	check(records._global_tab.is_hovered(),"leaderboard tab receives real pointer hover")
+	var hover_light: float = float((records._global_tab.material as ShaderMaterial).get_shader_parameter("highlight"))
+	check(hover_light>0.4,"home-menu shader illuminates the hovered leaderboard tab (%.3f)" % hover_light)
+	capture("03_Leaderboards_Hover")
+	Input.warp_mouse(Vector2(15,15))
+	records._global_tab.pressed.emit()
+	await settle()
+	check(records._global_tab.button_pressed and records._daily.visible and not records._replay.visible,"global tab selects real daily board")
+	capture("03_Leaderboards_Global")
 	menu.queue_free()
 	await get_tree().process_frame
 	var room := load("res://rooms/weighed_door.tscn").instantiate() as Room

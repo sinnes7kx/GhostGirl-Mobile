@@ -12,7 +12,7 @@ from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-APPROVED_DIGEST = "2b9840f96909b1ecdbbb9fa340c297a9fa407f668d491ca0d3b714c33cceee80"
+APPROVED_DIGEST = "4b1bf68106aacb375cb0b1859b61acb93d9ad4f903959c9750f2a2539332159a"
 REQUIRED = [
     "art/clockwork_nave/throwing_cog.png",
     "art/menu/alternate_backdrop.webp",
