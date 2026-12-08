@@ -30,3 +30,6 @@ Owner-approved direction, 2026-12-08. Follow the current controller scope in [Gh
 ## Current status
 
 PR #54's pre-migration painted-prop revision `452f8787f155426af6cbcb638110ff6a2d29a880` passed CI run [47942805484](https://github.com/sinnes7kx/GhostGirl-Mobile/actions/runs/47942805484). This is not a new main baseline or visual/device acceptance. The project-root move and this documentation are an explicitly requested prerequisite. M01 remains awaiting a fresh baseline and user approval; M02–M07 are not approved complete. No new hideout, biome, traps, procedural mode or character skin is being claimed as implemented here.
+
+
+M01 evidence: [M01_BASELINE.md](M01_BASELINE.md). Root migration CI passed; dedicated wardrobe test added to close a coverage gap, awaiting its result and approval. No new scope started.

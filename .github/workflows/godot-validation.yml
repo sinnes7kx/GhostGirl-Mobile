@@ -31,6 +31,7 @@ jobs:
       - name: Report engine and project root
         run: |
           godot --version
+          git rev-parse HEAD
           test -f project.godot
           test ! -f game/project.godot
       - name: Import every project asset
@@ -51,6 +52,14 @@ jobs:
             if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/$test.log"; then exit 1; fi
             echo "::endgroup::"
           done
+      - name: Run dedicated wardrobe and cosmetic preview regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          timeout 120s godot --headless --path . --fixed-fps 60 --script res://tests/seamstress_test.gd 2>&1 | tee "$RUNNER_TEMP/seamstress_test.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL ' "$RUNNER_TEMP/seamstress_test.log"; then exit 1; fi
       - name: Compile shaders and compare actual rendered pixels
         shell: bash
         run: |
