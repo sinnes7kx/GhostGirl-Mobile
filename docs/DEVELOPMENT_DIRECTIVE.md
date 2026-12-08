@@ -35,3 +35,14 @@ PR #54's pre-migration painted-prop revision `452f8787f155426af6cbcb638110ff6a2d
 
 
 See [M01_BASELINE.md](M01_BASELINE.md) for engine availability, observed test results and the graphical mission playtest. M01 remains open; no new gameplay scope started.
+
+
+## Raster-only cosmetic requirement (owner confirmed)
+Remove all 13 legacy cosmetic SVG assets and the vector fallback. Required world sprites are transparent PNGs with separate painted wardrobe cards. Do not claim a missing cosmetic works from a default or a test image. Preserve ownership and equipped indices even when local art is missing, show an explicit installation message and render no substitute accessory. Dress color variants remain existing tint variants until authored skin atlases are made; do not describe them as finished textured skins. The approved main menu and existing progression are unchanged in this scope.
+
+
+- Keep approved menu, cosmetic and gameplay artwork under version control in the repository itself. No fresh checkout should depend on manually installed external texture packs. Fail CI on missing approved artwork, and render the real menus and cosmetics before acceptance.
+
+
+## Editor-first authoring
+Use native Godot .tscn nodes and .tres resources for authorable game visuals, animation clips, placement and settings. Scripts provide behavior, not hidden replacements for authored layout. Keep approved paintings and raster assets. New editable scene nodes must be the ones the live game uses. Document where to edit, expose visual knobs in the Inspector, and test that scene overrides survive runtime setup. Migrate incrementally rather than rewriting the campaign.

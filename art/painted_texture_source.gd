@@ -3,7 +3,7 @@ extends RefCounted
 const WORLD := "res://art/parlour/world/"
 const ICONS := "res://art/parlour/icons/"
 const CLOCKWORK := "res://art/clockwork_nave/"
-const PAINTED_IDS := ["hook_silver_thorn","hook_moonclasp","wings_pale_moth","wings_nocturne","trail_rose_petals","trail_moon_dust","glow_rose_spark","glow_pale_wisp"]
+const PAINTED_IDS := ["hook_silver_thorn","hook_moonclasp","wings_pale_moth","wings_nocturne","trail_rose_petals","trail_moon_dust","glow_rose_spark","glow_pale_wisp","halo_thorn","halo_moon","companion_pale_moth","companion_rose_wisp","veil_black_lace"]
 static var _cache: Dictionary = {}
 static func png(path: String) -> Texture2D:
 	if _cache.has(path):
@@ -24,6 +24,16 @@ static func icon(id: String) -> Texture2D:
 	return png(ICONS+id+".png")
 static func clockwork(id: String) -> Texture2D:
 	return png(CLOCKWORK+id+".png")
+static func available(id: String) -> bool:
+	return world(id)!=null and icon(id)!=null
+
+static func missing_cosmetics() -> PackedStringArray:
+	var missing := PackedStringArray()
+	for id: String in PAINTED_IDS:
+		if not available(id):
+			missing.append(id)
+	return missing
+
 static func missing_world() -> PackedStringArray:
 	var missing := PackedStringArray()
 	for id: String in PAINTED_IDS:

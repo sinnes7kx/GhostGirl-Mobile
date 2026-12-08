@@ -274,12 +274,16 @@ func _feedback_fixture() -> void:
 
 func _landscape_fixture() -> void:
 	var source = preload("res://ui/menu_texture_source.gd")
-	var screen = preload("res://ui/landscape_menu.gd").new()
+	var screen = preload("res://ui/landscape_menu.tscn").instantiate()
 	add_child(screen)
 	var painting: Texture2D = source.texture("exact_main")
 	if painting==null:
 		painting = _fixture_texture(Vector2i(1672,941),Color("201924"))
+	var edited: TextureButton = screen.get_node("Reference/Canvas/Leave")
+	edited.position += Vector2(3,2)
+	var edited_rect := edited.get_rect()
 	check(screen.configure(painting),"approved landscape coordinate canvas")
+	check(screen.art.get_node("Leave")==edited and edited.get_rect()==edited_rect,"scene-owned editable button survives runtime setup")
 	screen.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	screen.size = Vector2(1280,720)
 	await frames(2)
@@ -289,7 +293,7 @@ func _landscape_fixture() -> void:
 	for key: String in screen.BUTTONS:
 		var button := screen.art.get_node(key) as TextureButton
 		var crop := button.texture_normal as AtlasTexture
-		check(crop.atlas==painting and crop.region==screen.BUTTONS[key],"button uses original painted pixels "+key)
+		check(crop.atlas==painting and crop.region==button.get_rect(),"button uses original painted pixels "+key)
 		button.pressed.emit()
 	check(actions==["Start","Wardrobe","BestTimes","Settings","Shop","Leave"],"all six original hotspots route")
 	screen.size = Vector2(2200,720)

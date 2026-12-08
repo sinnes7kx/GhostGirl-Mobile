@@ -1,6 +1,7 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://ui/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/portrait_menu.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/landscape_menu.tscn" id="3"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -314,3 +315,11 @@ visible = false
 [node name="MenuMusic" type="AudioStreamPlayer" parent="."]
 bus = &"Music"
 volume_db = -17.0
+
+[node name="LandscapeMenu" parent="." instance=ExtResource("3")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0

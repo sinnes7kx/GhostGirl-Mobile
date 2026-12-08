@@ -210,6 +210,9 @@ func _render_details() -> void:
 	_name.text = str(entry.get("name","Cosmetic"))
 	var tint_index := int(instance.get("tint",0))
 	_detail.text = str(entry.tints[tint_index][0])
+	if not _cos.cosmetic_art_available(str(entry.id)):
+		_detail.text = "Artwork not installed"
+		return
 	var painted_icon: Texture2D = _cos.icon_texture(str(entry.id))
 	if painted_icon!=null:
 		_icon.texture = painted_icon

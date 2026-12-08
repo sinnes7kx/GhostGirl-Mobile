@@ -6,6 +6,8 @@ const SOURCE := preload("res://ui/menu_texture_source.gd")
 const REFERENCE := preload("res://ui/reference_menu.gd")
 const MIST := preload("res://ui/title_mist.gd")
 @export var alternate_painting := false
+@export_range(0,60,1) var petal_count := 30
+@export var animated_mist := true
 const ART_SIZE := Vector2(1672,941)
 const BUTTONS := {
 	"Start": Rect2(692,224,510,120),
@@ -22,7 +24,13 @@ var _buttons: Dictionary = {}
 
 func configure(painting: Texture2D = null) -> bool:
 	if painting==null:
-		painting = SOURCE.texture("exact_main_alternate") if alternate_painting else SOURCE.texture("exact_main")
+		var editor_picture := get_node_or_null("Reference/Canvas/Painting") as TextureRect
+		if alternate_painting:
+			painting = SOURCE.texture("exact_main_alternate")
+		elif editor_picture!=null:
+			painting = editor_picture.texture
+		else:
+			painting = SOURCE.texture("exact_main")
 		if painting==null:
 			painting = SOURCE.texture("exact_main")
 	if painting==null or Vector2(painting.get_size())!=ART_SIZE:
@@ -30,15 +38,18 @@ func configure(painting: Texture2D = null) -> bool:
 		return false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	reference = REFERENCE.new()
-	add_child(reference)
+	reference = get_node_or_null("Reference")
+	if reference==null:
+		reference = REFERENCE.new()
+		add_child(reference)
 	if not reference.configure_texture(painting):
 		return false
 	art = reference.canvas
-	MIST.attach(art)
+	if animated_mist:
+		MIST.attach(art)
 	var petals := art.get_node_or_null("LivingPetals")
 	if petals!=null:
-		petals.set_density(30)
+		petals.set_density(petal_count)
 	for key: String in BUTTONS:
 		var button: TextureButton = reference.painted_button(key,BUTTONS[key],_activate.bind(key))
 		_buttons[key] = button

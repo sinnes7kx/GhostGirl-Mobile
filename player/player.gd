@@ -161,7 +161,8 @@ func _ready() -> void:
 	if _sprite==null:
 		_sprite = AnimatedSprite2D.new()
 		visuals.add_child(_sprite)
-	_sprite.sprite_frames = _build_frames()
+	if _sprite.sprite_frames==null:
+		_sprite.sprite_frames = _build_frames()
 	_sprite.offset = Vector2(0,-52)
 	_sprite.scale = Vector2(0.92,0.92)
 	_sprite.frame_changed.connect(_on_spell_frame_changed)

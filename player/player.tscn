@@ -1,6 +1,8 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://player/player.gd" id="1"]
 [ext_resource type="Script" path="res://editor_support/prop_preview.gd" id="2"]
+[ext_resource type="SpriteFrames" path="res://player/ghost_girl_frames.tres" id="3"]
+[ext_resource type="Script" path="res://effects/cosmetic_accessories.gd" id="4"]
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
 resource_local_to_scene = true
 radius = 16.0
@@ -15,6 +17,14 @@ shape = SubResource("CapsuleShape2D_player")
 [node name="Visuals" type="Node2D" parent="."]
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visuals"]
+texture_filter = 2
+scale = Vector2(0.3, 0.3)
+sprite_frames = ExtResource("3")
+animation = &"hook_idle_right"
+offset = Vector2(0, -154)
+
+[node name="CosmeticAccessories" type="Node2D" parent="."]
+script = ExtResource("4")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(0,-90)

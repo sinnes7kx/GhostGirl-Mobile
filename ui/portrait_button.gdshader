@@ -3,6 +3,9 @@ render_mode unshaded;
 uniform vec2 button_size = vec2(400.0,120.0);
 uniform float highlight : hint_range(0.0,1.0) = 0.0;
 uniform float phase_offset = 0.0;
+// A baked painting already includes the button underneath this hitbox.
+// Transparent highlight only: do not paint an opaque rectangle over mist.
+uniform bool painted_overlay = false;
 varying vec2 local_pixel;
 void vertex() { local_pixel = VERTEX; }
 void fragment() {
@@ -24,5 +27,12 @@ void fragment() {
 	vec2 edge = min(uv_local,vec2(1.0)-uv_local);
 	float feather = smoothstep(0.0,0.12,min(edge.x,edge.y));
 	float light = art.a*(metal*feather*(0.012+highlight*0.38+broad*highlight*0.12+glint*highlight*0.10)+inner*feather*highlight*0.055);
-	COLOR = vec4(clamp(art.rgb+light*vec3(1.0,0.72,0.88)*(1.0-art.rgb*0.35),0.0,1.0),art.a);
+	if (painted_overlay) {
+		// No underlying crop at rest, including the Leave button. A softly
+		// feathered ornament-only highlight remains during actual interaction.
+		float sheen = art.a * metal * feather * highlight * (0.32 + broad*0.10 + glint*0.12);
+		COLOR = vec4(1.0,0.83,0.94,sheen);
+	} else {
+		COLOR = vec4(clamp(art.rgb+light*vec3(1.0,0.72,0.88)*(1.0-art.rgb*0.35),0.0,1.0),art.a);
+	}
 }

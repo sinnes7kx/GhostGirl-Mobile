@@ -16,7 +16,7 @@ const DAILY := "res://rooms/daily_moon_circuit.tscn"
 @export var records_portrait: Texture2D
 @export var settings_frame: Texture2D
 @export var interface_font: Font
-const LANDSCAPE := preload("res://ui/landscape_menu.gd")
+const LANDSCAPE := preload("res://ui/landscape_menu.tscn")
 var landscape: Control
 @export var menu_music: AudioStream
 @export_range(-40.0,0.0,0.5) var menu_music_gain_db := -17.0
@@ -113,9 +113,10 @@ func _ready() -> void:
 	_request.request_completed.connect(_on_board)
 	# Portrait art is retained in the pack but is not the title screen.
 	portrait.hide()
-	landscape = LANDSCAPE.new()
-	landscape.name = "LandscapeMenu"
-	add_child(landscape)
+	landscape = get_node_or_null("LandscapeMenu")
+	if landscape==null:
+		landscape = LANDSCAPE.instantiate()
+		add_child(landscape)
 	landscape.configure()
 	landscape.action_requested.connect(_portrait_action)
 	landscape.hide()
