@@ -108,5 +108,8 @@ func _run() -> void:
 	check(not replay.mechanism_latched and not replay.get_node("Tile0").fallen and not replay.get_node("Gate").is_open, "replay resets mechanism")
 	check(replay.get_node("HiddenWatch").collected, "replay keeps watch")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://sacristy_test_watch.cfg"))
+	# Regression: an active persistent veil note must also be retired on exit.
+	preload("res://ui/menu_feedback.gd").play_note(self,"veil")
+	check(Controls.get_node_or_null("MenuVeilSound") is AudioStreamPlayer,"persistent menu audio exists outside fixture")
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self, failures)

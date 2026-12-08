@@ -8,6 +8,15 @@ var _held := false
 var _base_color := Color.WHITE
 static var _sounds: Dictionary = {}
 static var _original_sounds: Dictionary = {}
+static var _shutting_down := false
+
+## Called only by final test teardown, after all gameplay assertions.
+static func begin_shutdown() -> void:
+	_shutting_down = true
+
+static func release_cached_sounds() -> void:
+	_sounds.clear()
+	_original_sounds.clear()
 const SOURCE := preload("res://ui/menu_texture_source.gd")
 
 static func attach(button: BaseButton) -> void:
@@ -102,7 +111,7 @@ static func sound_for(kind: String) -> AudioStream:
 	return stream
 
 static func play_note(origin: Node, kind: String = "confirm") -> void:
-	if not origin.is_inside_tree():
+	if _shutting_down or not origin.is_inside_tree():
 		return
 	var owner_node := origin.get_tree().root.get_node_or_null("Controls")
 	if owner_node==null:
