@@ -10,6 +10,7 @@ func frames(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
 func _run() -> void:
+	await _cog_contact_fixture()
 	var previous := load("res://rooms/checkerboard_sacristy.tscn").instantiate() as Room
 	check(previous.get_node("HUD").next_room == "res://rooms/second_hand.tscn", "Level 3 links to Level 4")
 	previous.free()
@@ -72,6 +73,7 @@ func _run() -> void:
 	check(p.carried == null and room.gear_was_thrown, "real throw released gear")
 	check(room.mechanism_latched and gate.is_open and hand.running, "thrown gear powers clock and unlocks door")
 	check(not gear.is_in_group("carryable") and gear.freeze, "latched gear fixed in socket")
+	await _capture("03_cog_latched")
 	await frames(900)
 	check(hand.phase < 0.001, "clock hand waits indefinitely without a rider")
 	# Walk to the platform's left edge, then jump on its deck.
@@ -128,3 +130,46 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://second_hand_test_watch.cfg"))
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self, failures)
+
+# A previously thrown cog can pass through zero velocity before contacting
+# anything. This controlled physics fixture is separate from the real solution.
+func _cog_contact_fixture() -> void:
+	var room := load("res://rooms/second_hand.tscn").instantiate() as Room
+	add_child(room)
+	var gear := room.get_node("Crate") as Crate
+	var bank := room.get_node("Player/GameplayFeedback") as GameplayFeedback
+	await frames(30)
+	var original_mass := gear.mass
+	var original_shape := (gear.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
+	# Launch vertically, away from the receiver and player, to isolate the apex.
+	gear.global_position = Vector2(400,370)
+	PhysicsServer2D.body_set_state(gear.get_rid(),PhysicsServer2D.BODY_STATE_TRANSFORM,Transform2D(0.0,gear.global_position))
+	gear.linear_velocity = Vector2(0,-300)
+	gear.sleeping = false
+	room.gear_was_thrown = true
+	var before := bank._serial
+	await frames(32)
+	check(gear.position.y<500 and bank._serial==before,"no landing cue at airborne cog apex")
+	await _capture("01_cog_airborne")
+	var captured := false
+	for i in 65:
+		await frames(1)
+		if not captured and bank._serial==before+1:
+			captured = true
+			await _capture("02_cog_contact")
+	check(gear.position.y>560 and bank._serial==before+1,"one landing cue after real cog contact")
+	check(gear.mass==original_mass and original_shape.size==Vector2(44,44) and gear.lock_rotation,"cog mass, collision and body rotation preserved")
+	await frames(30)
+	check(bank._serial==before+1,"resting cog does not repeat landing cue")
+	room.queue_free()
+	await frames(2)
+
+func _capture(label: String) -> void:
+	var folder := OS.get_environment("GHOST_GIRL_M03_CAPTURE_DIR")
+	if folder.is_empty():
+		return
+	DirAccess.make_dir_recursive_absolute(folder)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	check(image!=null and not image.is_empty() and image.save_png(folder.path_join(label+".png"))==OK,"capture "+label)

@@ -9,6 +9,8 @@ var bars: Sprite2D
 var cog: Sprite2D
 var _cog_spinning := false
 var _cog_angle := 0.0
+var _cog_contact_pending := false
+var _cog_contact_cooldown := 0.0
 const PAINTED := preload("res://art/painted_texture_source.gd")
 const COG := preload("res://art/clockwork_nave/clock_gear.png")
 var receiver: Sprite2D
@@ -28,6 +30,10 @@ func _ready() -> void:
 	cog.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	cog.z_index = 2
 	gear.add_child(cog)
+	# Report actual contacts for cosmetic feedback only; no body or shape changes.
+	gear.max_contacts_reported = maxi(gear.max_contacts_reported,4)
+	gear.contact_monitor = true
+	gear.body_entered.connect(_on_cog_contact)
 	receiver = _sprite(room.get_node("Socket"), ART + "plate.png", Vector2(-68,-11),Vector2(136,19),1)
 	bars = _sprite(gate,ART+"gate_bars.png",Vector2(-56,-gate.height),Vector2(112,gate.height))
 	PROP_PAINT.apply_sprite(bars,"gate",gate.prop_biome,gate.height)
@@ -45,7 +51,13 @@ func _sprite(parent: Node2D,path: String,pos: Vector2,dimensions: Vector2,layer:
 	s.z_index = layer
 	parent.add_child(s)
 	return s
+func _on_cog_contact(_body: Node) -> void:
+	# Do not create audio/particles from the physics contact callback.
+	if _cog_spinning and not gear.freeze and gear.modulate.a>0.95 and bool(room.get("gear_was_thrown")) and not bool(room.get("mechanism_latched")) and _cog_contact_cooldown<=0.0:
+		_cog_contact_pending = true
+
 func _process(delta: float) -> void:
+	_cog_contact_cooldown = maxf(0.0,_cog_contact_cooldown-delta)
 	var tex_size := bars.texture.get_size()
 	var progress := clampf(gate._lift / maxf(gate.height-20.0,1.0),0.0,1.0)
 	var cut := minf(progress*tex_size.y,tex_size.y-1.0)
@@ -58,9 +70,14 @@ func _process(delta: float) -> void:
 	var flying := not latched and not gear.freeze and gear.modulate.a>0.95 and bool(room.get("gear_was_thrown")) and gear.linear_velocity.length()>75.0
 	if flying:
 		_cog_angle = fposmod(_cog_angle+delta*clampf(gear.linear_velocity.x/100.0,-9.0,9.0),TAU)
-	elif _cog_spinning and not gear.freeze and gear.modulate.a>0.95:
-		GameplayFeedback.play_at(gear,"land",gear.global_position,0.85)
+	if _cog_contact_pending:
+		_cog_contact_pending = false
+		if not gear.freeze and gear.modulate.a>0.95 and not latched:
+			GameplayFeedback.play_at(gear,"land",gear.global_position,0.85)
+			_cog_contact_cooldown = 0.18
 	if latched or gear.freeze or gear.modulate.a<0.95:
 		_cog_angle = 0.0
+		_cog_contact_pending = false
+		_cog_contact_cooldown = 0.0
 	cog.rotation = _cog_angle
 	_cog_spinning = flying
