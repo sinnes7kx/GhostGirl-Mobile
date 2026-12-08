@@ -18,6 +18,8 @@ Owner-approved direction, 2026-12-08. Follow the current controller scope in [Gh
 - Stop at level 30 for now, then unlock a new mode with procedurally generated levels.
 - Add more cosmetic items using the same art style, skins too. The two attached images are references for a **character skin**, not a UI remake.
 
+- Play the game yourself and test until you get it to work, with any mission. Download the attached Linux ZIP I attached. Recognize the animations, compare it to a good implementation. Understand responsive gameplay.
+
 ## Implementation constraints and sequence
 
 - Preserve the existing twelve room IDs, saves, approved UI and gameplay until individually reviewed changes are accepted. The owner has specified the intended biome boundaries (11–20 Aztec, 21–30 a new biome not yet chosen); existing levels 11 and 12 require a deliberate migration/design review rather than silently deleting or renumbering them.
