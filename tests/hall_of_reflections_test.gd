@@ -50,6 +50,7 @@ func _run() -> void:
 		if child is MoonLift:
 			lifts += 1
 	check(lifts==1 and room.MIRRORS.size()==2,"only one lift and two mirrors")
+	_test_lift_paint(lift)
 	var materials: Array[Texture2D] = room.get_node("Architecture")._materials
 	var all_loaded := materials.size()==3
 	for material in materials:
@@ -114,3 +115,19 @@ func _run() -> void:
 	check(room.is_solved,"walk through upper west exit after circuit is filtered")
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)
+
+func _test_lift_paint(lift: MoonLift) -> void:
+	var paint := preload("res://art/lift_paint.gd")
+	for biome in ["Gothic","Aztec"]:
+		var texture: Texture2D = paint.deck(biome)
+		var rect: Rect2 = paint.bounds(texture,biome)
+		check(texture!=null and is_equal_approx(rect.size.x,150.0) and rect.has_point(Vector2(0,0)),"biome deck retains 150-unit walking edge "+biome)
+		if OS.get_environment("GHOST_GIRL_REQUIRE_PAINTED_ELEVATORS")=="1":
+			check(paint.installed(biome),"installed painted deck "+biome)
+			check(texture.get_width()==1024 and texture.get_image().detect_alpha()!=Image.ALPHA_NONE,"high-resolution transparent raster "+biome)
+	if paint.installed("Gothic") and paint.installed("Aztec"):
+		check(paint.deck("Gothic")!=paint.deck("Aztec"),"different paintings rather than biome recolors")
+	check(paint.deck("Aztec",paint.ORIGINAL)==paint.ORIGINAL,"explicit custom art wins")
+	check(paint.glow_color("Gothic")!=paint.glow_color("Aztec"),"biome power colors differ")
+	var collider := lift.get_node("CollisionShape2D") as CollisionShape2D
+	check(collider.shape.size==Vector2(150,18) and collider.position==Vector2(0,9),"art does not change deck collision")

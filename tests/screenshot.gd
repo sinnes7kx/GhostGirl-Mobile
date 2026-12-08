@@ -21,5 +21,5 @@ func _ready() -> void:
 	for i in 40:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../docs/screenshot_carry.png"))
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://docs/screenshot_carry.png"))
 	get_tree().quit()

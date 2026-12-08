@@ -10,6 +10,9 @@ var _selection_clock := 0.0
 @export_range(0.0,1.0,0.05) var friction := 1.0
 @export_range(0.0,1.0,0.05) var bounce := 0.0
 @export var surface_texture: Texture2D
+@export_enum("Gothic","Aztec") var prop_biome := "Gothic"
+const PAINT := preload("res://art/biome_prop_paint.gd")
+var _weight_paint: Texture2D
 
 var highlighted := false:
 	set(v):
@@ -23,6 +26,7 @@ var _respawning := false
 
 
 func _ready() -> void:
+	_weight_paint = PAINT.art("weight",prop_biome,surface_texture)
 	_home = global_position
 	add_to_group("hook_target")
 	add_to_group("carryable")
@@ -100,10 +104,8 @@ func _draw() -> void:
 		for i in 4:
 			var point := Vector2.from_angle(PI*0.25+float(i)*PI*0.5)*39.0
 			LIGHT.diamond(self,point,1.75,Color("f3d9ee",light*(0.72+0.22*sin(_selection_clock*3.1))))
-	if surface_texture!=null:
-		draw_texture_rect(surface_texture,Rect2(-h,-h,SIZE,SIZE),false)
-		return
-	draw_rect(Rect2(-h, -h, SIZE, SIZE), Color("6d6170"))
-	draw_rect(Rect2(-h, -h, SIZE, SIZE), Color("d8cfe0").lerp(Color("f3c7e0"),light), false, 2.0)
-	for p: Vector2 in [Vector2(0, -8), Vector2(0, 8), Vector2(-8, 0), Vector2(8, 0)]:
-		draw_circle(p, 6.0, Color("3b3140"))
+	var image := _weight_paint if _weight_paint!=null else PAINT.art("weight",prop_biome,surface_texture)
+	var rect := Rect2(-h,-h,SIZE,SIZE)
+	if surface_texture==null and PAINT.installed("weight",prop_biome)==image:
+		rect = PAINT.weight_rect(image,SIZE)
+	draw_texture_rect(image,rect,false,Color.WHITE.lerp(Color(1.12,1.06,1.16),light))

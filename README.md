@@ -10,11 +10,13 @@ and rolls are always earned, never sold.
 | ChatGPT prompts (concept art + dev hand-off) | [docs/CHATGPT_PROMPTS.md](docs/CHATGPT_PROMPTS.md) |
 | New concept boards (PNG) / editable sources (SVG) | `art/concept/png/`, `art/concept/boards/` |
 | Original concept sheets | `art/concept/original/` |
-| Godot 4.7 project | `game/` |
+| Godot 4.7 project | `project.godot` (repository root) |
+| Controller development plan | [docs/GhostGirl_Mobile_Development_Plan.md](docs/GhostGirl_Mobile_Development_Plan.md) |
+| Current long-term design direction | [docs/DEVELOPMENT_DIRECTIVE.md](docs/DEVELOPMENT_DIRECTIVE.md) |
 
 ## Run it
 
-Open `game/project.godot` in Godot 4.7 (`E:\GODOT\Godot_v4.7.1-stable_win64.exe`) and press F5.
+Open `project.godot` in Godot 4.7 (`E:\GODOT\Godot_v4.7.1-stable_win64.exe`) and press F5.
 
 * **Keyboard:** A/D move · Space jump (hold for a higher jump) · J Rose Hook · K throw (hold K to set
   the crate down).
@@ -26,7 +28,7 @@ Open `game/project.godot` in Godot 4.7 (`E:\GODOT\Godot_v4.7.1-stable_win64.exe`
 ## Tests
 
 ```
-E:\GODOT\Godot_v4.7.1-stable_win64_console.exe --headless --path game res://tests/run_tests.tscn
+E:\GODOT\Godot_v4.7.1-stable_win64_console.exe --headless --path . res://tests/run_tests.tscn
 ```
 
 These check the cosmetic odds, pity, roll codes and save, and that the store honestly reports
@@ -38,13 +40,21 @@ Re-render the concept boards after editing an SVG: `bash art/concept/render.sh` 
 ## Layout
 
 ```
-game/autoload/  controls.gd (input map) · cosmetics.gd (wardrobe, rolls, pity, save) · store.gd (IAP interface)
-game/player/    player.gd (walk, jump, Rose Hook, carry/throw, arc preview)
-game/props/     block · crate · hook_ring · pressure_plate · gate · zone (pit / exit)
-game/rooms/     room.gd (background + solved signal) · weighed_door.tscn
-game/ui/        hud.gd · touch_controls.gd · reward_panel.gd
-game/tests/     run_tests.tscn · screenshot.tscn
+autoload/  controls.gd (input map) · cosmetics.gd (wardrobe, rolls, pity, save) · store.gd (IAP interface)
+player/    player.gd (walk, jump, Rose Hook, carry/throw, arc preview)
+props/     block · crate · hook_ring · pressure_plate · gate · zone (pit / exit)
+rooms/     room.gd (background + solved signal) · weighed_door.tscn
+ui/        hud.gd · touch_controls.gd · reward_panel.gd
+tests/     run_tests.tscn · screenshot.tscn
 ```
 
 Player art: right-facing walk and idle strips cut from *Ghost Girl - Walk - Idle (Hook).png* in the
 2D-Game repo (halved to 128×110 per frame for mobile).
+
+## Project root migration (2026-12-08)
+
+The Godot project now lives at the Git root. Open `project.godot`, not the old recent-project entry pointing to `game/project.godot`. All tracked Godot resources moved together, so `res://` paths and the application name (and therefore the ordinary `user://` save location) remain unchanged. Concept boards, docs, server and tools are excluded from Godot's import scan. Historical notes may still refer to the former `game/` layout.
+
+Back up your working copy and local art before switching branches or pulling. Older downloaded packs have a `game/art/` or `game/audio/` prefix: **do not extract those directly into the new project root and expect them to be imported**. If the files are already installed in the old local `game/` directory, run `python tools/migrate_local_assets.py` from the new root. This copies only art/audio files, never deletes sources or overwrites conflicting files. For an older archive extracted to a temporary directory, run `python tools/migrate_local_assets.py --source /path/to/extracted/game`. Review any reported conflicts yourself. For the original menu pack, `python tools/install_menu_art.py /path/to/GhostGirl_Living_Menu_Assets.zip` still checks all 36 original texture hashes and now installs into `art/menu/`. Keep earlier local PNG packs and approved main menu artwork. Do not copy the old .godot cache; Godot reimports assets.
+
+CI uses Godot 4.5.1; the project declares 4.7. This path migration does not change either version or claim Android or visual approval. Follow the uploaded controller plan in order, then the new design directive; no automatic merge.

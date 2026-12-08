@@ -1,4 +1,5 @@
 extends Node2D
+const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 const ART := "res://art/weighed_door/"
 const WING := "res://art/clockwork_nave/"
 var room: Node2D
@@ -29,6 +30,7 @@ func _ready() -> void:
 	gear.add_child(cog)
 	receiver = _sprite(room.get_node("Socket"), ART + "plate.png", Vector2(-68,-11),Vector2(136,19),1)
 	bars = _sprite(gate,ART+"gate_bars.png",Vector2(-56,-gate.height),Vector2(112,gate.height))
+	PROP_PAINT.apply_sprite(bars,"gate",gate.prop_biome,gate.height)
 	bars.region_enabled = true
 	bars.region_rect = Rect2(Vector2.ZERO,bars.texture.get_size())
 	_sprite(gate,ART+"gate_header.png",Vector2(-64,-gate.height-5),Vector2(128,12),1)

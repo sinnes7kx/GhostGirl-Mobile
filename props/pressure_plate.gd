@@ -6,12 +6,16 @@ signal changed(pressed: bool)
 
 @export var width := 120.0
 @export var surface_texture: Texture2D
+@export_enum("Gothic","Aztec") var prop_biome := "Gothic"
+const PAINT := preload("res://art/biome_prop_paint.gd")
+var _plate_paint: Texture2D
 var pressed := false
 const LIGHT := preload("res://effects/interaction_light.gd")
 var _contact_light := 0.0
 
 
 func _ready() -> void:
+	_plate_paint = PAINT.art("plate",prop_biome,surface_texture)
 	monitoring = true
 	collision_mask = 4
 	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
@@ -52,11 +56,11 @@ func _draw() -> void:
 	var light := smoothstep(0.0,1.0,_contact_light)
 	var y := lerpf(-4.0,2.0,light)
 	if light>0.0:
-		LIGHT.halo(self,Vector2(0,-5),Vector2(width*1.6,52),Color("e6c399"),light*0.60)
+		LIGHT.halo(self,Vector2(0,-5),Vector2(width*1.6,52),PAINT.tint(prop_biome),light*0.60)
 		for side in [-1.0,1.0]:
 			LIGHT.diamond(self,Vector2(width*0.42*side,-8),2.0,Color("f7dfb3",light*0.8))
-	if surface_texture!=null:
-		draw_texture_rect(surface_texture,Rect2(-width*0.5,y-10,width,18),false,Color.WHITE.lerp(Color(1.2,1.1,0.9),light))
-		return
-	draw_rect(Rect2(-width / 2.0, y, width, 6), Color("7a6a52"))
-	draw_rect(Rect2(-width / 2.0, y, width, 6), Color("c9a96e").lerp(Color("e3c47e"),light), false, 2.0)
+	var image := _plate_paint if _plate_paint!=null else PAINT.art("plate",prop_biome,surface_texture)
+	var rect := Rect2(-width*0.5,y-10,width,18)
+	if surface_texture==null and PAINT.installed("plate",prop_biome)==image:
+		rect = PAINT.plate_rect(image,width,lerpf(0.0,6.0,light))
+	draw_texture_rect(image,rect,false,Color.WHITE.lerp(Color(1.12,1.08,0.96),light))
