@@ -54,7 +54,7 @@ func _run() -> void:
 	check(hub._cards.get_child_count()>=before,"unowned preview catalogue accessible")
 	for card in hub._cards.get_children():
 		check(card.scene_file_path=="res://ui/cosmetic_card.tscn","owned and unowned cards use same authored template")
-	var first_card := hub._cards.get_child(0)
+	var first_card: Node = hub._cards.get_child(0)
 	var first_try := first_card.get_node("Row/Info/Actions/TryOn") as Button
 	first_try.pressed.emit()
 	check(not hub._preview_id.is_empty() and cos.owned.size()==before and cos.equipped==equipped,"authored card Try on routes to temporary preview")
