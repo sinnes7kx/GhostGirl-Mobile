@@ -4,6 +4,13 @@ extends Node
 ## Input actions are injected by this repeatable test, not a human playtest.
 var failures := 0
 var _capture_dir := ""
+var _record_player: Player
+var _record_origin := 0
+var _record_last := -3
+var _record_count := 0
+var _trace: FileAccess
+const MOTION_CROP := Vector2i(320,240)
+const MOTION_LIMIT := 240
 func _ready() -> void:
 	_run.call_deferred()
 
@@ -23,6 +30,32 @@ func capture(label: String) -> void:
 	var pixels := get_viewport().get_texture().get_image()
 	check(not pixels.is_empty() and pixels.save_png(_capture_dir.path_join("Mission_"+label+".png"))==OK,"capture "+label)
 
+func _record_motion() -> void:
+	if not is_instance_valid(_record_player) or _trace==null or _record_count>=MOTION_LIMIT:
+		return
+	var tick := Engine.get_physics_frames()-_record_origin
+	if tick-_record_last<3:
+		return
+	_record_last = tick
+	var p := _record_player
+	var sprite := p._sprite
+	if sprite==null:
+		return
+	var pixels := get_viewport().get_texture().get_image()
+	if pixels.is_empty() or pixels.get_width()<MOTION_CROP.x or pixels.get_height()<MOTION_CROP.y:
+		return
+	var center := Vector2i(p.get_global_transform_with_canvas().origin)-Vector2i(0,55)
+	var corner := center-Vector2i(160,120)
+	corner.x = clampi(corner.x,0,pixels.get_width()-MOTION_CROP.x)
+	corner.y = clampi(corner.y,0,pixels.get_height()-MOTION_CROP.y)
+	var crop := pixels.get_region(Rect2i(corner,MOTION_CROP))
+	var name := "frame_%04d.png" % _record_count
+	if crop.save_png(_capture_dir.path_join("motion").path_join(name))!=OK:
+		failures += 1
+		return
+	_trace.store_csv_line(PackedStringArray([name,str(tick),str(p.global_position.x),str(p.global_position.y),str(p.velocity.x),str(p.velocity.y),str(sprite.animation),str(sprite.frame),str(sprite.frame_progress),str(p.hook_state),str(p.is_on_floor())]))
+	_record_count += 1
+
 func walk_to(p: Player, x: float, limit: int) -> void:
 	Input.action_press("move_right")
 	for i in limit:
@@ -41,6 +74,15 @@ func _run() -> void:
 	await frames(25)
 	check(p.is_on_floor() and absf(p.global_position.x-120.0)<5.0,"actual level spawn, grounded")
 	await capture("01_spawn")
+	if not _capture_dir.is_empty():
+		DirAccess.make_dir_recursive_absolute(_capture_dir.path_join("motion"))
+		_trace = FileAccess.open(_capture_dir.path_join("motion/trace.csv"),FileAccess.WRITE)
+		check(_trace!=null,"motion trace opened")
+		if _trace!=null:
+			_trace.store_csv_line(PackedStringArray(["frame_file","simulation_tick","x","y","vx","vy","animation","frame","frame_progress","hook_state","grounded"]))
+			_record_player = p
+			_record_origin = Engine.get_physics_frames()
+			RenderingServer.frame_post_draw.connect(_record_motion)
 	var origin := p.global_position.x
 	var movement_ticks := -1
 	var walk_pose_ticks := -1
@@ -108,5 +150,9 @@ func _run() -> void:
 	check(released and swing_captured,"real swing and jump release")
 	check(room.is_solved,"mission completed through actual exit")
 	await capture("08_exit")
+	if RenderingServer.frame_post_draw.is_connected(_record_motion):
+		RenderingServer.frame_post_draw.disconnect(_record_motion)
+		_trace.close()
+		check(_record_count>20 and _record_count<=MOTION_LIMIT,"bounded chronological animation capture: %d frames" % _record_count)
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)
