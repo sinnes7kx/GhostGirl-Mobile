@@ -78,6 +78,17 @@ jobs:
           mkdir -p "$GHOST_GIRL_CAPTURE_DIR"
           timeout 150s xvfb-run -a -s '-screen 0 1600x900x24' godot --path . --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/real_menu_render_test.tscn 2>&1 | tee "$RUNNER_TEMP/real_menu_render.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL ' "$RUNNER_TEMP/real_menu_render.log"; then exit 1; fi
+      - name: Validate living cosmetic motion in the graphical engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          export GHOST_GIRL_CAPTURE_DIR="$RUNNER_TEMP/room-captures/cosmetics"
+          mkdir -p "$GHOST_GIRL_CAPTURE_DIR"
+          timeout 150s xvfb-run -a -s '-screen 0 1600x900x24' godot --path . --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/cosmetic_motion_render_test.tscn 2>&1 | tee "$RUNNER_TEMP/cosmetic_motion_render.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL ' "$RUNNER_TEMP/cosmetic_motion_render.log"; then exit 1; fi
+          cp "$RUNNER_TEMP/cosmetic_motion_render.log" "$GHOST_GIRL_CAPTURE_DIR/"
       - name: Play the first campaign mission in the graphical engine
         shell: bash
         run: |
