@@ -1,16 +1,16 @@
-extends SceneTree
+extends Node
 var failures := 0
-func _initialize() -> void:
+func _ready() -> void:
 	_run.call_deferred()
 func check(ok: bool, label: String) -> void:
 	print(("PASS " if ok else "FAIL ")+label)
 	if not ok: failures += 1
 func _run() -> void:
-	var cos := root.get_node("Cosmetics")
-	var store := root.get_node("Store")
+	var cos := get_tree().root.get_node("Cosmetics")
+	var store := get_tree().root.get_node("Store")
 	var hub: Control = load("res://rooms/seamstress.tscn").instantiate()
-	root.add_child(hub)
-	await process_frame
+	add_child(hub)
+	await get_tree().process_frame
 	var before: int = cos.owned.size()
 	var equipped: Dictionary = cos.equipped.duplicate(true)
 	var dress: Dictionary = cos.item("dress_moth_wing")
@@ -27,7 +27,7 @@ func _run() -> void:
 	hub._open_shop(false)
 	check(hub._cards.get_child_count() == maxi(before,1),"wardrobe lists owned items only")
 	hub._open_collection("*")
-	await process_frame
+	await get_tree().process_frame
 	check(hub._collection_canvas.visible and not hub._wardrobe_reference.visible,"collection uses one reference-space composition")
 	check(is_equal_approx(hub._collection_canvas.scale.x,hub._collection_canvas.scale.y),"collection scale is uniform")
 	check(hub._collection_back.custom_minimum_size.x>=196.0 and hub._collection_back.has_node("EtherealFeedback"),"Back has a readable hitbox and feedback")
@@ -105,4 +105,4 @@ func _run() -> void:
 	hub._close_shop()
 	check(cos.owned.size()==before and cos.equipped==equipped and hub._preview_id.is_empty(),"try-on leaves saved wardrobe unchanged")
 	print("RESULT %d failures" % failures)
-	quit(failures)
+	await preload("res://tests/test_shutdown.gd").finish(self,failures)

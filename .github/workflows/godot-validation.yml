@@ -31,6 +31,7 @@ jobs:
       - name: Report engine and project root
         run: |
           godot --version
+          git rev-parse HEAD
           test -f project.godot
           test ! -f game/project.godot
       - name: Import every project asset
@@ -43,7 +44,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test lantern_art_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test moonwoven_test borrowed_light_test feedback_test hud_flow_test stopwatch_test ancient_reliquary_test secret_reward_test hook_aim_test builder_test ranged_spell_test portrait_menu_test main_menu_test; do
+          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test lantern_art_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test moonwoven_test borrowed_light_test feedback_test hud_flow_test stopwatch_test ancient_reliquary_test secret_reward_test hook_aim_test builder_test ranged_spell_test portrait_menu_test main_menu_test seamstress_test; do
             echo "::group::$test"
             export XDG_DATA_HOME="$(mktemp -d)"
             export XDG_CONFIG_HOME="$(mktemp -d)"
@@ -63,6 +64,17 @@ jobs:
           mkdir -p "$GHOST_GIRL_CAPTURE_DIR"
           timeout 120s xvfb-run -a -s '-screen 0 1600x900x24' godot --path . --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/lantern_render_test.tscn 2>&1 | tee "$RUNNER_TEMP/lantern_render.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/lantern_render.log"; then exit 1; fi
+      - name: Play the first campaign mission in the graphical engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          export GHOST_GIRL_CAPTURE_DIR="$RUNNER_TEMP/room-captures"
+          mkdir -p "$GHOST_GIRL_CAPTURE_DIR"
+          timeout 150s xvfb-run -a -s '-screen 0 1600x900x24' godot --path . --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/mission_playtest.tscn 2>&1 | tee "$RUNNER_TEMP/mission_playtest.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL ' "$RUNNER_TEMP/mission_playtest.log"; then exit 1; fi
+          cp "$RUNNER_TEMP/mission_playtest.log" "$GHOST_GIRL_CAPTURE_DIR/"
       - name: Retain rendered room comparison
         if: always()
         uses: actions/upload-artifact@v4
