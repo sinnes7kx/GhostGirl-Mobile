@@ -92,7 +92,7 @@ func _ready() -> void:
 	row.add_child(_pause)
 	_restart = _button("↻", 29)
 	_restart.custom_minimum_size = Vector2(52,52)
-	_restart.tooltip_text = "Restart room (R)"
+	_restart.tooltip_text = "Restart room (F1)"
 	_restart.pressed.connect(_restart_room)
 	row.add_child(_restart)
 	_title = _label(_room.room_name if _room else "Ghost Girl", title_font_size)
@@ -429,7 +429,7 @@ func _close_pause() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if Controls.scene_veil.active:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_R:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_F1:
 		var viewport := get_viewport()
 		if is_instance_valid(viewport):
 			viewport.set_input_as_handled()

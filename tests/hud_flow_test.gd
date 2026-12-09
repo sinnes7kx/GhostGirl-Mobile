@@ -54,6 +54,14 @@ func _run() -> void:
 	key.physical_keycode = KEY_R
 	key.pressed = true
 	hud._unhandled_key_input(key)
+	check(not Controls.scene_veil.active,"old R binding no longer restarts")
+	check(hud._restart.tooltip_text=="Restart room (F1)","restart tooltip matches keyboard shortcut")
+	key.physical_keycode = KEY_F1
+	key.echo = true
+	hud._unhandled_key_input(key)
+	check(not Controls.scene_veil.active,"held F1 echo does not restart")
+	key.echo = false
+	hud._unhandled_key_input(key)
 	check(Controls.scene_veil.active and not Controls.scene_to("res://rooms/lantern_bride.tscn"),"restart veil rejects competing scene requests")
 	await frames(65)
 	room = tree.current_scene as Room

@@ -34,6 +34,10 @@ func _run() -> void:
 	check(player._hook_audio._voices.size() == 6, "six reusable spatial chain voices")
 	for voice: AudioStreamPlayer2D in player._hook_audio._voices.values():
 		check(voice.stream is AudioStreamWAV and voice.stream.get_length() > 0.1, "metallic cue imported")
+	var launch := player._hook_audio._voices["launch"] as AudioStreamPlayer2D
+	var optional_path := "res://audio/hook_launch_rope.wav"
+	var expected_path := optional_path if ResourceLoader.exists(optional_path,"AudioStream") else "res://audio/hook_launch.wav"
+	check(launch.stream.resource_path==expected_path,"hook launch uses installed rope cue or original fallback")
 	check(player.fire_hook(), "player starts hook action")
 	check(player._hook_audio._serial > 0, "windup sound begins with input")
 	await frames(2)
