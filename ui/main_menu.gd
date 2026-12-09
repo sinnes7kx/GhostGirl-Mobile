@@ -32,6 +32,8 @@ var _face: Font
 var _main_art: Texture2D
 var _records_art: Texture2D
 var _records: StopwatchRecords
+var _race_button: Button
+var _race_dialog: FileDialog
 var _request: HTTPRequest
 var _global := false
 var _request_pending := false
@@ -93,6 +95,12 @@ func _ready() -> void:
 	$Content/Times/Tabs/Global.pressed.connect(_show_global)
 	daily.pressed.connect(func() -> void: Controls.scene_to(DAILY))
 	$Content/Times/Replay.pressed.connect(_replay)
+	_race_button = Button.new()
+	_race_button.text = "Race ghost"
+	ART.style_button(_race_button,_face)
+	times.add_child(_race_button)
+	times.move_child(_race_button,$Content/Times/Replay.get_index()+1)
+	_race_button.pressed.connect(_open_ghost_file)
 	_setup_settings()
 	_reference_settings = $SettingsMenu
 	if _reference_settings.configure("exact_settings"):
@@ -103,7 +111,7 @@ func _ready() -> void:
 	if _reference_records.configure("records_backdrop") or _reference_records.configure("exact_records"):
 		_record_view = RECORD_BOARD.new()
 		_reference_records.add_child(_record_view)
-		_record_view.configure(_reference_records,_personal,_show_global,_replay_room,_home,func() -> void: Controls.scene_to(DAILY))
+		_record_view.configure(_reference_records,_personal,_show_global,_replay_room,_home,func() -> void: Controls.scene_to(DAILY),_open_ghost_file)
 	_reference_records.hide()
 	_request = HTTPRequest.new()
 	_request.timeout = 8.0
@@ -275,6 +283,7 @@ func _personal() -> void:
 	levels.show()
 	daily.hide()
 	$Content/Times/Replay.show()
+	_race_button.show()
 	$Content/Times/Tabs/Personal.set_pressed_no_signal(true)
 	$Content/Times/Tabs/Global.set_pressed_no_signal(false)
 	_clear_rows()
@@ -295,7 +304,37 @@ func _replay() -> void:
 
 func _replay_room(room: String) -> void:
 	if StopwatchRecords.ROOMS.has(room):
+		Controls.race_tape = {}
 		Controls.scene_to("res://rooms/"+room+".tscn")
+
+func _open_ghost_file() -> void:
+	if not is_instance_valid(_race_dialog):
+		_race_dialog = FileDialog.new()
+		_race_dialog.title = "Choose a ghost replay"
+		_race_dialog.access = FileDialog.ACCESS_FILESYSTEM
+		_race_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		_race_dialog.filters = PackedStringArray(["*.ghost.json ; Ghost replay"])
+		add_child(_race_dialog)
+		_race_dialog.file_selected.connect(_race_file_selected)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(GhostTape.DIRECTORY))
+	_race_dialog.current_dir = ProjectSettings.globalize_path(GhostTape.DIRECTORY)
+	_race_dialog.popup_centered_ratio(0.82)
+
+func _race_file_selected(path: String) -> void:
+	var tape := GhostTape.read(path)
+	if tape.is_empty():
+		var notice := AcceptDialog.new()
+		notice.title = "Replay unavailable"
+		notice.dialog_text = "This replay is invalid or incompatible with this version."
+		add_child(notice)
+		notice.confirmed.connect(notice.queue_free)
+		notice.canceled.connect(notice.queue_free)
+		notice.popup_centered()
+		return
+	var previous: Dictionary = Controls.race_tape
+	Controls.race_tape = tape
+	if not Controls.scene_to("res://rooms/"+str(tape.room)+".tscn"):
+		Controls.race_tape = previous
 
 func _record_status(message: String, day: String = "") -> void:
 	if is_instance_valid(_record_view):
@@ -306,6 +345,7 @@ func _show_global() -> void:
 	levels.hide()
 	daily.show()
 	$Content/Times/Replay.hide()
+	_race_button.hide()
 	$Content/Times/Tabs/Personal.set_pressed_no_signal(false)
 	$Content/Times/Tabs/Global.set_pressed_no_signal(true)
 	_clear_rows()
