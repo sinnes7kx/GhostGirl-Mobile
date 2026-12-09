@@ -55,7 +55,7 @@ func set_look(value: Dictionary) -> void:
 	_hook = Cosmetics.hook_texture_for(hook_instance) if not hook_instance.is_empty() else null
 	_hook_tint = Color.WHITE.lerp(Cosmetics.look_tint(hook_instance),0.30) if str(hook_instance.get("id","")) in ["hook_silver_thorn","hook_moonclasp"] else Color.WHITE
 	var spell_instance: Dictionary = look.get("spell_glow",{})
-	_spell = Cosmetics.look_texture(str(spell_instance.get("id",""))) if not spell_instance.is_empty() else null
+	_spell = Cosmetics.wearable_texture(str(spell_instance.get("id",""))) if not spell_instance.is_empty() else null
 	_spell_tint = Cosmetics.look_tint(spell_instance)
 	queue_redraw()
 
