@@ -83,6 +83,13 @@ func _run() -> void:
 	Input.action_release("move_right")
 	await frames(250)
 	check(lift.phase>=0.99 and absf(p.global_position.y-490.0)<12.0,"single lift carries actual player upstairs")
+	var folder := OS.get_environment("GHOST_GIRL_M03_CAPTURE_DIR")
+	if not folder.is_empty():
+		DirAccess.make_dir_recursive_absolute(folder)
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var image := get_viewport().get_texture().get_image()
+		check(image!=null and not image.is_empty() and image.save_png(folder.path_join("04_lift_top.png"))==OK,"capture actual docked lift")
 	await walk_to(p,765.0,120)
 	check(absf(p.global_position.y-490.0)<8.0,"player reaches upper mirror")
 	p.facing = -1
