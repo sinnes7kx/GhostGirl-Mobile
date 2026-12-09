@@ -34,6 +34,7 @@ var _records_art: Texture2D
 var _records: StopwatchRecords
 var _race_button: Button
 var _race_dialog: FileDialog
+var _community: Window
 var _request: HTTPRequest
 var _global := false
 var _request_pending := false
@@ -100,7 +101,7 @@ func _ready() -> void:
 	ART.style_button(_race_button,_face)
 	times.add_child(_race_button)
 	times.move_child(_race_button,$Content/Times/Replay.get_index()+1)
-	_race_button.pressed.connect(_open_ghost_file)
+	_race_button.pressed.connect(_open_community)
 	_setup_settings()
 	_reference_settings = $SettingsMenu
 	if _reference_settings.configure("exact_settings"):
@@ -111,7 +112,7 @@ func _ready() -> void:
 	if _reference_records.configure("records_backdrop") or _reference_records.configure("exact_records"):
 		_record_view = RECORD_BOARD.new()
 		_reference_records.add_child(_record_view)
-		_record_view.configure(_reference_records,_personal,_show_global,_replay_room,_home,func() -> void: Controls.scene_to(DAILY),_open_ghost_file)
+		_record_view.configure(_reference_records,_personal,_show_global,_replay_room,_home,func() -> void: Controls.scene_to(DAILY),_open_community)
 	_reference_records.hide()
 	_request = HTTPRequest.new()
 	_request.timeout = 8.0
@@ -307,6 +308,18 @@ func _replay_room(room: String) -> void:
 		Controls.race_tape = {}
 		Controls.scene_to("res://rooms/"+room+".tscn")
 
+func _open_community() -> void:
+	if not is_instance_valid(_community):
+		_community = preload("res://ui/community_ghost_board.gd").new()
+		_community.hide()
+		add_child(_community)
+		_community.race_requested.connect(_start_ghost_tape)
+		_community.local_file_requested.connect(_open_ghost_file)
+	var room: String = StopwatchRecords.ROOMS[clampi(levels.selected,0,StopwatchRecords.ROOMS.size()-1)]
+	if is_instance_valid(_record_view) and StopwatchRecords.ROOMS.has(_record_view._selected_room):
+		room = _record_view._selected_room
+	_community.open_board(room)
+
 func _open_ghost_file() -> void:
 	if not is_instance_valid(_race_dialog):
 		_race_dialog = FileDialog.new()
@@ -331,6 +344,9 @@ func _race_file_selected(path: String) -> void:
 		notice.canceled.connect(notice.queue_free)
 		notice.popup_centered()
 		return
+	_start_ghost_tape(tape)
+
+func _start_ghost_tape(tape: Dictionary) -> void:
 	var previous: Dictionary = Controls.race_tape
 	Controls.race_tape = tape
 	if not Controls.scene_to("res://rooms/"+str(tape.room)+".tscn"):
