@@ -4,3 +4,7 @@ export/
 *.apk
 *.aab
 __pycache__/
+
+# Locally licensed audio: do not redistribute the source asset in this public repo.
+/audio/hook_launch_rope.wav
+/audio/hook_launch_rope.wav.import
