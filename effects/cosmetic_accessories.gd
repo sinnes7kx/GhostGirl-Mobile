@@ -90,10 +90,10 @@ func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_in
 	_head_id = str(head_instance.get("id",""))
 	_wing_id = str(wing_instance.get("id",""))
 	_trail_id = str(trail_instance.get("id",""))
-	head = Cosmetics.look_texture(_head_id) if not head_instance.is_empty() and Cosmetics.cosmetic_art_available(_head_id) else null
-	companion = Cosmetics.look_texture(str(companion_instance.get("id",""))) if not companion_instance.is_empty() and Cosmetics.cosmetic_art_available(str(companion_instance.get("id",""))) else null
-	wings = Cosmetics.look_texture(_wing_id) if not wing_instance.is_empty() and Cosmetics.cosmetic_art_available(_wing_id) else null
-	trail = Cosmetics.look_texture(_trail_id) if not trail_instance.is_empty() and Cosmetics.cosmetic_art_available(_trail_id) else null
+	head = Cosmetics.wearable_texture(_head_id)
+	companion = Cosmetics.wearable_texture(str(companion_instance.get("id","")))
+	wings = Cosmetics.wearable_texture(_wing_id)
+	trail = Cosmetics.wearable_texture(_trail_id)
 	head_tint = Cosmetics.look_tint(head_instance)
 	companion_tint = Cosmetics.look_tint(companion_instance)
 	wings_tint = Cosmetics.look_tint(wing_instance)
@@ -187,6 +187,7 @@ func _update_wings(delta: float, alpha: float) -> void:
 	var body_angle := _sprite.rotation if is_instance_valid(_sprite) else 0.0
 	var extent := moth_wing_size if pale else nocturne_wing_size
 	_wing_mesh.position = anchor
+	_wing_material.set_shader_parameter("profile_facing", -1.0 if facing<0 else 1.0)
 	_wing_mesh.rotation = body_angle
 	_wing_mesh.scale = Vector2(extent,extent*_wing_size.y/maxf(_wing_size.x,1.0))*factor
 	_wing_mesh.modulate = Color(Color.WHITE.lerp(wings_tint,0.32),0.92*alpha)
