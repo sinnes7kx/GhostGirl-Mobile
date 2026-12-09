@@ -48,7 +48,7 @@ jobs:
           set -euo pipefail
           export GHOST_GIRL_REQUIRE_MENU_ART=1
           export GHOST_GIRL_REQUIRE_PAINTED_ART=1
-          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test lantern_art_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test moonwoven_test borrowed_light_test feedback_test hud_flow_test stopwatch_test ancient_reliquary_test secret_reward_test hook_aim_test builder_test ranged_spell_test portrait_menu_test main_menu_test seamstress_test animation_atlases_test; do
+          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test lantern_art_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test moonwoven_test borrowed_light_test feedback_test hud_flow_test stopwatch_test ancient_reliquary_test secret_reward_test hook_aim_test m04_touch_edge_test builder_test ranged_spell_test portrait_menu_test main_menu_test seamstress_test animation_atlases_test; do
             echo "::group::$test"
             export XDG_DATA_HOME="$(mktemp -d)"
             export XDG_CONFIG_HOME="$(mktemp -d)"
