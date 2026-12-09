@@ -16,7 +16,7 @@ static func build(pivot_y: float) -> ArrayMesh:
 			uvs.append(uv)
 			vertices.append(uv-Vector2(0.5,pivot_y))
 	for y in ROWS:
-		for x in COLS:
+		for x in range(COLS-1,-1,-1):
 			var a := y*(COLS+1)+x
 			var b := a+1
 			var c := a+COLS+1
