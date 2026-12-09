@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://rooms/prototypes/stone_relay_art.gd" id="12"]
 [ext_resource type="Shader" path="res://effects/ziggurat_water.gdshader" id="13"]
 
+[ext_resource type="AudioStream" path="res://audio/feedback_collect.wav" id="14"]
+
 [sub_resource type="ShaderMaterial" id="WaterMotion"]
 shader = ExtResource("13")
 
@@ -156,6 +158,13 @@ self_modulate = Color(0.48, 0.95, 0.75, 0.55)
 z_index = -1
 visible = false
 
+[node name="ChargeChime" type="AudioStreamPlayer2D" parent="SocketI"]
+stream = ExtResource("14")
+volume_db = -20.0
+pitch_scale = 0.84
+max_distance = 1450.0
+bus = &"SFX"
+
 [node name="Inscription" type="Label" parent="SocketI"]
 offset_left = -102.0
 offset_top = -126.0
@@ -183,6 +192,13 @@ self_modulate = Color(0.48, 0.95, 0.75, 0.55)
 z_index = -1
 visible = false
 
+[node name="ChargeChime" type="AudioStreamPlayer2D" parent="SocketII"]
+stream = ExtResource("14")
+volume_db = -20.0
+pitch_scale = 1.0
+max_distance = 1450.0
+bus = &"SFX"
+
 [node name="Inscription" type="Label" parent="SocketII"]
 offset_left = -102.0
 offset_top = -126.0
@@ -209,6 +225,13 @@ scale = Vector2(1.0, 0.35)
 self_modulate = Color(0.48, 0.95, 0.75, 0.55)
 z_index = -1
 visible = false
+
+[node name="ChargeChime" type="AudioStreamPlayer2D" parent="SocketIII"]
+stream = ExtResource("14")
+volume_db = -20.0
+pitch_scale = 1.19
+max_distance = 1450.0
+bus = &"SFX"
 
 [node name="Inscription" type="Label" parent="SocketIII"]
 offset_left = -102.0
