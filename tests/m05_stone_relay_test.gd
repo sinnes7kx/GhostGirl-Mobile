@@ -1,5 +1,7 @@
 extends Node
 var failures := 0
+var charges: Array[int] = []
+var saw_charging := false
 func _ready() -> void:
 	_run.call_deferred()
 func check(ok: bool, label: String) -> void:
@@ -25,8 +27,13 @@ func grab(p: Player) -> void:
 	await frames(48)
 	check(p.carried!=null,"picked up the real stone")
 func drop(p: Player) -> void:
+	var room = p.get_parent()
+	saw_charging = false
 	Input.action_press("hand")
-	await frames(ceili(p.hold_to_drop*60.0)+60)
+	for i in ceili(p.hold_to_drop*60.0)+60:
+		await frames(1)
+		if room._charging:
+			saw_charging = saw_charging or (room.labels[room.charged].text.ends_with("Charging") and room._settled < room.SETTLE_SECONDS)
 	Input.action_release("hand")
 	await frames(48)
 	check(p.carried==null,"set down via actual held hand input")
@@ -49,11 +56,19 @@ func _run() -> void:
 	var room = load("res://rooms/prototypes/stone_relay.tscn").instantiate()
 	tree.root.add_child(room)
 	tree.current_scene = room
+	room.charge_committed.connect(func(index: int) -> void: charges.append(index))
 	var p: Player = room.get_node("Player")
 	var stone: Crate = room.get_node("RelayStone")
 	await frames(30)
 	check(p.is_on_floor() and room.charged==0 and not room.gate.is_open,"safe uncharged starting state")
 	check(stone.prop_biome=="Aztec" and room.gate.prop_biome=="Aztec","approved biome props selected")
+	check(room.sockets[0].get_node("ChargeGlow").visible and not room.sockets[1].get_node("ChargeGlow").visible and room.labels[0].text.ends_with("Next"),"only next socket is highlighted at start")
+	var pitches: Array[float] = []
+	for socket in room.sockets:
+		var chime := socket.get_node("ChargeChime") as AudioStreamPlayer2D
+		check(chime.stream!=null and chime.bus==&"SFX" and not chime.playing,"charge voice ready but silent")
+		pitches.append(chime.pitch_scale)
+	check(pitches[0]<pitches[1] and pitches[1]<pitches[2],"three ascending charge pitches")
 	var painting := room.get_node("Architecture/SanctuaryPainting") as TextureRect
 	var installed := ResourceLoader.exists("res://art/sunken_ziggurat/stone_relay_sanctuary.webp","Texture2D")
 	check(painting.visible==installed and room.get_node("Architecture/StoneWall").visible!=installed,"painting and fallback are mutually exclusive")
@@ -68,10 +83,14 @@ func _run() -> void:
 	check(room.charged==0,"carried stone crossing sockets does not charge them")
 	await drop(p)
 	check(room.charged==0 and room.sockets[1].pressed,"out-of-order socket cannot advance relay")
+	check(room.labels[1].text.ends_with("Not yet") and room.puzzle_hint().contains("Charge socket I first") and charges.is_empty() and not saw_charging,"wrong socket gives clear guidance without charge or chime")
+	await capture("02_wrong_socket")
 	await grab(p)
 	await walk(p,404.0)
 	await drop(p)
 	check(room.charged==1 and room.sockets[0].pressed,"first socket charges from real resting stone")
+	check(charges==[0] and room.labels[1].text.ends_with("Next"),"first charge emits once and advances guidance")
+	check(saw_charging,"settling shows charging state before commitment")
 	await grab(p)
 	await walk(p,656.0)
 	await drop(p)
@@ -84,7 +103,8 @@ func _run() -> void:
 	await frames(60)
 	for socket in room.sockets:
 		check(is_equal_approx(socket.get_node("ChargeGlow").self_modulate.a,0.55),"activation pulse settles to persistent glow")
-	await capture("02_charged")
+	check(charges==[0,1,2],"exactly one commitment per socket in order")
+	await capture("03_charged")
 	await walk(p,1520.0)
 	check(room.is_solved,"actual walking exit solves prototype")
 	check(not Controls.scene_veil.active,"prototype completion does not advance campaign")
@@ -102,6 +122,7 @@ func _run() -> void:
 	if is_instance_valid(retry) and retry.scene_file_path.ends_with("stone_relay.tscn"):
 		await frames(30)
 		check(retry.charged==0 and not retry.gate.is_open and retry.stone.position.distance_to(Vector2(220,598))<4.0,"restart resets relay, gate and stone")
+		check(retry.labels[0].text.ends_with("Next") and not retry.sockets[1].get_node("ChargeGlow").visible,"restart clears feedback and restores next socket")
 		tree.current_scene = self
 		retry.queue_free()
 	await frames(3)
