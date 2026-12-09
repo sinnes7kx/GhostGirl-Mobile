@@ -26,6 +26,11 @@ func _physics_process(delta: float) -> void:
 	charged += 1
 	_settled = 0.0
 	_update_inscriptions()
+	# One restrained activation pulse, retaining the resting jade glow.
+	var glow := socket.get_node("ChargeGlow") as Sprite2D
+	glow.self_modulate.a = 0.92
+	var pulse := create_tween()
+	pulse.tween_property(glow,"self_modulate:a",0.55,0.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	if charged == sockets.size():
 		gate.set_open(true)
 
