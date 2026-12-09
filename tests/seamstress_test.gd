@@ -83,7 +83,20 @@ func _run() -> void:
 			check(hub._preview_look==before_preview and "Artwork not installed" in hub._preview.text,"missing asset explicitly reported, no fake preview "+id)
 			if strict:
 				check(false,"required artwork missing "+id)
+	for id in ["ribbon_bone_lace","companion_midnight_watch","glow_lunar_requiem"]:
+		check(cos.look_texture(id)!=null and cos.wearable_texture(id)==null and not cos.cosmetic_art_available(id),"opaque legacy card is list-only "+id)
+		var previous: Dictionary = hub._preview_look.duplicate(true)
+		hub._try_on(cos.item(id))
+		check(hub._preview_look==previous,"missing wearable preserves previous look "+id)
 	var fx: Node2D = hub._mirror.accessories
+	fx.set_look({"id":"ribbon_bone_lace","tint":0},{"id":"companion_midnight_watch","tint":0},{"id":"wings_nocturne","tint":0},{})
+	check(fx.head==null and fx.companion==null,"opaque legacy images cannot be attached even through direct look")
+	for direction in [1,-1]:
+		fx.facing = direction
+		fx._update_wings(1.0/60.0,1.0)
+		check(is_equal_approx(float(fx._wing_material.get_shader_parameter("profile_facing")),float(direction)),"wing profile follows facing %d" % direction)
+	fx.facing = 1
+	hub._mirror.set_look(hub._preview_look)
 	var wing_mesh := preload("res://effects/painted_wing_mesh.gd").build(0.34)
 	var wing_arrays: Array = wing_mesh.surface_get_arrays(0)
 	check(wing_arrays[Mesh.ARRAY_VERTEX].size()==221 and wing_arrays[Mesh.ARRAY_INDEX].size()==1152,"subdivided mesh supports smooth root-pinned bending")
