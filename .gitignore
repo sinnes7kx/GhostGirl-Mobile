@@ -8,3 +8,8 @@ __pycache__/
 # Locally licensed audio: do not redistribute the source asset in this public repo.
 /audio/hook_launch_rope.wav
 /audio/hook_launch_rope.wav.import
+
+# Local community pilot data, including private test storage.
+/.local/
+/community-test.sqlite3*
+/daily.sqlite3*
