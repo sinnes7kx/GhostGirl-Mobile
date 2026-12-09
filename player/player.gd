@@ -497,6 +497,11 @@ func _clear_line(from: Vector2, target: Node2D) -> bool:
 
 # ---------------------------------------------------------------------------- carry and throw
 
+## A canceled touch is not a deliberate tap-to-throw. Keep any carried
+## object and already committed animation intact.
+func cancel_hand_gesture() -> void:
+	_hand_down_time = -1.0
+
 func _update_hand() -> void:
 	if hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE:
 		return
