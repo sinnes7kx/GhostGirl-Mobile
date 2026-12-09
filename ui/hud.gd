@@ -69,6 +69,8 @@ func _ready() -> void:
 	_font = MENU_ART.font(false)
 	touch = TouchControls.new()
 	add_child(touch)
+	if _player is Player:
+		touch.hand_gesture_canceled.connect((_player as Player).cancel_hand_gesture)
 	_settings.load(SETTINGS_PATH)
 	_show_hints = bool(_settings.get_value("touch", "show_hints", false))
 	touch.configure(bool(_settings.get_value("touch", "mirrored", false)), float(_settings.get_value("touch", "size", 1.0)), float(_settings.get_value("touch", "opacity", 0.35)))
