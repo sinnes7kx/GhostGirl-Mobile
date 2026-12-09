@@ -72,6 +72,7 @@ func _ready() -> void:
 	_confirm = ConfirmationDialog.new()
 	_confirm.exclusive = true
 	_confirm.confirmed.connect(_confirmed)
+	_confirm.canceled.connect(func() -> void: _pending_tape = {})
 	add_child(_confirm)
 
 func _button(parent: Container, caption: String, action: Callable) -> Button:
@@ -193,8 +194,12 @@ func _confirmed() -> void:
 func _completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	var operation := _operation
 	_operation = ""
+	if result!=HTTPRequest.RESULT_SUCCESS or code!=200:
+		_status.text = "Community unavailable or incompatible. Try again later."
+		_sync_buttons()
+		return
 	var parsed: Variant = JSON.parse_string(body.get_string_from_utf8())
-	if result!=HTTPRequest.RESULT_SUCCESS or code!=200 or not parsed is Dictionary:
+	if not parsed is Dictionary:
 		_status.text = "Community unavailable or incompatible. Try again later."
 		_sync_buttons()
 		return
