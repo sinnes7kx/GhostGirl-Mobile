@@ -9,6 +9,7 @@ import re
 import secrets
 import sqlite3
 import time
+import ghosts
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VERSION = 2
@@ -69,6 +70,7 @@ def connect():
 
 def init():
     with connect() as db:
+        ghosts.init(db)
         db.executescript("""
         CREATE TABLE IF NOT EXISTS runs_v2(token TEXT PRIMARY KEY, player TEXT NOT NULL,
             name TEXT NOT NULL, day TEXT NOT NULL, started INTEGER NOT NULL, used INTEGER DEFAULT 0);
@@ -125,12 +127,16 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
     def do_GET(self):
+        if self.path.startswith("/v1/ghosts"):
+            return self.ghost_request(False)
         if self.path!="/v1/daily":
             return self.send_json(404,{"error":"Not found"})
         day=day_now()
         with connect() as db:
             self.send_json(200,dict(**challenge(day),leaders=board(db,day)))
     def do_POST(self):
+        if self.path.startswith("/v1/ghosts"):
+            return self.ghost_request(True)
         try:
             if self.path not in ("/v1/start","/v1/finish"):
                 return self.send_json(404,{"error":"Not found"})
@@ -148,6 +154,30 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400,{"error":"Invalid request or completion"})
         except sqlite3.Error:
             self.send_json(503,{"error":"Leaderboard temporarily unavailable"})
+
+    def ghost_request(self, write):
+        if not ghosts.enabled():
+            return self.send_json(404,{"error":"Community replays disabled"})
+        try:
+            now=int(time.time())
+            data=None
+            if write:
+                if self.path not in ("/v1/ghosts/share","/v1/ghosts/remove"):
+                    return self.send_json(404,{"error":"Not found"})
+                size=int(self.headers.get("Content-Length","0"))
+                if not 1<=size<=ghosts.MAX_BYTES:
+                    return self.send_json(413,{"error":"Invalid request size"})
+                self.connection.settimeout(15)
+                data=json.loads(self.rfile.read(size))
+                if not isinstance(data,dict):
+                    raise ValueError("Invalid JSON")
+            with connect() as db:
+                status,result=ghosts.post(db,self.path,data,now) if write else ghosts.get(db,self.path,now)
+            return self.send_json(status,result)
+        except (ValueError,TypeError,OverflowError,RecursionError,TimeoutError):
+            return self.send_json(400,{"error":"Invalid replay request"})
+        except sqlite3.Error:
+            return self.send_json(503,{"error":"Community storage temporarily unavailable"})
 
 
 if __name__=="__main__":
