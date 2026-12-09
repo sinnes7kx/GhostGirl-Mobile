@@ -435,8 +435,15 @@ func spell_appearance() -> Dictionary:
 func icon_texture(id: String) -> Texture2D:
 	return PAINTED.icon(id)
 
+# Legacy card-only images remain available to the catalog, never as wearables.
+const CARD_ONLY_LOOKS := ["ribbon_bone_lace","companion_midnight_watch","glow_lunar_requiem"]
 func cosmetic_art_available(id: String) -> bool:
-	return id not in PAINTED.PAINTED_IDS or PAINTED.available(id)
+	return id not in CARD_ONLY_LOOKS and (id not in PAINTED.PAINTED_IDS or PAINTED.available(id))
+
+func wearable_texture(id: String) -> Texture2D:
+	if id.is_empty() or not cosmetic_art_available(id):
+		return null
+	return look_texture(id)
 
 func look_texture(id: String) -> Texture2D:
 	var painted := PAINTED.world(id)
