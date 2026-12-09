@@ -8,8 +8,6 @@ var _carved: Texture2D
 var _floor: Texture2D
 var _lantern: Texture2D
 var _glow: Texture2D
-var _gear: Texture2D
-var _cogs: Array[Sprite2D] = []
 var _lamps: Array[Sprite2D] = []
 var _halos: Array[Sprite2D] = []
 var _lamp_roots: Array[Node2D] = []
@@ -24,15 +22,9 @@ func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_stone = load("res://art/reflections/masonry.png") as Texture2D
 	_carved = load("res://art/reflections/carved_stone.png") as Texture2D
-	_floor = load(BASE+"moon_gallery.png") as Texture2D
+	_floor = load("res://art/reflections/carved_stone.png") as Texture2D
 	_lantern = load(BASE+"lantern.png") as Texture2D
 	_glow = load(BASE+"lantern_glow.png") as Texture2D
-	_gear = load(BASE+"background_cog.png") as Texture2D
-	# Large, slow mechanical silhouettes recessed into the stone wall.
-	for info in [Vector3(350,940,210),Vector3(515,1010,145),Vector3(1160,345,240)]:
-		var cog := _sprite(self,_gear,Vector2(info.x,info.y),Vector2.ONE*info.z)
-		cog.modulate = Color(0.65,0.56,0.50,0.48)
-		_cogs.append(cog)
 	for at in [Vector2(185,875),Vector2(870,855),Vector2(1410,930),Vector2(200,265),Vector2(1060,185)]:
 		var root := Node2D.new()
 		root.position = at
@@ -122,15 +114,16 @@ func _draw() -> void:
 		var block := child as Block
 		var at := block.position
 		draw_texture_rect(_stone,Rect2(at,block.size),true,Color(0.68,0.59,0.57))
-		for x in range(0,int(block.size.x),115):
-			var w := minf(115.0,block.size.x-float(x))
-			draw_texture_rect_region(_floor,Rect2(at+Vector2(x,0),Vector2(w,minf(70.0,block.size.y))),Rect2(0,0,_floor.get_width()*w/115.0,_floor.get_height()),Color(0.90,0.82,0.76))
-		draw_line(at,at+Vector2(block.size.x,0),Color("b1a094"),2,true)
+		# Continuous stone coping rather than a ballroom checkerboard strip.
+		var depth := minf(16.0,block.size.y)
+		draw_texture_rect(_floor,Rect2(at,Vector2(block.size.x,depth)),true,Color(0.80,0.73,0.70))
+		var fascia := minf(12.0,maxf(0.0,block.size.y-depth))
+		if fascia>0.0:
+			draw_texture_rect(_carved,Rect2(at+Vector2(0,depth),Vector2(block.size.x,fascia)),true,Color(0.53,0.45,0.44))
+		draw_line(at,at+Vector2(block.size.x,0),Color("a99a95"),2,true)
 
 func _process(delta: float) -> void:
 	_clock += delta
-	for i in _cogs.size():
-		_cogs[i].rotation = _clock*(0.09 if i!=1 else -0.14)
 	for i in _lamp_roots.size():
 		_lamp_roots[i].rotation = sin(_clock*0.69+float(i)*1.27)*0.024
 		_halos[i].modulate.a = 0.35+0.045*sin(_clock*2.7+float(i)*1.9)+0.02*sin(_clock*5.1+float(i))
