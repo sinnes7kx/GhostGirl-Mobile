@@ -42,7 +42,7 @@ self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
 room_name = "Lantern Bride"
 bounds = Rect2i(0,0,1600,820)
-camera_bounds = Rect2i(0,180,1600,820)
+camera_bounds = Rect2i(0,24,1600,820)
 camera_zoom = 1.0
 pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
 
@@ -50,9 +50,9 @@ pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
 material = ExtResource("world_grade")
 z_index = -10
 texture_filter = 2
-offset_top = 180.0
+offset_top = 24.0
 offset_right = 1600.0
-offset_bottom = 1000.0
+offset_bottom = 844.0
 mouse_filter = 2
 texture = ExtResource("11_hall")
 expand_mode = 1
@@ -210,7 +210,7 @@ mouse_filter = 2
 [node name="BrideCandleGlow" type="Sprite2D" parent="EnvironmentArt"]
 texture = ExtResource("14_halo")
 material = SubResource("HaloBlend")
-position = Vector2(505,589)
+position = Vector2(505,433)
 scale = Vector2(0.5,0.5)
 self_modulate = Color(1,0.72,0.50,0.10)
 z_index = -3
@@ -222,7 +222,7 @@ drift_period = 6.5
 [node name="LeftWallGlow" type="Sprite2D" parent="EnvironmentArt"]
 texture = ExtResource("14_halo")
 material = SubResource("HaloBlend")
-position = Vector2(126,420)
+position = Vector2(126,264)
 scale = Vector2(0.78,0.78)
 self_modulate = Color(1,0.72,0.50,0.10)
 z_index = -3
@@ -234,7 +234,7 @@ drift_period = 6.5
 [node name="FarWallGlow" type="Sprite2D" parent="EnvironmentArt"]
 texture = ExtResource("14_halo")
 material = SubResource("HaloBlend")
-position = Vector2(1394,431)
+position = Vector2(1394,275)
 scale = Vector2(0.78,0.78)
 self_modulate = Color(1,0.72,0.50,0.10)
 z_index = -3
