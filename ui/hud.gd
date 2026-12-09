@@ -22,6 +22,8 @@ var _fade_tween: Tween
 var _transitioning := false
 var _attempt_started_ms := 0
 var _records: StopwatchRecords
+const GHOST_RACE := preload("res://progression/ghost_race.gd")
+var _race: Node2D
 
 var touch: TouchControls
 var reward: RewardPanel
@@ -161,6 +163,32 @@ func _ready() -> void:
 	_layout()
 	_build_fade()
 	_play_title_intro()
+	_setup_ghost.call_deferred()
+
+func _setup_ghost() -> void:
+	if not is_instance_valid(_room) or not _player is Player:
+		return
+	var id := _room.scene_file_path.get_file().get_basename()
+	if not StopwatchRecords.ROOMS.has(id):
+		return
+	_race = GHOST_RACE.new()
+	_race.name = "GhostRace"
+	_race.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_room.add_child(_race)
+	_race.configure(_player,id,Controls.race_tape)
+
+func _show_race_result(ms: int) -> void:
+	var other := GhostTape.milliseconds(int(_race.opponent.ticks))
+	var result := ConfirmationDialog.new()
+	result.title = "Ghost race"
+	var outcome := "You win" if ms<other else ("A tie" if ms==other else "The echo wins")
+	result.dialog_text = outcome+"\nYour time: "+StopwatchRecords.format_time(ms)+"\nEcho: "+StopwatchRecords.format_time(other)
+	result.ok_button_text = "Race again"
+	result.cancel_button_text = "Main menu"
+	add_child(result)
+	result.confirmed.connect(func() -> void: Controls.scene_to(_room.scene_file_path))
+	result.canceled.connect(func() -> void: Controls.scene_to("res://ui/main_menu.tscn"))
+	result.popup_centered(Vector2i(430,210))
 
 func _play_title_intro() -> void:
 	_title_intro = create_tween()
@@ -521,5 +549,10 @@ func _on_solved() -> void:
 		return
 	var room_id := _room.scene_file_path.get_file().get_basename()
 	_records.record_clear(room_id,maxi(1,Time.get_ticks_msec()-_attempt_started_ms),_room.route_qualified)
+	if is_instance_valid(_race):
+		var ms: int = _race.finish()
+		if not _race.opponent.is_empty():
+			_show_race_result(ms)
+			return
 	# The persistent veil owns the whole transition, including the next scene.
 	_go_to_room(completion_destination())
