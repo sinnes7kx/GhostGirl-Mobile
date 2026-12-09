@@ -1,0 +1,16 @@
+name: Android device report helper tests
+on:
+  pull_request:
+    paths:
+      - 'tools/android_device_report.py'
+      - 'tools/test_android_device_report.py'
+      - '.github/workflows/android-report-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  report-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: python3 -m unittest discover -s tools -p test_android_device_report.py -v
