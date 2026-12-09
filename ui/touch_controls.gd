@@ -2,6 +2,8 @@ class_name TouchControls
 extends Control
 ## Engraved glass controls. All active gestures feed the original InputMap.
 
+signal hand_gesture_canceled
+
 const BUTTON_RADIUS := 48.0
 const PAD_RADIUS := 74.0
 const DEAD_ZONE := 14.0
@@ -21,6 +23,11 @@ var _pad_origin := Vector2.ZERO
 var _pad_touch_origin := Vector2.ZERO
 var _pad_pos := Vector2.ZERO
 var _button_fingers := {}
+var _art_dirty := true
+var _last_opacity := -1.0
+var _last_safe_rect := Rect2()
+var _last_spell_enabled := false
+var _last_hand_label := ""
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -44,7 +51,7 @@ func _ready() -> void:
 
 func _layout_changed() -> void:
 	release_all()
-	queue_redraw()
+	_art_dirty = true
 
 func _on_visibility() -> void:
 	if not is_visible_in_tree():
@@ -63,7 +70,7 @@ func configure(mirror: bool, scale_factor: float, opacity: float) -> void:
 	control_size = clampf(scale_factor, 0.92, 1.2)
 	idle_opacity = clampf(opacity, 0.35, 1.0)
 	_idle = 0.0
-	queue_redraw()
+	_art_dirty = true
 
 func _scale() -> float:
 	return control_size * minf(1.0, minf(_safe_rect().size.x / 800.0, _safe_rect().size.y / 420.0))
@@ -77,7 +84,8 @@ func _safe_rect() -> Rect2:
 	if safe.size.x <= 0.0 or safe.size.y <= 0.0 or screen.x <= 0.0 or screen.y <= 0.0:
 		return vp
 	var s := vp.size / screen
-	return Rect2(vp.position + safe.position * s, safe.size * s).intersection(vp)
+	var clipped := Rect2(vp.position + safe.position * s, safe.size * s).intersection(vp)
+	return clipped if clipped.has_area() else vp
 
 func _buttons() -> Dictionary:
 	var r := _safe_rect()
@@ -103,23 +111,33 @@ func _process(delta: float) -> void:
 		_idle = 0.0
 	else:
 		_idle += delta
-	_refresh_art()
+	var opacity := lerpf(1.0, idle_opacity, clampf((_idle-3.0)*2.0, 0.0, 1.0))
+	var safe := _safe_rect()
+	if _art_dirty or opacity != _last_opacity or safe != _last_safe_rect or spell_enabled != _last_spell_enabled or hand_label != _last_hand_label:
+		_refresh_art()
+		_art_dirty = false
+		_last_opacity = opacity
+		_last_safe_rect = safe
+		_last_spell_enabled = spell_enabled
+		_last_hand_label = hand_label
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or (is_instance_valid(Controls.scene_veil) and Controls.scene_veil.active):
 		return
 	if event is InputEventScreenTouch:
 		var e := event as InputEventScreenTouch
 		if e.pressed and not e.canceled:
 			_touch_down(e.index, e.position)
 		else:
-			_touch_up(e.index)
+			_touch_up(e.index, e.canceled)
 	elif event is InputEventScreenDrag:
 		var e := event as InputEventScreenDrag
 		if e.index == _pad_finger:
 			# Keep gesture displacement independent of the clamped visual center.
 			_pad_pos = _pad_origin + (e.position - _pad_touch_origin)
 			_apply_pad()
+			get_viewport().set_input_as_handled()
+		elif _button_fingers.has(e.index):
 			get_viewport().set_input_as_handled()
 
 func _touch_down(index: int, pos: Vector2) -> void:
@@ -140,6 +158,7 @@ func _touch_down(index: int, pos: Vector2) -> void:
 		if not _button_fingers.values().has(best):
 			Input.action_press(best)
 		_button_fingers[index] = best
+		_art_dirty = true
 		_idle = 0.0
 		return
 	var r := _safe_rect()
@@ -154,16 +173,20 @@ func _touch_down(index: int, pos: Vector2) -> void:
 		_apply_pad()
 		get_viewport().set_input_as_handled()
 
-func _touch_up(index: int) -> void:
+func _touch_up(index: int, canceled: bool = false) -> void:
 	if _button_fingers.has(index):
 		var action: String = _button_fingers[index]
 		_button_fingers.erase(index)
 		if not _button_fingers.values().has(action):
+			if canceled and action == "hand":
+				hand_gesture_canceled.emit()
 			Input.action_release(action)
+		get_viewport().set_input_as_handled()
 	elif index == _pad_finger:
 		_pad_finger = -1
 		_release_move()
-	queue_redraw()
+		get_viewport().set_input_as_handled()
+	_art_dirty = true
 
 func _release_move() -> void:
 	Controls.hook_pad_aim = Vector2.ZERO
@@ -173,6 +196,8 @@ func _release_move() -> void:
 			Input.action_release(action)
 
 func release_all() -> void:
+	if _button_fingers.values().has("hand"):
+		hand_gesture_canceled.emit()
 	for action: String in _button_fingers.values():
 		if InputMap.has_action(action):
 			Input.action_release(action)
@@ -180,7 +205,7 @@ func release_all() -> void:
 	if _pad_finger != -1:
 		_release_move()
 	_pad_finger = -1
-	queue_redraw()
+	_art_dirty = true
 
 func _apply_pad() -> void:
 	var k := _scale()
@@ -193,7 +218,7 @@ func _apply_pad() -> void:
 		var action := "move_right" if dx > 0.0 else "move_left"
 		if InputMap.has_action(action):
 			Input.action_press(action, clampf(absf(dx) / (PAD_RADIUS * k) * 1.3, 0.0, 1.0))
-	queue_redraw()
+	_art_dirty = true
 
 # The renderer uses authored PNG textures, never procedural UI geometry.
 func _make_art(name_of_texture: String) -> TextureRect:
