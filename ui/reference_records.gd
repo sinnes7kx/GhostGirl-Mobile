@@ -20,6 +20,7 @@ var _status: Label
 var _rows: VBoxContainer
 var _scroll: ScrollContainer
 var _replay: Button
+var _race: Button
 var _daily: Button
 var _back: Button
 var _row_buttons: Dictionary = {}
@@ -37,7 +38,7 @@ func _rect(rect: Rect2) -> Rect2:
 		return rect
 	return Rect2(Vector2(555.0,30.0)+rect.position*Vector2(1.05,0.90),rect.size*Vector2(1.05,0.90))
 
-func configure(reference: Control, personal: Callable, global_tab: Callable, replay: Callable, back: Callable, daily: Callable) -> void:
+func configure(reference: Control, personal: Callable, global_tab: Callable, replay: Callable, back: Callable, daily: Callable, race: Callable = Callable()) -> void:
 	_reference = reference
 	_face = ART.font()
 	_regular = ART.font(false)
@@ -107,6 +108,14 @@ func configure(reference: Control, personal: Callable, global_tab: Callable, rep
 	_daily.add_theme_font_size_override("font_size",30)
 	_back = _button("Back",Rect2(562.5,849,350,88),back)
 	ART.style_tree(_scroll,_face)
+	if race.is_valid():
+		var full := _replay.size
+		_replay.size.x = full.x*0.49
+		_replay.text = "Replay"
+		_race = _button("Race ghost",Rect2(0,0,180,58),race)
+		_race.position = _replay.position + Vector2(full.x*0.51,0)
+		_race.size = Vector2(full.x*0.49,full.y)
+		_race.add_theme_font_size_override("font_size",24)
 	_daily.hide()
 	_replay.disabled = true
 
@@ -210,6 +219,8 @@ func _set_tabs() -> void:
 			tab.add_theme_stylebox_override(state,_surface(selected or state in ["hover","pressed","hover_pressed"]))
 		tab.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	_replay.visible = not _global
+	if is_instance_valid(_race):
+		_race.visible = not _global
 	_daily.visible = _global
 
 func show_personal(records: StopwatchRecords) -> void:
