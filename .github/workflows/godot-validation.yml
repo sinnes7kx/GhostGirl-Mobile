@@ -48,7 +48,7 @@ jobs:
           set -euo pipefail
           export GHOST_GIRL_REQUIRE_MENU_ART=1
           export GHOST_GIRL_REQUIRE_PAINTED_ART=1
-          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test lantern_art_test lantern_floor_alignment_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test moonwoven_test borrowed_light_test feedback_test hud_flow_test stopwatch_test ancient_reliquary_test secret_reward_test hook_aim_test m04_touch_edge_test m04_touch_lifecycle_test m04_touch_layout_test m05_stone_relay_test wordless_relay_test ghost_race_test builder_test ranged_spell_test portrait_menu_test main_menu_test seamstress_test animation_atlases_test; do
+          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test lantern_art_test lantern_floor_alignment_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test moonwoven_test borrowed_light_test feedback_test hud_flow_test stopwatch_test ancient_reliquary_test secret_reward_test hook_aim_test m04_touch_edge_test m04_touch_lifecycle_test m04_touch_layout_test m05_stone_relay_test wordless_relay_test ghost_race_test community_ghost_board_test builder_test ranged_spell_test portrait_menu_test main_menu_test seamstress_test animation_atlases_test; do
             echo "::group::$test"
             export XDG_DATA_HOME="$(mktemp -d)"
             export XDG_CONFIG_HOME="$(mktemp -d)"
@@ -56,6 +56,26 @@ jobs:
             if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/$test.log"; then exit 1; fi
             echo "::endgroup::"
           done
+      - name: Run real community replay HTTP integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          export GHOST_BOARD_ENABLED=1
+          export DAILY_DB="$(mktemp -d)/ghost-test.sqlite"
+          export PORT=18080
+          export GHOST_BOARD_TEST_URL=http://127.0.0.1:18080
+          python3 server/daily.py > "$RUNNER_TEMP/ghost-service.log" 2>&1 &
+          service=$!
+          trap 'kill "$service" 2>/dev/null || true' EXIT
+          for i in $(seq 1 50); do
+            if curl -fsS "$GHOST_BOARD_TEST_URL/v1/daily" >/dev/null 2>&1; then break; fi
+            sleep 0.1
+          done
+          curl -fsS "$GHOST_BOARD_TEST_URL/v1/daily" >/dev/null
+          timeout 75s godot --headless --path . res://tests/community_ghost_http_test.tscn 2>&1 | tee "$RUNNER_TEMP/ghost-http.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL ' "$RUNNER_TEMP/ghost-http.log"; then exit 1; fi
       - name: Compile shaders and compare actual rendered pixels
         shell: bash
         run: |
