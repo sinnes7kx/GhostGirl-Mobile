@@ -18,6 +18,7 @@ var hand_label := "Hand"
 var _idle := 0.0
 var _pad_finger := -1
 var _pad_origin := Vector2.ZERO
+var _pad_touch_origin := Vector2.ZERO
 var _pad_pos := Vector2.ZERO
 var _button_fingers := {}
 
@@ -116,7 +117,8 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag:
 		var e := event as InputEventScreenDrag
 		if e.index == _pad_finger:
-			_pad_pos = e.position
+			# Keep gesture displacement independent of the clamped visual center.
+			_pad_pos = _pad_origin + (e.position - _pad_touch_origin)
 			_apply_pad()
 			get_viewport().set_input_as_handled()
 
@@ -144,6 +146,7 @@ func _touch_down(index: int, pos: Vector2) -> void:
 	var fraction := (pos.x-r.position.x) / maxf(r.size.x, 1.0)
 	if r.has_point(pos) and pos.y >= r.position.y + r.size.y * 0.45 and _pad_finger == -1 and (fraction > 0.6 if mirrored else fraction < 0.4):
 		_pad_finger = index
+		_pad_touch_origin = pos
 		var margin := PAD_RADIUS * _scale()
 		_pad_origin = Vector2(clampf(pos.x, r.position.x + margin, r.end.x - margin), clampf(pos.y, r.position.y + margin, r.end.y - margin))
 		_pad_pos = _pad_origin
