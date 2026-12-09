@@ -36,7 +36,7 @@ func _run() -> void:
 					valid = valid and pad.get_center().distance_to(centers[action])>=t._radius(action)+pad.size.x*0.5
 				check(valid,"all hit areas separate and inside safe rect %s mirror=%s scale=%s" % [safe,mirror,scale_factor])
 	# Check renderer skips identical assignments after fade settles, but reacts
-	# to locked-spell changes, context text and new safe area geometry.
+	# to locked-spell changes, carry illumination and new safe area geometry.
 	t.safe = Rect2(0,0,1280,720)
 	t.configure(false,1.0,0.35)
 	t._idle = 10.0
@@ -49,7 +49,7 @@ func _run() -> void:
 	t.spell_enabled = true
 	t.hand_label = "Throw"
 	t._process(0.0)
-	check(hook_art.position==original and t._context.text=="Throw","spell and hand context changes refresh art")
+	check(hook_art.position==original and t._context.text.is_empty() and not t._context.visible and (t._art_nodes["hand"] as TextureRect).modulate.r>1.0,"carry context refreshes painted hand without text")
 	t.safe = Rect2(30,10,1220,690)
 	t._process(0.0)
 	check(hook_art.position!=original,"safe rectangle change refreshes art")

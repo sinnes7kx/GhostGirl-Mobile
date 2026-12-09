@@ -47,6 +47,7 @@ func _ready() -> void:
 	_context.add_theme_color_override("font_shadow_color", Color(0.05, 0.03, 0.07, 0.9))
 	_context.add_theme_constant_override("shadow_offset_y", 2)
 	add_child(_context)
+	_context.hide()
 	_refresh_art()
 
 func _layout_changed() -> void:
@@ -254,7 +255,10 @@ func _refresh_art() -> void:
 	for action: String in centers:
 		var locked := action == "spell" and (not spell_enabled or not InputMap.has_action("spell"))
 		_place_art(_art_nodes[action] as TextureRect, centers[action], _radius(action), a * (0.42 if locked else 0.88), _button_fingers.values().has(action))
-	_context.text = "Throw" if hand_label == "Throw" else ""
+	# No instructional words during play. Illuminate the painted hand instead.
+	if hand_label == "Throw" and not _button_fingers.values().has("hand"):
+		(_art_nodes["hand"] as TextureRect).modulate = Color(1.25,1.12,1.30,a)
+	_context.text = ""
 	_context.size = Vector2(90*k, 22*k)
 	_context.position = (centers["hand"] as Vector2) + Vector2(-45*k, 49*k)
 	_context.modulate.a = a

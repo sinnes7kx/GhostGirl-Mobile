@@ -10,6 +10,8 @@ extends CanvasLayer
 @export_range(16,44,1) var title_font_size := 28
 @export_range(0.0,1.0,0.05) var title_flash_strength := 0.65
 @export_range(0.2,3.0,0.05) var title_flash_seconds := 1.15
+@export_range(2.0,3.0,0.1) var title_hold_seconds := 2.5
+@export_range(0.2,1.0,0.05) var title_depart_seconds := 0.45
 @export_group("Transitions")
 @export_range(0.05,3.0,0.01) var fade_in_seconds := 0.44
 @export_range(0.05,3.0,0.01) var fade_out_seconds := 0.68
@@ -28,6 +30,8 @@ var _title: Label
 var _title_plate: PanelContainer
 var _title_material: ShaderMaterial
 var _title_intro: Tween
+var _title_departure: Tween
+var _title_slot: Control
 var _title_serif := SystemFont.new()
 var _bar: PanelContainer
 var _pause: Button
@@ -57,7 +61,6 @@ var _player: Node
 var _font := SystemFont.new()
 var _settings := ConfigFile.new()
 const GOTHIC := preload("res://ui/gothic_theme.gd")
-var _show_hints := false
 const SETTINGS_PATH := "user://mobile_controls.cfg"
 
 func _ready() -> void:
@@ -72,7 +75,6 @@ func _ready() -> void:
 	if _player is Player:
 		touch.hand_gesture_canceled.connect((_player as Player).cancel_hand_gesture)
 	_settings.load(SETTINGS_PATH)
-	_show_hints = bool(_settings.get_value("touch", "show_hints", false))
 	touch.configure(bool(_settings.get_value("touch", "mirrored", false)), float(_settings.get_value("touch", "size", 1.0)), float(_settings.get_value("touch", "opacity", 0.35)))
 	_bar = PanelContainer.new()
 	_bar.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -121,7 +123,16 @@ func _ready() -> void:
 	_title_material = ShaderMaterial.new()
 	_title_material.shader = preload("res://ui/silver_title.gdshader")
 	_title_plate.material = _title_material
-	row.add_child(_title_plate)
+	# The container owns a stationary slot, not the animated title. This keeps
+	# its position independent of layout passes and the pause/restart buttons.
+	_title_slot = Control.new()
+	_title_slot.name = "TitleSlot"
+	_title_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_title_slot.custom_minimum_size = Vector2(title_width,title_height)
+	row.add_child(_title_slot)
+	_title_slot.add_child(_title_plate)
+	_title_plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_title_plate.add_child(_title)
 	var right_space := Control.new()
 	right_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -133,11 +144,12 @@ func _ready() -> void:
 	balance.custom_minimum_size.x = 160
 	balance.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(balance)
-	_hint = _label("The Rose Hook reaches what her hands cannot.", 17)
+	# Retain a hidden legacy node for scene compatibility; gameplay is wordless.
+	_hint = _label("", 17)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_hint)
-	_hint.visible = _show_hints
+	_hint.hide()
 	_build_pause()
 	reward = RewardPanel.new()
 	reward.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -155,6 +167,14 @@ func _play_title_intro() -> void:
 	_title_intro.tween_interval(fade_in_seconds*0.55)
 	_title_intro.tween_method(_title_sweep,-0.5,1.5,title_flash_seconds).set_trans(Tween.TRANS_SINE)
 	_title_intro.tween_callback(func() -> void: _title_material.set_shader_parameter("gleam",0.0))
+	_title_departure = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	_title_departure.tween_interval(title_hold_seconds)
+	_title_departure.tween_method(_title_slide,0.0,1.0,title_depart_seconds).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_title_departure.tween_callback(_title_plate.hide)
+
+func _title_slide(progress: float) -> void:
+	_title_plate.position.y = -progress * (_title_slot.global_position.y + _title_slot.size.y + 16.0)
+	_title_plate.modulate.a = 1.0-progress
 
 func _title_sweep(value: float) -> void:
 	_title_material.set_shader_parameter("sweep",value)
@@ -184,6 +204,7 @@ func _button(value: String, size_px: int = 20) -> Button:
 func _layout() -> void:
 	var r := touch._safe_rect()
 	_title_plate.custom_minimum_size.x = clampf(r.size.x-376.0,200.0,title_width)
+	_title_slot.custom_minimum_size.x = _title_plate.custom_minimum_size.x
 	_title.add_theme_font_size_override("font_size",clampi(int(title_font_size*minf(1.0,_title_plate.custom_minimum_size.x/maxf(1.0,title_width))),16,title_font_size))
 	_bar.position = r.position + Vector2(12, 8)
 	_bar.size = Vector2(maxf(100, r.size.x - 24), 64)
@@ -277,11 +298,6 @@ func _build_pause() -> void:
 	mirror.button_pressed = touch.mirrored
 	mirror.toggled.connect(func(v: bool) -> void: touch.configure(v, touch.control_size, touch.idle_opacity); _save_settings())
 	col.add_child(mirror)
-	var hints := CheckButton.new()
-	hints.text = "Puzzle hints"
-	hints.button_pressed = _show_hints
-	hints.toggled.connect(func(v: bool) -> void: _show_hints = v; _hint.visible = v; _save_settings())
-	col.add_child(hints)
 	_add_slider(col, "Button size", 0.92, 1.2, touch.control_size, func(v: float) -> void: touch.configure(touch.mirrored, v, touch.idle_opacity); _save_settings())
 	_add_slider(col, "Idle opacity", 0.35, 1.0, touch.idle_opacity, func(v: float) -> void: touch.configure(touch.mirrored, touch.control_size, v); _save_settings())
 	col.add_child(_label("Room preview · development", 16))
@@ -407,7 +423,6 @@ func _save_settings() -> void:
 	_settings.set_value("touch", "mirrored", touch.mirrored)
 	_settings.set_value("touch", "size", touch.control_size)
 	_settings.set_value("touch", "opacity", touch.idle_opacity)
-	_settings.set_value("touch", "show_hints", _show_hints)
 	_settings.save(SETTINGS_PATH)
 
 func _open_pause() -> void:
@@ -451,21 +466,8 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(_player) or (_room and _room.is_solved):
 		return
 	touch.spell_enabled = _player.has_method("has_spell_animation") and bool(_player.call("has_spell_animation"))
-	if _player.get("carried") != null:
-		touch.hand_label = "Throw"
-		_hint.text = "Tap the hand to throw · hold to set down"
-	else:
-		touch.hand_label = "Hand"
-		var candidate: Variant = _player.get("candidate")
-		if candidate is HookRing:
-			_hint.text = "Latch onto the ring · jump to release"
-		elif candidate is Crate:
-			_hint.text = "Use the Rose Hook to pull the crate"
-		else:
-			_hint.text = "Follow the light"
-
-	if _room and _room.has_method("puzzle_hint"):
-		_hint.text = str(_room.call("puzzle_hint"))
+	# The painted hand icon changes illumination when carrying an object.
+	touch.hand_label = "Throw" if _player.get("carried") != null else "Hand"
 
 func _build_fade() -> void:
 	_fade = ColorRect.new()

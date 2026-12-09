@@ -25,7 +25,17 @@ func _run() -> void:
 	check(hud._title_plate.material is ShaderMaterial and hud._title_intro.is_valid(),"opening title gleam is active")
 	var hint = room.get_node("Crate/IntroHint")
 	check(hint._opacity==0.0,"first-room hint does not appear immediately")
-	await frames(330)
+	check(hud._title_plate.visible and is_equal_approx(hud._title_plate.position.y,0.0),"title starts in its original slot")
+	check(not hud._hint.visible and hud._hint.text.is_empty(),"no instructional HUD text")
+	var pause_origin: Vector2 = hud._pause.position
+	var restart_origin: Vector2 = hud._restart.position
+	await frames(120)
+	check(hud._title_plate.visible and is_equal_approx(hud._title_plate.modulate.a,1.0),"title holds for about two and a half seconds")
+	await frames(24)
+	check(hud._title_plate.visible and hud._title_plate.position.y<0.0 and hud._title_plate.modulate.a<1.0,"title rises and fades")
+	await frames(186)
+	check(not hud._title_plate.visible and is_zero_approx(hud._title_plate.modulate.a),"title fully disappears")
+	check(hud._pause.position==pause_origin and hud._restart.position==restart_origin,"pause and restart do not move")
 	check(hint._opacity>0.5,"delayed purple corner hint appears")
 	var player := room.get_node("Player") as Player
 	player.pick_up(room.get_node("Crate") as Crate)
@@ -69,6 +79,7 @@ func _run() -> void:
 	check(is_instance_valid(room) and room.get_instance_id()!=old_id and room.scene_file_path.ends_with("weighed_door.tscn"),"restart reloads actual room after eased veil")
 	check(absf(room.get_node("Crate").position.x-404.0)<8.0 and not room.is_solved,"restart resets puzzle objects")
 	hud = room.get_node("HUD")
+	check(hud._title_plate.visible and not hud._hint.visible,"restart restores intro title without instructional text")
 	check(hud.completion_destination().ends_with("lantern_bride.tscn"),"campaign uses configured next room")
 	room._on_exit()
 	check(hud._transitioning and Controls.scene_veil.active and not hud.reward.visible,"completion starts veil without reward or continue prompt")
