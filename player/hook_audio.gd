@@ -1,6 +1,7 @@
 extends Node2D
 ## Six reusable spatial voices. Imported clips are loaded only after editor import.
 ## No gameplay timing, global RNG, or per-frame audio allocations.
+const LOCAL_LAUNCH := "res://audio/hook_launch_rope.wav"
 const NAMES := ["windup", "launch", "latch", "pull", "release", "tension"]
 const VOLUMES := [-20.0, -17.0, -15.0, -18.0, -18.0, -25.0]
 @export var gain_db := 0.0
@@ -13,6 +14,12 @@ func _ready() -> void:
 		voice.bus = &"SFX"
 		voice.stream = load("res://audio/hook_" + NAMES[i] + ".wav") as AudioStream
 		voice.volume_db = VOLUMES[i]+gain_db
+		# Optional locally licensed replacement; retain the shipped cue by default.
+		if NAMES[i]=="launch" and ResourceLoader.exists(LOCAL_LAUNCH,"AudioStream"):
+			var replacement := load(LOCAL_LAUNCH) as AudioStreamWAV
+			if replacement!=null and replacement.get_length()>0.0:
+				voice.stream = replacement
+				voice.volume_db += 5.0
 		voice.max_distance = 1200.0
 		voice.attenuation = 0.6
 		voice.top_level = true
