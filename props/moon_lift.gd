@@ -33,13 +33,19 @@ func _ready() -> void:
 	collision_layer = 1
 	collision_mask = 0
 	sync_to_physics = false
-	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(150, 18)
-	shape.shape = rect
-	shape.position = Vector2(0, 9)
-	shape.one_way_collision = true
-	add_child(shape)
+	# The prefab already authors the walking collider. Do not silently add
+	# a second overlapping shape or overwrite an Inspector override.
+	# Keep a default for legacy callers that instantiate the script alone.
+	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape == null:
+		shape = CollisionShape2D.new()
+		shape.name = "CollisionShape2D"
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(150, 18)
+		shape.shape = rect
+		shape.position = Vector2(0, 9)
+		shape.one_way_collision = true
+		add_child(shape)
 	position.y = lower_y
 func enable_lift() -> void:
 	powered = true
