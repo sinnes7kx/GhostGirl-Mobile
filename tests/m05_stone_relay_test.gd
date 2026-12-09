@@ -54,6 +54,12 @@ func _run() -> void:
 	await frames(30)
 	check(p.is_on_floor() and room.charged==0 and not room.gate.is_open,"safe uncharged starting state")
 	check(stone.prop_biome=="Aztec" and room.gate.prop_biome=="Aztec","approved biome props selected")
+	var painting := room.get_node("Architecture/SanctuaryPainting") as TextureRect
+	var installed := ResourceLoader.exists("res://art/sunken_ziggurat/stone_relay_sanctuary.webp","Texture2D")
+	check(painting.visible==installed and room.get_node("Architecture/StoneWall").visible!=installed,"painting and fallback are mutually exclusive")
+	check(painting.position==Vector2.ZERO and painting.size==Vector2(1600,820) and room.get_node("Floor").position.y==620.0 and absf(p.position.y-620.0)<3.0,"painted tread and physical floor share registered coordinates")
+	if installed:
+		check(painting.texture.get_size()==Vector2(1600,820) and painting.material is ShaderMaterial,"original aspect ratio and localized water shader")
 	await frames(40)
 	await capture("01_start")
 	await walk(p,180.0)
@@ -75,6 +81,9 @@ func _run() -> void:
 	await drop(p)
 	check(room.charged==3 and room.gate.is_open,"third charge opens gate")
 	check(room.sockets[0].get_node("ChargeGlow").visible and room.sockets[1].get_node("ChargeGlow").visible and room.sockets[2].get_node("ChargeGlow").visible,"all charged glows remain visible")
+	await frames(60)
+	for socket in room.sockets:
+		check(is_equal_approx(socket.get_node("ChargeGlow").self_modulate.a,0.55),"activation pulse settles to persistent glow")
 	await capture("02_charged")
 	await walk(p,1520.0)
 	check(room.is_solved,"actual walking exit solves prototype")
