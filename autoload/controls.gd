@@ -2,6 +2,7 @@ extends Node
 ## Registers the input actions in code so project.godot stays readable.
 ## Keyboard is for desktop testing; touch drives the same actions (ui/touch_controls.gd).
 
+var race_tape: Dictionary = {}
 var parlour_return_path := ""
 var parlour_entry_mode := ""
 # Full 2D movement-pad direction. Neutral retains accessible auto-targeting.
@@ -40,7 +41,10 @@ func _ready() -> void:
 	add_child(scene_veil)
 
 func scene_to(path: String, fade_out: float = 0.48, fade_in: float = 0.55) -> bool:
-	return scene_veil.go(path,fade_out,fade_in)
+	var accepted: bool = scene_veil.go(path,fade_out,fade_in)
+	if accepted and path != "res://rooms/"+str(race_tape.get("room",""))+".tscn":
+		race_tape = {}
+	return accepted
 
 func restart_scene() -> bool:
 	return scene_veil.restart()
