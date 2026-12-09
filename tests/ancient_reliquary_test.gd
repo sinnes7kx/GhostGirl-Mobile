@@ -37,10 +37,36 @@ func _run() -> void:
 	var launcher = room.get_node("CargoCatapult")
 	await frames(15)
 	check(p.is_on_floor() and not lift.powered and not gate.is_open,"grounded start with both circuits unpowered")
-	check(art._stone!=null and art._carved!=null and art._floor!=null and art._cogs.size()==3,"textured architecture and animated props imported")
-	var angle: float = art._cogs[0].rotation
-	await frames(60)
-	check(absf(art._cogs[0].rotation-angle)>0.02,"background machinery rotates")
+	check(art._stone!=null and art._carved!=null and art._floor==art._carved,"coherent stone coping replaces checkerboard")
+	check(art._lamp_roots.size()==5,"integrated lanterns retained")
+	# Test a genuine unheld throw on each floor, including the old upper
+	# recovery threshold. Restore fixture positions for the circuit tests.
+	await stand(p,Vector2(520,1300))
+	await move_weight(cargo,Vector2(565,1278))
+	p.pick_up(cargo)
+	await frames(40)
+	Input.action_press("hand")
+	await frames(2)
+	Input.action_release("hand")
+	var recovered := false
+	for i in 100:
+		await frames(1)
+		recovered = recovered or cargo._respawning
+	check(not recovered and p.carried==null and not cargo.freeze,"lower throw never triggers false recovery")
+	await stand(p,Vector2(520,650))
+	await move_weight(cargo,Vector2(565,628))
+	check(not cargo._respawning and cargo.position.y<700.0,"upper gallery is valid cargo space")
+	p.pick_up(cargo)
+	await frames(40)
+	Input.action_press("hand")
+	await frames(2)
+	Input.action_release("hand")
+	recovered = false
+	for i in 100:
+		await frames(1)
+		recovered = recovered or cargo._respawning
+	check(not recovered and p.carried==null and cargo.position.y<700.0,"upper throw remains in the room")
+	await move_weight(cargo,Vector2(520,1278))
 	await stand(p,Vector2(850,1300))
 	await cast()
 	check(not room.lift_released,"unpowered seal rejects actual spell")

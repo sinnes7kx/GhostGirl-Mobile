@@ -34,12 +34,17 @@ func _release_seal() -> void:
 func _socket_live(socket: PressurePlate) -> bool:
 	return socket.pressed and not cargo.freeze and not _recovering and cargo.modulate.a>0.95 and cargo.linear_velocity.length()<35.0 and absf(cargo.global_position.x-socket.global_position.x)<55.0 and absf(cargo.global_position.y-(socket.global_position.y-22.0))<12.0
 
+func _cargo_outside_room() -> bool:
+	# A normal throw can rise above the lower gallery. Both galleries and
+	# the lift shaft are valid cargo space; only recover truly lost cargo.
+	return not Rect2(bounds).grow(Crate.SIZE).has_point(cargo.global_position)
+
 func _physics_process(_delta: float) -> void:
 	if is_solved:
 		return
 	if _recovering and cargo.global_position.distance_to(cargo._home)<60.0 and cargo.modulate.a>0.95:
 		_recovering = false
-	if not cargo.freeze and not _recovering and (cargo.global_position.y<1100.0 or cargo.global_position.y>1400.0 or cargo.global_position.x<0.0 or cargo.global_position.x>1600.0):
+	if not cargo.freeze and not _recovering and (_cargo_outside_room()):
 		_recovering = true
 		cargo.respawn()
 	_a_live = _socket_live(a)
@@ -66,6 +71,8 @@ func _on_exit() -> void:
 func puzzle_hint() -> String:
 	if not lift_released:
 		return "Set the weight on the first socket. Its light awakens the lift seal."
+	if not _b_live and cargo.global_position.y<900.0:
+		return "Both sockets are downstairs. Carry the weight back down on the lift."
 	if not _b_live:
 		return "The lift remembers its release. Cast from a distance at the loaded catapult, or carry the weight to the other socket."
 	if not seal_released:
