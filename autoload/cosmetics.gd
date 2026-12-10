@@ -66,10 +66,12 @@ const CATALOG := [
 		"tints": [["Pearl","eee2ee"],["Lavender","c6b4ed"],["Dusk","a3a2cb"]], "sku": ""},
 	{"id": "companion_rose_wisp", "name": "Rose Wisp Companion", "slot": "companion", "tier": Tier.ROSE,
 		"tints": [["Rose","e9a2cf"],["Moon-blue","b6c8ef"],["Wine","af799e"]], "sku": ""},
-	{"id":"wings_pale_moth","name":"Pale Moth Wings","slot":"wings","tier":Tier.LACE,
+	{"id":"wings_pale_moth","name":"Pale Moth Wings","slot":"wings","tier":Tier.LACE,"reward_only":true,
 		"tints":[["Pearl","eee5f5"],["Lavender","bfa7e5"],["Moon-blue","a8c0eb"]],"sku":""},
-	{"id":"wings_nocturne","name":"Nocturne Wings","slot":"wings","tier":Tier.ROSE,
+	{"id":"wings_nocturne","name":"Nocturne Wings","slot":"wings","tier":Tier.ROSE,"reward_only":true,
 		"tints":[["Dusk","b8a2cb"],["Wine","b388a6"],["Silver","d1c9df"]],"sku":""},
+	{"id":"hook_rose_gold_laureate","name":"Rose Gold Laureate","slot":"hook","tier":Tier.MOONLIT,"secret":true,"art_id":"hook_moonclasp",
+		"tints":[["Rose Gold","e6ab9a"]],"sku":""},
 	{"id":"trail_rose_petals","name":"Falling Rose Petals","slot":"trail","tier":Tier.LACE,
 		"tints":[["Rose","dca0c3"],["Wine","aa678c"],["Pearl","e9d8e9"]],"sku":""},
 	{"id":"trail_moon_dust","name":"Moon Dust","slot":"trail","tier":Tier.ROSE,
@@ -99,6 +101,8 @@ var save_path := SAVE_PATH                 ## tests point this elsewhere
 func _ready() -> void:
 	load_game()
 	check_secret_watch_reward()
+	check_secret_wing_rewards()
+	check_prestige_reward()
 
 
 # ---------------------------------------------------------------------------- catalog
@@ -113,7 +117,7 @@ func item(id: String) -> Dictionary:
 func items_of_tier(tier: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for entry: Dictionary in CATALOG:
-		if entry.tier == tier and not entry.get("secret",false):
+		if entry.tier == tier and not entry.get("secret",false) and not entry.get("reward_only",false):
 			out.append(entry)
 	return out
 
@@ -175,37 +179,54 @@ func roll(rng: RandomNumberGenerator = null) -> Dictionary:
 	return instance
 
 
-## Independent, earned wing drops. Chest rarity/pity is not changed.
-const NOCTURNE_DROP_CHANCE := 0.03
-const PALE_MOTH_DROP_CHANCE := 0.12
+## Permanent milestone rewards; only persisted, distinct campaign achievements count.
+const PRESTIGE_HOOK := "hook_rose_gold_laureate"
+const PALE_MOTH_SECRET_COUNT := 1
+const NOCTURNE_SECRET_COUNT := 6
+const PRESTIGE_ROSE_GOLD_COUNT := 3
 
-static func wing_drop_id(sample: float) -> String:
-	if sample < NOCTURNE_DROP_CHANCE:
-		return "wings_nocturne"
-	if sample < NOCTURNE_DROP_CHANCE + PALE_MOTH_DROP_CHANCE:
-		return "wings_pale_moth"
-	return ""
-
-func roll_wing_drop(room_id: String, rng: RandomNumberGenerator = null) -> Dictionary:
-	if not StopwatchRecords.ROOMS.has(room_id):
-		return {}
-	if rng == null:
-		rng = RandomNumberGenerator.new()
-		rng.randomize()
-	var id := wing_drop_id(rng.randf())
-	if id.is_empty():
+func _grant_achievement(id: String, source: String) -> Dictionary:
+	if has_seen(id):
 		return {}
 	var entry := item(id)
-	var instance := {"id":id,"tier":int(entry.tier),"tint":_weighted(rng,TINT_ODDS),"wear":_weighted(rng,WEAR_ODDS),"shimmer":false,"source":"campaign_drop","roll_seed":rng.randi()}
+	if entry.is_empty():
+		return {}
+	var instance := {"id":id,"tier":int(entry.tier),"tint":0,"wear":0,"shimmer":false,"source":source,"roll_seed":0}
+	if entry.slot=="hook":
+		instance["chain_variant"] = 2
 	instance["code"] = roll_code(instance)
-	instance["duplicate"] = _owns_same_look(instance)
-	if instance.duplicate:
-		thread += THREAD_PER_DUPLICATE[int(entry.tier)]
-	else:
-		owned.append(instance)
+	owned.append(instance)
 	save_game()
 	collection_changed.emit()
 	return instance
+
+func check_secret_wing_rewards(watch_path: String = WATCH_SAVE_PATH) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var watches := ConfigFile.new()
+	if watches.load(watch_path)!=OK:
+		return result
+	var count := 0
+	for id in SECRET_WATCH_IDS:
+		if watches.get_value("watches",id,false)==true:
+			count += 1
+	for milestone in [[PALE_MOTH_SECRET_COUNT,"wings_pale_moth"],[NOCTURNE_SECRET_COUNT,"wings_nocturne"]]:
+		if count>=int(milestone[0]):
+			var reward := _grant_achievement(str(milestone[1]),"secret_collection")
+			if not reward.is_empty():
+				result.append(reward)
+	return result
+
+func check_prestige_reward(record_path: String = StopwatchRecords.SAVE_PATH) -> Dictionary:
+	if has_seen(PRESTIGE_HOOK):
+		return {}
+	var records := StopwatchRecords.new(record_path)
+	var count := 0
+	for room_id in StopwatchRecords.ROOMS:
+		if int(records.entry(room_id).tier)==3:
+			count += 1
+	if count<PRESTIGE_ROSE_GOLD_COUNT:
+		return {}
+	return _grant_achievement(PRESTIGE_HOOK,"rose_gold_trophies")
 
 
 ## Spend Thread to make a specific item the player has already seen (any of its tints at Pristine).
@@ -382,6 +403,10 @@ func hook_appearance() -> Dictionary:
 		return {"head": _hook_head(0), "chain": CHAIN_COLORS[0]}
 	if instance.id == SECRET_HOOK:
 		return {"head":secret_hook_texture(),"chain":Color("e5c692")}
+	if instance.id==PRESTIGE_HOOK:
+		if cosmetic_art_available(PRESTIGE_HOOK):
+			return {"head":look_texture(PRESTIGE_HOOK),"head_tint":Color("e6ab9a"),"chain":Color("e6ab9a")}
+		return {"head":_hook_head(0),"chain":CHAIN_COLORS[0]}
 	if instance.id in ["hook_silver_thorn","hook_moonclasp"]:
 		if not cosmetic_art_available(str(instance.id)):
 			return {"head":_hook_head(0),"chain":CHAIN_COLORS[0]}
@@ -465,12 +490,16 @@ func spell_appearance() -> Dictionary:
 		return {"tint":Color("c6afff"),"style":""}
 	return {"tint":look_tint(inst),"style":id}
 
+func _art_id(id: String) -> String:
+	return str(item(id).get("art_id",id))
+
 func icon_texture(id: String) -> Texture2D:
-	return PAINTED.icon(id)
+	return PAINTED.icon(_art_id(id))
 
 # Legacy card-only images remain available to the catalog, never as wearables.
 const CARD_ONLY_LOOKS := ["ribbon_bone_lace","companion_midnight_watch","glow_lunar_requiem"]
 func cosmetic_art_available(id: String) -> bool:
+	id = _art_id(id)
 	return id not in CARD_ONLY_LOOKS and (id not in PAINTED.PAINTED_IDS or PAINTED.available(id))
 
 func wearable_texture(id: String) -> Texture2D:
@@ -479,6 +508,7 @@ func wearable_texture(id: String) -> Texture2D:
 	return look_texture(id)
 
 func look_texture(id: String) -> Texture2D:
+	id = _art_id(id)
 	var painted := PAINTED.world(id)
 	if painted!=null:
 		return painted
