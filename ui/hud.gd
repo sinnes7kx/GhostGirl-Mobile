@@ -22,7 +22,6 @@ var _fade_tween: Tween
 var _transitioning := false
 var _attempt_started_ms := 0
 var _records: StopwatchRecords
-var _wing_drop_rng: RandomNumberGenerator
 const GHOST_RACE := preload("res://progression/ghost_race.gd")
 var _race: Node2D
 
@@ -533,13 +532,13 @@ func completion_destination() -> String:
 		return next_room
 	return "res://rooms/seamstress.tscn"
 
-func _show_wing_drop(drop: Dictionary) -> void:
+func _show_achievement_reward(drop: Dictionary) -> void:
 	var texture := Cosmetics.wearable_texture(str(drop.get("id","")))
 	if texture==null:
 		return
-	# The real transparent wing painting floats up, without a card or text.
+	# The real transparent reward painting floats up, without a card or text.
 	var reveal := TextureRect.new()
-	reveal.name = "WingDropReveal"
+	reveal.name = "AchievementRewardReveal"
 	reveal.texture = texture
 	reveal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	reveal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -588,9 +587,9 @@ func _on_solved() -> void:
 	if is_instance_valid(_race):
 		race_ms = _race.finish()
 		racing = not _race.opponent.is_empty()
-	var drop := Cosmetics.roll_wing_drop(room_id,_wing_drop_rng)
-	if not drop.is_empty():
-		await _show_wing_drop(drop)
+	var prestige := Cosmetics.check_prestige_reward(_records.path)
+	if not prestige.is_empty():
+		await _show_achievement_reward(prestige)
 	if racing:
 		_show_race_result(race_ms)
 		return
