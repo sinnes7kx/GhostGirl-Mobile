@@ -180,6 +180,7 @@ func _setup_ghost() -> void:
 func _show_race_result(ms: int) -> void:
 	var other := GhostTape.milliseconds(int(_race.opponent.ticks))
 	var result := ConfirmationDialog.new()
+	result.name = "GhostRaceResult"
 	result.title = "Ghost race"
 	var outcome := "You win" if ms<other else ("A tie" if ms==other else "The echo wins")
 	result.dialog_text = outcome+"\nYour time: "+StopwatchRecords.format_time(ms)+"\nEcho: "+StopwatchRecords.format_time(other)
