@@ -1,5 +1,8 @@
 extends Node2D
 ## Sprite-only opponent: no bodies, areas, puzzle groups or input simulation.
+## The echo keeps a glowing aura and a short trail (drawn here, not as nodes,
+## so it stays a single-child race) and reports lead changes for live feedback.
+signal lead_changed(player_ahead: bool)
 var room_id := ""
 var ticks := 0
 var samples: Array = []
@@ -8,6 +11,12 @@ var _source: AnimatedSprite2D
 var _ghost: Sprite2D
 var _index := 0
 var _done := false
+var _trail: PackedVector2Array = PackedVector2Array()
+var _exit_point := Vector2.INF
+var _player_ahead := true
+var _lead_known := false
+var _clock := 0.0
+const ECHO_TINT := Color(0.50, 0.82, 1.0)
 
 func configure(player: Player, room: String, tape: Dictionary = {}) -> void:
 	room_id = room
@@ -15,6 +24,11 @@ func configure(player: Player, room: String, tape: Dictionary = {}) -> void:
 	opponent = GhostTape.validate(tape)
 	if opponent.get("room","")!=room_id:
 		opponent = {}
+	var room_node := player.get_parent()
+	if room_node != null:
+		var exit := room_node.get_node_or_null("Exit") as Node2D
+		if exit != null:
+			_exit_point = exit.global_position
 	if not opponent.is_empty():
 		_ghost = Sprite2D.new()
 		_ghost.name = "Echo"
@@ -29,10 +43,32 @@ func _physics_process(_delta: float) -> void:
 	if ticks==0:
 		_capture(0)
 	ticks += 1
+	_clock += get_physics_process_delta_time()
 	if ticks<=GhostTape.MAX_TICKS and ticks%GhostTape.STEP==0:
 		_capture(ticks)
 	if is_instance_valid(_ghost):
 		_show_tick(float(ticks))
+		_update_lead()
+		queue_redraw()
+
+
+## Whoever is closer to the room exit is leading. On a lead change, flash a
+## sparkle and a soft whoosh at the player so an overtake is felt, not just seen.
+func _update_lead() -> void:
+	if not _ghost.visible or _exit_point == Vector2.INF:
+		return
+	var player := _source.get_parent().get_parent() as Node2D
+	if player == null:
+		return
+	var ahead := player.global_position.distance_to(_exit_point) <= _ghost.global_position.distance_to(_exit_point)
+	if not _lead_known:
+		_lead_known = true
+		_player_ahead = ahead
+		return
+	if ahead != _player_ahead:
+		_player_ahead = ahead
+		lead_changed.emit(ahead)
+		GameplayFeedback.play_at(player, "collect" if ahead else "spell_miss", player.global_position + Vector2(0, -45), 0.7)
 
 func _capture(tick: int) -> void:
 	if not samples.is_empty() and int(samples[-1][0])==tick:
@@ -65,8 +101,27 @@ func _show_tick(tick: float) -> void:
 	_ghost.flip_h = bool(a[6])
 	_ghost.offset = Vector2(float(a[7]),float(a[8]))
 	_ghost.scale = Vector2(float(a[9]),float(a[10]))
-	_ghost.modulate = Color(0.50,0.82,1.0,0.48*float(a[11]))
+	_ghost.modulate = Color(ECHO_TINT, 0.48*float(a[11]))
 	_ghost.show()
+	# Short world-space trail behind the echo.
+	if _trail.is_empty() or _trail[_trail.size()-1].distance_to(_ghost.position) >= 9.0:
+		_trail.append(_ghost.position)
+		if _trail.size() > 10:
+			_trail.remove_at(0)
+
+
+func _draw() -> void:
+	if not is_instance_valid(_ghost) or not _ghost.visible:
+		return
+	# Comet trail.
+	for i in range(1, _trail.size()):
+		var strength := float(i) / float(_trail.size())
+		draw_line(_trail[i-1], _trail[i], Color(ECHO_TINT, 0.16 * strength), 2.0 + 5.0 * strength, true)
+	# Soft breathing aura around the echo.
+	var pulse := 0.5 + 0.5 * sin(_clock * 4.0)
+	var c := _ghost.position + Vector2(0, -46)
+	draw_circle(c, 30.0 + 6.0 * pulse, Color(ECHO_TINT, 0.10))
+	draw_circle(c, 18.0 + 4.0 * pulse, Color(ECHO_TINT.lerp(Color.WHITE, 0.4), 0.10))
 
 func finish(directory: String = GhostTape.DIRECTORY) -> int:
 	if _done:

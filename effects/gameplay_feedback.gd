@@ -2,7 +2,9 @@ class_name GameplayFeedback
 extends Node2D
 ## Player-owned spatial voice pool: bounded, no persistent autoload resources.
 const Burst = preload("res://effects/feedback_burst.gd")
-const LEVELS := {"spell_charge":-23.0,"spell_launch":-18.0,"spell_hit":-16.5,"spell_miss":-29.0,"plate":-23.0,"gate":-21.0,"bridge":-21.0,"support":-20.0,"land":-29.0,"throw":-23.0,"pickup":-24.0,"success":-18.0,"collect":-20.0,"step_a":-32.0,"step_b":-33.0}
+const LEVELS := {"spell_charge":-23.0,"spell_launch":-18.0,"spell_hit":-16.5,"spell_miss":-29.0,"plate":-23.0,"gate":-21.0,"bridge":-21.0,"support":-20.0,"land":-29.0,"throw":-23.0,"pickup":-24.0,"success":-18.0,"collect":-20.0,"step_a":-32.0,"step_b":-33.0,"jump":-27.0}
+# Kinds with no feedback_<kind>.wav of their own borrow an existing sample.
+const STREAM_ALIAS := {"jump":"pickup"}
 const VOICES := 8
 const MAX_BURSTS := 12
 @export var gain_db := 0.0
@@ -44,7 +46,8 @@ func trigger(kind: String,origin: Vector2,strength: float = 1.0,visual: bool = t
 	if not LEVELS.has(kind) or _voices.is_empty():
 		return
 	if not _streams.has(kind):
-		_streams[kind] = load("res://audio/feedback_"+kind+".wav") as AudioStream
+		var file: String = STREAM_ALIAS.get(kind,kind)
+		_streams[kind] = load("res://audio/feedback_"+file+".wav") as AudioStream
 	var stream := _streams[kind] as AudioStream
 	if stream == null:
 		return

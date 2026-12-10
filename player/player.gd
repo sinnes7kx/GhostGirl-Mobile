@@ -398,6 +398,7 @@ func _walk(delta: float, axis: float) -> void:
 			_coyote_left = 0.0
 			_jumped_since_ground = true
 			punch_squash(0.85)
+			GameplayFeedback.play_at(self,"jump",global_position,0.8)
 			if not Input.is_action_pressed("jump"):
 				velocity.y *= 0.55  # buffered tap already released: short hop
 		elif Input.is_action_just_released("jump") and velocity.y < -200.0:

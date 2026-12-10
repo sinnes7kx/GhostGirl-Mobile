@@ -183,6 +183,8 @@ func _show_race_result(ms: int) -> void:
 	result.name = "GhostRaceResult"
 	result.title = "Ghost race"
 	var outcome := "You win" if ms<other else ("A tie" if ms==other else "The echo wins")
+	if is_instance_valid(_player):
+		GameplayFeedback.play_at(_player, "success" if ms<other else "spell_miss", _player.global_position + Vector2(0, -45), 1.0)
 	result.dialog_text = outcome+"\nYour time: "+StopwatchRecords.format_time(ms)+"\nEcho: "+StopwatchRecords.format_time(other)
 	result.ok_button_text = "Race again"
 	result.cancel_button_text = "Main menu"
