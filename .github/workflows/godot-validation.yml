@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Require committed original menu and raster cosmetic assets
         run: python3 tests/check_required_artwork.py
+      - name: Audit full reviewed source asset inventory
+        run: python3 tools/audit_textures.py
       - name: Check scene resources and image headers
         run: python3 tests/check_resource_paths.py
       - name: Validate daily seed generator and leaderboard storage
@@ -48,7 +50,7 @@ jobs:
           set -euo pipefail
           export GHOST_GIRL_REQUIRE_MENU_ART=1
           export GHOST_GIRL_REQUIRE_PAINTED_ART=1
-          for test in all_rooms_smoke weighed_throw_fixture lantern_bride_test lantern_art_test lantern_floor_alignment_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test wandering_anchor_art_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test moonwoven_test borrowed_light_test feedback_test hud_flow_test stopwatch_test ancient_reliquary_test secret_reward_test wing_drop_test hook_aim_test m04_touch_edge_test m04_touch_lifecycle_test m04_touch_layout_test m05_stone_relay_test wordless_relay_test ghost_race_test ghost_race_finish_test community_ghost_board_test builder_test ranged_spell_test portrait_menu_test main_menu_test seamstress_test animation_atlases_test; do
+          for test in asset_import_test all_rooms_smoke weighed_throw_fixture lantern_bride_test lantern_art_test lantern_floor_alignment_test sacristy_test second_hand_test moon_lock_test long_chain_test wing_two_test hook_player_test object_player_test air_player_test textured_ui_test hall_of_reflections_test daily_moon_test moonwoven_test borrowed_light_test feedback_test hud_flow_test stopwatch_test ancient_reliquary_test secret_reward_test wing_drop_test hook_aim_test m04_touch_edge_test m04_touch_lifecycle_test m04_touch_layout_test m05_stone_relay_test wordless_relay_test ghost_race_test ghost_race_finish_test community_ghost_board_test builder_test ranged_spell_test portrait_menu_test main_menu_test seamstress_test animation_atlases_test; do
             echo "::group::$test"
             export XDG_DATA_HOME="$(mktemp -d)"
             export XDG_CONFIG_HOME="$(mktemp -d)"
@@ -121,16 +123,17 @@ jobs:
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL ' "$RUNNER_TEMP/mission_playtest.log"; then exit 1; fi
           cp "$RUNNER_TEMP/mission_playtest.log" "$GHOST_GIRL_CAPTURE_DIR/"
           python3 tests/check_motion_trace.py "$GHOST_GIRL_CAPTURE_DIR/motion" | tee "$GHOST_GIRL_CAPTURE_DIR/motion_review.txt"
-      - name: Render Wandering Anchor clocktower
+      - name: Capture actual full-campaign texture survey
         shell: bash
         run: |
           set -euo pipefail
           export XDG_DATA_HOME="$(mktemp -d)"
           export XDG_CONFIG_HOME="$(mktemp -d)"
-          export GHOST_ANCHOR_CAPTURE="$RUNNER_TEMP/room-captures/wandering-anchor"
-          mkdir -p "$GHOST_ANCHOR_CAPTURE"
-          timeout 150s xvfb-run -a -s '-screen 0 1600x900x24' godot --path . --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/wandering_anchor_art_test.tscn 2>&1 | tee "$RUNNER_TEMP/anchor-art.log"
-          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL ' "$RUNNER_TEMP/anchor-art.log"; then exit 1; fi
+          export GHOST_ROOM_SURVEY_DIR="$RUNNER_TEMP/room-captures/campaign"
+          mkdir -p "$GHOST_ROOM_SURVEY_DIR"
+          timeout 240s xvfb-run -a -s '-screen 0 1600x900x24' godot --path . --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/room_visual_survey.tscn 2>&1 | tee "$RUNNER_TEMP/room_visual_survey.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL ' "$RUNNER_TEMP/room_visual_survey.log"; then exit 1; fi
+          cp "$RUNNER_TEMP/room_visual_survey.log" "$GHOST_ROOM_SURVEY_DIR/"
       - name: Retain rendered room comparison
         if: always()
         uses: actions/upload-artifact@v4
