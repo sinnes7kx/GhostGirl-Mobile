@@ -1,7 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://fkf3ab5202xm"]
 
-[ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
-[ext_resource type="Script" path="res://rooms/long_chain.gd" id="1"]
+[ext_resource type="Script" uid="uid://6shy47yan30d" path="res://rooms/long_chain.gd" id="1"]
 [ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://props/crate.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="4"]
@@ -11,23 +10,23 @@
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="10"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="11"]
+[ext_resource type="Script" uid="uid://cqa8pxboltp8h" path="res://ui/hud.gd" id="11"]
+[ext_resource type="Texture2D" uid="uid://c8l1jrvtr05se" path="res://art/clockwork_nave/long_chain.jpg" id="12"]
+[ext_resource type="Script" uid="uid://u45lcn1x5inw" path="res://rooms/long_chain_art.gd" id="13"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+[ext_resource type="Material" uid="uid://brfd4hud61a8u" path="res://effects/world_palette.tres" id="world_grade"]
 
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/long_chain.jpg" id="12"]
-[ext_resource type="Script" path="res://rooms/long_chain_art.gd" id="13"]
-
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
-
-[node name="TheLongChain" type="Node2D"]
+[node name="TheLongChain" type="Node2D" unique_id=189534263]
+self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1")
 room_name = "The Long Chain"
-self_modulate = Color(1,1,1,0)
-bounds = Rect2i(0,-100,1600,1180)
+bounds = Rect2i(0, -100, 1600, 1180)
 
-[node name="BellTowerPainting" type="TextureRect" parent="."]
-material = ExtResource("world_grade")
+[node name="BellTowerPainting" type="TextureRect" parent="." unique_id=523918774]
+modulate = Color(0.74, 0.72, 0.8, 1)
 z_index = -10
 texture_filter = 2
+material = ExtResource("world_grade")
 offset_top = -100.0
 offset_right = 1600.0
 offset_bottom = 1080.0
@@ -35,109 +34,121 @@ mouse_filter = 2
 texture = ExtResource("12")
 expand_mode = 1
 stretch_mode = 6
-modulate = Color(0.74,0.72,0.80,1)
 
-[node name="WallLeft" parent="." instance=ExtResource("2")]
-position = Vector2(-40,-100)
-self_modulate = Color(1,1,1,0)
-size = Vector2(40,1300)
+[node name="WallLeft" parent="." unique_id=1251750429 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(-40, -100)
+size = Vector2(40, 1300)
 look = 1
 
-[node name="WallRight" parent="." instance=ExtResource("2")]
-position = Vector2(1600,-100)
-self_modulate = Color(1,1,1,0)
-size = Vector2(40,1300)
+[node name="WallRight" parent="." unique_id=667285980 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1600, -100)
+size = Vector2(40, 1300)
 look = 1
 
-[node name="LowerWest" parent="." instance=ExtResource("2")]
-position = Vector2(0,850)
-self_modulate = Color(1,1,1,0)
-size = Vector2(760,230)
+[node name="LowerWest" parent="." unique_id=54221685 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(0, 850)
+size = Vector2(760, 230)
 look = 1
 
-[node name="LowerEast" parent="." instance=ExtResource("2")]
-position = Vector2(1060,850)
-self_modulate = Color(1,1,1,0)
-size = Vector2(540,230)
+[node name="LowerEast" parent="." unique_id=1869372114 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1060, 850)
+size = Vector2(540, 230)
 look = 1
 
-[node name="UpperWest" parent="." instance=ExtResource("2")]
-position = Vector2(0,390)
-self_modulate = Color(1,1,1,0)
-size = Vector2(760,75)
+[node name="UpperWest" parent="." unique_id=919038689 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(0, 390)
+size = Vector2(760, 75)
 look = 1
 
-[node name="UpperEast" parent="." instance=ExtResource("2")]
-position = Vector2(1060,390)
-self_modulate = Color(1,1,1,0)
-size = Vector2(325,75)
+[node name="UpperEast" parent="." unique_id=343020804 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1060, 390)
+size = Vector2(325, 75)
 look = 1
 
-[node name="UpperAlcove" parent="." instance=ExtResource("2")]
-position = Vector2(1535,390)
-self_modulate = Color(1,1,1,0)
-size = Vector2(65,75)
+[node name="UpperAlcove" parent="." unique_id=107630903 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1535, 390)
+size = Vector2(65, 75)
 look = 1
 
-[node name="Crate" parent="." instance=ExtResource("3")]
-position = Vector2(300,828)
+[node name="Crate" parent="." unique_id=543523183 instance=ExtResource("3")]
+position = Vector2(300, 828)
 
-[node name="LowerRing" parent="." instance=ExtResource("4")]
-position = Vector2(910,530)
+[node name="LowerRing" parent="." unique_id=222676301 instance=ExtResource("4")]
+position = Vector2(910, 530)
 chain_length = 140.0
 
-[node name="UpperRing" parent="." instance=ExtResource("4")]
-position = Vector2(910,70)
+[node name="UpperRing" parent="." unique_id=1454685515 instance=ExtResource("4")]
+position = Vector2(910, 70)
 chain_length = 70.0
 
-[node name="Plate" parent="." instance=ExtResource("5")]
-position = Vector2(1240,850)
+[node name="Plate" parent="." unique_id=1705637632 instance=ExtResource("5")]
+position = Vector2(1240, 850)
 width = 180.0
 
-[node name="MoonLift" parent="." instance=ExtResource("6")]
-position = Vector2(1460,842)
+[node name="MoonLift" parent="." unique_id=2129979858 instance=ExtResource("6")]
+position = Vector2(1460, 842)
 lower_y = 842.0
 upper_y = 390.0
 
-[node name="Gate" parent="." instance=ExtResource("7")]
-position = Vector2(190,390)
-height = 220.0
+[node name="Gate" parent="." unique_id=1928212503 instance=ExtResource("7")]
+position = Vector2(190, 390)
 
-[node name="Exit" parent="." instance=ExtResource("8")]
-position = Vector2(0,180)
+[node name="Exit" parent="." unique_id=1367165510 instance=ExtResource("8")]
+position = Vector2(0, 180)
 kind = 1
-size = Vector2(110,210)
+size = Vector2(110, 210)
 
-[node name="Pit" parent="." instance=ExtResource("8")]
-position = Vector2(0,1080)
-size = Vector2(1600,160)
+[node name="Pit" parent="." unique_id=747873852 instance=ExtResource("8")]
+position = Vector2(0, 1080)
+size = Vector2(1600, 160)
 
-[node name="Player" parent="." instance=ExtResource("9")]
-position = Vector2(120,850)
+[node name="Player" parent="." unique_id=1560531922 instance=ExtResource("9")]
+position = Vector2(120, 850)
 
-[node name="HiddenWatch" parent="." instance=ExtResource("10")]
-position = Vector2(1325,810)
-watch_id = "the_long_chain"
+[node name="HiddenWatch" parent="." unique_id=1881876324 instance=ExtResource("10")]
 z_index = 2
+position = Vector2(1325, 810)
+watch_id = "the_long_chain"
 
-[node name="MoonSeal" type="Node2D" parent="."]
-position = Vector2(1140,324)
+[node name="MoonSeal" type="Node2D" parent="." unique_id=121812015]
+position = Vector2(1140, 324)
 
-[node name="Atmosphere" type="CanvasLayer" parent="."]
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=1972425866]
 script = ExtResource("99_atmos")
-light_world_positions = PackedVector2Array(460,120,980,130,1490,115)
+light_world_positions = PackedVector2Array(460, 120, 980, 130, 1490, 115)
 ray_intensity = 0.34
 ray_spread = 0.17
 smoke_opacity = 0.18
 fog_floor = 850.0
+smoke_tint = Color(0.52, 0.61, 0.75, 1)
 ambient_profile = "tower_wind"
-smoke_tint = Color(0.52,0.61,0.75,1)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=455672886]
 layer = 2
 script = ExtResource("11")
 next_room = "res://rooms/falling_weight.tscn"
 
-[node name="EnvironmentArt" type="Node2D" parent="."]
+[node name="EnvironmentArt" type="Node2D" parent="." unique_id=2054728509]
 z_index = -1
 script = ExtResource("13")

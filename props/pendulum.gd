@@ -18,7 +18,7 @@ const WEIGHT := preload("res://art/biome_props/gothic_weight.png")
 	set(value):
 		bob_scale = value
 		queue_redraw()
-@export var brass := Color(0.78, 0.66, 0.44)
+@export var silver := Color(0.756, 0.776, 0.821, 1.0)
 @export var preview_in_editor := false
 var _clock := 0.0
 
@@ -37,13 +37,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# Pivot bracket at the origin.
 	draw_circle(Vector2.ZERO, 14.0, Color(0.18, 0.15, 0.22))
-	draw_arc(Vector2.ZERO, 14.0, 0.0, TAU, 24, brass, 2.5, true)
+	draw_arc(Vector2.ZERO, 14.0, 0.0, TAU, 24, silver, 2.5, true)
 	# Rod.
 	var tip := Vector2(0.0, rod_length)
 	draw_line(Vector2.ZERO, tip, Color(0.16, 0.13, 0.2), 9.0, true)
-	draw_line(Vector2.ZERO, tip, brass, 3.0, true)
+	draw_line(Vector2.ZERO, tip, silver, 3.0, true)
 	# Bob: the painted weight plus a soft glow so it catches the moonlight.
 	var w := Vector2(86.0, 108.0) * bob_scale
 	var center := tip + Vector2(0.0, w.y * 0.4)
-	draw_texture_rect(GLOW, Rect2(center - w, w * 2.0), false, Color(brass.lerp(Color.WHITE, 0.3), 0.18))
+	draw_texture_rect(GLOW, Rect2(center - w, w * 2.0), false, Color(silver.lerp(Color.WHITE, 0.3), 0.18))
 	draw_texture_rect(WEIGHT, Rect2(center - w * 0.5, w), false, Color(0.86, 0.82, 0.9))

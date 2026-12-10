@@ -1,63 +1,57 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bqntggpx5sbxx"]
 
-[ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
-[ext_resource type="Script" path="res://rooms/second_hand.gd" id="1_room"]
+[ext_resource type="Script" uid="uid://c3c45ffq6ba7p" path="res://rooms/second_hand.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://props/block.tscn" id="2_block"]
 [ext_resource type="PackedScene" path="res://props/crate.tscn" id="3_crate"]
 [ext_resource type="PackedScene" path="res://props/clock_hand.tscn" id="4_hand"]
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="6_gate"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="7_zone"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="8_player"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="9_hud"]
-[ext_resource type="Script" path="res://rooms/second_hand_art.gd" id="10_art"]
-
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/second_hand_aligned.jpg" id="11_hall"]
-
+[ext_resource type="Script" uid="uid://cqa8pxboltp8h" path="res://ui/hud.gd" id="9_hud"]
+[ext_resource type="Script" uid="uid://bjc7w2l8pqfnt" path="res://rooms/second_hand_art.gd" id="10_art"]
+[ext_resource type="Texture2D" uid="uid://8bmtroyu1hlq" path="res://art/clockwork_nave/second_hand_aligned.jpg" id="11_hall"]
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="12_watch"]
-
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
-
-[ext_resource type="Shader" path="res://effects/background_cog.gdshader" id="cog_shader"]
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/background_cog.png" id="cog_tex"]
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/background_cog_mask_0.png" id="cog_mask_0"]
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/background_cog_mask_1.png" id="cog_mask_1"]
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/background_cog_mask_2.png" id="cog_mask_2"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+[ext_resource type="Texture2D" uid="uid://bc37vma4mrfvx" path="res://art/clockwork_nave/background_cog_mask_0.png" id="cog_mask_0"]
+[ext_resource type="Texture2D" uid="uid://dd4jvxg0buftj" path="res://art/clockwork_nave/background_cog_mask_1.png" id="cog_mask_1"]
+[ext_resource type="Texture2D" uid="uid://dsdcqle14wx2w" path="res://art/clockwork_nave/background_cog_mask_2.png" id="cog_mask_2"]
+[ext_resource type="Shader" uid="uid://dcow1aymiohnc" path="res://effects/background_cog.gdshader" id="cog_shader"]
+[ext_resource type="Texture2D" uid="uid://bbr2xs3kl0rxh" path="res://art/clockwork_nave/background_cog.png" id="cog_tex"]
+[ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
 
 [sub_resource type="ShaderMaterial" id="CogMat0"]
 resource_local_to_scene = true
 shader = ExtResource("cog_shader")
+shader_parameter/occlusion_mask = ExtResource("cog_mask_0")
 shader_parameter/angular_speed = 0.32
 shader_parameter/phase_offset = 0.0
-shader_parameter/occlusion_mask = ExtResource("cog_mask_0")
 
 [sub_resource type="ShaderMaterial" id="CogMat1"]
 resource_local_to_scene = true
 shader = ExtResource("cog_shader")
+shader_parameter/occlusion_mask = ExtResource("cog_mask_1")
 shader_parameter/angular_speed = -0.41
 shader_parameter/phase_offset = 0.4
-shader_parameter/occlusion_mask = ExtResource("cog_mask_1")
 
 [sub_resource type="ShaderMaterial" id="CogMat2"]
 resource_local_to_scene = true
 shader = ExtResource("cog_shader")
+shader_parameter/occlusion_mask = ExtResource("cog_mask_2")
 shader_parameter/angular_speed = 0.24
 shader_parameter/phase_offset = 0.8
-shader_parameter/occlusion_mask = ExtResource("cog_mask_2")
 
-[node name="SecondHand" type="Node2D"]
+[node name="SecondHand" type="Node2D" unique_id=1485440137]
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
 room_name = "Second Hand"
-bounds = Rect2i(0,0,1600,820)
-camera_bounds = Rect2i(0,0,1600,820)
-camera_zoom = 1.0
+bounds = Rect2i(0, 0, 1600, 820)
 pits = Array[Rect2]([Rect2(740, 610, 420, 210)])
+camera_bounds = Rect2i(0, 0, 1600, 820)
 
-[node name="HallPainting" type="TextureRect" parent="."]
-material = ExtResource("world_grade")
+[node name="HallPainting" type="TextureRect" parent="." unique_id=1535310937]
 z_index = -10
 texture_filter = 2
-offset_top = 0.0
+material = ExtResource("world_grade")
 offset_right = 1600.0
 offset_bottom = 820.0
 mouse_filter = 2
@@ -65,77 +59,84 @@ texture = ExtResource("11_hall")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="WallLeft" parent="." instance=ExtResource("2_block")]
+[node name="WallLeft" parent="." unique_id=907538521 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
 position = Vector2(-40, -200)
 size = Vector2(40, 1020)
 look = 2
 
-[node name="WallRight" parent="." instance=ExtResource("2_block")]
+[node name="WallRight" parent="." unique_id=1527072490 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
 position = Vector2(1600, -200)
 size = Vector2(40, 1020)
 look = 2
 
-[node name="FloorLeft" parent="." instance=ExtResource("2_block")]
+[node name="FloorLeft" parent="." unique_id=885548389 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
 position = Vector2(0, 600)
 size = Vector2(740, 220)
 
-[node name="FloorRight" parent="." instance=ExtResource("2_block")]
+[node name="FloorRight" parent="." unique_id=1937974230 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
 position = Vector2(1160, 600)
 size = Vector2(440, 220)
 
-[node name="ClockHand" parent="." instance=ExtResource("4_hand")]
+[node name="ClockHand" parent="." unique_id=1860645151 instance=ExtResource("4_hand")]
 position = Vector2(713, 593)
 
-[node name="Socket" type="Node2D" parent="."]
+[node name="Socket" type="Node2D" parent="." unique_id=1838548118]
 position = Vector2(680, 600)
 
-[node name="Gate" parent="." instance=ExtResource("6_gate")]
+[node name="Gate" parent="." unique_id=782757925 instance=ExtResource("6_gate")]
 position = Vector2(1510, 600)
 height = 330.0
 
-[node name="Pit" parent="." instance=ExtResource("7_zone")]
+[node name="Pit" parent="." unique_id=882476286 instance=ExtResource("7_zone")]
 position = Vector2(0, 820)
 size = Vector2(1600, 180)
 
-[node name="Exit" parent="." instance=ExtResource("7_zone")]
+[node name="Exit" parent="." unique_id=1565481055 instance=ExtResource("7_zone")]
 position = Vector2(1540, 400)
 kind = 1
 size = Vector2(60, 200)
 
-[node name="Crate" parent="." instance=ExtResource("3_crate")]
+[node name="Crate" parent="." unique_id=1933078649 instance=ExtResource("3_crate")]
 position = Vector2(225, 578)
 
-[node name="Player" parent="." instance=ExtResource("8_player")]
+[node name="Player" parent="." unique_id=417475506 instance=ExtResource("8_player")]
 position = Vector2(120, 600)
 
-[node name="Atmosphere" type="CanvasLayer" parent="."]
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=685225019]
 script = ExtResource("99_atmos")
-light_world_positions = PackedVector2Array(500,110,1100,115,1400,120)
+light_world_positions = PackedVector2Array(500, 110, 1100, 115, 1400, 120)
 ray_intensity = 0.3
 ray_spread = 0.16
 smoke_opacity = 0.15
-fog_floor = 620.0
+smoke_tint = Color(0.66, 0.59, 0.51, 1)
 ambient_profile = "clockwork"
-smoke_tint = Color(0.66,0.59,0.51,1)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1356410814]
 layer = 2
 script = ExtResource("9_hud")
 next_room = "res://rooms/moon_lock.tscn"
 
-[node name="EnvironmentArt" type="Node2D" parent="."]
+[node name="EnvironmentArt" type="Node2D" parent="." unique_id=561007]
 script = ExtResource("10_art")
 
-[node name="HiddenWatch" parent="." instance=ExtResource("12_watch")]
-position = Vector2(1330, 560)
+[node name="HiddenWatch" parent="." unique_id=1022123360 instance=ExtResource("12_watch")]
 z_index = 2
+position = Vector2(1330, 560)
 watch_id = "second_hand"
 
-[node name="BackgroundCog0" type="TextureRect" parent="."]
+[node name="BackgroundCog0" type="TextureRect" parent="." unique_id=1756352080]
 z_index = -9
 material = SubResource("CogMat0")
 offset_left = 414.0
@@ -146,7 +147,7 @@ mouse_filter = 2
 texture = ExtResource("cog_tex")
 expand_mode = 1
 
-[node name="BackgroundCog1" type="TextureRect" parent="."]
+[node name="BackgroundCog1" type="TextureRect" parent="." unique_id=132023238]
 z_index = -9
 material = SubResource("CogMat1")
 offset_left = 340.0
@@ -157,7 +158,7 @@ mouse_filter = 2
 texture = ExtResource("cog_tex")
 expand_mode = 1
 
-[node name="BackgroundCog2" type="TextureRect" parent="."]
+[node name="BackgroundCog2" type="TextureRect" parent="." unique_id=236989948]
 z_index = -9
 material = SubResource("CogMat2")
 offset_left = 1157.0

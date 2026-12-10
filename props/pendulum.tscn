@@ -1,6 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://uxep5shv7ckv"]
 
-[ext_resource type="Script" path="res://props/pendulum.gd" id="1"]
+[ext_resource type="Script" uid="uid://co3xf4gdn8u4o" path="res://props/pendulum.gd" id="1"]
 
-[node name="Pendulum" type="Node2D"]
+[node name="Pendulum" type="Node2D" unique_id=10747095]
+texture_filter = 2
 script = ExtResource("1")
