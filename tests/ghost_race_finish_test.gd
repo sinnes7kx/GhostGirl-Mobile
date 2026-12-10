@@ -81,7 +81,8 @@ func _run() -> void:
 	var race = room.get_node("GhostRace")
 	check(not race.opponent.is_empty(),"actual completed opponent loaded")
 	check(await solve(room),"racing attempt solves through real exit")
-	await tree.process_frame
+	# A successful cosmetic drop may briefly show its wordless reveal.
+	await frames(65)
 	var result := room.get_node("HUD").get_node_or_null("GhostRaceResult") as ConfirmationDialog
 	check(is_instance_valid(result) and result.visible and not Controls.scene_veil.active,"race result remains in room instead of advancing")
 	check(race._done and int(StopwatchRecords.new().entry("weighed_door").clears)==prior+2,"both clears counted exactly once")
