@@ -1,9 +1,18 @@
-# Earned wing drops
+# Secret and prestige cosmetic rewards
 
-Every successful clear of a registered campaign room, including a replay or ghost race, independently rolls once: Nocturne Wings 3%, Pale Moth Wings 12%, no wing 85%. These are initial tuning values, not the existing Memory Chest rarity odds. Each successful drop uses the existing tint and wear distributions. Exact duplicates turn into the existing rarity-specific Thread reward (2 Lace, 4 Rose). Newly acquired looks are stored in the existing wardrobe save and remain unequipped until the player selects them in Wardrobe > Wings. No paid rolls, network calls, gameplay bonuses, added save fields, auto-grants on preview, or pity counter changes. Daily and development-only rooms cannot award these drops.
+The random clear-drop rules in PR #80 are superseded by the owner's 2026-12-10 instruction. Normal completion, replay completion and ghost race completion no longer roll wings.
 
-Completion records and ghost tape timing are finalized before the brief 0.85-second wordless artwork reveal, using the existing transparent wing sprites and collect sound. Ordinary no-drop clears advance immediately, while successful drops automatically continue after the reveal. Repeated solved signals cannot issue additional rewards. A ghost race shows its normal result after any reveal.
+| Achievement | Reward |
+| --- | --- |
+| Discover the first distinct hidden campaign pocket watch | Pale Moth Wings (Pearl) |
+| Discover six distinct hidden campaign pocket watches | Nocturne Wings (Dusk) |
+| Earn Rose Gold stopwatches in three different campaign rooms | Rose Gold Laureate hook |
+| Collect all twelve hidden campaign pocket watches | Keeper of Hours (existing reward) |
+
+Initial milestone thresholds are editable constants in autoload/cosmetics.gd. Wings are excluded from the ordinary Memory Chest roll pool, but can still be previewed; existing crafting of unlocked wing palettes remains available. The prestige hook is a dedicated rose-gold tint and chain using the existing Moonclasp painting, not a newly painted silhouette. It is not random, craftable or purchasable. Trophies count only qualified secret-route records, not ordinary fast clears. Repeating the same secret or trophy does not grant another reward. Existing owned/equipped wings, including old campaign_drop instances, are preserved. Previously collected watches and Rose Gold records qualify automatically on load. No new save schema or server calls.
+
+New secret rewards are awarded after the watch file is saved, with a brief wordless artwork reveal. A newly earned prestige reward can show its reveal after recorded race timing is finalized. Normal campaign advancement remains automatic. Missing art does not revoke earned ownership.
 
 ## Evidence
 
-Godot 4.5.1.stable.official.f62fdbde1: import passed, 17/17 headless checks and 18/18 graphical checks including an actual captured reward reveal. The fixture tests exact probability boundaries, excluded room IDs, no-drop, duplicate conversion, unchanged chest pity, equip/reload, existing art, a real room completion handler, repeated-signal guard and automatic next-room transition. The completion fixture directly invokes the room exit handler; it is not a new complete puzzle playthrough. The cosmetics source and both new fixture blobs match the locally tested versions. Local engine runs used the earlier uploaded archive with merged wearable API restored and equivalent HUD drop insertion; that archive does not include all current HUD and race changes. Current-branch CI includes the fixture, the deterministic no-drop HUD test and a longer race result wait to allow the reveal. Fresh CI and full race-with-drop test remain outstanding. Graphical evidence uses GL Compatibility/llvmpipe and Dummy audio; physical Android and subjective audio review are not verified. No new artwork needed.
+Godot 4.5.1 actual local engine: clean import and 17/17 milestone checks passed, including distinct secrets, prestige eligibility, legacy ownership, reload/equip, and actual wearable textures. The exact committed cosmetics, hidden_watch and milestone-test source hashes were verified against the earlier local archive with the new files applied. This is not a full latest-main checkout. Fresh CI and a new end-to-end secret/reward reveal review remain required.
