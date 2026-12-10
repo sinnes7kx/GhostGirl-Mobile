@@ -123,6 +123,17 @@ jobs:
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL ' "$RUNNER_TEMP/mission_playtest.log"; then exit 1; fi
           cp "$RUNNER_TEMP/mission_playtest.log" "$GHOST_GIRL_CAPTURE_DIR/"
           python3 tests/check_motion_trace.py "$GHOST_GIRL_CAPTURE_DIR/motion" | tee "$GHOST_GIRL_CAPTURE_DIR/motion_review.txt"
+      - name: Capture actual full-campaign texture survey
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$(mktemp -d)"
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          export GHOST_ROOM_SURVEY_DIR="$RUNNER_TEMP/room-captures/campaign"
+          mkdir -p "$GHOST_ROOM_SURVEY_DIR"
+          timeout 240s xvfb-run -a -s '-screen 0 1600x900x24' godot --path . --rendering-method gl_compatibility --audio-driver Dummy --fixed-fps 60 res://tests/room_visual_survey.tscn 2>&1 | tee "$RUNNER_TEMP/room_visual_survey.log"
+          if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:|^FAIL ' "$RUNNER_TEMP/room_visual_survey.log"; then exit 1; fi
+          cp "$RUNNER_TEMP/room_visual_survey.log" "$GHOST_ROOM_SURVEY_DIR/"
       - name: Retain rendered room comparison
         if: always()
         uses: actions/upload-artifact@v4
