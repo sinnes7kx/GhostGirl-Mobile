@@ -28,6 +28,14 @@ var _last_opacity := -1.0
 var _last_safe_rect := Rect2()
 var _last_spell_enabled := false
 var _last_hand_label := ""
+## Springy press feedback: art dips on touch and overshoots on release.
+## Visual only; hit areas are computed from layout, never from art scale.
+const PRESS_SCALE := 0.86
+const SPRING_STIFFNESS := 700.0
+const SPRING_DAMPING := 18.0
+var _spring_value := {}
+var _spring_velocity := {}
+var _spring_target := {}
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -113,6 +121,7 @@ func _process(delta: float) -> void:
 	else:
 		_idle += delta
 	var opacity := lerpf(1.0, idle_opacity, clampf((_idle-3.0)*2.0, 0.0, 1.0))
+	_step_springs(delta)
 	var safe := _safe_rect()
 	if _art_dirty or opacity != _last_opacity or safe != _last_safe_rect or spell_enabled != _last_spell_enabled or hand_label != _last_hand_label:
 		_refresh_art()
@@ -121,6 +130,22 @@ func _process(delta: float) -> void:
 		_last_safe_rect = safe
 		_last_spell_enabled = spell_enabled
 		_last_hand_label = hand_label
+
+func _step_springs(delta: float) -> void:
+	var step := minf(delta, 1.0/30.0)
+	for rect: Variant in _spring_target:
+		if not is_instance_valid(rect):
+			continue
+		var x := float(_spring_value.get(rect, 1.0))
+		var v := float(_spring_velocity.get(rect, 0.0))
+		var target := float(_spring_target[rect])
+		if absf(x-target) < 0.001 and absf(v) < 0.01:
+			continue
+		v += ((target-x)*SPRING_STIFFNESS - v*SPRING_DAMPING) * step
+		x += v * step
+		_spring_value[rect] = x
+		_spring_velocity[rect] = v
+		(rect as TextureRect).scale = Vector2.ONE * x
 
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or (is_instance_valid(Controls.scene_veil) and Controls.scene_veil.active):
@@ -235,10 +260,11 @@ func _place_art(rect: TextureRect, center: Vector2, radius: float, opacity: floa
 	rect.size = Vector2.ONE * radius * 2.0
 	rect.position = center - rect.size * 0.5
 	rect.modulate = Color(1.18, 1.10, 1.18, opacity) if active else Color(1.0, 1.0, 1.0, opacity)
-	if active:
-		rect.scale = Vector2(0.96, 0.96)
-	else:
-		rect.scale = Vector2.ONE
+	_spring_target[rect] = PRESS_SCALE if active else 1.0
+	if not _spring_value.has(rect):
+		_spring_value[rect] = 1.0
+		_spring_velocity[rect] = 0.0
+	rect.scale = Vector2.ONE * float(_spring_value[rect])
 	rect.pivot_offset = rect.size * 0.5
 
 func _refresh_art() -> void:

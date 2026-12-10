@@ -12,12 +12,45 @@
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="10"]
 
 [ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="11_ring"]
+[ext_resource type="PackedScene" path="res://props/backdrop_cog.tscn" id="sp_cog"]
+[ext_resource type="PackedScene" path="res://props/swinging_lantern.tscn" id="sp_lantern"]
 
 [node name="MoonwovenPassage" type="Node2D"]
 script = ExtResource("1")
 room_name = "Moonwoven Passage"
 bounds = Rect2i(0,0,2600,1100)
 pits = Array[Rect2]([Rect2(760,800,320,300),Rect2(1620,800,320,300)])
+backdrop_window_pattern = "W-W-W"
+
+[node name="PitCogWest" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(880, 960)
+diameter = 460.0
+angular_speed = 0.22
+
+[node name="LedgeCogWest" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(650, 730)
+diameter = 260.0
+angular_speed = -0.39
+
+[node name="PitCogEast" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(1760, 980)
+diameter = 520.0
+angular_speed = -0.18
+
+[node name="LedgeCogEast" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(1525, 740)
+diameter = 220.0
+angular_speed = 0.425
+
+[node name="LanternWest" parent="." instance=ExtResource("sp_lantern")]
+position = Vector2(780, 0)
+chain_length = 320.0
+phase = 0.0
+
+[node name="LanternEast" parent="." instance=ExtResource("sp_lantern")]
+position = Vector2(1820, 0)
+chain_length = 300.0
+phase = 0.45
 
 [node name="WallLeft" parent="." instance=ExtResource("2")]
 position = Vector2(-40,0)

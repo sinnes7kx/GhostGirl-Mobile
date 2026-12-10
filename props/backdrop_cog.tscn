@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/backdrop_cog.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/background_cog.png" id="2"]
+
+[node name="BackdropCog" type="Sprite2D"]
+modulate = Color(0.62, 0.57, 0.72, 1)
+texture = ExtResource("2")
+script = ExtResource("1")

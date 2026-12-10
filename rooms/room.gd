@@ -4,12 +4,22 @@ extends Node2D
 
 signal solved
 const BACKDROP_FIT := preload("res://effects/backdrop_fit.gd")
+const PAINTED_SURFACES := preload("res://art/painted_surfaces.gd")
 
 @export var room_name := "The Weighed Door"
 @export var bounds := Rect2i(0, 0, 1600, 720)
 @export var pits: Array[Rect2] = []  ## drawn as dark spike pits
 @export var camera_bounds := Rect2i()
 @export_range(0.75, 2.0) var camera_zoom := 1.0
+## Largest fraction of an authored cover painting that may be cropped away.
+@export_range(0.0, 0.25, 0.005) var max_cover_crop := 0.12
+@export_group("Fallback Backdrop")
+## Tints for the painted masonry hall drawn behind rooms without a painting.
+@export var backdrop_wall_tint := Color(0.58, 0.53, 0.68)
+@export var backdrop_glass_tint := Color(0.80, 0.80, 0.98)
+## Per bay, repeating: "W" window, "-" plain masonry for set-pieces.
+@export var backdrop_window_pattern := ""
+@export_group("")
 var is_solved := false
 ## Reset on every scene attempt; previous collections cannot qualify a run.
 var route_qualified := false
@@ -25,13 +35,17 @@ func watch_count() -> String:
 
 
 func _ready() -> void:
+	PAINTED_SURFACES.prepare(self)
 	# Keep authored world-space painting rectangles and collision coordinates.
 	# Lantern Bride has an exact-ratio, intentionally aligned cover painting.
 	for child in get_children():
 		if child is TextureRect and String(child.name).ends_with("Painting"):
 			var painting := child as TextureRect
-			var exact_cover := painting.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_COVERED and painting.texture!=null and absf(painting.size.aspect()-Vector2(painting.texture.get_size()).aspect())<0.002
-			BACKDROP_FIT.attach(painting,exact_cover)
+			# An authored cover painting stays cover when it loses at most
+			# `max_cover_crop` of its width/height: a slight crop reads far better
+			# than letterbox bands filled with smeared edge colour.
+			var keep_cover := painting.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_COVERED and painting.texture!=null and BACKDROP_FIT.cover_crop(painting.size,Vector2(painting.texture.get_size()))<=max_cover_crop
+			BACKDROP_FIT.attach(painting,keep_cover)
 	var player := get_node_or_null("Player") as Player
 	if player:
 		player.set_camera_limits(camera_bounds if camera_bounds.has_area() else bounds, camera_zoom)
@@ -93,39 +107,33 @@ func _on_exit() -> void:
 
 
 func _draw() -> void:
-	var w := float(bounds.size.x)
-	var h := float(bounds.size.y)
-	# Respect non-zero and negative room origins, including the daily crown.
-	draw_set_transform(Vector2(bounds.position))
-	# Sky gradient as horizontal bands (cheap on mobile, no texture).
-	for i in 24:
-		var t := float(i) / 23.0
-		draw_rect(Rect2(-400, (h + 400.0) * t - 401.0, w + 800, (h + 400.0) / 23.0 + 2), Color("2d2640").lerp(Color("110d16"), t))
-	# Moon with a soft halo.
-	for r in [120.0, 90.0, 70.0]:
-		draw_circle(Vector2(w * 0.78, 120), r, Color(0.85, 0.8, 0.95, 0.05))
-	draw_circle(Vector2(w * 0.78, 120), 46, Color("e9e4f7"))
-	# Far gothic skyline.
-	var sky := PackedVector2Array([Vector2(-400, 470)])
-	var x := -400.0
-	var spires := [60.0, 140.0, 40.0, 190.0, 80.0, 120.0, 30.0, 170.0, 60.0, 110.0]
-	var i := 0
-	while x < w + 400.0:
-		var sh: float = spires[i % spires.size()]
-		sky.append_array([Vector2(x, 470), Vector2(x + 30, 470 - sh * 0.6), Vector2(x + 45, 470 - sh), Vector2(x + 60, 470 - sh * 0.6), Vector2(x + 90, 470)])
-		x += 160.0
-		i += 1
-	sky.append_array([Vector2(w + 400, 470), Vector2(w + 400, h), Vector2(-400, h)])
-	draw_colored_polygon(sky, Color("1a1521"))
-	# Hall arches.
-	for ax in range(80, int(w), 320):
-		draw_arc(Vector2(ax + 60, 520), 60, PI, TAU, 24, Color("3b3346"), 12.0)
-		draw_line(Vector2(ax, 520), Vector2(ax, 620), Color("3b3346"), 12.0)
-		draw_line(Vector2(ax + 120, 520), Vector2(ax + 120, 620), Color("3b3346"), 12.0)
-	draw_set_transform(Vector2.ZERO)
+	# Painted fallback hall for rooms without their own painting. Rooms with a
+	# full painting hide this via self_modulate, as before.
+	var area := Rect2(bounds)
+	PAINTED_SURFACES.hall(self, area, floor_levels(), backdrop_wall_tint, backdrop_glass_tint, backdrop_window_pattern)
 	for pit in pits:
-		draw_rect(pit, Color("07050a"))
-		var sx := pit.position.x
-		while sx < pit.end.x - 1.0:
-			draw_colored_polygon(PackedVector2Array([Vector2(sx, pit.end.y), Vector2(sx + 15, pit.end.y - 34), Vector2(sx + 30, pit.end.y)]), Color("2a2030"))
-			sx += 30.0
+		PAINTED_SURFACES.pit(self, pit)
+
+
+## Tops of the substantial walkable storeys (ascending); each gets a row of
+## painted windows. Falls back to a single line 72% down the room.
+func floor_levels() -> PackedFloat32Array:
+	var widths := {}
+	var lowest_top := {}
+	var widest := 0.0
+	for child in get_children():
+		var block := child as Block
+		if block == null or String(block.name).begins_with("Wall") or String(block.name) == "Ceiling":
+			continue
+		var key := roundi(block.position.y / 20.0)
+		widths[key] = float(widths.get(key, 0.0)) + block.size.x
+		lowest_top[key] = maxf(float(lowest_top.get(key, -INF)), block.position.y)
+		widest = maxf(widest, float(widths[key]))
+	var levels := PackedFloat32Array()
+	for key: int in widths:
+		if float(widths[key]) >= maxf(300.0, widest * 0.3):
+			levels.append(float(lowest_top[key]))
+	levels.sort()
+	if levels.is_empty():
+		levels.append(float(bounds.position.y) + float(bounds.size.y) * 0.72)
+	return levels

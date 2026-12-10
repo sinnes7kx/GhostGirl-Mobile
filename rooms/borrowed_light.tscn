@@ -14,11 +14,74 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="12"]
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="13"]
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="14"]
+[ext_resource type="PackedScene" path="res://props/backdrop_cog.tscn" id="sp_cog"]
+[ext_resource type="PackedScene" path="res://props/swinging_lantern.tscn" id="sp_lantern"]
 
 [node name="BorrowedLight" type="Node2D"]
 script = ExtResource("1")
 room_name = "Cathedral of Borrowed Light"
 bounds = Rect2i(0,0,3000,2450)
+backdrop_window_pattern = "W-"
+
+[node name="CryptCogA" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(750, 2150)
+diameter = 420.0
+angular_speed = 0.2
+
+[node name="CryptCogB" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(960, 1940)
+diameter = 240.0
+angular_speed = -0.35
+
+[node name="CryptCogC" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(1750, 2180)
+diameter = 360.0
+angular_speed = -0.15
+
+[node name="CryptCogD" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(2750, 2150)
+diameter = 460.0
+angular_speed = 0.18
+
+[node name="GalleryCogA" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(750, 1470)
+diameter = 380.0
+angular_speed = -0.2
+
+[node name="GalleryCogB" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(1750, 1480)
+diameter = 300.0
+angular_speed = 0.25
+
+[node name="GalleryCogC" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(2750, 1460)
+diameter = 340.0
+angular_speed = -0.22
+
+[node name="CrownCogA" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(750, 780)
+diameter = 420.0
+angular_speed = 0.17
+
+[node name="CrownCogB" parent="." instance=ExtResource("sp_cog")]
+position = Vector2(1750, 760)
+diameter = 320.0
+angular_speed = -0.2
+
+[node name="LanternCrownA" parent="." instance=ExtResource("sp_lantern")]
+position = Vector2(1250, 0)
+chain_length = 280.0
+phase = 0.1
+
+[node name="LanternCrownB" parent="." instance=ExtResource("sp_lantern")]
+position = Vector2(2250, 0)
+chain_length = 220.0
+phase = 0.6
+
+[node name="LanternGallery" parent="." instance=ExtResource("sp_lantern")]
+position = Vector2(250, 870)
+chain_length = 260.0
+phase = 0.35
 
 [node name="WallLeft" parent="." instance=ExtResource("2")]
 position = Vector2(-40,0)

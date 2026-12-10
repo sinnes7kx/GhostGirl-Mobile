@@ -59,7 +59,7 @@ func trigger(kind: String,origin: Vector2,strength: float = 1.0,visual: bool = t
 	voice.stream = stream
 	voice.global_position = origin
 	voice.volume_db = float(LEVELS[kind])+gain_db+linear_to_db(clampf(strength,0.2,1.0))
-	voice.pitch_scale = 0.98+float(_serial%5)*0.01
+	voice.pitch_scale = pitch_for(kind,strength,_serial)
 	voice.play()
 	if visual and particles_enabled:
 		for i in range(_bursts.size()-1,-1,-1):
@@ -76,6 +76,17 @@ func trigger(kind: String,origin: Vector2,strength: float = 1.0,visual: bool = t
 		add_child(burst)
 		burst.global_position = origin
 		_bursts.append(burst)
+
+## Deterministic per-kind variation: footsteps and contacts never sound like
+## the same sample twice in a row, heavier impacts sit lower.
+const PITCH_SPREAD := {"step_a":0.07,"step_b":0.07,"land":0.05,"pickup":0.05,"throw":0.05,"plate":0.03,"spell_launch":0.03,"spell_hit":0.04,"collect":0.02}
+static func pitch_for(kind: String,strength: float,serial: int) -> float:
+	var spread := float(PITCH_SPREAD.get(kind,0.02))
+	var wobble := fposmod(float(serial)*0.618034,1.0)*2.0-1.0
+	var weight := 0.0
+	if kind in ["land","plate","throw"]:
+		weight = -0.06*(clampf(strength,0.0,1.0)-0.5)
+	return clampf(1.0+wobble*spread+weight,0.85,1.15)
 
 func _exit_tree() -> void:
 	for voice in _voices:

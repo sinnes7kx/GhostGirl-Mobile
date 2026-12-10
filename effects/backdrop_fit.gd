@@ -10,6 +10,14 @@ static func contained_rect(extent: Vector2, dimensions: Vector2) -> Rect2:
 	var fitted := dimensions*scale_factor
 	return Rect2((extent-fitted)*0.5,fitted)
 
+## Fraction of the painting (along its cropped axis) hidden by cover fit.
+static func cover_crop(extent: Vector2, dimensions: Vector2) -> float:
+	if extent.x<=0.0 or extent.y<=0.0 or dimensions.x<=0.0 or dimensions.y<=0.0:
+		return 1.0
+	var scale_factor := maxf(extent.x/dimensions.x,extent.y/dimensions.y)
+	var shown := extent/(dimensions*scale_factor)
+	return 1.0-minf(shown.x,shown.y)
+
 static func attach(painting: TextureRect, preserve_cover: bool = false) -> void:
 	if not preserve_cover:
 		painting.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
