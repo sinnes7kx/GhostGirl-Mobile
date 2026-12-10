@@ -1,18 +1,33 @@
 ; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
+
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
 config/name="Ghost Girl Mobile"
 config/description="Side-scrolling puzzle prototype: Rose Hook, carry, throw."
 run/main_scene="res://ui/main_menu.tscn"
-config/features=PackedStringArray("4.5", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
 Controls="*res://autoload/controls.gd"
 Cosmetics="*res://autoload/cosmetics.gd"
 Store="*res://autoload/store.gd"
+
+[daily]
+
+leaderboard_url=""
 
 [display]
 
@@ -22,25 +37,15 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/ghostgirl_builder/plugin.cfg")
+
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true
-
-[physics]
-
-common/physics_ticks_per_second=60
-2d/default_gravity=980.0
 
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/canvas_textures/default_texture_filter=1
-
-[daily]
-
-leaderboard_url=""
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/ghostgirl_builder/plugin.cfg")

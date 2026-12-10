@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform sampler2D occlusion_mask : filter_linear, repeat_disable;
 // Decorative gears are independent of the stopped, rideable clock hand.
-uniform float angular_speed : hint_range(-1.0, 1.0, 0.01) = 0.32;
+uniform float angular_speed : hint_range(-1.0, 1.0, 0.01) = .33;
 uniform float phase_offset = 0.0;
 void fragment() {
     float angle = TIME * angular_speed + phase_offset;

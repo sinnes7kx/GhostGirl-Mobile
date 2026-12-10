@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://brfd4hud61a8u"]
 
-[ext_resource type="Shader" path="res://effects/world_palette.gdshader" id="1"]
+[ext_resource type="Shader" uid="uid://cqwdlv04aqefw" path="res://effects/world_palette.gdshader" id="1"]
 
 [resource]
 shader = ExtResource("1")
