@@ -17,6 +17,8 @@
 [ext_resource type="PackedScene" path="res://props/swinging_lantern.tscn" id="sp_lantern"]
 [ext_resource type="PackedScene" path="res://props/pendulum.tscn" id="sp_pend"]
 
+[ext_resource type="Script" path="res://rooms/wandering_anchor_backdrop.gd" id="rose_hall"]
+
 [node name="WanderingAnchor" type="Node2D"]
 script = ExtResource("1")
 room_name = "The Wandering Anchor"
@@ -26,6 +28,10 @@ backdrop_window_pattern = "W--W"
 
 
 
+
+[node name="RoseClocktower" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("rose_hall")
 
 [node name="LanternWest" parent="." instance=ExtResource("sp_lantern")]
 position = Vector2(300, -150)
@@ -101,6 +107,7 @@ next_room = "res://rooms/hall_of_reflections.tscn"
 [node name="LayoutArt" type="Node2D" parent="."]
 z_index = -1
 script = ExtResource("12")
+stone_coping = true
 
 [node name="LowerEntrance" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
 position = Vector2(0,1080)
@@ -140,6 +147,9 @@ position = Vector2(1165,94)
 
 [node name="GreatPendulum" parent="." instance=ExtResource("sp_pend")]
 position = Vector2(820, -150)
+z_index = -2
+bob_art_path = "res://art/wandering_anchor/rose_pendulum.webp"
+bob_art_height = 480.0
 rod_length = 1020.0
 swing_degrees = 13.0
 period = 4.0

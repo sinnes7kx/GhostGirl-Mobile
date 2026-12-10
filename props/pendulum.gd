@@ -1,11 +1,12 @@
 @tool
 extends Node2D
-## A great pendulum hanging from the node origin: a brass rod with a weighted
+## A great pendulum hanging from the node origin: a silver rod with a weighted
 ## bob swinging slowly across a plain backdrop bay. Decorative only. Fits
 ## gravity/anchor/clock rooms. Several at different `phase` values read as a
 ## row of clock escapements.
 const GLOW := preload("res://art/clockwork_nave/lantern_glow.png")
 const WEIGHT := preload("res://art/biome_props/gothic_weight.png")
+const CHAIN := preload("res://art/weighed_door/chain.png")
 
 @export_range(120.0, 1200.0, 1.0) var rod_length := 520.0:
 	set(value):
@@ -20,10 +21,15 @@ const WEIGHT := preload("res://art/biome_props/gothic_weight.png")
 		queue_redraw()
 @export var silver := Color(0.756, 0.776, 0.821, 1.0)
 @export var preview_in_editor := false
+@export_file("*.webp") var bob_art_path := ""
+@export_range(100.0,720.0,1.0) var bob_art_height := 480.0
+var _bob_art: Texture2D
 var _clock := 0.0
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	if not bob_art_path.is_empty() and ResourceLoader.exists(bob_art_path,"Texture2D"):
+		_bob_art = load(bob_art_path) as Texture2D
 	_clock = phase * period
 	queue_redraw()
 
@@ -34,10 +40,30 @@ func _process(delta: float) -> void:
 	rotation = deg_to_rad(swing_degrees) * sin(_clock / period * TAU)
 	queue_redraw()
 
+func custom_bob_rect() -> Rect2:
+	if _bob_art==null:
+		return Rect2()
+	var h := bob_art_height*bob_scale
+	var w := h*_bob_art.get_size().aspect()
+	# Keep the original suspension pivot and nominal lower extent.
+	var bottom := rod_length+108.0*0.9*bob_scale
+	return Rect2(-w*0.5,bottom-h,w,h)
+
 func _draw() -> void:
 	# Pivot bracket at the origin.
 	draw_circle(Vector2.ZERO, 14.0, Color(0.18, 0.15, 0.22))
 	draw_arc(Vector2.ZERO, 14.0, 0.0, TAU, 24, silver, 2.5, true)
+	if _bob_art!=null:
+		var rect := custom_bob_rect()
+		# The supplied artwork includes the lower chain. Join the existing
+		# painted chain to its top; everything rotates with the same pivot.
+		var y := 0.0
+		while y<rect.position.y:
+			var length := minf(64.0,rect.position.y-y)
+			draw_texture_rect_region(CHAIN,Rect2(-7.0,y,14.0,length),Rect2(0,0,CHAIN.get_width(),CHAIN.get_height()*length/64.0),Color(0.88,0.82,0.90))
+			y += length
+		draw_texture_rect(_bob_art,rect,false)
+		return
 	# Rod.
 	var tip := Vector2(0.0, rod_length)
 	draw_line(Vector2.ZERO, tip, Color(0.16, 0.13, 0.2), 9.0, true)
