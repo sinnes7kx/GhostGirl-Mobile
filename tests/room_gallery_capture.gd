@@ -10,17 +10,26 @@ func _ready() -> void:
 func _run() -> void:
 	var out := ProjectSettings.globalize_path("user://room_gallery")
 	var only: Array = []
+	var look_at := {}
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out = arg.substr(6)
 		elif arg.begins_with("--rooms="):
 			only = arg.substr(8).split(",")
+		elif arg.begins_with("--look="):
+			var parts := arg.substr(7).split(":")
+			if parts.size()==3:
+				look_at[parts[0]] = Vector2(float(parts[1]),float(parts[2]))
 	DirAccess.make_dir_recursive_absolute(out)
 	for room_id: String in ROOMS:
 		if not only.is_empty() and not only.has(room_id):
 			continue
 		var room := (load("res://rooms/"+room_id+".tscn") as PackedScene).instantiate()
 		add_child(room)
+		if look_at.has(room_id):
+			var pl := room.get_node_or_null("Player") as Node2D
+			if pl!=null:
+				pl.global_position = look_at[room_id]
 		for i in 90:
 			await get_tree().physics_frame
 		await RenderingServer.frame_post_draw
