@@ -20,6 +20,11 @@ func _ready() -> void:
 	add_spell_target($UpperSeal.position,_activate_seal.bind(3),_seal_available.bind(3))
 	player.faded.connect(_reset_route)
 
+func _draw() -> void:
+	# The dedicated background node owns the room painting. A root draw
+	# would cover negative-z gallery art and the decorative pendulum.
+	pass
+
 func _reset_route() -> void:
 	_attached = false
 	if is_solved:
