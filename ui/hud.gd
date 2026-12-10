@@ -532,9 +532,11 @@ func completion_destination() -> String:
 		return next_room
 	return "res://rooms/seamstress.tscn"
 
-func _show_achievement_reward(drop: Dictionary) -> void:
+func _show_achievement_reward(drop: Dictionary, completed: Callable = Callable()) -> void:
 	var texture := Cosmetics.wearable_texture(str(drop.get("id","")))
 	if texture==null:
+		if completed.is_valid():
+			completed.call()
 		return
 	# The real transparent reward painting floats up, without a card or text.
 	var reveal := TextureRect.new()
@@ -558,8 +560,12 @@ func _show_achievement_reward(drop: Dictionary) -> void:
 	tween.tween_interval(0.45)
 	tween.tween_property(reveal,"modulate:a",0.0,0.24)
 	tween.parallel().tween_property(reveal,"position:y",reveal.position.y-35.0,0.24)
-	await tween.finished
-	reveal.queue_free()
+	# A node-bound tween cancels safely when the reveal is freed. Do not
+	# suspend a coroutine holding the texture/tween across room teardown.
+	tween.bind_node(reveal)
+	tween.tween_callback(reveal.queue_free)
+	if completed.is_valid():
+		tween.tween_callback(completed)
 
 
 func _on_solved() -> void:
@@ -589,7 +595,11 @@ func _on_solved() -> void:
 		racing = not _race.opponent.is_empty()
 	var prestige := Cosmetics.check_prestige_reward(_records.path)
 	if not prestige.is_empty():
-		await _show_achievement_reward(prestige)
+		_show_achievement_reward(prestige,_finish_campaign_clear.bind(racing,race_ms))
+		return
+	_finish_campaign_clear(racing,race_ms)
+
+func _finish_campaign_clear(racing: bool, race_ms: int) -> void:
 	if racing:
 		_show_race_result(race_ms)
 		return
