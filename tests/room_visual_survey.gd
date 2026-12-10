@@ -10,8 +10,11 @@ func frames(n: int) -> void:
 		await get_tree().process_frame
 
 func capture(path: String) -> void:
+	RenderingServer.render_loop_enabled = true
+	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var pixels := get_viewport().get_texture().get_image()
+	RenderingServer.render_loop_enabled = false
 	if pixels==null or pixels.is_empty():
 		failures += 1
 		print("FAIL empty frame ",path)
@@ -19,8 +22,8 @@ func capture(path: String) -> void:
 	# Reject a uniform blank frame. This is a basic rendering smoke test,
 	# not proof of correct art, alignment, or lighting.
 	var colors := {}
-	for y in range(0,pixels.get_height(),maxi(1,pixels.get_height()/16)):
-		for x in range(0,pixels.get_width(),maxi(1,pixels.get_width()/24)):
+	for y in range(0,pixels.get_height(),maxi(1,floori(float(pixels.get_height())/16.0))):
+		for x in range(0,pixels.get_width(),maxi(1,floori(float(pixels.get_width())/24.0))):
 			colors[pixels.get_pixel(x,y).to_html()] = true
 	if colors.size()<8 or pixels.save_png(path)!=OK:
 		failures += 1
@@ -38,6 +41,7 @@ func _run() -> void:
 		print("FAIL cannot create survey directory")
 		await preload("res://tests/test_shutdown.gd").finish(self,1)
 		return
+	RenderingServer.render_loop_enabled = false
 	for room_id in StopwatchRecords.ROOMS:
 		var resource := load("res://rooms/"+room_id+".tscn") as PackedScene
 		if resource==null:
@@ -64,5 +68,6 @@ func _run() -> void:
 		await capture(directory.path_join(room_id+"_overview.png"))
 		room.queue_free()
 		await frames(4)
+	RenderingServer.render_loop_enabled = true
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)
