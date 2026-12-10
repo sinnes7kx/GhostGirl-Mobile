@@ -81,16 +81,8 @@ func _run() -> void:
 	hud = room.get_node("HUD")
 	check(hud._title_plate.visible and not hud._hint.visible,"restart restores intro title without instructional text")
 	check(hud.completion_destination().ends_with("lantern_bride.tscn"),"campaign uses configured next room")
-	# Explicitly exercise the no-drop branch, independent of production RNG.
-	var miss := RandomNumberGenerator.new()
-	for seed_value in 1000:
-		miss.seed = seed_value
-		if Cosmetics.wing_drop_id(miss.randf()).is_empty():
-			miss.seed = seed_value
-			break
-	hud._wing_drop_rng = miss
 	room._on_exit()
-	check(hud._transitioning and Controls.scene_veil.active and not hud.reward.visible,"completion starts veil without reward or continue prompt")
+	check(hud._transitioning and Controls.scene_veil.active and not hud.reward.visible,"ordinary completion starts veil without random reward or continue prompt")
 	await frames(85)
 	room = tree.current_scene as Room
 	check(not Controls.scene_veil.active and not tree.paused,"level transition reveals and resumes new room")

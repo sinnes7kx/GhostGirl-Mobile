@@ -53,6 +53,11 @@ func update_reveal(player: Player, lit: bool) -> void:
 			push_warning("Could not save pocket watch collection")
 		elif save_path == SAVE_PATH:
 			Cosmetics.check_secret_watch_reward()
+			var rewards := Cosmetics.check_secret_wing_rewards()
+			var hud := get_parent().get_node_or_null("HUD")
+			if hud!=null and hud.has_method("_show_achievement_reward"):
+				for reward in rewards:
+					hud.call_deferred("_show_achievement_reward",reward)
 		hide()
 
 func _draw() -> void:
