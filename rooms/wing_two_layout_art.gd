@@ -2,6 +2,9 @@
 extends Node2D
 const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 ## Painted archive, provisional observatory. Geometry remains independent.
+@export var stone_coping := false
+const MASONRY := preload("res://art/reflections/masonry.png")
+const CARVED := preload("res://art/reflections/carved_stone.png")
 const STONE := preload("res://art/clockwork_nave/moon_gallery.png")
 const CRATE := preload("res://art/weighed_door/crate.png")
 const PLATE := preload("res://art/weighed_door/plate.png")
@@ -17,6 +20,9 @@ const DOOR := preload("res://art/clockwork_nave/clock_doorway.png")
 var gate: Gate
 var bars: Sprite2D
 func _ready() -> void:
+	if stone_coping:
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	room = get_parent() as Node2D
 	_ring_texture = load(HookRing.art_path("ring")) as Texture2D
 	_chain_texture = load(HookRing.art_path("chain")) as Texture2D
@@ -92,6 +98,14 @@ func _draw() -> void:
 			continue
 		var dimensions: Vector2 = floor_node.get("size")
 		var p := floor_node.position
+		if stone_coping:
+			# Continuous textured stone at the actual collider top, not tiles
+			# baked into the background or a stretched checkerboard cap.
+			draw_texture_rect(MASONRY,Rect2(p,dimensions),true,Color(0.62,0.55,0.66))
+			var cap := minf(22.0,dimensions.y)
+			draw_texture_rect(CARVED,Rect2(p,Vector2(dimensions.x,cap)),true,Color(0.87,0.78,0.83))
+			draw_line(p,p+Vector2(dimensions.x,0),Color("c9b9c9"),2.0,true)
+			continue
 		draw_rect(Rect2(p,dimensions),Color("37303f"))
 		for x in range(0,int(dimensions.x),115):
 			var w := minf(115.0,dimensions.x-x)
