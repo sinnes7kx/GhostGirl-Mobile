@@ -175,6 +175,39 @@ func roll(rng: RandomNumberGenerator = null) -> Dictionary:
 	return instance
 
 
+## Independent, earned wing drops. Chest rarity/pity is not changed.
+const NOCTURNE_DROP_CHANCE := 0.03
+const PALE_MOTH_DROP_CHANCE := 0.12
+
+static func wing_drop_id(sample: float) -> String:
+	if sample < NOCTURNE_DROP_CHANCE:
+		return "wings_nocturne"
+	if sample < NOCTURNE_DROP_CHANCE + PALE_MOTH_DROP_CHANCE:
+		return "wings_pale_moth"
+	return ""
+
+func roll_wing_drop(room_id: String, rng: RandomNumberGenerator = null) -> Dictionary:
+	if not StopwatchRecords.ROOMS.has(room_id):
+		return {}
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var id := wing_drop_id(rng.randf())
+	if id.is_empty():
+		return {}
+	var entry := item(id)
+	var instance := {"id":id,"tier":int(entry.tier),"tint":_weighted(rng,TINT_ODDS),"wear":_weighted(rng,WEAR_ODDS),"shimmer":false,"source":"campaign_drop","roll_seed":rng.randi()}
+	instance["code"] = roll_code(instance)
+	instance["duplicate"] = _owns_same_look(instance)
+	if instance.duplicate:
+		thread += THREAD_PER_DUPLICATE[int(entry.tier)]
+	else:
+		owned.append(instance)
+	save_game()
+	collection_changed.emit()
+	return instance
+
+
 ## Spend Thread to make a specific item the player has already seen (any of its tints at Pristine).
 func craft(id: String, tint: int) -> bool:
 	var entry := item(id)

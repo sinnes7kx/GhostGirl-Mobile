@@ -22,6 +22,7 @@ var _fade_tween: Tween
 var _transitioning := false
 var _attempt_started_ms := 0
 var _records: StopwatchRecords
+var _wing_drop_rng: RandomNumberGenerator
 const GHOST_RACE := preload("res://progression/ghost_race.gd")
 var _race: Node2D
 
@@ -530,6 +531,36 @@ func completion_destination() -> String:
 		return next_room
 	return "res://rooms/seamstress.tscn"
 
+func _show_wing_drop(drop: Dictionary) -> void:
+	var texture := Cosmetics.wearable_texture(str(drop.get("id","")))
+	if texture==null:
+		return
+	# The real transparent wing painting floats up, without a card or text.
+	var reveal := TextureRect.new()
+	reveal.name = "WingDropReveal"
+	reveal.texture = texture
+	reveal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	reveal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	reveal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	reveal.modulate = Color(Cosmetics.look_tint(drop),0.0)
+	add_child(reveal)
+	reveal.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	reveal.offset_left = -102.0
+	reveal.offset_right = 102.0
+	reveal.offset_top = -80.0
+	reveal.offset_bottom = 80.0
+	if is_instance_valid(_player):
+		GameplayFeedback.play_at(_room,"collect",_player.global_position+Vector2(0,-45),0.8)
+	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.tween_property(reveal,"modulate:a",1.0,0.16)
+	tween.parallel().tween_property(reveal,"position:y",reveal.position.y-18.0,0.16)
+	tween.tween_interval(0.45)
+	tween.tween_property(reveal,"modulate:a",0.0,0.24)
+	tween.parallel().tween_property(reveal,"position:y",reveal.position.y-35.0,0.24)
+	await tween.finished
+	reveal.queue_free()
+
+
 func _on_solved() -> void:
 	if _transitioning:
 		return
@@ -550,10 +581,16 @@ func _on_solved() -> void:
 		return
 	var room_id := _room.scene_file_path.get_file().get_basename()
 	_records.record_clear(room_id,maxi(1,Time.get_ticks_msec()-_attempt_started_ms),_room.route_qualified)
+	var race_ms := -1
+	var racing := false
 	if is_instance_valid(_race):
-		var ms: int = _race.finish()
-		if not _race.opponent.is_empty():
-			_show_race_result(ms)
-			return
+		race_ms = _race.finish()
+		racing = not _race.opponent.is_empty()
+	var drop := Cosmetics.roll_wing_drop(room_id,_wing_drop_rng)
+	if not drop.is_empty():
+		await _show_wing_drop(drop)
+	if racing:
+		_show_race_result(race_ms)
+		return
 	# The persistent veil owns the whole transition, including the next scene.
 	_go_to_room(completion_destination())
