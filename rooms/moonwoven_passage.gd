@@ -49,13 +49,8 @@ func watch_count() -> String:
 
 func _draw() -> void:
 	super._draw()
-	# Original, provisional chamber decoration. No reused stretched painting.
-	for center in [Vector2(490,320),Vector2(1320,320),Vector2(2170,320)]:
-		for r in [125.0,100.0,74.0]:
-			draw_arc(center,r,0,TAU,64,Color(0.62,0.47,0.75,0.22),3.0,true)
-		for i in 8:
-			var axis := Vector2.from_angle(float(i)*TAU/8.0)
-			draw_line(center+axis*30.0,center+axis*100.0,Color("4c405b"),3.0,true)
+	# The painted fallback hall (Room._draw) supplies the chamber; only the
+	# small brass rune posts are drawn here.
 	for x in [700.0,1550.0,2260.0]:
 		draw_line(Vector2(x,800),Vector2(x,747),Color("a98b70"),3.0,true)
 		draw_arc(Vector2(x,730),13,0,TAU,24,Color("b69a7f"),2.0,true)

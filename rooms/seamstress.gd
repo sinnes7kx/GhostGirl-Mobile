@@ -198,11 +198,22 @@ func _style(tint: Color = GOLD) -> StyleBoxTexture:
 func _button(value: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = value
-	b.custom_minimum_size = Vector2(142,52)
+	# The engraved frame needs ~152px of nine-patch margins; narrower buttons
+	# collapse the frame into an oval that overlaps the label.
+	b.custom_minimum_size = Vector2(186,58)
 	b.add_theme_font_override("font",_font)
 	b.add_theme_font_size_override("font_size",19)
 	MENU_ART.style_button(b,_font)
 	b.add_theme_font_size_override("font_size",22)
+	# The painted frame carries ~41px of transparent padding per side; let it
+	# bleed past the hitbox so the visible frame wraps the whole label.
+	for state in ["normal","hover","pressed","hover_pressed","disabled"]:
+		var box := b.get_theme_stylebox(state) as StyleBoxTexture
+		if box!=null:
+			box.expand_margin_left = 34.0
+			box.expand_margin_right = 34.0
+			box.expand_margin_top = 6.0
+			box.expand_margin_bottom = 6.0
 	b.pressed.connect(action)
 	return b
 

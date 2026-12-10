@@ -85,6 +85,17 @@ const HookAudio = preload("res://player/hook_audio.gd")
 var _hook_audio: HookAudio
 var _chain_tick := 0.0
 
+# Responsiveness and juice state (presentation never feeds back into physics).
+var _coyote_left := 0.0
+var _jump_buffer_left := 0.0
+var _hook_buffer_left := 0.0
+var _hand_buffer_left := 0.0
+var _jumped_since_ground := false
+var _squash := Vector2.ONE
+var _cam_kick_offset := Vector2.ZERO
+var _cam_lead := 0.0
+var _visuals: Node2D
+
 
 
 @export_group("Movement")
@@ -128,6 +139,33 @@ var _chain_tick := 0.0
 @export var camera_follow_offset := Vector2(0,-90)
 @export_range(0.1,30.0,0.1) var camera_smoothing := 6.0
 
+@export_group("Responsiveness")
+## Grace period after walking off a ledge during which a jump still counts.
+@export_range(0.0,0.25,0.01) var coyote_time := 0.10
+## A jump pressed this long before landing fires on touchdown.
+@export_range(0.0,0.25,0.01) var jump_buffer_time := 0.12
+## Hook and hand presses made slightly early (cooldown, landing, finishing a
+## throw) are remembered for this long instead of being dropped.
+@export_range(0.0,0.3,0.01) var action_buffer_time := 0.14
+## Ground braking when no direction is held, and when reversing direction.
+@export var ground_deceleration := 3400.0
+@export var turn_acceleration := 4200.0
+## Gravity multiplier near the top of a held jump; a brief, readable hang.
+@export_range(0.3,1.0,0.05) var apex_gravity_scale := 0.62
+@export_range(0.0,240.0,1.0) var apex_speed_window := 110.0
+
+@export_group("Juice")
+## Squash-and-stretch on take-off, landing, latch and throw (visual only).
+@export_range(0.0,0.4,0.01) var squash_strength := 0.16
+@export_range(1.0,40.0,0.5) var squash_recovery := 16.0
+## Brief camera nudge in the direction of an impact (pixels).
+@export_range(0.0,16.0,0.5) var camera_kick := 6.0
+## Camera leads slightly in the facing/moving direction.
+@export_range(0.0,160.0,1.0) var camera_lookahead := 56.0
+## Pit retry: fade out, reform at the spawn. Short keeps retries snappy.
+@export_range(0.05,1.0,0.01) var respawn_fade_out := 0.24
+@export_range(0.05,1.0,0.01) var respawn_fade_in := 0.30
+
 func _ready() -> void:
 	spawn_point = global_position
 	_hook_audio = HookAudio.new()
@@ -157,7 +195,8 @@ func _ready() -> void:
 		visuals.name = "Visuals"
 		add_child(visuals)
 	visuals.scale = visual_scale
-	_sprite = visuals.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	_visuals = visuals
+	_sprite =visuals.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 	if _sprite==null:
 		_sprite = AnimatedSprite2D.new()
 		visuals.add_child(_sprite)
@@ -237,6 +276,7 @@ func _physics_process(delta: float) -> void:
 	_ground_travel = 0.0
 	_contact_speed = 0.0
 	_hook_cooldown = maxf(0.0,_hook_cooldown-delta)
+	_tick_input_buffers(delta)
 	if not is_instance_valid(carried):
 		carried = null
 	var axis := Input.get_axis("move_left", "move_right")
@@ -270,7 +310,54 @@ func _physics_process(delta: float) -> void:
 	_air.update(delta,is_on_floor(),hook_state!=Hook.IDLE or carried!=null or _object_phase!=ObjectPhase.NONE or _casting,_contact_speed,velocity.x)
 	_animate(axis, delta)
 	_update_carried_object()
+	_update_juice(delta)
 	queue_redraw()
+
+
+## Remember early presses briefly so a tap made a few frames before it becomes
+## legal (landing, cooldown, end of a throw) still happens.
+func _tick_input_buffers(delta: float) -> void:
+	_jump_buffer_left = maxf(0.0,_jump_buffer_left-delta)
+	_hook_buffer_left = maxf(0.0,_hook_buffer_left-delta)
+	_hand_buffer_left = maxf(0.0,_hand_buffer_left-delta)
+	if Input.is_action_just_pressed("jump"):
+		_jump_buffer_left = jump_buffer_time
+	if Input.is_action_just_pressed("hook") and carried == null:
+		_hook_buffer_left = action_buffer_time
+	# Only presses made while a pickup/throw animation is still committing are
+	# kept; a press during a hook pull keeps its old meaning (none).
+	if Input.is_action_just_pressed("hand") and _object_phase != ObjectPhase.NONE:
+		_hand_buffer_left = action_buffer_time
+
+
+## Visual-only squash, camera kick and look-ahead. Never alters collision.
+func _update_juice(delta: float) -> void:
+	var blend := 1.0-exp(-squash_recovery*delta)
+	_squash = _squash.lerp(Vector2.ONE,blend)
+	if is_instance_valid(_visuals):
+		_visuals.scale = visual_scale*_squash
+	if is_instance_valid(_cam):
+		_cam_kick_offset = _cam_kick_offset.lerp(Vector2.ZERO,1.0-exp(-14.0*delta))
+		var moving := absf(velocity.x)>40.0
+		var lead_target := float(facing)*camera_lookahead*(1.0 if moving else 0.45)
+		_cam_lead = lerpf(_cam_lead,lead_target,1.0-exp(-2.2*delta))
+		_cam.position = camera_follow_offset+Vector2(_cam_lead,0.0)
+		_cam.offset = _cam_kick_offset
+
+
+## Stretch along +y for >1, squash for <1; width compensates to keep volume.
+func punch_squash(vertical: float) -> void:
+	if squash_strength<=0.0:
+		return
+	var amount := clampf(vertical,-1.0,1.0)*squash_strength
+	_squash = Vector2(1.0-amount*0.7,1.0+amount)
+
+
+func kick_camera(direction: Vector2, strength: float = 1.0) -> void:
+	if camera_kick<=0.0:
+		return
+	_cam_kick_offset += direction.normalized()*camera_kick*clampf(strength,0.0,1.5)
+	_cam_kick_offset = _cam_kick_offset.limit_length(camera_kick*1.5)
 
 
 var _catapult_active := false
@@ -286,13 +373,35 @@ func launch_from_catapult(impulse: Vector2) -> bool:
 
 func _walk(delta: float, axis: float) -> void:
 	var was_grounded := is_on_floor()
+	if was_grounded:
+		_coyote_left = coyote_time
+		_jumped_since_ground = false
+	else:
+		_coyote_left = maxf(0.0,_coyote_left-delta)
 	var g := rise_gravity if velocity.y < 0.0 else fall_gravity
+	# Slightly floatier apex while the jump is held: easier to aim, still snappy.
+	if not was_grounded and not _catapult_active and _jumped_since_ground and Input.is_action_pressed("jump") and absf(velocity.y) < apex_speed_window:
+		g *= apex_gravity_scale
 	velocity.y = minf(velocity.y + g * delta, 1400.0)
 	if not _catapult_active:
-		velocity.x = move_toward(velocity.x, axis * walk_speed, walk_acceleration * delta)
-		if Input.is_action_just_pressed("jump") and is_on_floor():
+		var target := axis * walk_speed
+		var rate := walk_acceleration
+		if was_grounded:
+			if absf(axis) < 0.1:
+				rate = ground_deceleration
+			elif absf(velocity.x) > 10.0 and signf(target) != signf(velocity.x):
+				rate = turn_acceleration
+		velocity.x = move_toward(velocity.x, target, rate * delta)
+		if _jump_buffer_left > 0.0 and _coyote_left > 0.0 and not _jumped_since_ground:
 			velocity.y = jump_velocity
-		if Input.is_action_just_released("jump") and velocity.y < -200.0:
+			_jump_buffer_left = 0.0
+			_coyote_left = 0.0
+			_jumped_since_ground = true
+			punch_squash(0.85)
+			GameplayFeedback.play_at(self,"jump",global_position,0.8)
+			if not Input.is_action_pressed("jump"):
+				velocity.y *= 0.55  # buffered tap already released: short hop
+		elif Input.is_action_just_released("jump") and velocity.y < -200.0:
 			velocity.y *= 0.55  # short hop on tap, full hop on hold
 	var fall_speed := velocity.y
 	_contact_speed = maxf(0.0,fall_speed)
@@ -314,7 +423,11 @@ func _walk(delta: float, axis: float) -> void:
 		_foot_distance = 0.0
 		_gait_phase = 0.0
 	if not was_grounded and is_on_floor() and fall_speed>190.0:
-		GameplayFeedback.play_at(self,"land",global_position,clampf(fall_speed/650.0,0.35,1.0))
+		var impact := clampf(fall_speed/650.0,0.35,1.0)
+		GameplayFeedback.play_at(self,"land",global_position,impact)
+		punch_squash(-impact)
+		if fall_speed>520.0:
+			kick_camera(Vector2.DOWN,impact)
 
 
 ## Pendulum: gravity plus a rope constraint that removes outward velocity.
@@ -334,6 +447,9 @@ func _swing(delta: float, axis: float) -> void:
 		if radial > 0.0:
 			velocity -= dir * radial
 	if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("hook") or (is_on_floor() and _swing_time > 0.3):
+		# The press is spent on letting go; never replay it as a jump/re-hook.
+		_jump_buffer_left = 0.0
+		_hook_buffer_left = 0.0
 		release_hook(not is_on_floor())
 
 
@@ -387,8 +503,11 @@ func _update_candidate() -> void:
 		candidate = best
 		if candidate:
 			candidate.set("highlighted", true)
-	if Input.is_action_just_pressed("hook") and hook_state == Hook.IDLE and _released_frame != Engine.get_physics_frames():
-		fire_hook()
+	if _released_frame == Engine.get_physics_frames():
+		_hook_buffer_left = 0.0
+	elif _hook_buffer_left > 0.0 and hook_state == Hook.IDLE and is_instance_valid(candidate):
+		if fire_hook():
+			_hook_buffer_left = 0.0
 
 
 func fire_hook() -> bool:
@@ -436,6 +555,9 @@ func _update_hook(delta: float) -> void:
 				_hook_impact_left = HOOK_IMPACT_DURATION
 				_hook_audio.cue("pull" if hook_target is Crate else "latch", hook_tip)
 				_chain_tick = 0.32
+				# Latch reads as a physical catch: small tug toward the anchor.
+				punch_squash(0.45)
+				kick_camera(hook_tip - hand_position(), 0.55)
 				if hook_target is Crate:
 					hook_state = Hook.PULLING
 					(hook_target as Crate).start_pull()
@@ -469,6 +591,7 @@ func release_hook(boost: bool) -> void:
 		(hook_target as Crate).stop_pull()
 	if hook_state == Hook.SWINGING and boost:
 		velocity.y += release_boost
+		punch_squash(0.7)
 		if not _fading:
 			_air.begin_release(_hook_swing.direction if _hook_swing.active else facing)
 			_hook_action.cancel()
@@ -505,13 +628,19 @@ func cancel_hand_gesture() -> void:
 func _update_hand() -> void:
 	if hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE:
 		return
-	if Input.is_action_just_pressed("hand"):
+	var buffered := _hand_buffer_left > 0.0 and not Input.is_action_just_pressed("hand")
+	if Input.is_action_just_pressed("hand") or buffered:
+		_hand_buffer_left = 0.0
 		_hand_down_time = 0.0
 		if carried == null:
 			var crate := _nearest_crate()
 			if crate:
 				_begin_pickup(crate)
 				_hand_down_time = -1.0  # this press was the pick-up
+		elif buffered and not Input.is_action_pressed("hand"):
+			# A tap made during the pickup animation throws as soon as it can.
+			_begin_release(ObjectPhase.THROW)
+			_hand_down_time = -1.0
 	elif _hand_down_time >= 0.0 and Input.is_action_pressed("hand"):
 		_hand_down_time += get_physics_process_delta_time()
 		if _hand_down_time >= hold_to_drop and carried:
@@ -604,6 +733,7 @@ func pick_up(crate: Crate) -> void:
 	carried = crate
 	crate.set_carried(true)
 	GameplayFeedback.play_at(self,"pickup",crate.global_position,0.75)
+	punch_squash(-0.3)
 
 
 func throw() -> void:
@@ -615,6 +745,8 @@ func throw() -> void:
 	var origin := throw_origin()
 	var launch := throw_velocity()
 	GameplayFeedback.play_at(self,"throw",origin,0.9)
+	punch_squash(-0.4)
+	kick_camera(Vector2(float(facing), -0.3), 0.45)
 	crate.global_position = origin
 	PhysicsServer2D.body_set_state(crate.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, origin))
 	crate.linear_velocity = launch
@@ -957,11 +1089,18 @@ func fade_and_respawn() -> void:
 	_animate(0.0)
 	faded.emit()
 	var tw := create_tween()
-	tw.tween_property(_sprite, "modulate:a", 0.0, 0.35)
+	tw.tween_property(_sprite, "modulate:a", 0.0, respawn_fade_out)
 	tw.tween_callback(func() -> void:
 		global_position = spawn_point
-		velocity = Vector2.ZERO)
-	tw.tween_property(_sprite, "modulate:a", 1.0, 0.45)
+		velocity = Vector2.ZERO
+		_coyote_left = 0.0
+		_jump_buffer_left = 0.0
+		_hook_buffer_left = 0.0
+		_hand_buffer_left = 0.0
+		if is_instance_valid(_cam):
+			_cam.reset_smoothing()
+		punch_squash(0.6))
+	tw.tween_property(_sprite, "modulate:a", 1.0, respawn_fade_in)
 	tw.tween_callback(func() -> void: _fading = false)
 
 

@@ -85,22 +85,8 @@ func _seal(pos: Vector2, lit: bool) -> void:
 func _draw() -> void:
 	if not is_instance_valid(room):
 		return
-	if not gravity_room:
-		var h := 1300.0
-		for i in 24:
-			var f := float(i)/23.0
-			var top := Color("352c41") if gravity_room else Color("26343f")
-			draw_rect(Rect2(0,-150.0+(h+150.0)*f,1600,(h+150.0)/23.0+1),top.lerp(Color("17141d"),f))
-		for x in range(100,1600,260):
-			var a := Vector2(x,-60)
-			draw_line(a+Vector2(-75,130),a+Vector2(-75,h),Color("5a5063"),6,true)
-			draw_line(a+Vector2(75,130),a+Vector2(75,h),Color("5a5063"),6,true)
-			draw_polyline(PackedVector2Array([a+Vector2(-75,130),a+Vector2(-60,66),a,a+Vector2(60,66),a+Vector2(75,130)]),Color("5a5063"),6,true)
-			draw_line(a,a+Vector2(0,h+60),Color("454052"),2,true)
-			if gravity_room:
-				draw_circle(Vector2(x,320),6,Color("d3a76a"))
-			else:
-				draw_arc(Vector2(x,170),42,0,TAU,40,Color("776f88"),2,true)
+	# Non-gravity rooms show the room's painted fallback hall and its
+	# clockwork set-pieces behind these floors (see Room._draw).
 	for floor_node in floors:
 		if not is_instance_valid(floor_node):
 			continue

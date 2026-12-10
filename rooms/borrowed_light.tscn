@@ -14,11 +14,38 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="12"]
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="13"]
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="14"]
+[ext_resource type="PackedScene" path="res://props/swinging_lantern.tscn" id="sp_lantern"]
+[ext_resource type="PackedScene" path="res://props/rose_window.tscn" id="sp_rose"]
 
 [node name="BorrowedLight" type="Node2D"]
 script = ExtResource("1")
 room_name = "Cathedral of Borrowed Light"
 bounds = Rect2i(0,0,3000,2450)
+backdrop_window_pattern = "W-"
+
+
+
+
+
+
+
+
+
+
+[node name="LanternCrownA" parent="." instance=ExtResource("sp_lantern")]
+position = Vector2(1250, 0)
+chain_length = 280.0
+phase = 0.1
+
+[node name="LanternCrownB" parent="." instance=ExtResource("sp_lantern")]
+position = Vector2(2250, 0)
+chain_length = 220.0
+phase = 0.6
+
+[node name="LanternGallery" parent="." instance=ExtResource("sp_lantern")]
+position = Vector2(250, 870)
+chain_length = 260.0
+phase = 0.35
 
 [node name="WallLeft" parent="." instance=ExtResource("2")]
 position = Vector2(-40,0)
@@ -125,8 +152,9 @@ z_index = 2
 
 [node name="Atmosphere" type="CanvasLayer" parent="."]
 script = ExtResource("14")
-light_world_positions = PackedVector2Array(1450,2134,2300,1434,1300,800)
-ray_intensity = 0.1
+light_world_positions = PackedVector2Array(500,1500,1750,1500,750,800,2300,800)
+ray_intensity = 0.32
+ray_spread = 0.17
 smoke_opacity = 0.05
 fog_floor = 2200.0
 ambient_profile = "cathedral"
@@ -136,3 +164,13 @@ smoke_tint = Color(0.70,0.65,0.55,1)
 layer = 2
 script = ExtResource("12")
 next_room = "res://rooms/ancient_reliquary.tscn"
+
+[node name="RoseWindow" parent="." instance=ExtResource("sp_rose")]
+position = Vector2(1480, 1120)
+radius = 360.0
+petals = 10
+
+[node name="RoseWindowCrown" parent="." instance=ExtResource("sp_rose")]
+position = Vector2(2300, 430)
+radius = 220.0
+spin = -0.05

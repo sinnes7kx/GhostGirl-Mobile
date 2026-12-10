@@ -2,7 +2,9 @@ class_name GameplayFeedback
 extends Node2D
 ## Player-owned spatial voice pool: bounded, no persistent autoload resources.
 const Burst = preload("res://effects/feedback_burst.gd")
-const LEVELS := {"spell_charge":-23.0,"spell_launch":-18.0,"spell_hit":-16.5,"spell_miss":-29.0,"plate":-23.0,"gate":-21.0,"bridge":-21.0,"support":-20.0,"land":-29.0,"throw":-23.0,"pickup":-24.0,"success":-18.0,"collect":-20.0,"step_a":-32.0,"step_b":-33.0}
+const LEVELS := {"spell_charge":-23.0,"spell_launch":-18.0,"spell_hit":-16.5,"spell_miss":-29.0,"plate":-23.0,"gate":-21.0,"bridge":-21.0,"support":-20.0,"land":-29.0,"throw":-23.0,"pickup":-24.0,"success":-18.0,"collect":-20.0,"step_a":-32.0,"step_b":-33.0,"jump":-27.0}
+# Kinds with no feedback_<kind>.wav of their own borrow an existing sample.
+const STREAM_ALIAS := {"jump":"pickup"}
 const VOICES := 8
 const MAX_BURSTS := 12
 @export var gain_db := 0.0
@@ -44,7 +46,8 @@ func trigger(kind: String,origin: Vector2,strength: float = 1.0,visual: bool = t
 	if not LEVELS.has(kind) or _voices.is_empty():
 		return
 	if not _streams.has(kind):
-		_streams[kind] = load("res://audio/feedback_"+kind+".wav") as AudioStream
+		var file: String = STREAM_ALIAS.get(kind,kind)
+		_streams[kind] = load("res://audio/feedback_"+file+".wav") as AudioStream
 	var stream := _streams[kind] as AudioStream
 	if stream == null:
 		return
@@ -59,7 +62,7 @@ func trigger(kind: String,origin: Vector2,strength: float = 1.0,visual: bool = t
 	voice.stream = stream
 	voice.global_position = origin
 	voice.volume_db = float(LEVELS[kind])+gain_db+linear_to_db(clampf(strength,0.2,1.0))
-	voice.pitch_scale = 0.98+float(_serial%5)*0.01
+	voice.pitch_scale = pitch_for(kind,strength,_serial)
 	voice.play()
 	if visual and particles_enabled:
 		for i in range(_bursts.size()-1,-1,-1):
@@ -76,6 +79,17 @@ func trigger(kind: String,origin: Vector2,strength: float = 1.0,visual: bool = t
 		add_child(burst)
 		burst.global_position = origin
 		_bursts.append(burst)
+
+## Deterministic per-kind variation: footsteps and contacts never sound like
+## the same sample twice in a row, heavier impacts sit lower.
+const PITCH_SPREAD := {"step_a":0.07,"step_b":0.07,"land":0.05,"pickup":0.05,"throw":0.05,"plate":0.03,"spell_launch":0.03,"spell_hit":0.04,"collect":0.02}
+static func pitch_for(kind: String,strength: float,serial: int) -> float:
+	var spread := float(PITCH_SPREAD.get(kind,0.02))
+	var wobble := fposmod(float(serial)*0.618034,1.0)*2.0-1.0
+	var weight := 0.0
+	if kind in ["land","plate","throw"]:
+		weight = -0.06*(clampf(strength,0.0,1.0)-0.5)
+	return clampf(1.0+wobble*spread+weight,0.85,1.15)
 
 func _exit_tree() -> void:
 	for voice in _voices:

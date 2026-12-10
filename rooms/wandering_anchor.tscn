@@ -14,12 +14,23 @@
 [ext_resource type="Script" path="res://rooms/wing_two_layout_art.gd" id="12"]
 
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+[ext_resource type="PackedScene" path="res://props/swinging_lantern.tscn" id="sp_lantern"]
+[ext_resource type="PackedScene" path="res://props/pendulum.tscn" id="sp_pend"]
 
 [node name="WanderingAnchor" type="Node2D"]
 script = ExtResource("1")
 room_name = "The Wandering Anchor"
 bounds = Rect2i(0,-150,1600,1450)
-self_modulate = Color(1,1,1,0)
+backdrop_window_pattern = "W--W"
+
+
+
+
+
+[node name="LanternWest" parent="." instance=ExtResource("sp_lantern")]
+position = Vector2(300, -150)
+chain_length = 300.0
+phase = 0.2
 
 [node name="WallLeft" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
 position = Vector2(-40,-150)
@@ -126,3 +137,9 @@ position = Vector2(320,1014)
 
 [node name="UpperSeal" type="Node2D" parent="."]
 position = Vector2(1165,94)
+
+[node name="GreatPendulum" parent="." instance=ExtResource("sp_pend")]
+position = Vector2(820, -150)
+rod_length = 1020.0
+swing_degrees = 13.0
+period = 4.0
