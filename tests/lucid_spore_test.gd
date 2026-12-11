@@ -25,6 +25,10 @@ func _run() -> void:
 	await capture("spore-sea-start")
 	check(p.is_on_floor() and not room.latched,"safe start")
 	var hud := room.get_node("HUD")
+	var slate: Color = hud._title_material.get_shader_parameter("plaque_shadow")
+	check(slate == Color("28204b"),"Lucid title uses violet biome ink")
+	check(room.get_node("DistantSpores") is CPUParticles2D and room.get_node("NearSpores") is CPUParticles2D,"two layers of ambient spores")
+	check(room.get_node("Mushroom/CapLight").self_modulate.a > room.get_node("CrownMushroom/CapLight").self_modulate.a,"lit cargo cap reads brighter than the dormant cap")
 	var before_pause: int = hud._run_time_ms()
 	get_tree().paused = true
 	await frames(24)
@@ -52,7 +56,9 @@ func _run() -> void:
 	check(room.latched and room.get_node("Gate").is_open,"bounced stone reaches pressure plate")
 	await capture("spore-sea-relay")
 	await frames(650)
-	check(room.get_node("Gate").is_open,"gate stays open after block expires")
+	var gate := room.get_node("Gate") as Gate
+	check(gate.is_open,"gate stays open after block expires")
+	check(gate.retract_into_floor and is_equal_approx(gate._lift,gate.height) and gate._shape.disabled and room.get_node("GateFrame").position == gate.position,"gate retracts fully between floor-mounted tracks")
 	Input.action_press("move_right")
 	for i in 480:
 		await frames(1)

@@ -11,6 +11,7 @@
 
 [node name="LucidBeamRoom" type="Node2D"]
 script = ExtResource("1")
+biome = "Lucid"
 room_name = "Echoes of Mycelium"
 bounds = Rect2i(0,0,1280,720)
 backdrop_wall_tint = Color(0.35,0.31,0.54,1)

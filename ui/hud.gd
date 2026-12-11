@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Quiet, safe-area aware mobile HUD. No changes to the puzzle controller.
+## Safe-area aware mobile HUD for room controls, introductions, and the stopwatch.
 
 @export_file("*.tscn") var next_room := ""
 @export var wing_preview_end := false
@@ -41,7 +41,6 @@ var _title_material: ShaderMaterial
 var _title_intro: Tween
 var _title_departure: Tween
 var _title_slot: Control
-var _title_serif := SystemFont.new()
 var _bar: PanelContainer
 var _pause: Button
 var _room_picker: OptionButton
@@ -70,6 +69,10 @@ var _player: Node
 var _font := SystemFont.new()
 var _settings := ConfigFile.new()
 const GOTHIC := preload("res://ui/gothic_theme.gd")
+const CLOCK_FONT := preload("res://art/fonts/Lora.ttf")
+const RESTART_ART := preload("res://art/ui/restart.png")
+const HUD_SIDE_WIDTH := 154.0
+const TITLE_INSET := 56.0
 const SETTINGS_PATH := "user://mobile_controls.cfg"
 
 func _ready() -> void:
@@ -93,37 +96,23 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_bar.add_child(row)
-	_pause = _button("", 24)
-	_pause.icon = GOTHIC.PAUSE
-	_pause.expand_icon = true
-	_pause.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_pause.add_theme_constant_override("icon_max_width", 48)
-	for state in ["normal","hover","pressed","disabled","focus"]:
-		_pause.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	_pause.custom_minimum_size = Vector2(96, 56)
-	_pause.pressed.connect(_open_pause)
-	row.add_child(_pause)
-	_restart = _button("↻", 29)
-	_restart.custom_minimum_size = Vector2(48,48)
-	_restart.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var restart_face := StyleBoxFlat.new()
-	restart_face.bg_color = Color("25203370")
-	restart_face.border_color = Color("cabcdf7a")
-	restart_face.set_border_width_all(1)
-	restart_face.set_corner_radius_all(24)
-	restart_face.set_content_margin_all(0.0)
-	_restart.add_theme_stylebox_override("normal",restart_face)
-	_restart.add_theme_stylebox_override("disabled",restart_face)
-	var restart_hover := restart_face.duplicate() as StyleBoxFlat
-	restart_hover.bg_color = Color("413451a0")
-	_restart.add_theme_stylebox_override("pressed",restart_hover)
-	_restart.add_theme_stylebox_override("hover",restart_face)
-	_restart.tooltip_text = "Restart room (F1)"
-	_restart.pressed.connect(_restart_room)
-	row.add_child(_restart)
+	var actions_slot := Control.new()
+	actions_slot.custom_minimum_size.x = HUD_SIDE_WIDTH
+	actions_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(actions_slot)
+	var actions := HBoxContainer.new()
+	actions.name = "RoomActions"
+	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	actions.add_theme_constant_override("separation",7)
+	actions_slot.add_child(actions)
+	actions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_pause = _room_action("Pause",GOTHIC.PAUSE,_open_pause)
+	actions.add_child(_pause)
+	_restart = _room_action("Restart room (F1)",RESTART_ART,_restart_room)
+	actions.add_child(_restart)
 	_title = _label(_room.room_name if _room else "Ghost Girl", title_font_size)
-	_title_serif = MENU_ART.font()
-	_title.add_theme_font_override("font",title_font if title_font!=null else _title_serif)
+	_title.add_theme_font_override("font",title_font if title_font!=null else MENU_ART.font())
 	_title.add_theme_color_override("font_color",Color("f1eefa"))
 	_title.add_theme_color_override("font_shadow_color",Color("211b2e"))
 	_title.add_theme_constant_override("shadow_offset_y",2)
@@ -139,13 +128,20 @@ func _ready() -> void:
 	_title_plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_title_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title_style := GOTHIC.style(GOTHIC.TITLE,55.0,12.0)
-	title_style.content_margin_left = 48.0
-	title_style.content_margin_right = 48.0
-	title_style.content_margin_top = 2.0
-	title_style.content_margin_bottom = 2.0
+	title_style.content_margin_left = TITLE_INSET
+	title_style.content_margin_right = TITLE_INSET
+	title_style.content_margin_top = 4.0
+	title_style.content_margin_bottom = 6.0
 	_title_plate.add_theme_stylebox_override("panel",title_style)
 	_title_material = ShaderMaterial.new()
 	_title_material.shader = preload("res://ui/silver_title.gdshader")
+	match _room.biome if _room else "Gothic":
+		"Aztec":
+			_title_material.set_shader_parameter("plaque_shadow",Color("202e24"))
+			_title_material.set_shader_parameter("plaque_metal",Color("eed5a3"))
+		"Lucid":
+			_title_material.set_shader_parameter("plaque_shadow",Color("28204b"))
+			_title_material.set_shader_parameter("plaque_metal",Color("c3eee8"))
 	_title_plate.material = _title_material
 	# The container owns a stationary slot, not the animated title. This keeps
 	# its position independent of layout passes and the pause/restart buttons.
@@ -164,7 +160,7 @@ func _ready() -> void:
 	# Keep the title centered in both timed and untimed rooms.
 	var balance := Control.new()
 	balance.name = "TitleBalance"
-	balance.custom_minimum_size.x = 160
+	balance.custom_minimum_size.x = HUD_SIDE_WIDTH
 	balance.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(balance)
 	if StopwatchRecords.tracks(_timed_room):
@@ -188,22 +184,43 @@ func _ready() -> void:
 	_play_title_intro()
 	_setup_ghost.call_deferred()
 
+func _room_action(tooltip: String, artwork: Texture2D, action: Callable) -> Button:
+	var button := Button.new()
+	button.icon = artwork
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.custom_minimum_size = Vector2(48,48)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.tooltip_text = tooltip
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_constant_override("icon_max_width",44)
+	button.add_theme_color_override("icon_hover_color",Color(1.18,1.10,1.20))
+	button.add_theme_color_override("icon_focus_color",Color(1.18,1.10,1.20))
+	button.add_theme_color_override("icon_pressed_color",Color(0.82,0.70,0.88))
+	for state in ["normal","hover","pressed","disabled","focus","hover_pressed"]:
+		button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	button.pressed.connect(action)
+	return button
+
 func _build_stopwatch(slot: Control) -> void:
 	var times := VBoxContainer.new()
 	times.name = "SpeedrunClock"
 	times.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	times.add_theme_constant_override("separation",-2)
+	times.add_theme_constant_override("separation",0)
 	slot.add_child(times)
 	times.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	times.offset_right = -8
-	times.offset_top = 8
-	_speed_timer = _label("0:00.000",19)
-	var digits := SystemFont.new()
-	digits.font_names = PackedStringArray(["Consolas","DejaVu Sans Mono","monospace"])
+	times.offset_top = 5
+	_speed_timer = _label("0:00.000",25)
+	var digits := FontVariation.new()
+	digits.base_font = CLOCK_FONT
+	var text_server := TextServerManager.get_primary_interface()
+	digits.opentype_features = {text_server.name_to_tag("tnum"): 1}
 	_speed_timer.add_theme_font_override("font",digits)
 	_speed_timer.add_theme_color_override("font_color",Color("eee5f6"))
 	times.add_child(_speed_timer)
-	_personal_best = _label("",13)
+	_personal_best = _label("",15)
+	_personal_best.add_theme_font_override("font",digits)
 	_personal_best.add_theme_color_override("font_color",Color("d4c2aa"))
 	times.add_child(_personal_best)
 	for label in [_speed_timer,_personal_best]:
@@ -297,9 +314,17 @@ func _button(value: String, size_px: int = 20) -> Button:
 
 func _layout() -> void:
 	var r := touch._safe_rect()
-	_title_plate.custom_minimum_size.x = clampf(r.size.x-376.0,200.0,title_width)
-	_title_slot.custom_minimum_size.x = _title_plate.custom_minimum_size.x
-	_title.add_theme_font_size_override("font_size",clampi(int(title_font_size*minf(1.0,_title_plate.custom_minimum_size.x/maxf(1.0,title_width))),16,title_font_size))
+	var title_font_face := _title.get_theme_font("font")
+	var natural_width := title_font_face.get_string_size(_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title_font_size).x + 2.0 * TITLE_INSET + 12.0
+	var max_width := minf(title_width,maxf(200.0,r.size.x - 2.0 * HUD_SIDE_WIDTH - 72.0))
+	var plate_width := clampf(natural_width,minf(318.0,max_width),max_width)
+	var fitted_size := title_font_size
+	var text_width := plate_width - 2.0 * TITLE_INSET - 12.0
+	while fitted_size > 14 and title_font_face.get_string_size(_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted_size).x > text_width:
+		fitted_size -= 1
+	_title_plate.custom_minimum_size.x = plate_width
+	_title_slot.custom_minimum_size.x = plate_width
+	_title.add_theme_font_size_override("font_size",fitted_size)
 	_bar.position = r.position + Vector2(12, 8)
 	_bar.size = Vector2(maxf(100, r.size.x - 24), 64)
 	_hint.position = r.position + Vector2(22, 82)

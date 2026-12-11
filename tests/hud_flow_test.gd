@@ -20,10 +20,20 @@ func _run() -> void:
 	var hud = room.get_node("HUD")
 	check(hud._restart is Button and not hud._restart.disabled,"visible one-tap restart button")
 	check(is_equal_approx(hud._restart.size.x,hud._restart.size.y),"restart hitbox remains square")
+	check(hud._pause.get_parent() == hud._restart.get_parent() and hud._pause.size == hud._restart.size and hud._pause.icon != hud._restart.icon,"matched pause and restart medallions share one control group")
 	var clock := hud._bar.find_child("SpeedrunClock",true,false) as VBoxContainer
 	check(clock != null and clock.get_child_count() == 2 and hud._personal_best.text.begins_with("Best"),"transparent timer shows run and personal best")
 	check(hud._bar.find_children("*","TextureRect",true,false).is_empty() and hud._bar.find_children("*","Label",true,false).size()==3,"clock and title reveal no secret count")
-	check(hud._title_plate.custom_minimum_size.x>370.0 and hud._title_plate.custom_minimum_size.y<56.0,"wider thinner silver title")
+	var title: Label = hud._title
+	var face := title.get_theme_font("font")
+	var label_width := face.get_string_size(title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title.get_theme_font_size("font_size")).x
+	var title_box: StyleBox = hud._title_plate.get_theme_stylebox("panel")
+	check(label_width + title_box.get_minimum_size().x < hud._title_plate.size.x,"room name sits inside the engraved title margins")
+	var clock_face := hud._speed_timer.get_theme_font("font") as FontVariation
+	check(clock_face != null and clock_face.base_font.resource_path.ends_with("Lora.ttf"),"clock uses bundled Lora type")
+	if clock_face != null:
+		var widths := Vector2(clock_face.get_string_size("0:00.000",HORIZONTAL_ALIGNMENT_LEFT,-1,25).x,clock_face.get_string_size("1:11.111",HORIZONTAL_ALIGNMENT_LEFT,-1,25).x)
+		check(is_equal_approx(widths.x,widths.y),"clock digits use a stable advance")
 	check(hud._title_plate.material is ShaderMaterial and hud._title_intro.is_valid(),"opening title gleam is active")
 	var hint = room.get_node("Crate/IntroHint")
 	check(hint._opacity==0.0,"first-room hint does not appear immediately")

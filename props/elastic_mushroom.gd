@@ -15,6 +15,8 @@ var bounces := 0
 var _compression := 0.0
 var _pulse := 0.0
 var _contacts: Dictionary = {}
+var _light_energy := 0.48
+@onready var _cap_light := get_node_or_null("CapLight") as Sprite2D
 
 func _ready() -> void:
 	collision_layer = 1
@@ -56,6 +58,10 @@ func _physics_process(delta: float) -> void:
 				body.linear_velocity = cargo_impulse
 				_bounce(body)
 	_contacts = current
+	if is_instance_valid(_cap_light):
+		var target := 0.92 if player_enabled or cargo_enabled else 0.38
+		_light_energy = lerpf(_light_energy,target,1.0-exp(-6.0*delta))
+		_cap_light.self_modulate = Color(glow_tint, _light_energy * (0.76 + 0.18 * sin(_pulse)) + _compression * 0.36)
 	queue_redraw()
 
 func _bounce(body: Node2D) -> void:
@@ -66,7 +72,7 @@ func _bounce(body: Node2D) -> void:
 
 func _draw() -> void:
 	var squash := _compression * 5.0
-	var power := 1.0 if player_enabled or cargo_enabled else 0.38
+	var power := 1.0 if player_enabled or cargo_enabled else 0.58
 	var breath := (0.78 + 0.22 * sin(_pulse)) * power
 	draw_texture_rect(GLOW,Rect2(-width * 0.88,-28,width * 1.76,76),false,Color(glow_tint,0.22 * breath + _compression * 0.22))
 	if stem_texture!=null:

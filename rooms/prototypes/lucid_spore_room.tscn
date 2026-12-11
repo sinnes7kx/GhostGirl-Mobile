@@ -14,11 +14,35 @@
 
 [ext_resource type="Shader" path="res://effects/spore_sea_light.gdshader" id="11"]
 
+[ext_resource type="Texture2D" path="res://art/effects/moon_glow.tres" id="12"]
+[ext_resource type="Texture2D" path="res://art/reflections/carved_stone.png" id="13"]
+[ext_resource type="Texture2D" path="res://art/weighed_door/gate_header.png" id="14"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_spores"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_spore_fade"]
+offsets = PackedFloat32Array(0,0.22,0.70,1)
+colors = PackedColorArray(1,1,1,0,1,1,1,0.9,1,1,1,0.72,1,1,1,0)
+
+[sub_resource type="Gradient" id="Gradient_spore_core"]
+offsets = PackedFloat32Array(0,0.24,1)
+colors = PackedColorArray(1,1,1,1,1,1,1,0.82,1,1,1,0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_spore"]
+gradient = SubResource("Gradient_spore_core")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5,0.5)
+fill_to = Vector2(1,0.5)
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cavern"]
 shader = ExtResource("11")
 
 [node name="LucidSporeRoom" type="Node2D"]
 script = ExtResource("1")
+biome = "Lucid"
 room_name = "The Spore Sea"
 bounds = Rect2i(0,0,1280,720)
 camera_zoom = 1.16
@@ -33,6 +57,46 @@ mouse_filter = 2
 texture = ExtResource("9")
 expand_mode = 1
 stretch_mode = 6
+
+[node name="DistantSpores" type="CPUParticles2D" parent="."]
+z_index = -5
+position = Vector2(640,354)
+material = SubResource("CanvasItemMaterial_spores")
+amount = 64
+lifetime = 16.0
+preprocess = 16.0
+texture = SubResource("GradientTexture2D_spore")
+emission_shape = 3
+emission_rect_extents = Vector2(700,280)
+direction = Vector2(1,-0.5)
+spread = 35.0
+gravity = Vector2(0,-0.4)
+initial_velocity_min = 6.0
+initial_velocity_max = 15.0
+scale_amount_min = 0.22
+scale_amount_max = 0.58
+color = Color(0.67,0.45,0.96,0.52)
+color_ramp = SubResource("Gradient_spore_fade")
+
+[node name="NearSpores" type="CPUParticles2D" parent="."]
+z_index = 2
+position = Vector2(640,460)
+material = SubResource("CanvasItemMaterial_spores")
+amount = 32
+lifetime = 8.0
+preprocess = 8.0
+texture = SubResource("GradientTexture2D_spore")
+emission_shape = 3
+emission_rect_extents = Vector2(700,230)
+direction = Vector2(-1,-0.5)
+spread = 32.0
+gravity = Vector2(0,-1.3)
+initial_velocity_min = 9.0
+initial_velocity_max = 22.0
+scale_amount_min = 0.27
+scale_amount_max = 0.75
+color = Color(0.45,0.89,0.86,0.44)
+color_ramp = SubResource("Gradient_spore_fade")
 
 [node name="Floor" parent="." instance=ExtResource("2")]
 position = Vector2(0,610)
@@ -61,14 +125,61 @@ cap_texture = ExtResource("10")
 player_enabled = false
 cargo_impulse = Vector2(420,-550)
 
+[node name="CapLight" type="Sprite2D" parent="Mushroom"]
+material = SubResource("CanvasItemMaterial_spores")
+texture = ExtResource("12")
+position = Vector2(0,-8)
+scale = Vector2(1.42,0.64)
+
 [node name="Plate" parent="." instance=ExtResource("4")]
 position = Vector2(900,610)
 width = 108.0
 player_can_activate = false
 
+[node name="GateFrame" type="Node2D" parent="."]
+position = Vector2(980,610)
+
+[node name="LeftTrack" type="TextureRect" parent="GateFrame"]
+modulate = Color(0.67,0.57,0.73,1)
+offset_left = -77.0
+offset_top = -309.0
+offset_right = -61.0
+mouse_filter = 2
+texture = ExtResource("13")
+expand_mode = 1
+
+[node name="RightTrack" type="TextureRect" parent="GateFrame"]
+modulate = Color(0.59,0.55,0.69,1)
+offset_left = 61.0
+offset_top = -309.0
+offset_right = 77.0
+mouse_filter = 2
+texture = ExtResource("13")
+expand_mode = 1
+
+[node name="Lintel" type="TextureRect" parent="GateFrame"]
+offset_left = -81.0
+offset_top = -318.0
+offset_right = 81.0
+offset_bottom = -300.0
+mouse_filter = 2
+texture = ExtResource("14")
+expand_mode = 1
+
+[node name="Threshold" type="TextureRect" parent="GateFrame"]
+modulate = Color(0.78,0.70,0.86,1)
+offset_left = -77.0
+offset_top = -5.0
+offset_right = 77.0
+offset_bottom = 9.0
+mouse_filter = 2
+texture = ExtResource("14")
+expand_mode = 1
+
 [node name="Gate" parent="." instance=ExtResource("5")]
 position = Vector2(980,610)
 height = 300.0
+retract_into_floor = true
 
 [node name="CrownMushroom" type="StaticBody2D" parent="."]
 position = Vector2(1070,610)
@@ -79,6 +190,12 @@ player_enabled = false
 cargo_enabled = false
 player_impulse = Vector2(270,-1100)
 glow_tint = Color(0.35,0.84,0.78,1)
+
+[node name="CapLight" type="Sprite2D" parent="CrownMushroom"]
+material = SubResource("CanvasItemMaterial_spores")
+texture = ExtResource("12")
+position = Vector2(0,-8)
+scale = Vector2(1.52,0.68)
 
 [node name="ExitBalcony" parent="." instance=ExtResource("2")]
 position = Vector2(1160,345)

@@ -17,8 +17,8 @@ void fragment() {
 	float gills = 1.0 - smoothstep(0.08, 0.35, length((p - vec2(0.13, 0.23)) * vec2(1.0, 1.15)));
 	float far_caps = 1.0 - smoothstep(0.06, 0.23, distance(p, vec2(0.80, 0.19)));
 	float breathing = 0.70 + 0.30 * sin(t * 2.4 + p.x * 5.0);
-	float cap_light = (gills * 0.8 + far_caps * 0.75) * smoothstep(0.26, 0.66, luma) * breathing;
+	float cap_light = (gills * 0.95 + far_caps * 0.85) * smoothstep(0.26, 0.66, luma) * breathing;
 	float water = smoothstep(0.53, 0.83, p.y) * (1.0 - smoothstep(0.84, 0.96, p.y));
-	painting.rgb += colour * drift_amount * (ribbons * (0.32 + water * 0.38) + cap_light);
+	painting.rgb += drift_amount * (colour * ribbons * (0.32 + water * 0.38) + mix(violet * 1.7, aqua * 1.3, p.x) * cap_light);
 	COLOR = painting;
 }
