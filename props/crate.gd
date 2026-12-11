@@ -1,7 +1,7 @@
 class_name Crate
 extends RigidBody2D
 ## A light carved crate: hook-pullable, carryable, throwable, heavy enough for a plate.
-## Ghost Girl herself weighs nothing, so only objects press plates.
+## Ordinary plates accept grounded players too; dedicated cargo sockets opt out.
 
 const SIZE := 44.0
 const LIGHT := preload("res://effects/interaction_light.gd")
