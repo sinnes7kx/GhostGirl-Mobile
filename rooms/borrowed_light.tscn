@@ -130,6 +130,7 @@ position = Vector2(2300,1434)
 position = Vector2(2250,778)
 
 [node name="Plate" parent="." instance=ExtResource("8")]
+player_can_activate = false
 position = Vector2(1300,800)
 width = 130.0
 
