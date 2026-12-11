@@ -19,9 +19,7 @@ func _run() -> void:
 	await frames(15)
 	check(bank._voices.size()==8,"bounded spatial voice pool")
 	for kind in GameplayFeedback.LEVELS:
-		# Kinds without their own sample borrow one via STREAM_ALIAS.
-		var file: String = GameplayFeedback.STREAM_ALIAS.get(kind,kind)
-		var stream := load("res://audio/feedback_"+file+".wav") as AudioStreamWAV
+		var stream := GameplayFeedback.cue_stream(kind) as AudioStreamWAV
 		check(stream!=null and stream.get_length()>0.1,"imported feedback cue "+kind)
 	var before := bank._serial
 	Input.action_press("spell")
