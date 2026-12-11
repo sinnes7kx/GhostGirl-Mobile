@@ -5,6 +5,10 @@ extends Node2D
 ## No stretched room paintings and no 750-unit background-strip seams.
 const STONE_PATH := "res://art/clockwork_nave/moon_gallery.png"
 const MATERIALS := ["masonry","carved_stone","night_glass"]
+const OPTICS := preload("res://art/reflections/optics_source.gd")
+const WINDOW_MIST := preload("res://effects/reflection_window_mist.gdshader")
+var _sign: Texture2D
+var _sign_down: Texture2D
 var _stone: Texture2D
 var _materials: Array[Texture2D] = []
 var _lantern: Texture2D
@@ -12,11 +16,14 @@ var _glow: Texture2D
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_sign = OPTICS.texture("lift_sign")
+	_sign_down = OPTICS.texture("lift_sign_down")
 	_stone = load(STONE_PATH) as Texture2D
 	for name_of_material in MATERIALS:
 		_materials.append(load("res://art/reflections/"+name_of_material+".png") as Texture2D)
 	_lantern = load("res://art/clockwork_nave/lantern.png") as Texture2D
 	_glow = load("res://art/clockwork_nave/lantern_glow.png") as Texture2D
+	_install_window_mist()
 	queue_redraw()
 
 func _arch(c: Vector2,w: float,h: float) -> PackedVector2Array:
@@ -116,21 +123,49 @@ func _draw() -> void:
 		var b := child as Block
 		var p := b.position
 		draw_texture_rect(_materials[0],Rect2(p,b.size),true,Color(0.63,0.56,0.73))
-		if _stone!=null:
-			for x in range(0,int(b.size.x),115):
-				var w := minf(115.0,b.size.x-x)
-				draw_texture_rect_region(_stone,Rect2(p+Vector2(x,0),Vector2(w,minf(b.size.y,95.0))),Rect2(0,0,_stone.get_width()*w/115.0,_stone.get_height()),Color(0.87,0.83,0.95))
+		var coping := minf(16.0,b.size.y)
+		draw_texture_rect(_materials[1],Rect2(p,Vector2(b.size.x,coping)),true,Color(0.82,0.74,0.88))
+		var fascia := minf(16.0,maxf(0.0,b.size.y-coping))
+		if fascia>0.0:
+			draw_texture_rect(_materials[1],Rect2(p+Vector2(0,coping),Vector2(b.size.x,fascia)),true,Color(0.50,0.44,0.59))
 		draw_line(p,p+Vector2(b.size.x,0),Color("b4a9bd"),2,true)
 	for rail in [Vector3(870,490,980)]:
 		for x in [rail.x-77.0,rail.x+77.0]:
-			draw_line(Vector2(x,rail.y),Vector2(x,rail.z),Color("372b35"),9,true)
-			draw_line(Vector2(x,rail.y),Vector2(x,rail.z),Color("a28a69"),3,true)
+			draw_texture_rect(_materials[1],Rect2(x-5,rail.y,10,rail.z-rail.y),true,Color(0.72,0.62,0.77))
 		for y in [rail.y,rail.z]:
 			for x in [rail.x-106.0,rail.x+106.0]:
 				var c := Vector2(x,y-65)
+				var sign_art := _sign_down if y==rail.y else _sign
+				if sign_art!=null:
+					draw_texture_rect(_materials[1],Rect2(c.x-3,c.y+11,6,y-c.y-11),true,Color(0.75,0.65,0.81))
+					draw_texture_rect(sign_art,Rect2(c-Vector2(36,15),Vector2(72,30)),false)
+					continue
 				draw_line(c+Vector2(0,17),Vector2(x,y),Color("7e6755"),4,true)
 				draw_circle(c,17,Color("271f31"))
 				draw_arc(c,17,0,TAU,24,Color("cfb58c"),2,true)
 				draw_line(c+Vector2(0,-8),c+Vector2(0,8),Color("d9ccf1"),2,true)
 				draw_line(c+Vector2(-7,-3),c+Vector2(0,-9),Color("d9ccf1"),2,true)
 				draw_line(c+Vector2(7,-3),c+Vector2(0,-9),Color("d9ccf1"),2,true)
+
+
+func _install_window_mist() -> void:
+	# Only the recessed glass arches receive moving exterior clouds. The
+	# shader masks mullions and rose tracery, and never washes over the player.
+	for row in 2:
+		var bottom := float([490,980][row])
+		var top := 0.0 if row==0 else 546.0
+		for j in 3:
+			var w := 144.0
+			var h := bottom-top-100.0-12.0*float((j+row)%3)
+			var center := Vector2((float(j)+0.5)*480.0,bottom-58)
+			var pane := Polygon2D.new()
+			pane.name = "ExteriorMist%d_%d" % [row,j]
+			pane.position = center
+			pane.polygon = _arch(Vector2.ZERO,w,h)
+			var mat := ShaderMaterial.new()
+			mat.shader = WINDOW_MIST
+			mat.set_shader_parameter("half_width",w)
+			mat.set_shader_parameter("height",h)
+			mat.set_shader_parameter("phase",float(row*3+j)*2.1)
+			pane.material = mat
+			add_child(pane)
