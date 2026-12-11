@@ -125,9 +125,13 @@ func _draw() -> void:
 		draw_texture_rect(_materials[0],Rect2(p,b.size),true,Color(0.63,0.56,0.73))
 		var coping := minf(16.0,b.size.y)
 		draw_texture_rect(_materials[1],Rect2(p,Vector2(b.size.x,coping)),true,Color(0.82,0.74,0.88))
-		var fascia := minf(16.0,maxf(0.0,b.size.y-coping))
-		if fascia>0.0:
-			draw_texture_rect(_materials[1],Rect2(p+Vector2(0,coping),Vector2(b.size.x,fascia)),true,Color(0.50,0.44,0.59))
+		var fascia := minf(72.0,maxf(0.0,b.size.y-coping))
+		if fascia>0.0 and _stone!=null:
+			# Retain the painted gothic tracery, but crop away the checkerboard.
+			for x in range(0,int(b.size.x),115):
+				var w := minf(115.0,b.size.x-x)
+				var source := Rect2(0,_stone.get_height()/3.0,_stone.get_width()*w/115.0,_stone.get_height()*2.0/3.0)
+				draw_texture_rect_region(_stone,Rect2(p+Vector2(x,coping),Vector2(w,fascia)),source,Color(0.82,0.77,0.92))
 		draw_line(p,p+Vector2(b.size.x,0),Color("b4a9bd"),2,true)
 	for rail in [Vector3(870,490,980)]:
 		for x in [rail.x-77.0,rail.x+77.0]:
