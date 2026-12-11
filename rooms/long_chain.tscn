@@ -103,6 +103,7 @@ position = Vector2(910, 70)
 chain_length = 70.0
 
 [node name="Plate" parent="." unique_id=1705637632 instance=ExtResource("5")]
+player_can_activate = false
 position = Vector2(1240, 850)
 width = 180.0
 
