@@ -25,6 +25,12 @@ var _object_start := Vector2.ZERO
 var _object_released := false
 var _carry_time := 0.0
 
+@export var conjuration_enabled := false
+@export_range(0.1,10.0,0.1) var conjuration_hold_seconds := 3.0
+@export_range(1.0,60.0,0.5) var conjuration_released_seconds := 12.0
+const CONJURED_STONE := preload("res://props/conjured_moonstone.gd")
+var _conjured_stone: RigidBody2D
+var _mouse_spell_pending := 0
 @export var spell_enabled := true  ## Prototype access; individual rooms may lock this ability.
 var _casting := false
 const HOOK_COOLDOWN := 0.22
@@ -305,8 +311,11 @@ func _physics_process(delta: float) -> void:
 	_update_object_action(delta)
 	_update_hand()
 	_update_candidate()
-	if Input.is_action_just_pressed("spell"):
+	if Input.is_action_just_pressed("spell") or _mouse_spell_pending == 1:
 		start_spell_cast()
+	elif _mouse_spell_pending == 2 or Input.is_action_just_pressed("conjure"):
+		try_conjure_moonstone()
+	_mouse_spell_pending = 0
 	_air.update(delta,is_on_floor(),hook_state!=Hook.IDLE or carried!=null or _object_phase!=ObjectPhase.NONE or _casting,_contact_speed,velocity.x)
 	_animate(axis, delta)
 	_update_carried_object()
@@ -1106,3 +1115,44 @@ func fade_and_respawn() -> void:
 
 func respawn() -> void:
 	fade_and_respawn()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not conjuration_enabled or _fading or Controls.scene_veil.active:
+		return
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_mouse_spell_pending = 1
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			_mouse_spell_pending = 2
+		else:
+			return
+		get_viewport().set_input_as_handled()
+
+func try_conjure_moonstone() -> bool:
+	if not conjuration_enabled or not spell_enabled or _fading or _casting or carried != null or hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE:
+		return false
+	if is_instance_valid(_conjured_stone):
+		return false
+	var at := global_position + Vector2(58.0 * facing,-66.0)
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(46,46)
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0,at)
+	query.collision_mask = 7
+	if not get_world_2d().direct_space_state.intersect_shape(query,1).is_empty():
+		GameplayFeedback.play_at(self,"spell_miss",at)
+		return false
+	# Reject a destination on the far side of a thin wall as well.
+	var ray := PhysicsRayQueryParameters2D.create(global_position+Vector2(0,-66),at,5)
+	if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+		return false
+	var stone := CONJURED_STONE.new()
+	stone.hold_seconds = conjuration_hold_seconds
+	stone.released_seconds = conjuration_released_seconds
+	stone.position = get_parent().to_local(at)
+	get_parent().add_child(stone)
+	_conjured_stone = stone
+	GameplayFeedback.play_at(self,"spell_launch",at)
+	return true
