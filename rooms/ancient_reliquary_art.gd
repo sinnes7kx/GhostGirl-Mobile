@@ -1,8 +1,12 @@
 extends Node2D
-## A new compact crypt composition constructed from raster stone materials
-## and individually textured architectural pieces, not a recycled painting.
+## Original memorial crypt painting with collision-aligned native galleries.
+## The previous material architecture is retained as a safe missing-art fallback.
 const BASE := "res://art/clockwork_nave/"
 const PROP := "res://art/weighed_door/"
+const PAINTING_PATH := "res://art/reliquary/memorial_crypt.webp"
+const PAINTING_RECT := Rect2(0,0,1600,1550)
+@export var painting_override: Texture2D
+var _painting: Texture2D
 var _stone: Texture2D
 var _carved: Texture2D
 var _floor: Texture2D
@@ -20,6 +24,13 @@ var _room: Node2D
 func _ready() -> void:
 	_room = get_parent() as Node2D
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_painting = painting_override
+	if _painting==null and ResourceLoader.exists(PAINTING_PATH,"Texture2D"):
+		_painting = load(PAINTING_PATH) as Texture2D
+	if _painting!=null and _painting.get_size()!=PAINTING_RECT.size:
+		push_warning("Reliquary painting must be 1600 x 1550.")
+		_painting = null
 	_stone = load("res://art/reflections/masonry.png") as Texture2D
 	_carved = load("res://art/reflections/carved_stone.png") as Texture2D
 	_floor = load("res://art/reflections/carved_stone.png") as Texture2D
@@ -89,22 +100,27 @@ func _arch_tex(c: Vector2,w: float,h: float,tex: Texture2D,tint: Color) -> void:
 func _draw() -> void:
 	if _stone==null or _carved==null or _floor==null:
 		return
-	draw_texture_rect(_stone,Rect2(0,0,1600,1550),true,Color(0.76,0.70,0.65))
-	# Asymmetric niches; darker recesses have independent stone texture and
-	# beveled, layered borders. Upper alcove has a tall engraved surround.
-	for info in [Vector4(235,610,175,490),Vector4(640,610,220,515),Vector4(1190,610,245,460),Vector4(315,1260,240,530),Vector4(830,1260,220,480),Vector4(1320,1260,190,535)]:
-		var c := Vector2(info.x,info.y)
-		_arch_tex(c,info.z+24,info.w+22,_carved,Color(0.60,0.51,0.47))
-		_arch_tex(c,info.z+13,info.w+10,_carved,Color(1.02,0.91,0.78))
-		_arch_tex(c,info.z,info.w,_stone,Color(0.27,0.24,0.29))
-		var outline := _arch(c,info.z+15,info.w+12)
-		outline.append(outline[0])
-		draw_polyline(outline,Color("4c4143"),4,true)
-		draw_texture_rect(_carved,Rect2(c-Vector2(info.z+25,0),Vector2(info.z*2+50,18)),false,Color(0.8,0.70,0.62))
-	for x in [42.0,455.0,925.0,1550.0]:
-		for pair in [Vector2(40,650),Vector2(700,1300)]:
-			draw_texture_rect(_carved,Rect2(x-22,pair.x,44,pair.y-pair.x),false,Color(0.84,0.76,0.72))
-			draw_texture_rect(_carved,Rect2(x-38,pair.y-30,76,30),false,Color(0.97,0.86,0.76))
+	# Overscan remains textured outside the exact authored room bounds.
+	draw_texture_rect(_stone,PAINTING_RECT.grow(400.0),true,Color(0.46,0.40,0.48))
+	if _painting!=null:
+		draw_texture_rect(_painting,PAINTING_RECT,false,Color(0.88,0.86,0.92))
+	else:
+		draw_texture_rect(_stone,Rect2(0,0,1600,1550),true,Color(0.76,0.70,0.65))
+		# Asymmetric niches; darker recesses have independent stone texture and
+		# beveled, layered borders. Upper alcove has a tall engraved surround.
+		for info in [Vector4(235,610,175,490),Vector4(640,610,220,515),Vector4(1190,610,245,460),Vector4(315,1260,240,530),Vector4(830,1260,220,480),Vector4(1320,1260,190,535)]:
+			var c := Vector2(info.x,info.y)
+			_arch_tex(c,info.z+24,info.w+22,_carved,Color(0.60,0.51,0.47))
+			_arch_tex(c,info.z+13,info.w+10,_carved,Color(1.02,0.91,0.78))
+			_arch_tex(c,info.z,info.w,_stone,Color(0.27,0.24,0.29))
+			var outline := _arch(c,info.z+15,info.w+12)
+			outline.append(outline[0])
+			draw_polyline(outline,Color("4c4143"),4,true)
+			draw_texture_rect(_carved,Rect2(c-Vector2(info.z+25,0),Vector2(info.z*2+50,18)),false,Color(0.8,0.70,0.62))
+		for x in [42.0,455.0,925.0,1550.0]:
+			for pair in [Vector2(40,650),Vector2(700,1300)]:
+				draw_texture_rect(_carved,Rect2(x-22,pair.x,44,pair.y-pair.x),false,Color(0.84,0.76,0.72))
+				draw_texture_rect(_carved,Rect2(x-38,pair.y-30,76,30),false,Color(0.97,0.86,0.76))
 	# Lift tracks and the live energy conduit, with its moving glow separate.
 	for x in [275.0,425.0]:
 		draw_texture_rect(_carved,Rect2(x-6,650,12,650),false,Color(0.69,0.57,0.50))
@@ -113,14 +129,14 @@ func _draw() -> void:
 			continue
 		var block := child as Block
 		var at := block.position
-		draw_texture_rect(_stone,Rect2(at,block.size),true,Color(0.68,0.59,0.57))
+		draw_texture_rect(_stone,Rect2(at,block.size),true,Color(0.64,0.56,0.67) if _painting!=null else Color(0.68,0.59,0.57))
 		# Continuous stone coping rather than a ballroom checkerboard strip.
 		var depth := minf(16.0,block.size.y)
-		draw_texture_rect(_floor,Rect2(at,Vector2(block.size.x,depth)),true,Color(0.80,0.73,0.70))
+		draw_texture_rect(_floor,Rect2(at,Vector2(block.size.x,depth)),true,Color(0.86,0.76,0.84) if _painting!=null else Color(0.80,0.73,0.70))
 		var fascia := minf(12.0,maxf(0.0,block.size.y-depth))
 		if fascia>0.0:
-			draw_texture_rect(_carved,Rect2(at+Vector2(0,depth),Vector2(block.size.x,fascia)),true,Color(0.53,0.45,0.44))
-		draw_line(at,at+Vector2(block.size.x,0),Color("a99a95"),2,true)
+			draw_texture_rect(_carved,Rect2(at+Vector2(0,depth),Vector2(block.size.x,fascia)),true,Color(0.56,0.47,0.59) if _painting!=null else Color(0.53,0.45,0.44))
+		draw_line(at,at+Vector2(block.size.x,0),Color("b8a5ba") if _painting!=null else Color("a99a95"),2,true)
 
 func _process(delta: float) -> void:
 	_clock += delta
