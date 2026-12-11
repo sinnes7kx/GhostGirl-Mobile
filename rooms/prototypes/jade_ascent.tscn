@@ -156,6 +156,7 @@ position = Vector2(220, 978)
 prop_biome = "Aztec"
 
 [node name="SocketI" parent="." instance=ExtResource("5")]
+player_can_activate = false
 position = Vector2(340, 1000)
 width = 124.0
 prop_biome = "Aztec"
@@ -174,6 +175,7 @@ pitch_scale = 0.84
 bus = &"SFX"
 
 [node name="SocketII" parent="." instance=ExtResource("5")]
+player_can_activate = false
 position = Vector2(490, 1000)
 width = 124.0
 prop_biome = "Aztec"
