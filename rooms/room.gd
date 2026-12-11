@@ -5,6 +5,7 @@ extends Node2D
 signal solved
 const BACKDROP_FIT := preload("res://effects/backdrop_fit.gd")
 const PAINTED_SURFACES := preload("res://art/painted_surfaces.gd")
+const WALL_CATWALK := preload("res://art/wall_catwalk.gd")
 
 @export var room_name := "The Weighed Door"
 @export var bounds := Rect2i(0, 0, 1600, 720)
@@ -19,6 +20,9 @@ const PAINTED_SURFACES := preload("res://art/painted_surfaces.gd")
 @export var backdrop_glass_tint := Color(0.80, 0.80, 0.98)
 ## Per bay, repeating: "W" window, "-" plain masonry for set-pieces.
 @export var backdrop_window_pattern := ""
+@export_group("")
+@export_group("Catwalks")
+@export var wall_catwalks_enabled := true
 @export_group("")
 var is_solved := false
 ## Reset on every scene attempt; previous collections cannot qualify a run.
@@ -36,6 +40,7 @@ func watch_count() -> String:
 
 func _ready() -> void:
 	PAINTED_SURFACES.prepare(self)
+	_install_wall_catwalks()
 	# Keep authored world-space painting rectangles and collision coordinates.
 	# Lantern Bride has an exact-ratio, intentionally aligned cover painting.
 	for child in get_children():
@@ -52,6 +57,29 @@ func _ready() -> void:
 	var exit := get_node_or_null("Exit") as Zone
 	if exit:
 		exit.player_entered.connect(_on_exit)
+
+## Only elevated static horizontal blocks qualify; floor banks, walls and
+## moving puzzle mechanisms retain their original presentation and collision.
+func _install_wall_catwalks() -> void:
+	if not wall_catwalks_enabled:
+		return
+	for child in get_children():
+		var block := child as Block
+		if block == null or block.is_in_group("no_wall_catwalk"):
+			continue
+		if block.look == Block.Look.WALL or block.size.x < 40.0 or block.size.y > 100.0 or block.size.x < block.size.y:
+			continue
+		if String(block.name).begins_with("Wall") or String(block.name) == "Ceiling":
+			continue
+		if block.position.y + block.size.y >= float(bounds.end.y) - 30.0:
+			continue
+		if block.get_node_or_null("WallCatwalk") != null:
+			continue
+		var hardware := WALL_CATWALK.new()
+		hardware.name = "WallCatwalk"
+		hardware.extent = block.size
+		block.add_child(hardware)
+
 
 ## Register a repeatable spell receiver at a visible world-space mechanism.
 func add_spell_target(at: Vector2,action: Callable,condition: Callable = Callable(),marker: bool = false) -> MoonTarget:
