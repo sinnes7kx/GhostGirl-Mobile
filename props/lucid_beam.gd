@@ -13,7 +13,8 @@ func _physics_process(delta: float) -> void:
 	var query := PhysicsRayQueryParameters2D.create(global_position,to_global(endpoint),5)
 	var hit := get_world_2d().direct_space_state.intersect_ray(query)
 	visible_end = endpoint if hit.is_empty() else to_local(hit.position)
-	var blocked := not hit.is_empty() and is_instance_valid(hit.collider) and hit.collider.get_script()==STONE
+	var collider := hit.get("collider") as Node
+	var blocked: bool = is_instance_valid(collider) and collider.get_script() == STONE
 	if not committed:
 		charge = charge+delta if blocked else 0.0
 		if charge>=required_seconds:
