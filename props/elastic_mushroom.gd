@@ -26,7 +26,7 @@ func _ready() -> void:
 	add_child(shape)
 
 func _physics_process(delta: float) -> void:
-	_compression = move_toward(_compression,0.0,delta*3.5)
+	_compression = lerpf(_compression,0.0,1.0-exp(-9.0*delta))
 	var current: Dictionary = {}
 	if player_enabled:
 		var p := get_parent().get_node_or_null("Player") as Player
@@ -35,6 +35,8 @@ func _physics_process(delta: float) -> void:
 			if p.is_on_floor() and absf(offset.x)<width*0.5 and absf(offset.y)<4.0:
 				current[p.get_instance_id()] = true
 				if not _contacts.has(p.get_instance_id()) and p.launch_from_catapult(player_impulse):
+					p.punch_squash(0.85)
+					p.kick_camera(Vector2.DOWN,0.32)
 					_bounce(p)
 	if cargo_enabled:
 		for node in get_tree().get_nodes_in_group("heavy"):
@@ -61,12 +63,15 @@ func _bounce(body: Node2D) -> void:
 	bounced.emit(body)
 
 func _draw() -> void:
-	var squash := _compression*5.0
+	var squash := _compression * 5.0
+	var power := 1.0 if player_enabled or cargo_enabled else 0.38
 	if stem_texture!=null:
 		draw_texture_rect(stem_texture,Rect2(-width*0.22,8,width*0.44,42),false)
 	if cap_texture!=null:
-		draw_texture_rect(cap_texture,Rect2(-width*0.5,-25+squash,width,42-squash),false)
+		var height := width * float(cap_texture.get_height()) / float(cap_texture.get_width())
+		draw_texture_rect(cap_texture,Rect2(-width*0.5,-2+squash,width,height-squash),false,Color(power,power,power,1.0))
 	else:
-		# Development collision marker, replaced by approved painted cap before campaign use.
-		draw_texture_rect(GLOW,Rect2(-width*0.65,-22+squash,width*1.3,36),false,Color(glow_tint,0.8))
-	draw_texture_rect(GLOW,Rect2(-width*0.65,-38,width*1.3,70),false,Color(glow_tint,0.18+_compression*0.38))
+		var cap := Rect2(-width*0.5,-3+squash,width,11)
+		draw_rect(cap,Color("282034"))
+		draw_line(cap.position,cap.position + Vector2(width,0),Color(glow_tint,power * 0.75),2.0,true)
+	draw_texture_rect(GLOW,Rect2(-width*0.65,-38,width*1.3,70),false,Color(glow_tint,power * (0.18+_compression*0.38)))

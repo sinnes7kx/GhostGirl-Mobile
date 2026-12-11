@@ -64,22 +64,37 @@ look = 2
 
 [node name="SourceFloor" parent="." instance=ExtResource("2")]
 position = Vector2(0,2200)
-size = Vector2(3000,250)
+size = Vector2(250,250)
+look = 1
+
+[node name="SourceFloorEastBank" parent="." instance=ExtResource("2")]
+position = Vector2(550,2200)
+size = Vector2(2450,250)
+look = 1
+
+[node name="SourceFloorDockCatch" parent="." instance=ExtResource("2")]
+position = Vector2(250,2270)
+size = Vector2(300,180)
 look = 1
 
 [node name="GalleryWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,1500)
-size = Vector2(325,70)
+size = Vector2(250,70)
 look = 1
 
 [node name="GalleryCenter" parent="." instance=ExtResource("2")]
-position = Vector2(475,1500)
-size = Vector2(550,70)
+position = Vector2(550,1500)
+size = Vector2(400,70)
+look = 1
+
+[node name="CrownDockCatch" parent="." instance=ExtResource("2")]
+position = Vector2(950,1570)
+size = Vector2(300,20)
 look = 1
 
 [node name="GalleryNear" parent="." instance=ExtResource("2")]
-position = Vector2(1175,1500)
-size = Vector2(275,70)
+position = Vector2(1250,1500)
+size = Vector2(200,70)
 look = 1
 
 [node name="GalleryEast" parent="." instance=ExtResource("2")]
@@ -89,12 +104,12 @@ look = 1
 
 [node name="CrownWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,800)
-size = Vector2(1025,70)
+size = Vector2(950,70)
 look = 1
 
 [node name="CrownNear" parent="." instance=ExtResource("2")]
-position = Vector2(1175,800)
-size = Vector2(275,70)
+position = Vector2(1250,800)
+size = Vector2(200,70)
 look = 1
 
 [node name="CrownEast" parent="." instance=ExtResource("2")]
@@ -103,13 +118,13 @@ size = Vector2(1190,70)
 look = 1
 
 [node name="EntryLift" parent="." instance=ExtResource("3")]
-position = Vector2(400,2192)
-lower_y = 2192.0
+position = Vector2(400,2200)
+lower_y = 2200.0
 upper_y = 1500.0
 
 [node name="CrownLift" parent="." instance=ExtResource("3")]
-position = Vector2(1100,1492)
-lower_y = 1492.0
+position = Vector2(1100,1500)
+lower_y = 1500.0
 upper_y = 800.0
 
 [node name="UpperBridge" parent="." instance=ExtResource("4")]

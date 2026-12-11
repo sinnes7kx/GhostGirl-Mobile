@@ -43,31 +43,31 @@ self_modulate = Color(1,1,1,0)
 
 [node name="CryptWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,1300)
-size = Vector2(275,250)
+size = Vector2(200,250)
 look = 1
 self_modulate = Color(1,1,1,0)
 
 [node name="CryptEast" parent="." instance=ExtResource("2")]
-position = Vector2(425,1300)
-size = Vector2(1175,250)
+position = Vector2(500,1300)
+size = Vector2(1100,250)
 look = 1
 self_modulate = Color(1,1,1,0)
 
 [node name="DockCatch" parent="." instance=ExtResource("2")]
-position = Vector2(275,1332)
-size = Vector2(150,218)
+position = Vector2(200,1370)
+size = Vector2(300,180)
 look = 1
 self_modulate = Color(1,1,1,0)
 
 [node name="GalleryWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,650)
-size = Vector2(275,70)
+size = Vector2(200,70)
 look = 1
 self_modulate = Color(1,1,1,0)
 
 [node name="GalleryEast" parent="." instance=ExtResource("2")]
-position = Vector2(425,650)
-size = Vector2(1175,70)
+position = Vector2(500,650)
+size = Vector2(1100,70)
 look = 1
 self_modulate = Color(1,1,1,0)
 

@@ -8,18 +8,30 @@
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="6"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="7"]
 [ext_resource type="Script" path="res://props/elastic_mushroom.gd" id="8"]
-[ext_resource type="PackedScene" path="res://props/crate.tscn" id="9"]
+
+[ext_resource type="Texture2D" path="res://art/lucid/spore_sea.webp" id="9"]
+[ext_resource type="Texture2D" path="res://art/lucid/elastic_cap.png" id="10"]
 
 [node name="LucidSporeRoom" type="Node2D"]
 script = ExtResource("1")
 room_name = "The Spore Sea"
 bounds = Rect2i(0,0,1280,720)
-backdrop_wall_tint = Color(0.35,0.31,0.54,1)
-backdrop_glass_tint = Color(0.48,0.72,0.83,1)
+camera_zoom = 1.16
+wall_catwalks_enabled = false
+
+[node name="CavernPainting" type="TextureRect" parent="."]
+z_index = -10
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Floor" parent="." instance=ExtResource("2")]
 position = Vector2(0,610)
 size = Vector2(1280,110)
+look = 1
 
 [node name="WallLeft" parent="." instance=ExtResource("2")]
 position = Vector2(-40,0)
@@ -34,31 +46,52 @@ look = 2
 [node name="CastingLedge" parent="." instance=ExtResource("2")]
 position = Vector2(80,490)
 size = Vector2(350,32)
+look = 1
 
 [node name="Mushroom" type="StaticBody2D" parent="."]
 position = Vector2(463,610)
 script = ExtResource("8")
+cap_texture = ExtResource("10")
 player_enabled = false
 cargo_impulse = Vector2(420,-550)
 
 [node name="Plate" parent="." instance=ExtResource("4")]
-position = Vector2(725,610)
-width = 220.0
+position = Vector2(900,610)
+width = 108.0
 player_can_activate = false
 
 [node name="Gate" parent="." instance=ExtResource("5")]
-position = Vector2(1040,610)
+position = Vector2(980,610)
 height = 300.0
 
+[node name="CrownMushroom" type="StaticBody2D" parent="."]
+position = Vector2(1070,610)
+z_index = 1
+script = ExtResource("8")
+cap_texture = ExtResource("10")
+player_enabled = false
+cargo_enabled = false
+player_impulse = Vector2(270,-1100)
+glow_tint = Color(0.35,0.84,0.78,1)
+
+[node name="ExitBalcony" parent="." instance=ExtResource("2")]
+position = Vector2(1160,345)
+size = Vector2(120,42)
+look = 1
+
 [node name="Exit" parent="." instance=ExtResource("6")]
-position = Vector2(1090,440)
-size = Vector2(120,170)
+position = Vector2(1195,190)
+size = Vector2(85,155)
 kind = 1
 
 [node name="Player" parent="." instance=ExtResource("3")]
-position = Vector2(405,490)
+position = Vector2(312,490)
+camera_follow_offset = Vector2(0,-118)
+camera_smoothing = 7.5
+camera_kick = 2.5
 conjuration_enabled = true
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
 script = ExtResource("7")
+touch_spell_action = "conjure"

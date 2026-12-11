@@ -3,6 +3,7 @@ extends CanvasLayer
 
 @export_file("*.tscn") var next_room := ""
 @export var wing_preview_end := false
+@export_enum("spell","conjure") var touch_spell_action := "spell"
 @export_group("Level Title")
 @export var title_width := 520.0
 @export var title_height := 46.0
@@ -22,7 +23,11 @@ var _restart: Button
 var _fade: ColorRect
 var _fade_tween: Tween
 var _transitioning := false
-var _attempt_started_ms := 0
+var _timed_room := ""
+var _practice_ticks := 0
+var _speed_timer: Label
+var _personal_best: Label
+var _last_displayed_ms := -1
 var _records: StopwatchRecords
 const GHOST_RACE := preload("res://progression/ghost_race.gd")
 var _race: Node2D
@@ -70,11 +75,13 @@ const SETTINGS_PATH := "user://mobile_controls.cfg"
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_room = get_parent() as Room
-	_attempt_started_ms = Time.get_ticks_msec()
 	_records = StopwatchRecords.new()
+	if _room:
+		_timed_room = _room.scene_file_path.get_file().get_basename()
 	_player = get_parent().get_node_or_null("Player")
 	_font = MENU_ART.font(false)
 	touch = TouchControls.new()
+	touch.spell_action = touch_spell_action
 	add_child(touch)
 	if _player is Player:
 		touch.hand_gesture_canceled.connect((_player as Player).cancel_hand_gesture)
@@ -141,13 +148,14 @@ func _ready() -> void:
 	var right_space := Control.new()
 	right_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right_space)
-	# An invisible balancing spacer preserves the centered title, without
-	# revealing the existence, number or collection state of hidden watches.
+	# Keep the title centered in both timed and untimed rooms.
 	var balance := Control.new()
 	balance.name = "TitleBalance"
 	balance.custom_minimum_size.x = 160
 	balance.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(balance)
+	if StopwatchRecords.tracks(_timed_room):
+		_build_stopwatch(balance)
 	# Retain a hidden legacy node for scene compatibility; gameplay is wordless.
 	_hint = _label("", 17)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -166,6 +174,67 @@ func _ready() -> void:
 	_build_fade()
 	_play_title_intro()
 	_setup_ghost.call_deferred()
+
+func _build_stopwatch(slot: Control) -> void:
+	var panel := PanelContainer.new()
+	panel.name = "SpeedrunClock"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bezel := StyleBoxFlat.new()
+	bezel.bg_color = Color("1d192be8")
+	bezel.border_color = Color("ad94c4")
+	bezel.set_border_width_all(1)
+	bezel.set_corner_radius_all(13)
+	bezel.content_margin_left = 10
+	bezel.content_margin_right = 10
+	bezel.content_margin_top = 3
+	bezel.content_margin_bottom = 4
+	bezel.shadow_color = Color("0d091ac0")
+	bezel.shadow_size = 5
+	panel.add_theme_stylebox_override("panel",bezel)
+	slot.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var face := HBoxContainer.new()
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.add_theme_constant_override("separation",7)
+	panel.add_child(face)
+	var icon := TextureRect.new()
+	icon.texture = GOTHIC.WATCH
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(30,34)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.add_child(icon)
+	var times := VBoxContainer.new()
+	times.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	times.add_theme_constant_override("separation",-2)
+	face.add_child(times)
+	_speed_timer = _label("0:00.000",22)
+	var digits := SystemFont.new()
+	digits.font_names = PackedStringArray(["Consolas","DejaVu Sans Mono","monospace"])
+	_speed_timer.add_theme_font_override("font",digits)
+	_speed_timer.add_theme_color_override("font_color",Color("f4ebff"))
+	times.add_child(_speed_timer)
+	_personal_best = _label("",13)
+	_personal_best.add_theme_color_override("font_color",Color("dcc09c"))
+	times.add_child(_personal_best)
+	_show_personal_best(int(_records.entry(_timed_room).best))
+
+func _show_personal_best(ms: int) -> void:
+	_personal_best.text = "Best  " + StopwatchRecords.format_time(ms)
+
+func _show_run_time(ms: int) -> void:
+	if ms == _last_displayed_ms:
+		return
+	_last_displayed_ms = ms
+	_speed_timer.text = "0:00.000" if ms == 0 else StopwatchRecords.format_time(ms)
+
+func _run_time_ms() -> int:
+	return GhostTape.milliseconds(_race.ticks if is_instance_valid(_race) else _practice_ticks)
+
+func _physics_process(_delta: float) -> void:
+	if StopwatchRecords.PRACTICE_ROOMS.has(_timed_room) and not _room.is_solved and not _transitioning and not get_tree().paused and not Controls.scene_veil.active:
+		_practice_ticks += 1
 
 func _setup_ghost() -> void:
 	if not is_instance_valid(_room) or not _player is Player:
@@ -498,9 +567,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			viewport.set_input_as_handled()
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(_speed_timer) and not _room.is_solved and not _transitioning:
+		_show_run_time(_run_time_ms())
 	if not is_instance_valid(_player) or (_room and _room.is_solved):
 		return
-	touch.spell_enabled = _player.has_method("has_spell_animation") and bool(_player.call("has_spell_animation"))
+	touch.spell_enabled = bool(_player.get("conjuration_enabled")) if touch_spell_action == "conjure" else (_player.has_method("has_spell_animation") and bool(_player.call("has_spell_animation")))
 	# The painted hand icon changes illumination when carrying an object.
 	touch.hand_label = "Throw" if _player.get("carried") != null else "Hand"
 
@@ -582,6 +653,15 @@ func _on_solved() -> void:
 	touch.set_process_input(false)
 	if is_instance_valid(_player):
 		_player.set_physics_process(false)
+	if is_instance_valid(_speed_timer):
+		var finished_ms := maxi(1,_run_time_ms())
+		_show_run_time(finished_ms)
+		if get_tree().current_scene == _room:
+			var prior_best := int(_records.entry(_timed_room).best)
+			var result := _records.record_clear(_timed_room,finished_ms,_room.route_qualified)
+			_show_personal_best(int(result.best))
+			if prior_best == 0 or finished_ms < prior_best:
+				_speed_timer.add_theme_color_override("font_color",Color("f6ce8e"))
 	# Daily mode is not campaign progression: retain its time/result screen.
 	if _room and _room.has_method("daily_result"):
 		_room.call("daily_result")
@@ -590,8 +670,6 @@ func _on_solved() -> void:
 	_restart.disabled = true
 	if get_tree().current_scene != _room:
 		return
-	var room_id := _room.scene_file_path.get_file().get_basename()
-	_records.record_clear(room_id,maxi(1,Time.get_ticks_msec()-_attempt_started_ms),_room.route_qualified)
 	var race_ms := -1
 	var racing := false
 	if is_instance_valid(_race):

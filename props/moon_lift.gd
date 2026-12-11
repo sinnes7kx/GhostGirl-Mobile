@@ -1,7 +1,7 @@
 class_name MoonLift
 extends AnimatableBody2D
 ## A repeatable, spell-powered lift. Only the deck is solid; rails are scenery.
-@export var lower_y := 962.0
+@export var lower_y := 970.0
 @export var upper_y := 430.0
 const DECK := preload("res://art/clockwork_nave/clock_deck.png")
 const PAINT := preload("res://art/lift_paint.gd")
@@ -41,7 +41,7 @@ func _ready() -> void:
 		shape = CollisionShape2D.new()
 		shape.name = "CollisionShape2D"
 		var rect := RectangleShape2D.new()
-		rect.size = Vector2(150, 18)
+		rect.size = Vector2(PAINT.WIDTH, 18)
 		shape.shape = rect
 		shape.position = Vector2(0, 9)
 		shape.one_way_collision = true
@@ -63,7 +63,7 @@ func reset_to_bottom() -> void:
 	position.y = lower_y
 	queue_redraw()
 func has_rider() -> bool:
-	return player.is_on_floor() and absf(player.global_position.x - global_position.x) < 70.0 and absf(player.global_position.y - global_position.y) < 4.0
+	return player.is_on_floor() and absf(player.global_position.x - global_position.x) < PAINT.WIDTH * 0.5 - 5.0 and absf(player.global_position.y - global_position.y) < 4.0
 func _physics_process(delta: float) -> void:
 	if not powered:
 		return
@@ -113,7 +113,7 @@ func _draw() -> void:
 	if show_suspension:
 		_draw_suspension()
 	var surface: Texture2D = _painted_deck if _painted_deck!=null else PAINT.deck(deck_biome,deck_texture)
-	var rect := PAINT.bounds(surface,deck_biome,deck_texture!=null)
+	var rect := PAINT.bounds(surface)
 	draw_texture_rect(surface,rect,false)
 	if powered:
 		var pulse := 0.48+0.10*sin(_visual_clock*2.2)
@@ -129,7 +129,7 @@ func _draw_suspension() -> void:
 	# Preserve the real painted link proportions and clip the last segment.
 	var step := 46.0
 	var count := ceili(length/step)
-	for x in [-64.0,64.0]:
+	for x in [-PAINT.WIDTH * 0.41, PAINT.WIDTH * 0.41]:
 		for i in count:
 			var segment := minf(step,length-float(i)*step)
 			var region := Rect2(0,0,CHAIN.get_width(),CHAIN.get_height()*segment/step)

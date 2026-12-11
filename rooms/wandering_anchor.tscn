@@ -52,15 +52,15 @@ size = Vector2(40, 1450)
 self_modulate = Color(1, 1, 1, 0)
 texture_filter = 2
 texture_repeat = 2
-position = Vector2(175, 620)
-size = Vector2(585, 80)
+position = Vector2(300,620)
+size = Vector2(460,80)
 
 [node name="EastGallery" parent="." unique_id=392731683 groups=["wing2_floor"] instance=ExtResource("2")]
 self_modulate = Color(1, 1, 1, 0)
 texture_filter = 2
 texture_repeat = 2
-position = Vector2(1060, 620)
-size = Vector2(325, 80)
+position = Vector2(1060,620)
+size = Vector2(240,80)
 
 [node name="Ring" parent="." unique_id=1110176333 instance=ExtResource("5")]
 position = Vector2(1370, 300)
@@ -70,7 +70,7 @@ chain_length = 110.0
 position = Vector2(570, 554)
 
 [node name="EastSeal" type="Node2D" parent="." unique_id=1608211687]
-position = Vector2(1360, 554)
+position = Vector2(1270, 554)
 
 [node name="Gate" parent="." unique_id=1629045724 instance=ExtResource("7")]
 position = Vector2(1130, 160)
@@ -85,7 +85,7 @@ position = Vector2(0, 1300)
 size = Vector2(1600, 160)
 
 [node name="Player" parent="." unique_id=1559232944 instance=ExtResource("9")]
-position = Vector2(225, 1080)
+position = Vector2(365, 1080)
 
 [node name="HiddenWatch" parent="." unique_id=684708404 instance=ExtResource("10")]
 z_index = 2
@@ -109,46 +109,39 @@ next_room = "res://rooms/hall_of_reflections.tscn"
 z_index = -1
 script = ExtResource("12")
 
-[node name="LowerEntrance" parent="." unique_id=864717531 groups=["wing2_floor"] instance=ExtResource("2")]
+[node name="LowerEntranceEastBank" parent="." groups=["wing2_floor"] instance=ExtResource("2")]
 self_modulate = Color(1, 1, 1, 0)
 texture_filter = 2
 texture_repeat = 2
-position = Vector2(0, 1080)
-size = Vector2(760, 220)
+position = Vector2(300,1080)
+size = Vector2(460,220)
 
-[node name="MiddleAlcove" parent="." unique_id=343741950 groups=["wing2_floor"] instance=ExtResource("2")]
+[node name="LowerEntranceDockCatch" parent="." groups=["wing2_floor"] instance=ExtResource("2")]
 self_modulate = Color(1, 1, 1, 0)
 texture_filter = 2
 texture_repeat = 2
-position = Vector2(1535, 620)
-size = Vector2(65, 80)
+position = Vector2(0,1150)
+size = Vector2(300,150)
 
 [node name="UpperGallery" parent="." unique_id=1280507558 groups=["wing2_floor"] instance=ExtResource("2")]
 self_modulate = Color(1, 1, 1, 0)
 texture_filter = 2
 texture_repeat = 2
-position = Vector2(1060, 160)
-size = Vector2(325, 70)
-
-[node name="UpperAlcove" parent="." unique_id=53069974 groups=["wing2_floor"] instance=ExtResource("2")]
-self_modulate = Color(1, 1, 1, 0)
-texture_filter = 2
-texture_repeat = 2
-position = Vector2(1535, 160)
-size = Vector2(65, 70)
+position = Vector2(1060,160)
+size = Vector2(240,70)
 
 [node name="EntryLift" parent="." unique_id=110733833 instance=ExtResource("6")]
-position = Vector2(100, 1072)
-lower_y = 1072.0
+position = Vector2(150,1080)
+lower_y = 1080.0
 upper_y = 620.0
 
 [node name="ExitLift" parent="." unique_id=958127749 instance=ExtResource("6")]
-position = Vector2(1460, 612)
-lower_y = 612.0
+position = Vector2(1450,620)
+lower_y = 620.0
 upper_y = 160.0
 
 [node name="LowerSeal" type="Node2D" parent="." unique_id=1453688639]
-position = Vector2(320, 1014)
+position = Vector2(455, 1014)
 
 [node name="UpperSeal" type="Node2D" parent="." unique_id=304622816]
 position = Vector2(1165, 94)

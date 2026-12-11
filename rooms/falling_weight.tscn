@@ -48,17 +48,22 @@ size = Vector2(40,1200)
 self_modulate = Color(1,1,1,0)
 
 [node name="UpperGallery" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(175,390)
-size = Vector2(475,80)
+position = Vector2(300,390)
+size = Vector2(350,80)
 self_modulate = Color(1,1,1,0)
 
-[node name="LowerGallery" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(0,850)
-size = Vector2(1600,230)
+[node name="LowerGalleryEastBank" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
+position = Vector2(300,850)
+size = Vector2(1300,230)
+self_modulate = Color(1,1,1,0)
+
+[node name="LowerGalleryDockCatch" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
+position = Vector2(0,920)
+size = Vector2(300,160)
 self_modulate = Color(1,1,1,0)
 
 [node name="Crate" parent="." instance=ExtResource("3")]
-position = Vector2(330,368)
+position = Vector2(425,368)
 
 [node name="Plate" parent="." instance=ExtResource("4")]
 player_can_activate = false
@@ -66,8 +71,8 @@ position = Vector2(1330,850)
 width = 210.0
 
 [node name="MoonLift" parent="." instance=ExtResource("6")]
-position = Vector2(100,842)
-lower_y = 842.0
+position = Vector2(150,850)
+lower_y = 850.0
 upper_y = 390.0
 
 [node name="Gate" parent="." instance=ExtResource("7")]
@@ -84,10 +89,10 @@ position = Vector2(0,1080)
 size = Vector2(1600,160)
 
 [node name="Player" parent="." instance=ExtResource("9")]
-position = Vector2(225,390)
+position = Vector2(325,390)
 
 [node name="HiddenWatch" parent="." instance=ExtResource("10")]
-position = Vector2(245,810)
+position = Vector2(350,810)
 watch_id = "falling_weight"
 z_index = 2
 

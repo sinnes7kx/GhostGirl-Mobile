@@ -5,7 +5,7 @@
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_prop"]
 resource_local_to_scene = true
-size = Vector2(150, 18)
+size = Vector2(300, 18)
 
 [node name="ReflectionLift" type="AnimatableBody2D"]
 script = ExtResource("1")

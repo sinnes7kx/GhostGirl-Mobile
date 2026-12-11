@@ -78,13 +78,14 @@ func _run() -> void:
 	obstruction.queue_free()
 	await frames(4)
 	check(room.active_receiver==0,"unobstructed beam reaches upper receiver again")
-	# Board the adjacent lift with real movement and jump.
-	await walk_to(p,825.0,350)
-	Input.action_press("jump")
-	Input.action_press("move_right")
-	await frames(10)
-	Input.action_release("jump")
-	Input.action_release("move_right")
+	var art := preload("res://art/lift_paint.gd")
+	var deck := art.deck(lift.deck_biome)
+	var paint_rect := art.bounds(deck)
+	var collision_rect := authored_shape.shape as RectangleShape2D
+	check(paint_rect.size.x == 300 and collision_rect.size.x == 300 and paint_rect.position.y == 0.0,"paint and collision share a 300-pixel flush walking edge")
+	check(deck.get_image().get_pixel(0,0).a < 0.5,"deck art has a transparent corner")
+	await walk_to(p,796.0,350)
+	check(p.is_on_floor() and lift.has_rider(),"walks from lower floor onto the lift without jumping")
 	var trace := FileAccess.open(OS.get_environment("GHOST_GIRL_TRACE") if not OS.get_environment("GHOST_GIRL_TRACE").is_empty() else "user://m03_lift_cycle.csv",FileAccess.WRITE)
 	check(trace!=null,"trace opened")
 	if trace==null:
@@ -104,6 +105,10 @@ func _run() -> void:
 		trace.store_csv_line(PackedStringArray([str(tick),str(lift.position.y),str(lift.phase),str(lift._state),str(lift.has_rider()),str(p.position.x),str(p.position.y)]))
 		tick += 1
 	check(lift._state==2 and lift.phase>=0.99,"reflection deck holds upper landing until commanded")
+	await walk_to(p,1055.0,140)
+	check(p.is_on_floor() and not lift.has_rider() and absf(p.position.y-lift.upper_y)<2.0,"walks off at the upper dock")
+	await walk_to(p,940.0,140)
+	check(p.is_on_floor() and lift.has_rider(),"walks back on at the upper dock")
 	Input.action_press("spell")
 	var descended := false
 	for i in 400:
@@ -117,6 +122,8 @@ func _run() -> void:
 			break
 	check(descended and lift._state==0 and absf(lift.position.y-lift.lower_y)<0.001,"real spell commands lift to original lower dock")
 	check(absf(p.position.y-lift.position.y)<12.0 and lift.has_rider(),"player stays aboard through return")
+	await walk_to(p,675.0,140)
+	check(p.is_on_floor() and not lift.has_rider() and absf(p.position.y-lift.lower_y)<2.0,"walks off at the lower dock")
 	trace.close()
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)

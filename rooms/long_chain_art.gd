@@ -22,7 +22,7 @@ func _ready() -> void:
 	var cargo := room.get_node("Crate") as Crate
 	for item in [gate,lower,upper,plate,cargo]:
 		item.self_modulate.a = 0.0
-	for key in ["LowerWest", "LowerEast", "UpperWest", "UpperEast", "UpperAlcove"]:
+	for key in ["LowerWest", "LowerEast", "LowerEastDockCatch", "UpperWest", "UpperEast"]:
 		var floor_node := room.get_node(key) as Node2D
 		var dimensions: Vector2 = floor_node.get("size")
 		for x in range(0,int(dimensions.x),115):

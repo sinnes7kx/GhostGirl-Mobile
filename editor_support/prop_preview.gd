@@ -141,12 +141,13 @@ func _draw() -> void:
 			var biome: String = str(_value("deck_biome","Gothic"))
 			var custom: Texture2D = _value("deck_texture",null) as Texture2D
 			var deck: Texture2D = LIFT_PAINT.deck(biome,custom)
-			draw_texture_rect(deck,LIFT_PAINT.bounds(deck,biome,custom!=null),false)
+			draw_texture_rect(deck,LIFT_PAINT.bounds(deck),false)
 			var lower: float = _value("lower_y",position.y)
 			var upper: float = _value("upper_y",position.y-400.0)
 			var y: float = get_parent().position.y
 			draw_line(Vector2(0,lower-y),Vector2(0,upper-y),ink,2,true)
-			_box(Rect2(-75,upper-y,150,18),ink)
+			for landing_y in [lower,upper]:
+				_box(Rect2(-LIFT_PAINT.WIDTH * 0.5,landing_y-y,LIFT_PAINT.WIDTH,18),ink)
 		"clock_hand":
 			_art("res://art/clockwork_nave/clock_deck.png",Rect2(-75,0,150,28))
 		"moon_catapult":

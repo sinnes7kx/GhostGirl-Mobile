@@ -134,7 +134,7 @@ func _draw() -> void:
 				draw_texture_rect_region(_stone,Rect2(p+Vector2(x,coping),Vector2(w,fascia)),source,Color(0.82,0.77,0.92))
 		draw_line(p,p+Vector2(b.size.x,0),Color("b4a9bd"),2,true)
 	for rail in [Vector3(870,490,980)]:
-		for x in [rail.x-77.0,rail.x+77.0]:
+		for x in [rail.x-150.0,rail.x+150.0]:
 			draw_texture_rect(_materials[1],Rect2(x-5,rail.y,10,rail.z-rail.y),true,Color(0.72,0.62,0.77))
 		for y in [rail.y,rail.z]:
 			for x in [rail.x-106.0,rail.x+106.0]:

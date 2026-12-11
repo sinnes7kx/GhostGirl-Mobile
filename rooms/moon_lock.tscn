@@ -54,11 +54,23 @@ look = 1
 [node name="ReservoirFloor" parent="." instance=ExtResource("2")]
 position = Vector2(0,970)
 self_modulate = Color(1,1,1,0)
-size = Vector2(1800,110)
+size = Vector2(770,110)
+look = 1
+
+[node name="ReservoirFloorEastBank" parent="." instance=ExtResource("2")]
+position = Vector2(1070,970)
+self_modulate = Color(1,1,1,0)
+size = Vector2(730,110)
+look = 1
+
+[node name="ReservoirFloorDockCatch" parent="." instance=ExtResource("2")]
+position = Vector2(770,1035)
+self_modulate = Color(1,1,1,0)
+size = Vector2(300,45)
 look = 1
 
 [node name="UpperGallery" parent="." instance=ExtResource("2")]
-position = Vector2(995,430)
+position = Vector2(1070,430)
 self_modulate = Color(1,1,1,0)
 size = Vector2(185,90)
 look = 1
@@ -70,7 +82,7 @@ size = Vector2(320,90)
 look = 1
 
 [node name="MoonLift" parent="." instance=ExtResource("3")]
-position = Vector2(920,962)
+position = Vector2(920,970)
 
 
 [node name="LowerSigil" type="Node2D" parent="."]

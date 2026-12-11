@@ -25,27 +25,27 @@ look = 1
 
 [node name="LowerWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,1300)
-size = Vector2(325,200)
+size = Vector2(250,200)
 look = 1
 
 [node name="LowerEast" parent="." instance=ExtResource("2")]
-position = Vector2(475,1300)
-size = Vector2(2125,200)
+position = Vector2(550,1300)
+size = Vector2(2050,200)
 look = 1
 
 [node name="LowerDockCatch" parent="." instance=ExtResource("2")]
-position = Vector2(325,1332)
-size = Vector2(150,168)
+position = Vector2(250,1370)
+size = Vector2(300,130)
 look = 1
 
 [node name="UpperLeft" parent="." instance=ExtResource("2")]
 position = Vector2(0,600)
-size = Vector2(325,70)
+size = Vector2(250,70)
 look = 1
 
 [node name="UpperRight" parent="." instance=ExtResource("2")]
-position = Vector2(475,600)
-size = Vector2(1650,70)
+position = Vector2(550,600)
+size = Vector2(1500,70)
 look = 1
 
 [node name="Lift" parent="." instance=ExtResource("3")]
@@ -72,22 +72,27 @@ script = ExtResource("7")
 wing_preview_end = true
 
 [node name="MiddleEastBank" parent="." instance=ExtResource("2")]
-position = Vector2(2275,600)
-size = Vector2(325,70)
+position = Vector2(2350,600)
+size = Vector2(250,70)
+look = 1
+
+[node name="MiddleDockCatch" parent="." instance=ExtResource("2")]
+position = Vector2(2050,670)
+size = Vector2(300,20)
 look = 1
 
 [node name="CrownWest" parent="." instance=ExtResource("2")]
 position = Vector2(0,-100)
-size = Vector2(2125,70)
+size = Vector2(2050,70)
 look = 1
 
 [node name="CrownEast" parent="." instance=ExtResource("2")]
-position = Vector2(2275,-100)
-size = Vector2(325,70)
+position = Vector2(2350,-100)
+size = Vector2(250,70)
 look = 1
 
 [node name="UpperLift" parent="." instance=ExtResource("3")]
-position = Vector2(2200,592)
-lower_y = 592.0
+position = Vector2(2200,600)
+lower_y = 600.0
 upper_y = -100.0
 auto_depart_on_board = false
