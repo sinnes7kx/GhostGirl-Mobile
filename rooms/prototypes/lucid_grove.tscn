@@ -52,7 +52,7 @@ size = Vector2(120,170)
 kind = 1
 
 [node name="Player" parent="." instance=ExtResource("3")]
-position = Vector2(390,490)
+position = Vector2(405,490)
 conjuration_enabled = true
 
 [node name="HUD" type="CanvasLayer" parent="."]
