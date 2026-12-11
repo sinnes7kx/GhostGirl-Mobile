@@ -16,6 +16,8 @@ extends CanvasLayer
 @export_range(0.05,3.0,0.01) var fade_in_seconds := 0.44
 @export_range(0.05,3.0,0.01) var fade_out_seconds := 0.68
 @export var fade_color := Color("17121e")
+var _watch_toast: Control
+var _watch_tween: Tween
 var _restart: Button
 var _fade: ColorRect
 var _fade_tween: Tween
@@ -241,6 +243,8 @@ func _layout() -> void:
 	_bar.size = Vector2(maxf(100, r.size.x - 24), 64)
 	_hint.position = r.position + Vector2(22, 82)
 	_hint.size = Vector2(maxf(100, r.size.x - 44), 44)
+	if is_instance_valid(_watch_toast):
+		_watch_toast.position = r.position + r.size * Vector2(0.62,0.86) - Vector2(80,60)
 
 func _build_pause() -> void:
 	_menu = ColorRect.new()
@@ -605,3 +609,53 @@ func _finish_campaign_clear(racing: bool, race_ms: int) -> void:
 		return
 	# The persistent veil owns the whole transition, including the next scene.
 	_go_to_room(completion_destination())
+
+
+## First-time secret pickup only; screen-space, not affected by camera movement.
+func show_secret_watch() -> void:
+	if is_instance_valid(_watch_toast):
+		_watch_toast.queue_free()
+	if _watch_tween != null and _watch_tween.is_valid():
+		_watch_tween.kill()
+	var toast := Control.new()
+	toast.name = "SecretWatchToast"
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast.size = Vector2(160,120)
+	toast.pivot_offset = Vector2(80,60)
+	add_child(toast)
+	_watch_toast = toast
+	var r := touch._safe_rect()
+	toast.position = r.position + r.size * Vector2(0.62,0.86) - Vector2(80,60)
+	var glow := TextureRect.new()
+	glow.texture = preload("res://art/effects/moon_glow.tres")
+	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	glow.position = Vector2(8,-18)
+	glow.size = Vector2(144,144)
+	glow.modulate = Color(1.0,0.76,0.40,0.65)
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast.add_child(glow)
+	var icon := TextureRect.new()
+	icon.texture = preload("res://art/trophies/stopwatch_gold.png")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.position = Vector2(32,0)
+	icon.size = Vector2(96,96)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast.add_child(icon)
+	var caption := _label("Secret discovered",16)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.position = Vector2(0,98)
+	caption.size = Vector2(160,22)
+	caption.add_theme_color_override("font_color",Color("f8dfaf"))
+	caption.add_theme_color_override("font_shadow_color",Color("241a29"))
+	caption.add_theme_constant_override("shadow_offset_y",2)
+	toast.add_child(caption)
+	toast.scale = Vector2.ONE * 0.72
+	toast.modulate.a = 0.0
+	_watch_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	_watch_tween.tween_property(toast,"modulate:a",1.0,0.22)
+	_watch_tween.parallel().tween_property(toast,"scale",Vector2.ONE,0.38).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_watch_tween.tween_interval(2.2)
+	_watch_tween.tween_property(toast,"modulate:a",0.0,0.45)
+	_watch_tween.parallel().tween_property(toast,"scale",Vector2.ONE*0.94,0.45)
+	_watch_tween.tween_callback(toast.queue_free)
