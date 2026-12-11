@@ -2,6 +2,8 @@ extends Crate
 ## Carryable optical crystal. The extended upper facet lines up with a beam
 ## when the physical base is settled in its cradle.
 const FACET_OFFSET := Vector2(0,-58)
+const OPTICS := preload("res://art/reflections/optics_source.gd")
+var _prism_art: Texture2D
 var transmitting := false:
 	set(value):
 		if transmitting != value:
@@ -10,6 +12,7 @@ var transmitting := false:
 
 func _ready() -> void:
 	super._ready()
+	_prism_art = OPTICS.texture("prism")
 	collision_mask |= 8
 
 func _set_held(on: bool) -> void:
@@ -21,6 +24,11 @@ func optical_center() -> Vector2:
 	return global_position + FACET_OFFSET
 
 func _draw() -> void:
+	if _prism_art!=null:
+		if transmitting or highlighted:
+			OPTICS.glow(self,FACET_OFFSET,Vector2(100,110),0.65 if transmitting else 0.32)
+		draw_texture_rect(_prism_art,Rect2(-24,-83,48,105),false,Color(1.15,1.05,1.2) if transmitting else Color.WHITE)
+		return
 	var ink := Color("f5d6ff") if transmitting else Color("a99aca")
 	if transmitting or highlighted:
 		draw_circle(Vector2(0,-40),48.0,Color(0.73,0.50,0.98,0.12))

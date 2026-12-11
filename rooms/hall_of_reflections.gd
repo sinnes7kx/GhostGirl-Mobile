@@ -19,6 +19,8 @@ var sanctuary_powered := false
 var active_receiver := -1
 var _mirror_angles: Array[float] = [PI/4, -PI/4]
 var _visual_time := 0.0
+const OPTICS := preload("res://art/reflections/optics_source.gd")
+var _art: Dictionary = {}
 @onready var player: Player = $Player
 @onready var gate: Gate = $Gate
 @onready var lift: MoonLift = $EntryLift
@@ -28,6 +30,7 @@ var _visual_time := 0.0
 
 func _ready() -> void:
 	super._ready()
+	_art = OPTICS.load_set()
 	for i in MIRRORS.size():
 		add_spell_target(MIRRORS[i],_turn_mirror.bind(i),func() -> bool: return not is_solved)
 	# Layer 4 is used exclusively by the optically open walkable grilles.
@@ -164,6 +167,9 @@ func _draw() -> void:
 		var endpoint: Vector2 = beam[beam.size()-1]
 		draw_line(_filtered_start,endpoint,Color(0.96,0.49,0.79,0.17),30,true)
 		draw_line(_filtered_start,endpoint,Color("f7c7ed"),4.0,true)
+	if _art.size()==6:
+		_draw_painted_optics()
+		return
 	var cradle := PRISM_CRADLE + Vector2(0,20)
 	draw_rect(Rect2(cradle-Vector2(54,5),Vector2(108,5)),Color("c4a17b"))
 	for side in [-1,1]:
@@ -207,3 +213,24 @@ func _draw() -> void:
 		draw_circle(center,12,Color("efe5ff") if powered else Color("655779"))
 		if active_receiver == i:
 			draw_arc(center,31.0 + 3.0*sin(_visual_time*4.0),0,TAU,40,Color(0.84,0.74,1.0,0.65),2,true)
+
+
+func _draw_painted_optics() -> void:
+	# Register the emitter lens and receiver centres with the unchanged ray coordinates.
+	draw_texture_rect(_art["emitter"],Rect2(SOURCE-Vector2(36,39),Vector2(53,119)),false)
+	draw_texture_rect(_art["cradle"],Rect2(PRISM_CRADLE+Vector2(-53,10),Vector2(106,12)),false)
+	for i in MIRRORS.size():
+		var center: Vector2 = MIRRORS[i]
+		draw_texture_rect(_art["mirror_frame"],Rect2(center-Vector2(49,54),Vector2(98,134)),false)
+		draw_set_transform(center,_mirror_angles[i])
+		draw_texture_rect(_art["mirror_blade"],Rect2(-37,-10,74,20),false)
+		draw_set_transform(Vector2.ZERO)
+		if center.distance_to(player.global_position+Vector2(0,-66))<175.0:
+			OPTICS.glow(self,center,Vector2(112,112),0.25)
+	for i in RECEIVERS.size():
+		var center: Vector2 = RECEIVERS[i]
+		var powered := first_powered if i==0 else sanctuary_powered
+		draw_texture_rect(_art["receiver"],Rect2(center-Vector2(35,42),Vector2(70,84)),false,Color.WHITE if powered or active_receiver==i else Color(0.52,0.48,0.67))
+		if powered or active_receiver==i:
+			OPTICS.glow(self,center,Vector2(95,95),0.48+0.12*sin(_visual_time*4.0))
+	OPTICS.glow(self,SOURCE,Vector2(75,75),0.55)

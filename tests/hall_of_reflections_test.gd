@@ -56,6 +56,14 @@ func _run() -> void:
 	for material in materials:
 		all_loaded = all_loaded and material!=null and material.get_size()==Vector2(256,256)
 	check(all_loaded,"original raster architecture materials retained")
+	var optics := preload("res://art/reflections/optics_source.gd")
+	check(room._art.size()==optics.load_set().size(),"installed optical painting set or complete legacy fallback")
+	var architecture := room.get_node("Architecture")
+	var windows := architecture.get_children().filter(func(node: Node) -> bool: return String(node.name).begins_with("ExteriorMist"))
+	check(windows.size()==6 and windows.all(func(node: Node) -> bool: return node is Polygon2D and node.material is ShaderMaterial),"six clipped exterior cloud layers behind gameplay")
+	var grille := room.get_node("UpperGrille")
+	check(grille.collision_layer==8 and grille.collision_mask==0,"painted grille still blocks player but not beam")
+	check((lift._optical_deck!=null)==ResourceLoader.exists("res://art/reflections/optics/lift_deck.png","Texture2D"),"Hall deck artwork installed or safe fallback")
 	room._on_exit()
 	check(not room.is_solved,"unpowered exit cannot complete room")
 	# Start with real spell input at the lower floor, without teleporting.

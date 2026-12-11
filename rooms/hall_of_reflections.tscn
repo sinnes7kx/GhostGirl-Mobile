@@ -109,10 +109,10 @@ z_index = 1
 script = ExtResource("9")
 light_world_positions = PackedVector2Array(335,95,1130,110,180,900)
 ray_intensity = 0.13
-smoke_opacity = 0.07
+smoke_opacity = 0.025
 fog_floor = 980.0
 mist_sources = Array[Vector3]([Vector3(0,920,1), Vector3(1440,440,-1)])
-seep_opacity = 0.12
+seep_opacity = 0.025
 ambient_profile = "mirror_glints"
 smoke_tint = Color(0.58,0.66,0.84,1)
 

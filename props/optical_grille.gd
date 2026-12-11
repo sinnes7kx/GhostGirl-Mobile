@@ -1,7 +1,10 @@
 @tool
 extends StaticBody2D
 ## Player-solid, optically open flooring. The beam only queries layer 1.
+const OPTICS := preload("res://art/reflections/optics_source.gd")
+var _grille_art: Texture2D
 func _ready() -> void:
+	_grille_art = OPTICS.texture("grille")
 	collision_layer = 8
 	collision_mask = 0
 	var shape := CollisionShape2D.new()
@@ -12,6 +15,10 @@ func _ready() -> void:
 	add_child(shape)
 	queue_redraw()
 func _draw() -> void:
+	if _grille_art!=null:
+		# Top edge exactly matches collider; ornament hangs below, not above.
+		draw_texture_rect(_grille_art,Rect2(0,0,140,38),false)
+		return
 	draw_rect(Rect2(0,0,140,12),Color("30283c"))
 	for x in range(0,141,12):
 		draw_line(Vector2(x,1),Vector2(x,11),Color("ae9474"),3,true)
