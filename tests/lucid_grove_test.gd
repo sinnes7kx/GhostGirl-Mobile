@@ -33,17 +33,22 @@ func _run() -> void:
 		return
 	var initial := stone.global_position
 	check(stone.freeze and initial.x > p.global_position.x,"facing-relative frozen block")
+	var ledge: Block = room.get_node("CastingLedge")
+	check(initial.x-22.0 > ledge.global_position.x+ledge.size.x,"stone clears permanent ledge edge")
 	check(not p.try_conjure_moonstone(),"one active block limit")
 	await frames(120)
 	check(stone.freeze and stone.global_position.distance_to(initial)<0.1,"suspension holds position")
 	await frames(180)
 	check(not stone.freeze and bool(stone.get("released")),"gravity release")
 	check(bool(room.shelf.get("fallen")),"physical weight collapses fragile shelf")
+	print("Moonstone after drop: ",stone.global_position," velocity: ",stone.linear_velocity," plate: ",room.plate.global_position," pressed: ",room.plate.pressed)
 	check(room.latched and room.gate.is_open,"pressure plate latches gate")
 	await frames(650)
 	check(not is_instance_valid(stone),"temporary block expires")
 	check(room.gate.is_open,"gate stays open after expiration")
 	check(p.try_conjure_moonstone(),"repeatable summon")
+	await frames(920)
+	check(not is_instance_valid(p.get("_conjured_stone")),"second stone expires before exit traversal")
 	Input.action_press("move_right")
 	for i in 480:
 		await frames(1)
