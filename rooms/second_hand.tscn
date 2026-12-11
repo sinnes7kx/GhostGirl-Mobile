@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://props/block.tscn" id="2_block"]
 [ext_resource type="PackedScene" path="res://props/crate.tscn" id="3_crate"]
 [ext_resource type="PackedScene" path="res://props/clock_hand.tscn" id="4_hand"]
+[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="5_plate"]
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="6_gate"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="7_zone"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="8_player"]
@@ -92,8 +93,15 @@ size = Vector2(440, 220)
 [node name="ClockHand" parent="." unique_id=1860645151 instance=ExtResource("4_hand")]
 position = Vector2(713, 593)
 
-[node name="Socket" type="Node2D" parent="." unique_id=1838548118]
-position = Vector2(680, 600)
+[node name="Socket" parent="." unique_id=1838548118 instance=ExtResource("5_plate")]
+position = Vector2(400, 600)
+width = 124.0
+player_can_activate = false
+
+[node name="LivingPlate" parent="." instance=ExtResource("5_plate")]
+position = Vector2(620, 600)
+width = 104.0
+player_can_activate = true
 
 [node name="Gate" parent="." unique_id=782757925 instance=ExtResource("6_gate")]
 position = Vector2(1510, 600)

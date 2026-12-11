@@ -9,10 +9,23 @@ func check(ok: bool, label: String) -> void:
 func frames(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
+func walk(p: Player,x: float,settle: int = 12) -> void:
+	var action := "move_right" if x>p.position.x else "move_left"
+	Input.action_press(action)
+	for i in 350:
+		await frames(1)
+		if p.position.x>=x if action=="move_right" else p.position.x<=x:
+			break
+	Input.action_release(action)
+	await frames(settle)
+func tap(action: String) -> void:
+	Input.action_press(action)
+	await frames(2)
+	Input.action_release(action)
 func _run() -> void:
 	await _cog_contact_fixture()
 	var previous := load("res://rooms/checkerboard_sacristy.tscn").instantiate() as Room
-	check(previous.get_node("HUD").next_room == "res://rooms/second_hand.tscn", "Level 3 links to Level 4")
+	check(previous.get_node("HUD").next_room=="res://rooms/second_hand.tscn","Level 3 links to Level 4")
 	previous.free()
 	var room := load("res://rooms/second_hand.tscn").instantiate() as Room
 	var watch := room.get_node("HiddenWatch")
@@ -23,77 +36,67 @@ func _run() -> void:
 	var gear := room.get_node("Crate") as Crate
 	var hand := room.get_node("ClockHand") as ClockHand
 	var gate := room.get_node("Gate") as Gate
-	await frames(12)
-	check(p.is_on_floor() and not gate.is_open and not hand.running, "initial grounded player and stopped clock")
-	check(gear.is_in_group("carryable") and gear.is_in_group("hook_target"), "gear is reusable light object")
+	var socket := room.get_node("Socket") as PressurePlate
+	var living := room.get_node("LivingPlate") as PressurePlate
 	var art := room.get_node("EnvironmentArt")
-	check(art.cog.texture!=null and (art.cog.texture.get_size()*art.cog.scale).is_equal_approx(Vector2(48,48)) and gear.lock_rotation,"high-resolution cog art independent of locked body")
+	await frames(20)
+	check(p.is_on_floor() and not gate.is_open and not hand.running,"safe grounded start; clock and gate locked")
+	check(not socket.player_can_activate and living.player_can_activate and socket.position.distance_to(living.position)>180.0,"two separate native plates with distinct contact rules")
+	check(art.cog.texture!=null and (art.cog.texture.get_size()*art.cog.scale).is_equal_approx(Vector2(48,48)) and gear.lock_rotation,"painted cog and physical body preserved")
 	room._on_exit()
-	check(not room.is_solved, "cannot bypass clock")
-	# Set the gear directly on the socket, verify it does not count as a throw.
-	gear.global_position = Vector2(680,578)
-	PhysicsServer2D.body_set_state(gear.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0,gear.global_position))
-	await frames(30)
-	check(not room.mechanism_latched, "placement without throw does not power clock")
-	gear.respawn()
-	await frames(40)
-	# Normal inputs pick up the gear near its home, then back up to throw range.
-	Input.action_press("move_right")
-	for i in 45:
-		await frames(1)
-		if p.position.x >= 165:
-			break
-	Input.action_release("move_right")
-	await frames(12)
+	check(not room.is_solved,"locked exit cannot be bypassed")
+	await walk(p,400)
+	check(not socket.pressed and not room.cargo_seated,"player cannot activate cargo socket")
+	await walk(p,620)
+	await frames(60)
+	check(living.pressed and room.living_contact and not room.mechanism_latched and room.plate_charge==0.0,"player alone cannot charge clock")
+	await walk(p,290)
+	await walk(p,165)
+	await walk(p,174)
+	await tap("hand")
+	await frames(45)
+	check(p.carried==gear,"normal hand input picks up original gear")
+	await walk(p,350)
 	Input.action_press("hand")
-	await frames(2)
+	await frames(ceili(p.hold_to_drop*60.0)+60)
 	Input.action_release("hand")
-	await frames(40)
-	check(p.carried == gear, "real hand input picks up gear")
-	Input.action_press("move_left")
-	for i in 45:
-		await frames(1)
-		if p.position.x <= 99:
-			break
-	Input.action_release("move_left")
-	await frames(12)
-	Input.action_press("move_right")
-	await frames(1)
-	Input.action_release("move_right")
-	await frames(12)
-	print("throw from ",p.position," origin ",p.throw_origin())
-	Input.action_press("hand")
-	await frames(2)
-	Input.action_release("hand")
-	for i in 160:
-		await frames(1)
-		if room.mechanism_latched:
-			break
-	print("gear ",gear.position," vel ",gear.linear_velocity," thrown ",room.gear_was_thrown)
-	check(p.carried == null and room.gear_was_thrown, "real throw released gear")
-	check(room.mechanism_latched and gate.is_open and hand.running, "thrown gear powers clock and unlocks door")
-	check(not gear.is_in_group("carryable") and gear.freeze, "latched gear fixed in socket")
+	await frames(55)
+	check(p.carried==null and room.cargo_seated and socket.pressed and not gear.freeze,"real hold-to-place settles gear onto left plate")
+	check(not room.mechanism_latched and not gate.is_open and not hand.running,"gear alone cannot power clock")
+	await _capture("gear_only")
+	await walk(p,620,2)
+	check(living.pressed and room.plate_charge>0.0 and room.plate_charge<room.charge_seconds,"both contacts begin charging")
+	Input.action_press("jump")
+	await frames(5)
+	Input.action_release("jump")
+	check(not room.living_contact and room.plate_charge==0.0 and not room.mechanism_latched,"jump resets incomplete simultaneous charge")
+	await frames(110)
+	check(room.mechanism_latched and hand.running and gate.is_open,"landing and holding both plates powers clock")
+	check(art._hub_lights[0].modulate.a>0.8 and art._hub_lights[1].modulate.a>0.8,"paired stored charge feedback visible")
+	await _capture("dual_charge")
 	await _capture("03_cog_latched")
-	await frames(900)
-	check(hand.phase < 0.001, "clock hand waits indefinitely without a rider")
-	# Walk to the platform's left edge, then jump on its deck.
-	Input.action_press("move_right")
-	for i in 200:
-		await frames(1)
-		if p.position.x >= 620:
-			break
-	Input.action_release("move_right")
-	await frames(10)
-	print("near bank ",p.position," hand ",hand.position," phase ",hand.phase)
-	for i in 1300:
-		if hand.phase < 0.001:
-			break
-		await frames(1)
+	await walk(p,335)
+	await walk(p,344)
+	await tap("hand")
+	await frames(50)
+	check(p.carried==gear and not socket.pressed and not living.pressed,"cargo remains reusable after charge; both contacts released")
+	check(room.mechanism_latched and gate.is_open and hand.running,"stored power survives leaving both plates")
+	await walk(p,240)
+	Input.action_press("hand")
+	await frames(ceili(p.hold_to_drop*60.0)+60)
+	Input.action_release("hand")
+	await frames(55)
+	check(p.carried==null and not room.cargo_seated,"gear can be parked away from sockets")
+	await frames(500)
+	check(hand.phase<0.001 and not hand._moving,"clock waits indefinitely without rider")
+	room._on_exit()
+	check(not room.is_solved,"powered exit still requires actual ride")
+	await walk(p,620,10)
 	Input.action_press("jump")
 	Input.action_press("move_right")
 	for i in 50:
 		await frames(1)
-		if p.position.x >= 700:
+		if p.position.x>=700:
 			break
 	Input.action_release("move_right")
 	Input.action_release("jump")
@@ -101,35 +104,54 @@ func _run() -> void:
 		await frames(1)
 		if p.is_on_floor():
 			break
-	print("board ",p.position," hand ",hand.position," phase ",hand.phase)
-	check(p.is_on_floor() and absf(p.position.y-hand.position.y)<3 and absf(p.position.x-hand.position.x)<45, "player boards actual physics platform")
-	var max_x := p.position.x
+	check(p.is_on_floor() and absf(p.position.y-hand.position.y)<3 and absf(p.position.x-hand.position.x)<45,"actual jump boards physical hand")
 	for i in 1000:
 		await frames(1)
-		max_x = maxf(max_x,p.position.x)
-		if hand.phase >= 0.999 and p.position.x >= 1160:
+		if hand.phase>=0.999 and p.position.x>=1160:
 			break
-	print("ride max ",max_x," current ",p.position," hand ",hand.position," rode ",room._rode_hand)
-	check(room._rode_hand and p.position.x >= 1160, "physics platform transports player across gap")
+	check(room._rode_hand and p.position.x>=1160,"clock hand carries player through arc")
+	await walk(p,1000,0)
+	await frames(135)
+	check(p.is_on_floor() and absf(p.position.x-p.spawn_point.x)<40 and not p._fading,"missed crossing recovers through the actual pit")
+	check(room.mechanism_latched and gate.is_open and hand.phase>0.999,"fall retains stored charge and hand position")
+	await walk(p,550)
+	await tap("spell")
+	await frames(330)
+	check(hand.phase<0.001 and not hand._moving,"real moon spell recalls empty hand to near bank")
+	await walk(p,620,10)
+	Input.action_press("jump")
+	Input.action_press("move_right")
+	for i in 50:
+		await frames(1)
+		if p.position.x>=700:
+			break
+	Input.action_release("move_right")
+	Input.action_release("jump")
+	for i in 1000:
+		await frames(1)
+		if hand.phase>=0.999 and p.position.x>=1160:
+			break
+	check(p.position.x>=1160 and p.is_on_floor(),"repeat ride completes after recovery without recharging")
+	await _capture("far_bank")
 	Input.action_press("move_right")
 	for i in 200:
 		await frames(1)
 		if room.is_solved:
 			break
 	Input.action_release("move_right")
-	check(watch.collected, "pocket watch collected on far shore")
-	check(room.is_solved and room.get_node("HUD")._transitioning and not room.get_node("HUD").reward.visible, "automatic progression without a prompt")
+	check(watch.collected and room.route_qualified,"existing secret watch collected; attempt qualified")
+	check(room.is_solved and room.get_node("HUD")._transitioning and not room.get_node("HUD").reward.visible,"real exit completes room without reward prompt")
 	room.queue_free()
-	await frames(2)
+	await frames(4)
 	var replay := load("res://rooms/second_hand.tscn").instantiate() as Room
 	replay.get_node("HiddenWatch").save_path = "user://second_hand_test_watch.cfg"
 	add_child(replay)
-	await frames(12)
-	check(not replay.mechanism_latched and not replay.get_node("ClockHand").running and not replay.get_node("Gate").is_open, "replay resets clock")
-	check(replay.get_node("HiddenWatch").collected, "watch persists on replay")
+	await frames(20)
+	check(not replay.mechanism_latched and replay.plate_charge==0.0 and not replay.get_node("ClockHand").running and not replay.get_node("Gate").is_open,"new attempt resets both plate states and clock")
+	check(replay.get_node("HiddenWatch").collected and not replay.route_qualified,"watch persists; replay qualification resets")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://second_hand_test_watch.cfg"))
 	print("RESULT %d failures" % failures)
-	await preload("res://tests/test_shutdown.gd").finish(self, failures)
+	await preload("res://tests/test_shutdown.gd").finish(self,failures)
 
 # A previously thrown cog can pass through zero velocity before contacting
 # anything. This controlled physics fixture is separate from the real solution.
@@ -142,7 +164,7 @@ func _cog_contact_fixture() -> void:
 	var original_mass := gear.mass
 	var original_shape := (gear.get_node("CollisionShape2D") as CollisionShape2D).shape as RectangleShape2D
 	# Launch vertically, away from the receiver and player, to isolate the apex.
-	gear.global_position = Vector2(400,370)
+	gear.global_position = Vector2(500,370)
 	PhysicsServer2D.body_set_state(gear.get_rid(),PhysicsServer2D.BODY_STATE_TRANSFORM,Transform2D(0.0,gear.global_position))
 	gear.linear_velocity = Vector2(0,-300)
 	gear.sleeping = false

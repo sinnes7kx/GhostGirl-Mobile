@@ -1,25 +1,11 @@
-# Wing I / Room 4 — Second Hand
+# Wing I — Room 4: Second Hand / Twin Circuit
 
-The clocktower is a distinct painted environment. The painting contains the stationary clock face, while the gear, socket, movable brass hand, horizontal footplate, portcullis and doorway opening are separate assets. Ghost Girl's existing atlases and player controller are not changed.
+Two simultaneous pressure contacts power the clock. Place the gear on the cargo-only plate at (400,600), then stand on the living plate at (620,600) for 0.65 seconds. Either settled placement or a throw is valid. Partial charge resets on lost contact; full charge remains for the attempt. The gear remains reusable. Jump onto the hand and ride across. If a fall returns you to spawn, cast moonlight toward the near-bank receiver from around x=550 to recall the hand and retry. There is no deadline.
 
-## Puzzle
+## Secret solution (developer spoilers)
+After charging and riding the hand, approach the original hidden watch at (1330,560). It reveals within 150 units and collects within 45 units of the player centre. Previously collected watches still qualify the current attempt when revisited. A genuine ride is required for exit. Restart resets the mechanism, not saved watches or trophies. Old and new route times are not directly comparable.
 
-1. Pick up the missing gear (or retrieve it using the Rose Hook).
-2. Use the existing throw preview to throw the gear into the brass socket on the near bank. A settled gear must have been thrown; placing it by hand does not activate the mechanism. A missed throw can be recovered, and a gear that falls into the pit respawns.
-3. The mechanism latches the gear in place, opens the gate, and powers the minute hand. The hand travels along its upper arc with a five-second dwell at each dock. Jump onto the horizontal footplate and let the moving physics body carry you across.
-4. Collect the optional hidden watch on the far bank and reach the doorway. Completion requires a confirmed mid-arc ride as well as a powered clock.
+## Implementation and evidence
+The previous local patch passed 29/29 Level 4 gameplay checks, 32/32 graphical checks and 229/229 total headless checks in Godot 4.5.1 on the earlier playtest archive. Its first fresh editor import crashed at shutdown; a second import and gameplay run passed. This main-targeted adaptation preserves current scene UIDs and newer real-contact gear sound logic, and retains the controlled contact regression alongside the new input-driven puzzle fixture. The contact fixture is moved away from the plates. These adapted files require fresh CI; the local results do not establish that the revised branch passes. No shared physics, rewards, assets, save schemas, or servers are changed. No additional artwork upload required.
 
-The gear is deliberately latched for this first version; extracting it to stop the clock is not implemented. Replaying restores the puzzle state, but retains the watch. Level 3 now leads here; Level 4 currently ends at the existing preview completion menu, pending the next room. No paid purchases or chest rolls are introduced.
-
-## Validation
-
-Godot 4.5.1, after import:
-
-```
-godot --headless --path game --fixed-fps 60 res://tests/second_hand_test.tscn
-godot --headless --path game --fixed-fps 60 res://tests/lantern_bride_test.tscn
-godot --headless --path game --fixed-fps 60 res://tests/sacristy_test.tscn
-godot --headless --path game --fixed-fps 60 -s res://tests/clockwork_props.gd
-```
-
-15 new checks, 36 previous room checks and 6 previous prop checks passed (57 distinct). The new checks also passed with the airborne animation update layered in. The new room test uses actual movement/hand/jump input for pickup, throw, boarding, ride, watch and exit; it positions the gear for a negative activation test before resetting it. The fixture used the actual player, crate, gate, HUD, clock hand, and authored scenes with simplified Room/Block/Zone scripts and stub cosmetics/reward services; the full untouched checkout and physical smartphone tests remain outstanding. OpenGL previews were captured from the engine.
+Run from the Godot root: godot --headless --path . --fixed-fps 60 res://tests/second_hand_test.tscn
