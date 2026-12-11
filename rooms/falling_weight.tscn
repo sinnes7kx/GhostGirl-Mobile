@@ -61,6 +61,7 @@ self_modulate = Color(1,1,1,0)
 position = Vector2(330,368)
 
 [node name="Plate" parent="." instance=ExtResource("4")]
+player_can_activate = false
 position = Vector2(1330,850)
 width = 210.0
 
