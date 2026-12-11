@@ -18,7 +18,6 @@ extends Node2D
 @onready var shrine_light := receiver.get_node("ShrineHalo") as Sprite2D
 @onready var shrine_bloom := receiver.get_node("ShrineBloom") as Sprite2D
 @onready var ring_art := ring.get_node("PaintedRing") as Sprite2D
-@onready var ring_chain := ring.get_node("PaintedChain") as Sprite2D
 @onready var ring_light := ring.get_node("FocusLight") as Sprite2D
 @onready var watch_art := watch.get_node("PaintedWatch") as Sprite2D
 @onready var veil := $Darkness as ColorRect
@@ -39,15 +38,9 @@ func _ready() -> void:
 func _initialize() -> void:
 	veil.material = veil.material.duplicate() as ShaderMaterial
 	ring_art.texture = ring._ring_texture
-	ring_chain.texture = ring._chain_texture
 	if ring_art.texture!=null:
 		var dim := ring_art.texture.get_size()
 		ring_art.scale = Vector2.ONE*minf(42.0/dim.x,44.0/dim.y)
-	if ring_chain.texture!=null:
-		var factor := 10.0/ring_chain.texture.get_width()
-		ring_chain.position = Vector2(-5.0,-ring.chain_length)
-		ring_chain.scale = Vector2.ONE*factor
-		ring_chain.region_rect = Rect2(Vector2.ZERO,Vector2(ring_chain.texture.get_width(),maxf(0.0,ring.chain_length-20.0)/factor))
 	_process(0.0)
 	set_process(true)
 

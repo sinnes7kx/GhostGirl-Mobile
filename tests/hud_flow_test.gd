@@ -19,8 +19,10 @@ func _run() -> void:
 	await frames(20)
 	var hud = room.get_node("HUD")
 	check(hud._restart is Button and not hud._restart.disabled,"visible one-tap restart button")
-	check(hud._bar.find_children("*","TextureRect",true,false).is_empty(),"HUD shows no hidden stopwatch icon")
-	check(hud._bar.find_children("*","Label",true,false).size()==1,"only room title, no secret count")
+	check(is_equal_approx(hud._restart.size.x,hud._restart.size.y),"restart hitbox remains square")
+	var clock := hud._bar.find_child("SpeedrunClock",true,false) as VBoxContainer
+	check(clock != null and clock.get_child_count() == 2 and hud._personal_best.text.begins_with("Best"),"transparent timer shows run and personal best")
+	check(hud._bar.find_children("*","TextureRect",true,false).is_empty() and hud._bar.find_children("*","Label",true,false).size()==3,"clock and title reveal no secret count")
 	check(hud._title_plate.custom_minimum_size.x>370.0 and hud._title_plate.custom_minimum_size.y<56.0,"wider thinner silver title")
 	check(hud._title_plate.material is ShaderMaterial and hud._title_intro.is_valid(),"opening title gleam is active")
 	var hint = room.get_node("Crate/IntroHint")

@@ -39,7 +39,7 @@ func _draw() -> void:
 	for i in 28:
 		var x := fposmod(float(i * 181) + _spores * (8.0 + float(i % 4)), 1280.0)
 		var y := 55.0 + fposmod(float(i * 89) - _spores * 8.0, 545.0) + sin(_spores + i) * 7.0
-		draw_circle(Vector2(x,y),1.2 + float(i % 3) * 0.5,Color(0.68,0.82,1.0,0.17 + sin(_spores * 1.5 + i) * 0.10),true,-1.0,true)
+		draw_circle(Vector2(x,y),1.2 + float(i % 3) * 0.5,Color(0.76,0.83,1.0,0.22 + sin(_spores * 1.5 + i) * 0.14),true,-1.0,true)
 	if not latched:
 		var mark := Vector2(405,485)
 		var alpha := 0.62 + sin(_spores * 2.0) * 0.14

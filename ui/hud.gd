@@ -104,7 +104,20 @@ func _ready() -> void:
 	_pause.pressed.connect(_open_pause)
 	row.add_child(_pause)
 	_restart = _button("↻", 29)
-	_restart.custom_minimum_size = Vector2(52,52)
+	_restart.custom_minimum_size = Vector2(48,48)
+	_restart.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var restart_face := StyleBoxFlat.new()
+	restart_face.bg_color = Color("25203370")
+	restart_face.border_color = Color("cabcdf7a")
+	restart_face.set_border_width_all(1)
+	restart_face.set_corner_radius_all(24)
+	restart_face.set_content_margin_all(0.0)
+	_restart.add_theme_stylebox_override("normal",restart_face)
+	_restart.add_theme_stylebox_override("disabled",restart_face)
+	var restart_hover := restart_face.duplicate() as StyleBoxFlat
+	restart_hover.bg_color = Color("413451a0")
+	_restart.add_theme_stylebox_override("pressed",restart_hover)
+	_restart.add_theme_stylebox_override("hover",restart_face)
 	_restart.tooltip_text = "Restart room (F1)"
 	_restart.pressed.connect(_restart_room)
 	row.add_child(_restart)
@@ -176,48 +189,27 @@ func _ready() -> void:
 	_setup_ghost.call_deferred()
 
 func _build_stopwatch(slot: Control) -> void:
-	var panel := PanelContainer.new()
-	panel.name = "SpeedrunClock"
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bezel := StyleBoxFlat.new()
-	bezel.bg_color = Color("1d192be8")
-	bezel.border_color = Color("ad94c4")
-	bezel.set_border_width_all(1)
-	bezel.set_corner_radius_all(13)
-	bezel.content_margin_left = 10
-	bezel.content_margin_right = 10
-	bezel.content_margin_top = 3
-	bezel.content_margin_bottom = 4
-	bezel.shadow_color = Color("0d091ac0")
-	bezel.shadow_size = 5
-	panel.add_theme_stylebox_override("panel",bezel)
-	slot.add_child(panel)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var face := HBoxContainer.new()
-	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	face.add_theme_constant_override("separation",7)
-	panel.add_child(face)
-	var icon := TextureRect.new()
-	icon.texture = GOTHIC.WATCH
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2(30,34)
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	face.add_child(icon)
 	var times := VBoxContainer.new()
+	times.name = "SpeedrunClock"
 	times.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	times.add_theme_constant_override("separation",-2)
-	face.add_child(times)
-	_speed_timer = _label("0:00.000",22)
+	slot.add_child(times)
+	times.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	times.offset_right = -8
+	times.offset_top = 8
+	_speed_timer = _label("0:00.000",19)
 	var digits := SystemFont.new()
 	digits.font_names = PackedStringArray(["Consolas","DejaVu Sans Mono","monospace"])
 	_speed_timer.add_theme_font_override("font",digits)
-	_speed_timer.add_theme_color_override("font_color",Color("f4ebff"))
+	_speed_timer.add_theme_color_override("font_color",Color("eee5f6"))
 	times.add_child(_speed_timer)
 	_personal_best = _label("",13)
-	_personal_best.add_theme_color_override("font_color",Color("dcc09c"))
+	_personal_best.add_theme_color_override("font_color",Color("d4c2aa"))
 	times.add_child(_personal_best)
+	for label in [_speed_timer,_personal_best]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		label.add_theme_color_override("font_outline_color",Color("14101ee0"))
+		label.add_theme_constant_override("outline_size",3)
 	_show_personal_best(int(_records.entry(_timed_room).best))
 
 func _show_personal_best(ms: int) -> void:

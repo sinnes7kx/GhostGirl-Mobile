@@ -13,6 +13,7 @@ const STONE := preload("res://props/conjured_moonstone.gd")
 const GLOW := preload("res://art/effects/moon_glow.tres")
 var bounces := 0
 var _compression := 0.0
+var _pulse := 0.0
 var _contacts: Dictionary = {}
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_compression = lerpf(_compression,0.0,1.0-exp(-9.0*delta))
+	_pulse = fposmod(_pulse + delta * 2.0,TAU)
 	var current: Dictionary = {}
 	if player_enabled:
 		var p := get_parent().get_node_or_null("Player") as Player
@@ -65,13 +67,15 @@ func _bounce(body: Node2D) -> void:
 func _draw() -> void:
 	var squash := _compression * 5.0
 	var power := 1.0 if player_enabled or cargo_enabled else 0.38
+	var breath := (0.78 + 0.22 * sin(_pulse)) * power
+	draw_texture_rect(GLOW,Rect2(-width * 0.88,-28,width * 1.76,76),false,Color(glow_tint,0.22 * breath + _compression * 0.22))
 	if stem_texture!=null:
 		draw_texture_rect(stem_texture,Rect2(-width*0.22,8,width*0.44,42),false)
 	if cap_texture!=null:
 		var height := width * float(cap_texture.get_height()) / float(cap_texture.get_width())
-		draw_texture_rect(cap_texture,Rect2(-width*0.5,-2+squash,width,height-squash),false,Color(power,power,power,1.0))
+		draw_texture_rect(cap_texture,Rect2(-width*0.5,-2+squash,width,height-squash),false,Color(power,power,power,1.0).lerp(Color(glow_tint.lightened(0.40),1.0),breath * 0.15))
 	else:
 		var cap := Rect2(-width*0.5,-3+squash,width,11)
 		draw_rect(cap,Color("282034"))
 		draw_line(cap.position,cap.position + Vector2(width,0),Color(glow_tint,power * 0.75),2.0,true)
-	draw_texture_rect(GLOW,Rect2(-width*0.65,-38,width*1.3,70),false,Color(glow_tint,power * (0.18+_compression*0.38)))
+	draw_texture_rect(GLOW,Rect2(-width*0.65,-38,width*1.3,70),false,Color(glow_tint,breath * 0.30 + _compression * 0.32))

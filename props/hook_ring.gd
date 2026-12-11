@@ -2,6 +2,7 @@ class_name HookRing
 extends Node2D
 ## A brass ring on a chain from the ceiling. The Rose Hook latches here to swing.
 
+const CHAIN_MOTION := preload("res://effects/rigid_chain.gdshader")
 const LIGHT := preload("res://effects/interaction_light.gd")
 var _selection_light := 0.0
 
@@ -31,9 +32,36 @@ func _ready() -> void:
 	add_to_group("hook_target")
 	_ring_texture = ring_texture if ring_texture!=null else load(art_path("ring")) as Texture2D
 	_chain_texture = chain_texture if chain_texture!=null else load(art_path("chain")) as Texture2D
+	_build_chain_art()
 	set_process(highlighted)
 	queue_redraw()
 
+
+func _build_chain_art() -> void:
+	if _chain_texture == null or chain_length <= 20.0:
+		return
+	var chain := get_node_or_null("PaintedChain") as Sprite2D
+	if chain == null:
+		chain = Sprite2D.new()
+		chain.name = "ChainArt"
+		chain.show_behind_parent = true
+		add_child(chain)
+	var texture_width := float(_chain_texture.get_width())
+	var factor := 10.0 / texture_width
+	var span := (chain_length - 20.0) / factor
+	chain.texture = _chain_texture
+	chain.centered = false
+	chain.position = Vector2(-5.0,-chain_length)
+	chain.scale = Vector2.ONE * factor
+	chain.region_enabled = true
+	chain.region_rect = Rect2(0,0,texture_width,span)
+	chain.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	var motion := ShaderMaterial.new()
+	motion.shader = CHAIN_MOTION
+	motion.set_shader_parameter("chain_width",texture_width)
+	motion.set_shader_parameter("chain_span",span)
+	motion.set_shader_parameter("phase",fposmod(global_position.x * 0.041,TAU))
+	chain.material = motion
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -44,9 +72,6 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if _chain_texture!=null:
-		for y in range(-int(chain_length),-20,46):
-			draw_texture_rect(_chain_texture,Rect2(-5,y,10,48),false)
 	var light := smoothstep(0.0,1.0,_selection_light)
 	var pulse := 0.84+0.16*sin(_t*3.0)
 	var rose := Color("e4bddd")

@@ -81,9 +81,11 @@ func _refresh() -> void:
 	if _held:
 		target = 0.90
 	elif _button.is_hovered() or _button.has_focus():
-		target = 0.64
+		target = 0.78
 	_tween = _button.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_tween.tween_method(_apply_light,_light,target,0.09 if _held else (0.48 if target>_light else 0.65)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var seconds := 0.09 if _held else (0.66 if target > _light else 0.30)
+	var easing := Tween.EASE_IN if target > _light and not _held else Tween.EASE_OUT
+	_tween.tween_method(_apply_light,_light,target,seconds).set_trans(Tween.TRANS_SINE).set_ease(easing)
 
 func _resize_light() -> void:
 	if is_instance_valid(_button) and _button.material is ShaderMaterial:

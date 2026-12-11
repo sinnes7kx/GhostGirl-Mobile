@@ -12,6 +12,11 @@
 [ext_resource type="Texture2D" path="res://art/lucid/spore_sea.webp" id="9"]
 [ext_resource type="Texture2D" path="res://art/lucid/elastic_cap.png" id="10"]
 
+[ext_resource type="Shader" path="res://effects/spore_sea_light.gdshader" id="11"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cavern"]
+shader = ExtResource("11")
+
 [node name="LucidSporeRoom" type="Node2D"]
 script = ExtResource("1")
 room_name = "The Spore Sea"
@@ -21,6 +26,7 @@ wall_catwalks_enabled = false
 
 [node name="CavernPainting" type="TextureRect" parent="."]
 z_index = -10
+material = SubResource("ShaderMaterial_cavern")
 offset_right = 1280.0
 offset_bottom = 720.0
 mouse_filter = 2

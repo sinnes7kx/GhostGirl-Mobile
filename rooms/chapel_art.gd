@@ -21,8 +21,6 @@ func _ready() -> void:
 	_cargo = _room.get_node("Crate") as Crate
 	for n in [_gate, _ring, _cargo]:
 		n.self_modulate.a = 0.0
-	for y in range(-int(_ring.chain_length), -20, 46):
-		_sprite(_ring, HookRing.art_path("chain"), Vector2(-5,y), Vector2(10,48))
 	_ring_sprite = _sprite(_ring, HookRing.art_path("ring"), Vector2(-21,-22), Vector2(42,44))
 	var height := _gate.height
 	_bars = _sprite(_gate, ART + "gate_bars.png", Vector2(-56,-height), Vector2(112,height))

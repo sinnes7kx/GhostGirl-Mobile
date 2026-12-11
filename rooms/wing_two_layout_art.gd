@@ -9,7 +9,6 @@ const STONE := preload("res://art/clockwork_nave/moon_gallery.png")
 const CRATE := preload("res://art/weighed_door/crate.png")
 const PLATE := preload("res://art/weighed_door/plate.png")
 var _ring_texture: Texture2D
-var _chain_texture: Texture2D
 var room: Node2D
 var gravity_room := false
 var floors: Array[Node2D] = []
@@ -25,7 +24,6 @@ func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	room = get_parent() as Node2D
 	_ring_texture = load(HookRing.art_path("ring")) as Texture2D
-	_chain_texture = load(HookRing.art_path("chain")) as Texture2D
 	gravity_room = room.has_node("Crate")
 	_refresh_floors()
 	if Engine.is_editor_hint():
@@ -134,8 +132,8 @@ func _draw() -> void:
 		for y in range(410,800,55):
 			draw_line(Vector2(710,y),Vector2(710,y+15),Color(0.82,0.71,0.55,0.45),2,true)
 	else:
-		for rail in [Vector3(100,620,1080),Vector3(1460,160,620)]:
-			for x in [rail.x-75,rail.x+75]:
+		for rail in [Vector3(150,620,1080),Vector3(1450,160,620)]:
+			for x in [rail.x-150,rail.x+150]:
 				draw_line(Vector2(x,rail.y),Vector2(x,rail.z),Color("8c7358"),4,true)
 		_seal(room.get_node("LowerSeal").position,bool(room.get("entry_powered")))
 		_seal(room.get_node("UpperSeal").position,int(room.get("stage")) >= 6)
@@ -143,9 +141,6 @@ func _draw() -> void:
 		draw_line(Vector2(870,190),Vector2(1400,190),Color("745e4c"),8,true)
 		for x in [910.0,1290.0,1370.0]:
 			draw_circle(Vector2(x,190),8,Color("c3a77c"))
-		if _chain_texture!=null:
-			for y in range(190,int(ring.position.y)-20,46):
-				draw_texture_rect(_chain_texture,Rect2(ring.position.x-5,y,10,48),false)
 		if _ring_texture!=null:
 			draw_texture_rect(_ring_texture,Rect2(ring.position-Vector2(21,22),Vector2(42,44)),false,Color(1.5,1.3,1.5) if ring.highlighted else Color.WHITE)
 		var stage: int = room.get("stage")
