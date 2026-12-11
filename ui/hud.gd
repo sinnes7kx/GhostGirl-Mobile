@@ -635,7 +635,7 @@ func show_secret_watch() -> void:
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast.add_child(glow)
 	var icon := TextureRect.new()
-	icon.texture = preload("res://art/concept/parts/pocket_watch.png")
+	icon.texture = preload("res://art/trophies/stopwatch_gold.png")
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.position = Vector2(32,0)
