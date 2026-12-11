@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/prototypes/lucid_beam_room.gd" id="1"]
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://props/gate.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://props/zone.tscn" id="6"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="7"]
+[ext_resource type="Script" path="res://props/lucid_beam.gd" id="8"]
+
+[node name="LucidBeamRoom" type="Node2D"]
+script = ExtResource("1")
+room_name = "Echoes of Mycelium"
+bounds = Rect2i(0,0,1280,720)
+backdrop_wall_tint = Color(0.35,0.31,0.54,1)
+backdrop_glass_tint = Color(0.48,0.72,0.83,1)
+
+[node name="Floor" parent="." instance=ExtResource("2")]
+position = Vector2(0,610)
+size = Vector2(1280,110)
+
+[node name="WallLeft" parent="." instance=ExtResource("2")]
+position = Vector2(-40,0)
+size = Vector2(40,720)
+look = 2
+
+[node name="WallRight" parent="." instance=ExtResource("2")]
+position = Vector2(1280,0)
+size = Vector2(40,720)
+look = 2
+
+[node name="Beam" type="Node2D" parent="."]
+position = Vector2(463,220)
+script = ExtResource("8")
+endpoint = Vector2(0,390)
+
+[node name="Gate" parent="." instance=ExtResource("5")]
+position = Vector2(960,610)
+height = 300.0
+
+[node name="Exit" parent="." instance=ExtResource("6")]
+position = Vector2(1090,440)
+size = Vector2(120,170)
+kind = 1
+
+[node name="Player" parent="." instance=ExtResource("3")]
+position = Vector2(405,610)
+conjuration_enabled = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("7")
