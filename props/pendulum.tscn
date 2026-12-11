@@ -1,7 +1,15 @@
 [gd_scene format=3 uid="uid://uxep5shv7ckv"]
 
 [ext_resource type="Script" uid="uid://co3xf4gdn8u4o" path="res://props/pendulum.gd" id="1"]
+[ext_resource type="Shader" uid="uid://cqwdlv04aqefw" path="res://effects/world_palette.gdshader" id="1_tqmrs"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ms2ev"]
+shader = ExtResource("1_tqmrs")
+shader_parameter/saturation = 1.3
+shader_parameter/gamma_darkening = 1.08
+shader_parameter/vignette = 0.08
 
 [node name="Pendulum" type="Node2D" unique_id=10747095]
 texture_filter = 2
+material = SubResource("ShaderMaterial_ms2ev")
 script = ExtResource("1")

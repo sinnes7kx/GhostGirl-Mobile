@@ -1,155 +1,161 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://scm24rfls745"]
 
-[ext_resource type="Script" path="res://rooms/wandering_anchor.gd" id="1"]
+[ext_resource type="Script" uid="uid://dyjh75tw3dlkg" path="res://rooms/wandering_anchor.gd" id="1"]
 [ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://props/crate.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://props/moon_lift.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="10"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="11"]
-[ext_resource type="Script" path="res://rooms/wing_two_layout_art.gd" id="12"]
-
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+[ext_resource type="Script" uid="uid://cqa8pxboltp8h" path="res://ui/hud.gd" id="11"]
+[ext_resource type="Script" uid="uid://dtw6m7tlsmwp4" path="res://rooms/wing_two_layout_art.gd" id="12"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+[ext_resource type="Script" uid="uid://c4lran7rv6q54" path="res://rooms/wandering_anchor_backdrop.gd" id="rose_hall"]
 [ext_resource type="PackedScene" path="res://props/swinging_lantern.tscn" id="sp_lantern"]
-[ext_resource type="PackedScene" path="res://props/pendulum.tscn" id="sp_pend"]
+[ext_resource type="PackedScene" uid="uid://uxep5shv7ckv" path="res://props/pendulum.tscn" id="sp_pend"]
 
-[ext_resource type="Script" path="res://rooms/wandering_anchor_backdrop.gd" id="rose_hall"]
-
-[node name="WanderingAnchor" type="Node2D"]
+[node name="WanderingAnchor" type="Node2D" unique_id=843659876]
 script = ExtResource("1")
 room_name = "The Wandering Anchor"
-bounds = Rect2i(0,-150,1600,1450)
+bounds = Rect2i(0, -150, 1600, 1450)
 backdrop_window_pattern = "W--W"
 
-
-
-
-
-[node name="RoseClocktower" type="Node2D" parent="."]
+[node name="RoseClocktower" type="Node2D" parent="." unique_id=445520445]
 z_index = -10
+texture_filter = 2
+texture_repeat = 2
 script = ExtResource("rose_hall")
 
-[node name="LanternWest" parent="." instance=ExtResource("sp_lantern")]
+[node name="LanternWest" parent="." unique_id=1330186975 instance=ExtResource("sp_lantern")]
+texture_filter = 2
+texture_repeat = 2
 position = Vector2(300, -150)
 chain_length = 300.0
 phase = 0.2
 
-[node name="WallLeft" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(-40,-150)
-size = Vector2(40,1450)
-self_modulate = Color(1,1,1,0)
+[node name="WallLeft" parent="." unique_id=113676349 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(-40, -150)
+size = Vector2(40, 1450)
 
-[node name="WallRight" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(1600,-150)
-size = Vector2(40,1450)
-self_modulate = Color(1,1,1,0)
+[node name="WallRight" parent="." unique_id=1593993248 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1600, -150)
+size = Vector2(40, 1450)
 
-[node name="WestGallery" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(175,620)
-size = Vector2(585,80)
-self_modulate = Color(1,1,1,0)
+[node name="WestGallery" parent="." unique_id=1623873459 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(175, 620)
+size = Vector2(585, 80)
 
-[node name="EastGallery" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(1060,620)
-size = Vector2(325,80)
-self_modulate = Color(1,1,1,0)
+[node name="EastGallery" parent="." unique_id=392731683 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1060, 620)
+size = Vector2(325, 80)
 
-[node name="Ring" parent="." instance=ExtResource("5")]
-position = Vector2(1370,300)
+[node name="Ring" parent="." unique_id=1110176333 instance=ExtResource("5")]
+position = Vector2(1370, 300)
 chain_length = 110.0
 
-[node name="WestSeal" type="Node2D" parent="."]
-position = Vector2(570,554)
+[node name="WestSeal" type="Node2D" parent="." unique_id=1141036456]
+position = Vector2(570, 554)
 
-[node name="EastSeal" type="Node2D" parent="."]
-position = Vector2(1360,554)
+[node name="EastSeal" type="Node2D" parent="." unique_id=1608211687]
+position = Vector2(1360, 554)
 
-[node name="Gate" parent="." instance=ExtResource("7")]
-position = Vector2(1130,160)
-height = 220.0
+[node name="Gate" parent="." unique_id=1629045724 instance=ExtResource("7")]
+position = Vector2(1130, 160)
 
-[node name="Exit" parent="." instance=ExtResource("8")]
-position = Vector2(1060,-40)
+[node name="Exit" parent="." unique_id=858770806 instance=ExtResource("8")]
+position = Vector2(1060, -40)
 kind = 1
-size = Vector2(45,200)
+size = Vector2(45, 200)
 
-[node name="Pit" parent="." instance=ExtResource("8")]
-position = Vector2(0,1300)
-size = Vector2(1600,160)
+[node name="Pit" parent="." unique_id=1259989182 instance=ExtResource("8")]
+position = Vector2(0, 1300)
+size = Vector2(1600, 160)
 
-[node name="Player" parent="." instance=ExtResource("9")]
-position = Vector2(225,1080)
+[node name="Player" parent="." unique_id=1559232944 instance=ExtResource("9")]
+position = Vector2(225, 1080)
 
-[node name="HiddenWatch" parent="." instance=ExtResource("10")]
-position = Vector2(1175,580)
-watch_id = "wandering_anchor"
+[node name="HiddenWatch" parent="." unique_id=684708404 instance=ExtResource("10")]
 z_index = 2
+position = Vector2(1175, 580)
+watch_id = "wandering_anchor"
 
-[node name="Atmosphere" type="CanvasLayer" parent="."]
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=1043050803]
 script = ExtResource("99_atmos")
-light_world_positions = PackedVector2Array(410,-40,960,-40,1490,-40)
-ray_intensity = 0.32
+light_world_positions = PackedVector2Array(410, -40, 960, -40, 1490, -40)
 ray_spread = 0.16
-smoke_opacity = 0.16
 fog_floor = 1080.0
+smoke_tint = Color(0.51, 0.65, 0.72, 1)
 ambient_profile = "shaft_drift"
-smoke_tint = Color(0.51,0.65,0.72,1)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1485597561]
 layer = 2
 script = ExtResource("11")
 next_room = "res://rooms/hall_of_reflections.tscn"
 
-[node name="LayoutArt" type="Node2D" parent="."]
+[node name="LayoutArt" type="Node2D" parent="." unique_id=1267637499]
 z_index = -1
 script = ExtResource("12")
-stone_coping = true
 
-[node name="LowerEntrance" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(0,1080)
-size = Vector2(760,220)
-self_modulate = Color(1,1,1,0)
+[node name="LowerEntrance" parent="." unique_id=864717531 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(0, 1080)
+size = Vector2(760, 220)
 
-[node name="MiddleAlcove" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(1535,620)
-size = Vector2(65,80)
-self_modulate = Color(1,1,1,0)
+[node name="MiddleAlcove" parent="." unique_id=343741950 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1535, 620)
+size = Vector2(65, 80)
 
-[node name="UpperGallery" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(1060,160)
-size = Vector2(325,70)
-self_modulate = Color(1,1,1,0)
+[node name="UpperGallery" parent="." unique_id=1280507558 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1060, 160)
+size = Vector2(325, 70)
 
-[node name="UpperAlcove" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(1535,160)
-size = Vector2(65,70)
-self_modulate = Color(1,1,1,0)
+[node name="UpperAlcove" parent="." unique_id=53069974 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1535, 160)
+size = Vector2(65, 70)
 
-[node name="EntryLift" parent="." instance=ExtResource("6")]
-position = Vector2(100,1072)
+[node name="EntryLift" parent="." unique_id=110733833 instance=ExtResource("6")]
+position = Vector2(100, 1072)
 lower_y = 1072.0
 upper_y = 620.0
 
-[node name="ExitLift" parent="." instance=ExtResource("6")]
-position = Vector2(1460,612)
+[node name="ExitLift" parent="." unique_id=958127749 instance=ExtResource("6")]
+position = Vector2(1460, 612)
 lower_y = 612.0
 upper_y = 160.0
 
-[node name="LowerSeal" type="Node2D" parent="."]
-position = Vector2(320,1014)
+[node name="LowerSeal" type="Node2D" parent="." unique_id=1453688639]
+position = Vector2(320, 1014)
 
-[node name="UpperSeal" type="Node2D" parent="."]
-position = Vector2(1165,94)
+[node name="UpperSeal" type="Node2D" parent="." unique_id=304622816]
+position = Vector2(1165, 94)
 
-[node name="GreatPendulum" parent="." instance=ExtResource("sp_pend")]
-position = Vector2(820, -150)
+[node name="GreatPendulum" parent="." unique_id=2143591396 instance=ExtResource("sp_pend")]
 z_index = -2
-bob_art_path = "res://art/wandering_anchor/rose_pendulum.webp"
-bob_art_height = 480.0
+position = Vector2(820, -150)
 rod_length = 1020.0
 swing_degrees = 13.0
 period = 4.0
