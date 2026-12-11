@@ -16,6 +16,7 @@ const ACTIONS := {
 	"hook": [KEY_J, KEY_E],
 	"hand": [KEY_K, KEY_F],
 	"spell": [KEY_L, KEY_Q],
+	"conjure": [KEY_R],
 }
 
 func _enter_tree() -> void:
