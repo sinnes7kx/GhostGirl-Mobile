@@ -146,6 +146,7 @@ position = Vector2(220, 598)
 prop_biome = "Aztec"
 
 [node name="SocketI" parent="." instance=ExtResource("5")]
+player_can_activate = false
 position = Vector2(360, 620)
 width = 124.0
 prop_biome = "Aztec"
@@ -180,6 +181,7 @@ theme_override_constants/shadow_outline_size = 5
 text = "I"
 
 [node name="SocketII" parent="." instance=ExtResource("5")]
+player_can_activate = false
 position = Vector2(700, 620)
 width = 124.0
 prop_biome = "Aztec"
@@ -214,6 +216,7 @@ theme_override_constants/shadow_outline_size = 5
 text = "II"
 
 [node name="SocketIII" parent="." instance=ExtResource("5")]
+player_can_activate = false
 position = Vector2(1040, 620)
 width = 124.0
 prop_biome = "Aztec"
