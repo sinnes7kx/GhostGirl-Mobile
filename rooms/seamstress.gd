@@ -698,7 +698,7 @@ func _refresh_record_rows() -> void:
 		display.item_selected.connect(func(slot: int) -> void: _place_trophy(room,slot))
 		MENU_ART.style_dropdown(display,_font)
 		row.add_child(display)
-		row.add_child(_button("Replay",func() -> void: Controls.scene_to("res://rooms/"+room+".tscn")))
+		row.add_child(_button("Replay",func() -> void: Controls.scene_to(StopwatchRecords.scene_path(room))))
 
 func _place_trophy(room: String,choice: int) -> void:
 	if choice==0:
