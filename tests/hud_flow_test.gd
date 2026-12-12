@@ -102,7 +102,7 @@ func _run() -> void:
 	if is_instance_valid(room):
 		var next_hud = room.get_node("HUD")
 		next_hud.next_room = ""
-		check(next_hud.completion_destination().ends_with("seamstress.tscn"),"last room routes to parlour instead of modal")
+		check(next_hud.completion_destination().ends_with("checkerboard_sacristy.tscn"),"missing scene link recovers from campaign order")
 		tree.current_scene = self
 		room.queue_free()
 	await frames(35)
