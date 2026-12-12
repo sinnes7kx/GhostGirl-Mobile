@@ -43,7 +43,7 @@ func _run() -> void:
 		return
 	RenderingServer.render_loop_enabled = false
 	for room_id in StopwatchRecords.ROOMS:
-		var resource := load("res://rooms/"+room_id+".tscn") as PackedScene
+		var resource := load(StopwatchRecords.scene_path(room_id)) as PackedScene
 		if resource==null:
 			failures += 1
 			print("FAIL missing scene ",room_id)
