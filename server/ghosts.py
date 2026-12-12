@@ -8,7 +8,7 @@ import secrets
 from urllib.parse import urlsplit, parse_qs
 
 COMPAT = "campaign-2026-12-09-v1"
-ROOMS = ("weighed_door","lantern_bride","checkerboard_sacristy","second_hand","moon_lock","long_chain","falling_weight","wandering_anchor","hall_of_reflections","moonwoven_passage","borrowed_light","ancient_reliquary","lucid_grove","lucid_beam_room","lucid_catapult_room","lucid_spore_room","lucid_catapult_relay","lucid_reverse_relay","lucid_root_flight","lucid_fungal_heart")
+ROOMS = ("weighed_door","lantern_bride","checkerboard_sacristy","second_hand","moon_lock","long_chain","falling_weight","wandering_anchor","hall_of_reflections","moonwoven_passage","borrowed_light","ancient_reliquary","lucid_grove","lucid_beam_room","lucid_catapult_room","lucid_spore_room","lucid_catapult_relay","lucid_reverse_relay","lucid_root_flight","lucid_fungal_heart","ziggurat_stone_relay","ziggurat_jade_ascent","ziggurat_serpent")
 ANIMS = {"idle","walk"} | {a+"_"+d for a in ("hook_idle","hook_walk","spell_cast","hook_use","hook_swing","object_pickup","object_carry","object_throw","hook_jump","hook_release") for d in ("right","left")}
 MAX_BYTES = 4*1024*1024
 MAX_TICKS = 54000

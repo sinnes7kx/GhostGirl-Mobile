@@ -103,3 +103,4 @@ spell_enabled = true
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
 script = ExtResource("7")
+next_room = "res://rooms/prototypes/ziggurat_stone_relay.tscn"

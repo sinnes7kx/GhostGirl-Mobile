@@ -50,6 +50,9 @@ func _sync_guidance(delta: float) -> void:
 			guide.hide()
 
 func _on_solved() -> void:
+	if StopwatchRecords.ROOMS.has(get_parent().scene_file_path.get_file().get_basename()):
+		super._on_solved()
+		return
 	touch.release_all()
 	_hint.hide()
 	_sync_guidance(0.0)
