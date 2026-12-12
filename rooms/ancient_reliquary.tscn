@@ -162,4 +162,5 @@ smoke_tint = Color(0.64,0.55,0.50,1)
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
 script = ExtResource("10")
-wing_preview_end = true
+next_room = "res://rooms/prototypes/lucid_grove.tscn"
+wing_preview_end = false
