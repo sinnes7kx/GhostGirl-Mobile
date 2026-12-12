@@ -12,6 +12,10 @@ const SAVE_PATH := "user://clockwork_watches.cfg"
 @export var reveal_distance := 110.0
 @export_range(1.0,3.0,0.1) var visual_size := 2.0
 @export_range(0.5,5.0,0.1) var half_turn_seconds := 1.8
+@export_range(0.0,12.0,0.5) var bob_height := 4.0
+@export_range(1.0,8.0,0.1) var bob_period := 2.8
+var _bob_clock := 0.0
+var _bob_offset := Vector2.ZERO
 var _turn_clock := 0.0
 var _turn_angle := 0.0
 var visited_this_run := false
@@ -76,16 +80,18 @@ func update_reveal(player: Player, lit: bool) -> void:
 func _process(delta: float) -> void:
 	_turn_clock = fposmod(_turn_clock + delta, half_turn_seconds * 2.0)
 	_turn_angle = PI * (0.5 - 0.5 * cos(PI * _turn_clock / half_turn_seconds))
+	_bob_clock = fposmod(_bob_clock + delta, bob_period)
+	_bob_offset.y = sin(TAU * _bob_clock / bob_period) * bob_height
 	queue_redraw()
 
 func _draw() -> void:
 	if not revealed or collected:
 		return
-	LIGHT.halo(self,Vector2.ZERO,Vector2(63,63) * visual_size,Color("eed09c"),0.46)
+	LIGHT.halo(self,_bob_offset,Vector2(63,63) * visual_size,Color("eed09c"),0.46)
 	for side in [-1.0,1.0]:
-		LIGHT.diamond(self,Vector2(15.0*side,-8) * visual_size,1.8 * visual_size,Color("ffe5b6",0.76))
+		LIGHT.diamond(self,_bob_offset + Vector2(15.0*side,-8) * visual_size,1.8 * visual_size,Color("ffe5b6",0.76))
 	# Rotate only the illustration; the world position and pickup radius stay fixed.
-	draw_set_transform(Vector2.ZERO, _turn_angle, Vector2.ONE * visual_size)
+	draw_set_transform(_bob_offset, _turn_angle, Vector2.ONE * visual_size)
 	draw_circle(Vector2.ZERO, 9.0, Color("88714e"))
 	draw_circle(Vector2.ZERO, 7.0, Color("dfcfb3"))
 	draw_arc(Vector2(0,-11),3,0,TAU,16,Color("c8a772"),1.5,true)
