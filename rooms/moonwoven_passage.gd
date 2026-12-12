@@ -29,7 +29,7 @@ func _physics_process(_delta: float) -> void:
 		$RuneThree.unlocked = true
 		$RuneThree.queue_redraw()
 		GameplayFeedback.play_at(self,"collect",player.global_position+Vector2(0,-45),0.7)
-	watch.update_reveal(player, $RuneThree.active and watch.global_position.distance_to(player.global_position+Vector2(0,-40))<160.0)
+	watch.update_reveal(player, $RuneThree.active)
 
 func _on_exit() -> void:
 	if $RuneOne.active and ($RuneTwo.active or shortcut_used) and $RuneThree.active and gate.is_open:

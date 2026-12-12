@@ -28,6 +28,8 @@ var _mirror: Control
 var _preview_look: Dictionary = {}
 var _preview_entry: Dictionary = {}
 var _tint_picker: OptionButton
+var _craft_button: Button
+var _craft_notice: Label
 var _browse_looks := false
 var _time := 0.0
 var _x := 0.44
@@ -285,6 +287,13 @@ func _build_ui() -> void:
 		if not _preview_entry.is_empty():
 			_try_on(_preview_entry,index))
 	_tint_picker.hide()
+	_craft_notice = _label("",19)
+	_craft_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	preview_col.add_child(_craft_notice)
+	_craft_button = _button("Craft",_craft_selected)
+	preview_col.add_child(_craft_button)
+	_craft_notice.hide()
+	_craft_button.hide()
 	_style_authored_button(preview_col.get_node("Reset"),_reset_preview)
 	_style_authored_button(preview_col.get_node("Browse"),func() -> void:
 		_browse_looks = not _browse_looks
@@ -428,6 +437,7 @@ func _reset_preview() -> void:
 		_preview_icon.modulate = _preview_color
 		_mirror.set_look(_preview_look)
 		_tint_picker.hide()
+		_sync_crafting()
 
 func _fixed_owned(entry: Dictionary) -> bool:
 	for inst: Dictionary in _cos.owned:
@@ -451,6 +461,7 @@ func _try_on(entry: Dictionary, tint: int = 0) -> void:
 		_tint_picker.add_item(str(choice[0]))
 	_tint_picker.select(tint)
 	_tint_picker.show()
+	_sync_crafting()
 
 func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 	var painted_icon: Texture2D = _cos.icon_texture(str(entry.id))
@@ -471,6 +482,7 @@ func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 		icon.modulate = tint
 
 func _refresh_cards() -> void:
+	_sync_crafting()
 	_collection_tabs.visible = not _store_mode
 	for key: String in _filter_buttons:
 		(_filter_buttons[key] as Button).set_pressed_no_signal(key==("*" if _wardrobe_filter=="" else _wardrobe_filter))
@@ -709,3 +721,34 @@ func _place_trophy(room: String,choice: int) -> void:
 		_records.place(room,choice-1)
 	_refresh_display()
 	_refresh_record_rows.call_deferred()
+
+
+func _sync_crafting() -> void:
+	if not is_instance_valid(_craft_button):
+		return
+	var available := not _store_mode and not _preview_entry.is_empty()
+	_craft_button.visible = available
+	_craft_notice.visible = available
+	if not available:
+		return
+	var id := str(_preview_entry.id)
+	var tint := _tint_picker.selected
+	var cost: int = _cos.THREAD_COST[int(_preview_entry.tier)]
+	var reason: String = _cos.craft_status(id,tint)
+	_craft_button.text = "Craft · %d Thread" % cost
+	_craft_button.disabled = not reason.is_empty()
+	_craft_notice.text = "%d Thread available" % _cos.thread
+	if not reason.is_empty():
+		_craft_notice.text += " · " + reason
+
+func _craft_selected() -> void:
+	if _store_mode or _preview_entry.is_empty():
+		return
+	var id := str(_preview_entry.id)
+	var tint := _tint_picker.selected
+	if _cos.craft(id,tint):
+		_craft_notice.text = "Crafted · %d Thread remaining" % _cos.thread
+		_refresh_cards()
+		_sync_crafting()
+	else:
+		_sync_crafting()

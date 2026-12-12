@@ -19,7 +19,7 @@ func _physics_process(_delta: float) -> void:
 		gate.set_open(true)
 		for i in 6:
 			get_node("Tile%d" % i).collapse(0.10 + i * 0.11)
-	watch.update_reveal(player, mechanism_latched and watch.global_position.distance_to(player.global_position + Vector2(0, -40)) <= 150.0)
+	watch.update_reveal(player, mechanism_latched)
 
 func _on_exit() -> void:
 	if mechanism_latched and gate.is_open:

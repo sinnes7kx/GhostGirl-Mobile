@@ -229,11 +229,24 @@ func check_prestige_reward(record_path: String = StopwatchRecords.SAVE_PATH) -> 
 	return _grant_achievement(PRESTIGE_HOOK,"rose_gold_trophies")
 
 
-## Spend Thread to make a specific item the player has already seen (any of its tints at Pristine).
-func craft(id: String, tint: int) -> bool:
+## Spend Thread on discovered looks. A SKU is also sold in the shop, not necessarily store-exclusive; earned catalog looks remain craftable.
+func craft_status(id: String, tint: int) -> String:
 	var entry := item(id)
-	if entry.is_empty() or entry.get("secret",false) or not has_seen(id) or thread < THREAD_COST[entry.tier]:
+	if entry.is_empty() or entry.get("secret",false) or entry.get("reward_only",false) or not has_seen(id):
+		return "Not craftable"
+	if tint < 0 or tint >= entry.tints.size():
+		return "Invalid colour"
+	var instance := {"id":id,"tier":entry.tier,"tint":tint,"wear":0,"shimmer":false,"chain_variant":0}
+	if _owns_same_look(instance):
+		return "Already owned"
+	if thread < THREAD_COST[entry.tier]:
+		return "Not enough Thread"
+	return ""
+
+func craft(id: String, tint: int) -> bool:
+	if not craft_status(id,tint).is_empty():
 		return false
+	var entry := item(id)
 	var instance := {"id": id, "tier": entry.tier, "tint": tint, "wear": 0, "shimmer": false,
 		"source": "crafted", "roll_seed": 0}
 	instance["code"] = roll_code(instance)

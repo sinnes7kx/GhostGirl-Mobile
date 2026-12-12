@@ -63,7 +63,7 @@ func _physics_process(_delta: float) -> void:
 			gate.set_open(true)
 	if player.position.y > 700.0 and not tether:
 		_upper_attached = false
-	watch.update_reveal(player, lower_crossed and watch.global_position.distance_to(player.global_position + Vector2(0,-40)) < 150.0)
+	watch.update_reveal(player, lower_crossed)
 
 func _on_exit() -> void:
 	if counterweight_ready and lower_crossed and upper_crossed and gate.is_open:

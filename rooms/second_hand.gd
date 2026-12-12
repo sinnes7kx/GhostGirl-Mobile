@@ -48,8 +48,8 @@ func _physics_process(delta: float) -> void:
 	# SECRET SOLUTION (developer): Put the gear on the left socket and stand
 	# on the right pressure plate until both lights charge. Jump onto the
 	# clock hand, ride its arc, then walk near (1330,560) on the far bank.
-	# Proximity reveals the watch; revisiting qualifies a replay.
-	watch.update_reveal(player, mechanism_latched and watch.global_position.distance_to(player.global_position+Vector2(0,-40))<150.0)
+	# The charged mechanism reveals the watch; revisiting qualifies a replay.
+	watch.update_reveal(player, mechanism_latched)
 
 func charge_fraction() -> float:
 	return clampf(plate_charge/charge_seconds,0.0,1.0)
