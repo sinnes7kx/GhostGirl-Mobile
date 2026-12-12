@@ -22,7 +22,7 @@ func _ready() -> void:
 	var cargo := room.get_node("Crate") as Crate
 	for item in [gate,lower,upper,plate,cargo]:
 		item.self_modulate.a = 0.0
-	for key in ["LowerWest", "LowerEast", "UpperWest", "UpperEast", "UpperAlcove"]:
+	for key in ["LowerWest", "LowerEast", "LowerEastDockCatch", "UpperWest", "UpperEast"]:
 		var floor_node := room.get_node(key) as Node2D
 		var dimensions: Vector2 = floor_node.get("size")
 		for x in range(0,int(dimensions.x),115):
@@ -74,8 +74,6 @@ func _sprite(parent: Node2D,path: String,p: Vector2,dimensions: Vector2,layer: i
 	return s
 
 func _ring(ring: HookRing) -> Sprite2D:
-	for y in range(-int(ring.chain_length),-20,46):
-		_sprite(ring,HookRing.art_path("chain"),Vector2(-5,y),Vector2(10,48))
 	return _sprite(ring,HookRing.art_path("ring"),Vector2(-21,-22),Vector2(42,44),1)
 
 func _process(delta: float) -> void:
@@ -98,13 +96,13 @@ func _draw() -> void:
 		return
 	var powered := bool(room.get_node("MoonLift").powered)
 	var lit := bool(room.get("upper_revealed"))
-	for x in [1385.0,1535.0]:
+	for x in [1300.0,1600.0]:
 		draw_line(Vector2(x,345),Vector2(x,850),Color("3a3038"),8,true)
 		draw_line(Vector2(x,345),Vector2(x,850),Color("9b7e5d"),3,true)
 		for y in range(350,850,33):
 			draw_circle(Vector2(x,y),2.1,Color("c7a87c"))
 	if powered:
-		draw_polyline(PackedVector2Array([Vector2(1240,839),Vector2(1385,839),Vector2(1385,350)]),Color(0.84,0.70,0.46,0.50),2,true)
+		draw_polyline(PackedVector2Array([Vector2(1240,839),Vector2(1300,839),Vector2(1300,350)]),Color(0.84,0.70,0.46,0.50),2,true)
 	var seal: Vector2 = room.get_node("MoonSeal").position
 	var ink := Color("e4d7ff") if lit else Color("aa9bbb")
 	if lit:

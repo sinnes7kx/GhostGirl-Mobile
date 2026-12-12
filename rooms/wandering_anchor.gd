@@ -93,7 +93,7 @@ func puzzle_hint() -> String:
 	if not entry_powered:
 		return "Cast at the lower moon seal to awaken the first lift."
 	if player.position.y > 700.0:
-		return "Hop onto the brass deck to reach the central gallery."
+		return "Walk onto the brass deck to reach the central gallery."
 	match stage:
 		0: return "Cast at the west seal to bring the ring over the gap."
 		1: return "Wait for the ring to dock."

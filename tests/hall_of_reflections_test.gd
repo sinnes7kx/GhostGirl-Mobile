@@ -63,7 +63,6 @@ func _run() -> void:
 	check(windows.size()==6 and windows.all(func(node: Node) -> bool: return node is Polygon2D and node.material is ShaderMaterial),"six clipped exterior cloud layers behind gameplay")
 	var grille := room.get_node("UpperGrille")
 	check(grille.collision_layer==8 and grille.collision_mask==0,"painted grille still blocks player but not beam")
-	check((lift._optical_deck!=null)==ResourceLoader.exists("res://art/reflections/optics/lift_deck.png","Texture2D"),"Hall deck artwork installed or safe fallback")
 	room._on_exit()
 	check(not room.is_solved,"unpowered exit cannot complete room")
 	# Start with real spell input at the lower floor, without teleporting.
@@ -82,13 +81,7 @@ func _run() -> void:
 	obstruction.queue_free()
 	await frames(4)
 	check(room.active_receiver==0,"unobstructed beam reaches upper receiver again")
-	# Board the adjacent lift with real movement and jump.
-	await walk_to(p,825.0,350)
-	Input.action_press("jump")
-	Input.action_press("move_right")
-	await frames(10)
-	Input.action_release("jump")
-	Input.action_release("move_right")
+	await walk_to(p,796.0,350)
 	await frames(250)
 	check(lift.phase>=0.99 and absf(p.global_position.y-490.0)<12.0,"single lift carries actual player upstairs")
 	var folder := OS.get_environment("GHOST_GIRL_M03_CAPTURE_DIR")
@@ -98,7 +91,7 @@ func _run() -> void:
 		await RenderingServer.frame_post_draw
 		var image := get_viewport().get_texture().get_image()
 		check(image!=null and not image.is_empty() and image.save_png(folder.path_join("04_lift_top.png"))==OK,"capture actual docked lift")
-	await walk_to(p,765.0,120)
+	await walk_to(p,705.0,120)
 	check(absf(p.global_position.y-490.0)<8.0,"player reaches upper mirror")
 	p.facing = -1
 	await tap_spell()
@@ -135,8 +128,8 @@ func _test_lift_paint(lift: MoonLift) -> void:
 	var paint := preload("res://art/lift_paint.gd")
 	for biome in ["Gothic","Aztec"]:
 		var texture: Texture2D = paint.deck(biome)
-		var rect: Rect2 = paint.bounds(texture,biome)
-		check(texture!=null and is_equal_approx(rect.size.x,150.0) and rect.has_point(Vector2(0,0)),"biome deck retains 150-unit walking edge "+biome)
+		var rect: Rect2 = paint.bounds(texture)
+		check(texture!=null and is_equal_approx(rect.size.x,300.0) and rect.has_point(Vector2(0,0)),"biome deck retains 300-unit walking edge "+biome)
 		if OS.get_environment("GHOST_GIRL_REQUIRE_PAINTED_ELEVATORS")=="1":
 			check(paint.installed(biome),"installed painted deck "+biome)
 			check(texture.get_width()==1024 and texture.get_image().detect_alpha()!=Image.ALPHA_NONE,"high-resolution transparent raster "+biome)
@@ -145,4 +138,4 @@ func _test_lift_paint(lift: MoonLift) -> void:
 	check(paint.deck("Aztec",paint.ORIGINAL)==paint.ORIGINAL,"explicit custom art wins")
 	check(paint.glow_color("Gothic")!=paint.glow_color("Aztec"),"biome power colors differ")
 	var collider := lift.get_node("CollisionShape2D") as CollisionShape2D
-	check(collider.shape.size==Vector2(150,18) and collider.position==Vector2(0,9),"art does not change deck collision")
+	check(collider.shape.size==Vector2(300,18) and collider.position==Vector2(0,9),"deck collider matches the paint width and surface")

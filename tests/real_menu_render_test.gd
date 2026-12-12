@@ -89,16 +89,27 @@ func _run() -> void:
 	check(cells.get_child(1).get_theme_font_size("font_size")==29 and cells.get_child(2).get_theme_font_size("font_size")==27,"player and level names reduced by one font pixel")
 	check(records._global_tab.size.x<336.0*1.05 and records._personal_tab.size.x<470.0*1.05 and records._replay.size.x<411.0*1.05 and records._back.size.x<395.0*1.05,"narrower tab and footer frames")
 	capture("03_Best_Times")
-	# Drive the actual mouse over the native control in the graphical viewport.
-	Input.warp_mouse(records._global_tab.get_global_rect().get_center())
-	for i in 55:
+	# Send native pointer movement through the rendered viewport.
+	var hover := InputEventMouseMotion.new()
+	hover.position = records._global_tab.get_global_rect().get_center()
+	hover.global_position = hover.position
+	get_viewport().push_input(hover,true)
+	for i in 20:
+		await get_tree().process_frame
+	var material := records._global_tab.material as ShaderMaterial
+	var early_light := float(material.get_shader_parameter("highlight"))
+	check(early_light>0.02 and early_light<0.42,"pointer glow eases in (%.3f)" % early_light)
+	for i in 35:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	check(records._global_tab.is_hovered(),"leaderboard tab receives real pointer hover")
-	var hover_light: float = float((records._global_tab.material as ShaderMaterial).get_shader_parameter("highlight"))
-	check(hover_light>0.4,"home-menu shader illuminates the hovered leaderboard tab (%.3f)" % hover_light)
+	check(records._global_tab.is_hovered(),"leaderboard tab receives pointer hover")
+	var hover_light := float(material.get_shader_parameter("highlight"))
+	check(hover_light>0.65,"home-menu shader illuminates the hovered leaderboard tab (%.3f)" % hover_light)
 	capture("03_Leaderboards_Hover")
-	Input.warp_mouse(Vector2(15,15))
+	var leave := InputEventMouseMotion.new()
+	leave.position = Vector2(15,15)
+	leave.global_position = leave.position
+	get_viewport().push_input(leave,true)
 	records._global_tab.pressed.emit()
 	await settle()
 	check(records._global_tab.button_pressed and records._daily.visible and not records._replay.visible,"global tab selects real daily board")

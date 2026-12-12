@@ -75,7 +75,7 @@ func _run() -> void:
 	await walk(p,1300.0)
 	await frames(100)
 	check(p.is_on_floor() and absf(p.position.y-1000.0)<8.0,"missed crossing lands safely below")
-	await walk(p,790.0)
+	await walk(p,845.0)
 	await tap("spell")
 	await frames(300)
 	print("RECALL p=",p.position," phase=",room.lift.phase)

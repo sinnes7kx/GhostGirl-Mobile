@@ -87,10 +87,19 @@ func present(sprite: AnimatedSprite2D, motion: Vector2, facing: int) -> bool:
 		index = 5+clampi(int(land_time/landing_duration*3.0),0,2)
 	else:
 		return false
-	if not Atlases.select(sprite,base,direction,1.0,true):
-		return false
+	var authored_pose := Atlases.select(sprite,base,direction,1.0,true)
+	if not authored_pose and releasing():
+		authored_pose = Atlases.select(sprite,"hook_jump",direction,1.0,true)
+		index = clampi(int(release_time * 15.0),0,4)
 	sprite.rotation = 0.0
 	sprite.position = Vector2.ZERO
+	if not authored_pose:
+		if grounded:
+			return false
+		Atlases.select(sprite,"idle",direction,0.65)
+		sprite.rotation = clampf(motion.x / 1800.0, -0.15, 0.15)
+		sprite.position.y = -2.0 * sin(minf(air_time * 5.0,PI))
+		return true
 	sprite.pause()
-	sprite.set_frame_and_progress(index, 0.0)
+	sprite.set_frame_and_progress(mini(index,sprite.sprite_frames.get_frame_count(sprite.animation)-1),0.0)
 	return true

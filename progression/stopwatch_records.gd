@@ -4,6 +4,7 @@ extends RefCounted
 ## are independent; only the latter earn the four stopwatch tiers.
 const SAVE_PATH := "user://stopwatch_records_v1.cfg"
 const ROOMS := ["weighed_door","lantern_bride","checkerboard_sacristy","second_hand","moon_lock","long_chain","falling_weight","wandering_anchor","hall_of_reflections","moonwoven_passage","borrowed_light","ancient_reliquary"]
+const PRACTICE_ROOMS := ["lucid_spore_room"]
 const NAMES := ["The Weighed Door","Lantern Bride","Checkerboard Sacristy","Second Hand","Moon-lock Conservatory","The Long Chain","The Falling Weight","The Wandering Anchor","Hall of Reflections","Moonwoven Passage","Cathedral of Borrowed Light","Reliquary of Echoes"]
 const TIERS := ["Bronze","Silver","Gold","Rose Gold"]
 const COLORS := [Color("bb8b63"),Color("c7c9db"),Color("dfbf77"),Color("d9a1a1")]
@@ -41,20 +42,23 @@ static func texture_for(tier: int) -> Texture2D:
 		return null
 	return load("res://art/trophies/stopwatch_"+TEXTURES[tier]+".png") as Texture2D
 
+static func tracks(room: String) -> bool:
+	return ROOMS.has(room) or PRACTICE_ROOMS.has(room)
+
 func entry(room: String) -> Dictionary:
-	if not ROOMS.has(room):
+	if not tracks(room):
 		return {"best":0,"route_best":0,"tier":-1,"clears":0}
 	var best := maxi(0,int(_config.get_value(room,"best",0)))
 	var route_best := maxi(0,int(_config.get_value(room,"route_best",0)))
 	return {"best":best,"route_best":route_best,"tier":tier_for(room,route_best),"clears":maxi(0,int(_config.get_value(room,"clears",0)))}
 
 func record_clear(room: String,ms: int,qualified: bool) -> Dictionary:
-	if not ROOMS.has(room) or ms<=0:
+	if not tracks(room) or ms<=0:
 		return {}
 	var prior := entry(room)
 	var best: int = ms if int(prior.best)==0 else mini(ms,int(prior.best))
 	var route_best: int = int(prior.route_best)
-	if qualified:
+	if qualified and ROOMS.has(room):
 		route_best = ms if route_best==0 else mini(ms,route_best)
 	_config.set_value(room,"best",best)
 	_config.set_value(room,"route_best",route_best)

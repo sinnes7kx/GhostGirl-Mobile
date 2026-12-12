@@ -1,8 +1,9 @@
 extends CanvasLayer
-## Quiet, safe-area aware mobile HUD. No changes to the puzzle controller.
+## Safe-area aware mobile HUD for room controls, introductions, and the stopwatch.
 
 @export_file("*.tscn") var next_room := ""
 @export var wing_preview_end := false
+@export_enum("spell","conjure") var touch_spell_action := "spell"
 @export_group("Level Title")
 @export var title_width := 520.0
 @export var title_height := 46.0
@@ -22,7 +23,11 @@ var _restart: Button
 var _fade: ColorRect
 var _fade_tween: Tween
 var _transitioning := false
-var _attempt_started_ms := 0
+var _timed_room := ""
+var _practice_ticks := 0
+var _speed_timer: Label
+var _personal_best: Label
+var _last_displayed_ms := -1
 var _records: StopwatchRecords
 const GHOST_RACE := preload("res://progression/ghost_race.gd")
 var _race: Node2D
@@ -36,12 +41,11 @@ var _title_material: ShaderMaterial
 var _title_intro: Tween
 var _title_departure: Tween
 var _title_slot: Control
-var _title_serif := SystemFont.new()
 var _bar: PanelContainer
 var _pause: Button
 var _room_picker: OptionButton
-const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "09 · Hall of Reflections", "10 · Moonwoven Passage", "11 · Cathedral of Borrowed Light", "12 · Reliquary of Echoes", "The Seamstress's Parlour", "Prototype · Beyond the Violet Veil", "Prototype · Echoes of Mycelium", "Prototype · The Amethyst Hollow"]
-const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy", "second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage", "borrowed_light", "ancient_reliquary", "seamstress", "prototypes/lucid_grove", "prototypes/lucid_beam_room", "prototypes/lucid_catapult_room"]
+const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "09 · Hall of Reflections", "10 · Moonwoven Passage", "11 · Cathedral of Borrowed Light", "12 · Reliquary of Echoes", "The Seamstress's Parlour", "Prototype · Beyond the Violet Veil", "Prototype · Echoes of Mycelium", "Prototype · The Amethyst Hollow", "Prototype · The Spore Sea"]
+const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy", "second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage", "borrowed_light", "ancient_reliquary", "seamstress", "prototypes/lucid_grove", "prototypes/lucid_beam_room", "prototypes/lucid_catapult_room", "prototypes/lucid_spore_room"]
 var _menu: ColorRect
 var _pause_home: VBoxContainer
 var _pause_settings: VBoxContainer
@@ -65,16 +69,22 @@ var _player: Node
 var _font := SystemFont.new()
 var _settings := ConfigFile.new()
 const GOTHIC := preload("res://ui/gothic_theme.gd")
+const CLOCK_FONT := preload("res://art/fonts/Lora.ttf")
+const RESTART_ART := preload("res://art/ui/restart.png")
+const HUD_SIDE_WIDTH := 154.0
+const TITLE_INSET := 56.0
 const SETTINGS_PATH := "user://mobile_controls.cfg"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_room = get_parent() as Room
-	_attempt_started_ms = Time.get_ticks_msec()
 	_records = StopwatchRecords.new()
+	if _room:
+		_timed_room = _room.scene_file_path.get_file().get_basename()
 	_player = get_parent().get_node_or_null("Player")
 	_font = MENU_ART.font(false)
 	touch = TouchControls.new()
+	touch.spell_action = touch_spell_action
 	add_child(touch)
 	if _player is Player:
 		touch.hand_gesture_canceled.connect((_player as Player).cancel_hand_gesture)
@@ -86,24 +96,23 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	_bar.add_child(row)
-	_pause = _button("", 24)
-	_pause.icon = GOTHIC.PAUSE
-	_pause.expand_icon = true
-	_pause.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_pause.add_theme_constant_override("icon_max_width", 48)
-	for state in ["normal","hover","pressed","disabled","focus"]:
-		_pause.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	_pause.custom_minimum_size = Vector2(96, 56)
-	_pause.pressed.connect(_open_pause)
-	row.add_child(_pause)
-	_restart = _button("↻", 29)
-	_restart.custom_minimum_size = Vector2(52,52)
-	_restart.tooltip_text = "Restart room (F1)"
-	_restart.pressed.connect(_restart_room)
-	row.add_child(_restart)
+	var actions_slot := Control.new()
+	actions_slot.custom_minimum_size.x = HUD_SIDE_WIDTH
+	actions_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(actions_slot)
+	var actions := HBoxContainer.new()
+	actions.name = "RoomActions"
+	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	actions.add_theme_constant_override("separation",7)
+	actions_slot.add_child(actions)
+	actions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	_pause = _room_action("Pause",GOTHIC.PAUSE,_open_pause)
+	actions.add_child(_pause)
+	_restart = _room_action("Restart room (F1)",RESTART_ART,_restart_room)
+	actions.add_child(_restart)
 	_title = _label(_room.room_name if _room else "Ghost Girl", title_font_size)
-	_title_serif = MENU_ART.font()
-	_title.add_theme_font_override("font",title_font if title_font!=null else _title_serif)
+	_title.add_theme_font_override("font",title_font if title_font!=null else MENU_ART.font())
 	_title.add_theme_color_override("font_color",Color("f1eefa"))
 	_title.add_theme_color_override("font_shadow_color",Color("211b2e"))
 	_title.add_theme_constant_override("shadow_offset_y",2)
@@ -119,13 +128,20 @@ func _ready() -> void:
 	_title_plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_title_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title_style := GOTHIC.style(GOTHIC.TITLE,55.0,12.0)
-	title_style.content_margin_left = 48.0
-	title_style.content_margin_right = 48.0
-	title_style.content_margin_top = 2.0
-	title_style.content_margin_bottom = 2.0
+	title_style.content_margin_left = TITLE_INSET
+	title_style.content_margin_right = TITLE_INSET
+	title_style.content_margin_top = 4.0
+	title_style.content_margin_bottom = 6.0
 	_title_plate.add_theme_stylebox_override("panel",title_style)
 	_title_material = ShaderMaterial.new()
 	_title_material.shader = preload("res://ui/silver_title.gdshader")
+	match _room.biome if _room else "Gothic":
+		"Aztec":
+			_title_material.set_shader_parameter("plaque_shadow",Color("202e24"))
+			_title_material.set_shader_parameter("plaque_metal",Color("eed5a3"))
+		"Lucid":
+			_title_material.set_shader_parameter("plaque_shadow",Color("28204b"))
+			_title_material.set_shader_parameter("plaque_metal",Color("c3eee8"))
 	_title_plate.material = _title_material
 	# The container owns a stationary slot, not the animated title. This keeps
 	# its position independent of layout passes and the pause/restart buttons.
@@ -141,13 +157,14 @@ func _ready() -> void:
 	var right_space := Control.new()
 	right_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(right_space)
-	# An invisible balancing spacer preserves the centered title, without
-	# revealing the existence, number or collection state of hidden watches.
+	# Keep the title centered in both timed and untimed rooms.
 	var balance := Control.new()
 	balance.name = "TitleBalance"
-	balance.custom_minimum_size.x = 160
+	balance.custom_minimum_size.x = HUD_SIDE_WIDTH
 	balance.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(balance)
+	if StopwatchRecords.tracks(_timed_room):
+		_build_stopwatch(balance)
 	# Retain a hidden legacy node for scene compatibility; gameplay is wordless.
 	_hint = _label("", 17)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -166,6 +183,67 @@ func _ready() -> void:
 	_build_fade()
 	_play_title_intro()
 	_setup_ghost.call_deferred()
+
+func _room_action(tooltip: String, artwork: Texture2D, action: Callable) -> Button:
+	var button := Button.new()
+	button.icon = artwork
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.custom_minimum_size = Vector2(48,48)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.tooltip_text = tooltip
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_constant_override("icon_max_width",44)
+	button.add_theme_color_override("icon_hover_color",Color(1.18,1.10,1.20))
+	button.add_theme_color_override("icon_focus_color",Color(1.18,1.10,1.20))
+	button.add_theme_color_override("icon_pressed_color",Color(0.82,0.70,0.88))
+	for state in ["normal","hover","pressed","disabled","focus","hover_pressed"]:
+		button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	button.pressed.connect(action)
+	return button
+
+func _build_stopwatch(slot: Control) -> void:
+	var times := VBoxContainer.new()
+	times.name = "SpeedrunClock"
+	times.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	times.add_theme_constant_override("separation",0)
+	slot.add_child(times)
+	times.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	times.offset_right = -8
+	times.offset_top = 5
+	_speed_timer = _label("0:00.000",25)
+	var digits := FontVariation.new()
+	digits.base_font = CLOCK_FONT
+	var text_server := TextServerManager.get_primary_interface()
+	digits.opentype_features = {text_server.name_to_tag("tnum"): 1}
+	_speed_timer.add_theme_font_override("font",digits)
+	_speed_timer.add_theme_color_override("font_color",Color("eee5f6"))
+	times.add_child(_speed_timer)
+	_personal_best = _label("",15)
+	_personal_best.add_theme_font_override("font",digits)
+	_personal_best.add_theme_color_override("font_color",Color("d4c2aa"))
+	times.add_child(_personal_best)
+	for label in [_speed_timer,_personal_best]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		label.add_theme_color_override("font_outline_color",Color("14101ee0"))
+		label.add_theme_constant_override("outline_size",3)
+	_show_personal_best(int(_records.entry(_timed_room).best))
+
+func _show_personal_best(ms: int) -> void:
+	_personal_best.text = "Best  " + StopwatchRecords.format_time(ms)
+
+func _show_run_time(ms: int) -> void:
+	if ms == _last_displayed_ms:
+		return
+	_last_displayed_ms = ms
+	_speed_timer.text = "0:00.000" if ms == 0 else StopwatchRecords.format_time(ms)
+
+func _run_time_ms() -> int:
+	return GhostTape.milliseconds(_race.ticks if is_instance_valid(_race) else _practice_ticks)
+
+func _physics_process(_delta: float) -> void:
+	if StopwatchRecords.PRACTICE_ROOMS.has(_timed_room) and not _room.is_solved and not _transitioning and not get_tree().paused and not Controls.scene_veil.active:
+		_practice_ticks += 1
 
 func _setup_ghost() -> void:
 	if not is_instance_valid(_room) or not _player is Player:
@@ -236,9 +314,17 @@ func _button(value: String, size_px: int = 20) -> Button:
 
 func _layout() -> void:
 	var r := touch._safe_rect()
-	_title_plate.custom_minimum_size.x = clampf(r.size.x-376.0,200.0,title_width)
-	_title_slot.custom_minimum_size.x = _title_plate.custom_minimum_size.x
-	_title.add_theme_font_size_override("font_size",clampi(int(title_font_size*minf(1.0,_title_plate.custom_minimum_size.x/maxf(1.0,title_width))),16,title_font_size))
+	var title_font_face := _title.get_theme_font("font")
+	var natural_width := title_font_face.get_string_size(_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title_font_size).x + 2.0 * TITLE_INSET + 12.0
+	var max_width := minf(title_width,maxf(200.0,r.size.x - 2.0 * HUD_SIDE_WIDTH - 72.0))
+	var plate_width := clampf(natural_width,minf(318.0,max_width),max_width)
+	var fitted_size := title_font_size
+	var text_width := plate_width - 2.0 * TITLE_INSET - 12.0
+	while fitted_size > 14 and title_font_face.get_string_size(_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted_size).x > text_width:
+		fitted_size -= 1
+	_title_plate.custom_minimum_size.x = plate_width
+	_title_slot.custom_minimum_size.x = plate_width
+	_title.add_theme_font_size_override("font_size",fitted_size)
 	_bar.position = r.position + Vector2(12, 8)
 	_bar.size = Vector2(maxf(100, r.size.x - 24), 64)
 	_hint.position = r.position + Vector2(22, 82)
@@ -498,9 +584,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			viewport.set_input_as_handled()
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(_speed_timer) and not _room.is_solved and not _transitioning:
+		_show_run_time(_run_time_ms())
 	if not is_instance_valid(_player) or (_room and _room.is_solved):
 		return
-	touch.spell_enabled = _player.has_method("has_spell_animation") and bool(_player.call("has_spell_animation"))
+	touch.spell_enabled = bool(_player.get("conjuration_enabled")) if touch_spell_action == "conjure" else (_player.has_method("has_spell_animation") and bool(_player.call("has_spell_animation")))
 	# The painted hand icon changes illumination when carrying an object.
 	touch.hand_label = "Throw" if _player.get("carried") != null else "Hand"
 
@@ -582,6 +670,15 @@ func _on_solved() -> void:
 	touch.set_process_input(false)
 	if is_instance_valid(_player):
 		_player.set_physics_process(false)
+	if is_instance_valid(_speed_timer):
+		var finished_ms := maxi(1,_run_time_ms())
+		_show_run_time(finished_ms)
+		if get_tree().current_scene == _room:
+			var prior_best := int(_records.entry(_timed_room).best)
+			var result := _records.record_clear(_timed_room,finished_ms,_room.route_qualified)
+			_show_personal_best(int(result.best))
+			if prior_best == 0 or finished_ms < prior_best:
+				_speed_timer.add_theme_color_override("font_color",Color("f6ce8e"))
 	# Daily mode is not campaign progression: retain its time/result screen.
 	if _room and _room.has_method("daily_result"):
 		_room.call("daily_result")
@@ -590,8 +687,6 @@ func _on_solved() -> void:
 	_restart.disabled = true
 	if get_tree().current_scene != _room:
 		return
-	var room_id := _room.scene_file_path.get_file().get_basename()
-	_records.record_clear(room_id,maxi(1,Time.get_ticks_msec()-_attempt_started_ms),_room.route_qualified)
 	var race_ms := -1
 	var racing := false
 	if is_instance_valid(_race):

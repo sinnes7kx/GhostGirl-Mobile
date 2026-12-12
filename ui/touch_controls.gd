@@ -16,6 +16,7 @@ var mirrored := false
 var control_size := 1.0
 var idle_opacity := 0.35
 var spell_enabled := false
+var spell_action := "spell"
 var hand_label := "Hand"
 var _idle := 0.0
 var _pad_finger := -1
@@ -179,10 +180,11 @@ func _touch_down(index: int, pos: Vector2) -> void:
 			best_dist = d
 	if not best.is_empty():
 		get_viewport().set_input_as_handled()
-		if not InputMap.has_action(best) or (best == "spell" and not spell_enabled):
+		var input_action := spell_action if best == "spell" else best
+		if not InputMap.has_action(input_action) or (best == "spell" and not spell_enabled):
 			return
 		if not _button_fingers.values().has(best):
-			Input.action_press(best)
+			Input.action_press(input_action)
 		_button_fingers[index] = best
 		_art_dirty = true
 		_idle = 0.0
@@ -206,7 +208,7 @@ func _touch_up(index: int, canceled: bool = false) -> void:
 		if not _button_fingers.values().has(action):
 			if canceled and action == "hand":
 				hand_gesture_canceled.emit()
-			Input.action_release(action)
+			Input.action_release(spell_action if action == "spell" else action)
 		get_viewport().set_input_as_handled()
 	elif index == _pad_finger:
 		_pad_finger = -1
@@ -225,8 +227,9 @@ func release_all() -> void:
 	if _button_fingers.values().has("hand"):
 		hand_gesture_canceled.emit()
 	for action: String in _button_fingers.values():
-		if InputMap.has_action(action):
-			Input.action_release(action)
+		var input_action := spell_action if action == "spell" else action
+		if InputMap.has_action(input_action):
+			Input.action_release(input_action)
 	_button_fingers.clear()
 	if _pad_finger != -1:
 		_release_move()
@@ -279,7 +282,7 @@ func _refresh_art() -> void:
 	_place_art(_knob_art, origin+offset, 27*k, a * 0.86, _pad_finger != -1)
 	var centers := _buttons()
 	for action: String in centers:
-		var locked := action == "spell" and (not spell_enabled or not InputMap.has_action("spell"))
+		var locked := action == "spell" and (not spell_enabled or not InputMap.has_action(spell_action))
 		_place_art(_art_nodes[action] as TextureRect, centers[action], _radius(action), a * (0.42 if locked else 0.88), _button_fingers.values().has(action))
 	# No instructional words during play. Illuminate the painted hand instead.
 	if hand_label == "Throw" and not _button_fingers.values().has("hand"):

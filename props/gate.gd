@@ -1,11 +1,12 @@
 class_name Gate
 extends StaticBody2D
-## A portcullis that rises while its plate is pressed. Position is the gate's bottom centre.
+## A portcullis that opens while its plate is pressed. Position is the gate's bottom centre.
 
 @export var plate: NodePath
 @export var height := 220.0
 @export_range(0.05,5.0,0.05) var animation_duration := 0.6
 @export var bars_texture: Texture2D
+@export var retract_into_floor := false
 @export_enum("Gothic","Aztec") var prop_biome := "Gothic"
 const PAINT := preload("res://art/biome_prop_paint.gd")
 var _gate_paint: Texture2D
@@ -42,20 +43,39 @@ func set_open(open: bool) -> void:
 		return
 	GameplayFeedback.play_at(self,"gate",global_position+Vector2(0,-height*0.5),1.0 if open else 0.7)
 	is_open = open
-	_shape.set_deferred("disabled", open)
+	_shape.set_deferred("disabled",open and not retract_into_floor)
 	if _motion!=null and _motion.is_valid():
 		_motion.kill()
-	var target := maxf(0.0,height-20.0) if open else 0.0
+	var travel := height if retract_into_floor else maxf(0.0,height-20.0)
+	var target := travel if open else 0.0
 	# Continue from the visible position; never let competing tweens fight.
-	var duration := maxf(0.025,animation_duration*absf(target-_lift)/maxf(1.0,height-20.0))
+	var duration := maxf(0.025,animation_duration*absf(target-_lift)/maxf(1.0,travel))
 	_motion = create_tween()
+	if retract_into_floor:
+		_motion.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_motion.tween_property(self,"_lift",target,duration).set_trans(Tween.TRANS_SINE)
-	_motion.parallel().tween_method(func(_v: float) -> void: queue_redraw(),0.0,1.0,duration)
+	_motion.parallel().tween_method(_update_motion,0.0,1.0,duration)
+	if retract_into_floor and open:
+		_motion.tween_callback(func() -> void: _shape.set_deferred("disabled",true))
+
+
+func _update_motion(_progress: float) -> void:
+	if retract_into_floor:
+		_shape.position.y = -height * 0.5 + _lift
+	queue_redraw()
 
 
 func _draw() -> void:
 	var image := _gate_paint if _gate_paint!=null else PAINT.art("gate",prop_biome,bars_texture)
-	var rect := Rect2(-48,-height-_lift,96,height)
+	var offset := -_lift if retract_into_floor else _lift
+	var rect := Rect2(-48,-height-offset,96,height)
 	if bars_texture==null and PAINT.installed("gate",prop_biome)==image:
-		rect = PAINT.gate_rect(image,height,_lift)
-	draw_texture_rect(image,rect,false)
+		rect = PAINT.gate_rect(image,height,offset)
+	if not retract_into_floor:
+		draw_texture_rect(image,rect,false)
+		return
+	var visible_height := height - _lift
+	if visible_height > 0.0:
+		rect.size.y = visible_height
+		var source := Rect2(Vector2.ZERO,Vector2(image.get_width(),image.get_height()*visible_height/height))
+		draw_texture_rect_region(image,rect,source)

@@ -63,8 +63,16 @@ look = 1
 self_modulate = Color(1, 1, 1, 0)
 texture_filter = 2
 texture_repeat = 2
-position = Vector2(1060, 850)
-size = Vector2(540, 230)
+position = Vector2(1060,850)
+size = Vector2(240,230)
+look = 1
+
+[node name="LowerEastDockCatch" parent="." instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1300,920)
+size = Vector2(300,160)
 look = 1
 
 [node name="UpperWest" parent="." unique_id=919038689 instance=ExtResource("2")]
@@ -79,16 +87,8 @@ look = 1
 self_modulate = Color(1, 1, 1, 0)
 texture_filter = 2
 texture_repeat = 2
-position = Vector2(1060, 390)
-size = Vector2(325, 75)
-look = 1
-
-[node name="UpperAlcove" parent="." unique_id=107630903 instance=ExtResource("2")]
-self_modulate = Color(1, 1, 1, 0)
-texture_filter = 2
-texture_repeat = 2
-position = Vector2(1535, 390)
-size = Vector2(65, 75)
+position = Vector2(1060,390)
+size = Vector2(240,75)
 look = 1
 
 [node name="Crate" parent="." unique_id=543523183 instance=ExtResource("3")]
@@ -108,8 +108,8 @@ position = Vector2(1240, 850)
 width = 180.0
 
 [node name="MoonLift" parent="." unique_id=2129979858 instance=ExtResource("6")]
-position = Vector2(1460, 842)
-lower_y = 842.0
+position = Vector2(1450,850)
+lower_y = 850.0
 upper_y = 390.0
 
 [node name="Gate" parent="." unique_id=1928212503 instance=ExtResource("7")]
@@ -129,7 +129,7 @@ position = Vector2(120, 850)
 
 [node name="HiddenWatch" parent="." unique_id=1881876324 instance=ExtResource("10")]
 z_index = 2
-position = Vector2(1325, 810)
+position = Vector2(1270, 810)
 watch_id = "the_long_chain"
 
 [node name="MoonSeal" type="Node2D" parent="." unique_id=121812015]

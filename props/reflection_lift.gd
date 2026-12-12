@@ -2,12 +2,6 @@ extends MoonLift
 ## Hall-only bidirectional lift. A spell at either landing calls the deck;
 ## a spell on a docked deck requests the opposite floor. Existing lifts unchanged.
 @export var auto_depart_on_board := true
-const OPTICS := preload("res://art/reflections/optics_source.gd")
-var _optical_deck: Texture2D
-
-func _ready() -> void:
-	super._ready()
-	_optical_deck = OPTICS.texture("lift_deck") if get_parent().name=="HallOfReflections" and deck_texture==null else null
 var _destination := -1
 var _auto_board_armed := true
 
@@ -53,11 +47,3 @@ func _physics_process(delta: float) -> void:
 			_time = 0.0
 	position.y = lerpf(lower_y, upper_y, phase)
 	queue_redraw()
-
-func _draw() -> void:
-	if _optical_deck==null:
-		super._draw()
-		return
-	draw_texture_rect(_optical_deck,Rect2(-75,0,150,28),false)
-	if powered:
-		OPTICS.glow(self,Vector2(0,14),Vector2(44,34),0.48+0.10*sin(_visual_clock*2.2))

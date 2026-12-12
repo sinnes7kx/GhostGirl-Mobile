@@ -43,7 +43,7 @@ func _run() -> void:
 	check((art._painting!=null)==installed and art.PAINTING_RECT==Rect2(room.bounds),"registered painting or safe material fallback")
 	if installed:
 		check(art._painting.get_size()==Vector2(1600,1550),"memorial painting uses exact room dimensions")
-	check(room.get_node("CryptWest").position==Vector2(0,1300) and room.get_node("GalleryEast").position==Vector2(425,650) and room.get_node("DockCatch").position==Vector2(275,1332),"gallery and shaft collision registration unchanged")
+	check(room.get_node("CryptWest").position==Vector2(0,1300) and room.get_node("GalleryEast").position==Vector2(500,650) and room.get_node("DockCatch").position==Vector2(200,1370),"gallery and catch align with the widened lift shaft")
 	# Test a genuine unheld throw on each floor, including the old upper
 	# recovery threshold. Restore fixture positions for the circuit tests.
 	await stand(p,Vector2(520,1300))

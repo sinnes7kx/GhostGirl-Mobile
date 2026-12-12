@@ -7,6 +7,7 @@ const BACKDROP_FIT := preload("res://effects/backdrop_fit.gd")
 const PAINTED_SURFACES := preload("res://art/painted_surfaces.gd")
 const WALL_CATWALK := preload("res://art/wall_catwalk.gd")
 
+@export_enum("Gothic","Aztec","Lucid") var biome := "Gothic"
 @export var room_name := "The Weighed Door"
 @export var bounds := Rect2i(0, 0, 1600, 720)
 @export var pits: Array[Rect2] = []  ## drawn as dark spike pits

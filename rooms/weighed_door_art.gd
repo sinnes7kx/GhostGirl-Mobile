@@ -32,17 +32,10 @@ func _initialize() -> void:
 		# Prefer the user-supplied silver artwork when it exists; honor the
 		# ring Inspector overrides, without changing any latch coordinates.
 		var face := ring.get_node("PaintedRing") as Sprite2D
-		var chain := ring.get_node("PaintedChain") as Sprite2D
 		face.texture = ring._ring_texture
-		chain.texture = ring._chain_texture
 		if face.texture!=null:
 			var size := face.texture.get_size()
 			face.scale = Vector2.ONE*minf(42.0/size.x,44.0/size.y)
-		if chain.texture!=null:
-			var factor := 10.0/chain.texture.get_width()
-			chain.scale = Vector2.ONE*factor
-			chain.position = Vector2(-5.0,-ring.chain_length)
-			chain.region_rect = Rect2(Vector2.ZERO,Vector2(chain.texture.get_width(),maxf(0.0,ring.chain_length-20.0)/factor))
 	_process(0.0)
 	set_process(true)
 

@@ -25,6 +25,10 @@ func _run() -> void:
 	check(reloaded.entry("weighed_door").tier==3 and reloaded.entry("weighed_door").best==20000,"personal record and trophy persist")
 	check(reloaded.displayed_rooms()[3]=="weighed_door" and reloaded.displayed_rooms()[0]=="" and reloaded.decoration(1)==2,"one trophy per display and persistent decorations")
 	check(reloaded.record_clear("daily_moon_circuit",5000,true).is_empty(),"daily results do not affect campaign trophies")
+	var practice := reloaded.record_clear("lucid_spore_room",16000,false)
+	check(practice.best==16000 and practice.tier==-1,"Spore Sea tracks a best time without a campaign trophy")
+	reloaded.record_clear("lucid_spore_room",17000,false)
+	check(StopwatchRecords.new(path).entry("lucid_spore_room").best==16000,"Spore Sea best survives a slower attempt and reload")
 	for tier in 4:
 		var texture := StopwatchRecords.texture_for(tier)
 		check(texture!=null and texture.get_width()>0,"imported "+StopwatchRecords.TIERS[tier]+" stopwatch artwork")
