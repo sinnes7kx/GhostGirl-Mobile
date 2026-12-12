@@ -104,8 +104,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 func _play_pickup() -> void:
-	var effect := Node2D.new()
-	effect.set_script(PICKUP_FX)
+	var effect = PICKUP_FX.new()
 	effect.position = position + _bob_offset
 	effect.start_angle = _turn_angle
 	effect.art_size = visual_size
