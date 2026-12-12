@@ -1,9 +1,8 @@
 extends "res://ui/hud.gd"
-## Development room: no records, rewards or campaign transitions.
+## Campaign HUD with room-specific visual guidance.
 func _ready() -> void:
 	super._ready()
 	_hint.hide()
 
 func _on_solved() -> void:
-	touch.release_all()
-	_hint.hide()
+	super._on_solved()
