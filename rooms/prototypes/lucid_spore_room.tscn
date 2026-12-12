@@ -217,4 +217,5 @@ conjuration_enabled = true
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
 script = ExtResource("7")
+next_room = "res://rooms/prototypes/lucid_catapult_relay.tscn"
 touch_spell_action = "conjure"
