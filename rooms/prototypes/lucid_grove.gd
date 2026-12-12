@@ -28,10 +28,6 @@ func _on_plate(pressed: bool) -> void:
 		latched = true
 		gate.set_open(true)
 
-## Keep this isolated prototype out of campaign reward/transition handling.
-func daily_result() -> void:
-	pass
-
 func _on_exit() -> void:
 	if latched:
 		super._on_exit()
