@@ -19,7 +19,7 @@ func _run() -> void:
 	await frames(20)
 	var p := room.get_node("Player") as Player
 	var hud = room.get_node("HUD")
-	check(not watch.revealed and not watch.collected,"starts hidden")
+	check(not watch.revealed and not watch.collected and not watch.is_processing(),"starts hidden and animation inactive")
 	p.position = Vector2(100, p.position.y)
 	watch.update_reveal(p,true)
 	await frames(2)
@@ -27,6 +27,21 @@ func _run() -> void:
 	check(hud._title.text=="Secret revealed!" and hud._title_plate.visible and hud._title_material.get_shader_parameter("plaque_shadow")==Color("462432"),"rose gold title announcement")
 	watch.update_reveal(p,false)
 	check(watch.revealed,"revelation stays latched")
+	check(watch.is_processing() and is_equal_approx(watch.visual_size,2.0),"revealed watch animates at double size")
+	# Sample the actual animation callback deterministically, independently of
+	# rendering frame rate. The physics pickup origin must never move.
+	var origin: Vector2 = watch.global_position
+	watch._turn_clock = 0.0
+	watch._bob_clock = 0.0
+	watch._process(watch.bob_period*0.25)
+	check(is_equal_approx(watch._bob_offset.y,watch.bob_height),"gentle lower bob extremum")
+	watch._process(watch.bob_period*0.5)
+	check(is_equal_approx(watch._bob_offset.y,-watch.bob_height),"gentle upper bob extremum")
+	watch._turn_clock = 0.0
+	watch._process(watch.half_turn_seconds)
+	check(is_equal_approx(watch._turn_angle,PI),"half turn reaches 180 degrees")
+	watch._process(watch.half_turn_seconds)
+	check(is_zero_approx(watch._turn_angle) and watch.global_position==origin,"rotation reverses without moving pickup origin")
 	await frames(210)
 	check(not hud._title_plate.visible,"announcement slides away")
 	watch.update_reveal(p,true)
@@ -34,7 +49,7 @@ func _run() -> void:
 	check(not hud._title_plate.visible,"repeat condition does not replay announcement")
 	p.global_position = watch.global_position+Vector2(0,40)
 	watch.update_reveal(p,false)
-	check(watch.collected and room.route_qualified,"physical pickup after condition ends")
+	check(watch.collected and room.route_qualified and not watch.is_processing(),"physical pickup after condition ends stops animation")
 	var saved := ConfigFile.new()
 	check(saved.load(path)==OK and saved.get_value("watches",watch.watch_id,false),"pickup persisted")
 	room.queue_free()
