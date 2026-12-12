@@ -251,4 +251,3 @@ visible = false
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 2
 script = ExtResource("2")
-next_room = "res://rooms/prototypes/ziggurat_serpent.tscn"
