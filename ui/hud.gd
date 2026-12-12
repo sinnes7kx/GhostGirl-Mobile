@@ -758,3 +758,23 @@ func show_secret_watch() -> void:
 	_watch_tween.tween_property(toast,"modulate:a",0.0,0.45)
 	_watch_tween.parallel().tween_property(toast,"scale",Vector2.ONE*0.94,0.45)
 	_watch_tween.tween_callback(toast.queue_free)
+
+
+## Reuse the engraved title, its reserved layout slot and departure motion.
+func show_secret_revealed() -> void:
+	if not is_instance_valid(_title_plate):
+		return
+	if _title_intro != null and _title_intro.is_valid():
+		_title_intro.kill()
+	if _title_departure != null and _title_departure.is_valid():
+		_title_departure.kill()
+	_title.text = "Secret revealed!"
+	_title.add_theme_color_override("font_color",Color("fff0d9"))
+	_title_material.set_shader_parameter("plaque_shadow",Color("462432"))
+	_title_material.set_shader_parameter("plaque_metal",Color("f4b998"))
+	_title_material.set_shader_parameter("gleam",0.0)
+	_title_plate.position.y = 0.0
+	_title_plate.modulate.a = 1.0
+	_title_plate.show()
+	_layout()
+	_play_title_intro()
