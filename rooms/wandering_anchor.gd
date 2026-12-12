@@ -83,7 +83,7 @@ func _physics_process(delta: float) -> void:
 		if ring.position.is_equal_approx(FINAL):
 			stage = 5
 			$ExitLift.powered = true
-	watch.update_reveal(player, stage >= 3 and watch.global_position.distance_to(player.global_position + Vector2(0,-40)) < 150.0)
+	watch.update_reveal(player, stage >= 3)
 
 func _on_exit() -> void:
 	if stage == 6 and gate.is_open:
