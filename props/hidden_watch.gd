@@ -1,5 +1,5 @@
 extends Node2D
-## Optional collectible revealed only by the actual nearby lantern.
+## A secret action reveals the collectible for the entire attempt.
 const LIGHT := preload("res://effects/interaction_light.gd")
 const SAVE_PATH := "user://clockwork_watches.cfg"
 @export var watch_id := "lantern_bride"
@@ -32,7 +32,13 @@ func update_watch(player: Player, lantern: Crate) -> void:
 	update_reveal(player, lit)
 
 func update_reveal(player: Player, lit: bool) -> void:
-	if lit and not visited_this_run and global_position.distance_to(player.global_position+Vector2(0,-40))<45.0:
+	if lit and not revealed:
+		revealed = true
+		queue_redraw()
+		var hud := get_parent().get_node_or_null("HUD")
+		if hud != null and hud.has_method("show_secret_revealed"):
+			hud.call_deferred("show_secret_revealed")
+	if revealed and not visited_this_run and global_position.distance_to(player.global_position+Vector2(0,-40))<45.0:
 		visited_this_run = true
 		if qualifies_for_trophy and get_parent() is Room:
 			(get_parent() as Room).qualify_route()
@@ -41,9 +47,6 @@ func update_reveal(player: Player, lit: bool) -> void:
 			GameplayFeedback.play_at(self,"collect",global_position,0.65)
 	if collected:
 		return
-	if lit != revealed:
-		revealed = lit
-		queue_redraw()
 	if revealed and global_position.distance_to(player.global_position + Vector2(0,-40)) < 45.0:
 		collected = true
 		GameplayFeedback.play_at(self,"collect",global_position)
