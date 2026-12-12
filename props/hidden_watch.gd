@@ -1,6 +1,8 @@
 extends Node2D
 ## A secret action reveals the collectible for the entire attempt.
 const LIGHT := preload("res://effects/interaction_light.gd")
+const WATCH_ART := preload("res://art/trophies/stopwatch_gold.png")
+const PICKUP_FX := preload("res://effects/watch_pickup.gd")
 const SAVE_PATH := "user://clockwork_watches.cfg"
 @export var watch_id := "lantern_bride"
 @export var save_path := SAVE_PATH
@@ -26,7 +28,8 @@ var _config := ConfigFile.new()
 func _ready() -> void:
 	_config.load(save_path)
 	collected = bool(_config.get_value("watches", watch_id, false))
-	visible = not collected
+	visible = false
+	z_index = 12
 	set_process(false)
 	set_physics_process(high_ledge_route or reveal_on_proximity)
 
@@ -43,7 +46,8 @@ func update_watch(player: Player, lantern: Crate) -> void:
 func update_reveal(player: Player, lit: bool) -> void:
 	if lit and not revealed:
 		revealed = true
-		set_process(not collected)
+		show()
+		set_process(true)
 		queue_redraw()
 		var hud := get_parent().get_node_or_null("HUD")
 		if hud != null and hud.has_method("show_secret_revealed"):
@@ -54,11 +58,15 @@ func update_reveal(player: Player, lit: bool) -> void:
 			(get_parent() as Room).qualify_route()
 		# Revisiting a previously collected secret still earns route credit.
 		if collected:
+			_play_pickup()
 			GameplayFeedback.play_at(self,"collect",global_position,0.65)
+			set_process(false)
+			hide()
 	if collected:
 		return
 	if revealed and global_position.distance_to(player.global_position + Vector2(0,-40)) < 45.0:
 		collected = true
+		_play_pickup()
 		GameplayFeedback.play_at(self,"collect",global_position)
 		var toast_hud := get_parent().get_node_or_null("HUD")
 		if toast_hud != null and toast_hud.has_method("show_secret_watch"):
@@ -85,17 +93,19 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	if not revealed or collected:
+	if not revealed or visited_this_run:
 		return
 	LIGHT.halo(self,_bob_offset,Vector2(63,63) * visual_size,Color("eed09c"),0.46)
 	for side in [-1.0,1.0]:
 		LIGHT.diamond(self,_bob_offset + Vector2(15.0*side,-8) * visual_size,1.8 * visual_size,Color("ffe5b6",0.76))
 	# Rotate only the illustration; the world position and pickup radius stay fixed.
 	draw_set_transform(_bob_offset, _turn_angle, Vector2.ONE * visual_size)
-	draw_circle(Vector2.ZERO, 9.0, Color("88714e"))
-	draw_circle(Vector2.ZERO, 7.0, Color("dfcfb3"))
-	draw_arc(Vector2(0,-11),3,0,TAU,16,Color("c8a772"),1.5,true)
-	draw_line(Vector2.ZERO,Vector2(0,-5),Color("3a3038"),1.2,true)
-	draw_line(Vector2.ZERO,Vector2(4,2),Color("3a3038"),1.2,true)
-
+	draw_texture_rect(WATCH_ART,Rect2(-16,-20,32,40),false)
 	draw_set_transform(Vector2.ZERO)
+
+func _play_pickup() -> void:
+	var effect = PICKUP_FX.new()
+	effect.position = position + _bob_offset
+	effect.start_angle = _turn_angle
+	effect.art_size = visual_size
+	get_parent().add_child(effect)

@@ -8,6 +8,9 @@ extends StaticBody2D
 @export var bars_texture: Texture2D
 @export var retract_into_floor := false
 @export_enum("Gothic","Aztec") var prop_biome := "Gothic"
+## Oblique presentation: compress across the doorway and shear its depth axis.
+## Collision remains vertical and unchanged. Zero preserves frontal authored art.
+@export_range(-35.0,35.0,1.0) var perspective_degrees := 24.0
 const PAINT := preload("res://art/biome_prop_paint.gd")
 var _gate_paint: Texture2D
 var is_open := false
@@ -71,11 +74,21 @@ func _draw() -> void:
 	var rect := Rect2(-48,-height-offset,96,height)
 	if bars_texture==null and PAINT.installed("gate",prop_biome)==image:
 		rect = PAINT.gate_rect(image,height,offset)
+	var angle := deg_to_rad(perspective_degrees)
+	# Transform only the paint, about the gate floor anchor. Vertical bars
+	# remain upright; horizontal rails recede diagonally into the scene.
+	var view := Transform2D(Vector2(cos(angle)*0.68,sin(angle)*0.42),Vector2(0,1),Vector2.ZERO)
+	if is_zero_approx(angle):
+		view = Transform2D.IDENTITY
+	draw_set_transform_matrix(view)
 	if not retract_into_floor:
 		draw_texture_rect(image,rect,false)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 		return
 	var visible_height := height - _lift
 	if visible_height > 0.0:
 		rect.size.y = visible_height
 		var source := Rect2(Vector2.ZERO,Vector2(image.get_width(),image.get_height()*visible_height/height))
 		draw_texture_rect_region(image,rect,source)
+
+	draw_set_transform_matrix(Transform2D.IDENTITY)
