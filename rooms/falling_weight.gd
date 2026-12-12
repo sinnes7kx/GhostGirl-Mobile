@@ -27,7 +27,7 @@ func _physics_process(_delta: float) -> void:
 		cargo.remove_from_group("hook_target")
 		cargo.highlighted = false
 		gate.set_open(true)
-	watch.update_reveal(player, receiver_latched and watch.global_position.distance_to(player.global_position + Vector2(0,-40)) < 150.0)
+	watch.update_reveal(player, receiver_latched)
 
 func _on_exit() -> void:
 	if receiver_latched and gate.is_open:
