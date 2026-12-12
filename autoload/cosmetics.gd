@@ -229,10 +229,10 @@ func check_prestige_reward(record_path: String = StopwatchRecords.SAVE_PATH) -> 
 	return _grant_achievement(PRESTIGE_HOOK,"rose_gold_trophies")
 
 
-## Spend Thread to make a specific item the player has already seen (any of its tints at Pristine).
+## Spend Thread on discovered looks. A SKU is also sold in the shop, not necessarily store-exclusive; earned catalog looks remain craftable.
 func craft_status(id: String, tint: int) -> String:
 	var entry := item(id)
-	if entry.is_empty() or entry.get("secret",false) or entry.get("reward_only",false) or not str(entry.get("sku","")).is_empty() or not has_seen(id):
+	if entry.is_empty() or entry.get("secret",false) or entry.get("reward_only",false) or not has_seen(id):
 		return "Not craftable"
 	if tint < 0 or tint >= entry.tints.size():
 		return "Invalid colour"
