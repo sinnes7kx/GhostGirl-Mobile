@@ -59,7 +59,7 @@ func _physics_process(_delta: float) -> void:
 			PhysicsServer2D.body_set_state(cargo.get_rid(),PhysicsServer2D.BODY_STATE_TRANSFORM,Transform2D(0.0,cargo.global_position))
 			$UpperBridge.install_support()
 			_apply_circuit()
-	watch.update_reveal(player,support_latched and receiver_latched and watch.global_position.distance_to(player.global_position+Vector2(0,-40))<160.0)
+	watch.update_reveal(player,support_latched and receiver_latched)
 
 func _on_exit() -> void:
 	if support_latched and receiver_latched and not upper_route and gate.is_open:
