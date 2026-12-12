@@ -10,6 +10,10 @@ const SAVE_PATH := "user://clockwork_watches.cfg"
 ## Optional generic behavior for new rooms; existing authored puzzles retain their reveal rules.
 @export var reveal_on_proximity := false
 @export var reveal_distance := 110.0
+@export_range(1.0,3.0,0.1) var visual_size := 2.0
+@export_range(0.5,5.0,0.1) var half_turn_seconds := 1.8
+var _turn_clock := 0.0
+var _turn_angle := 0.0
 var visited_this_run := false
 var collected := false
 var revealed := false
@@ -19,6 +23,7 @@ func _ready() -> void:
 	_config.load(save_path)
 	collected = bool(_config.get_value("watches", watch_id, false))
 	visible = not collected
+	set_process(false)
 	set_physics_process(high_ledge_route or reveal_on_proximity)
 
 func _physics_process(_delta: float) -> void:
@@ -34,6 +39,7 @@ func update_watch(player: Player, lantern: Crate) -> void:
 func update_reveal(player: Player, lit: bool) -> void:
 	if lit and not revealed:
 		revealed = true
+		set_process(not collected)
 		queue_redraw()
 		var hud := get_parent().get_node_or_null("HUD")
 		if hud != null and hud.has_method("show_secret_revealed"):
@@ -64,16 +70,26 @@ func update_reveal(player: Player, lit: bool) -> void:
 			if hud!=null and hud.has_method("_show_achievement_reward"):
 				for reward in rewards:
 					hud.call_deferred("_show_achievement_reward",reward)
+		set_process(false)
 		hide()
+
+func _process(delta: float) -> void:
+	_turn_clock = fposmod(_turn_clock + delta, half_turn_seconds * 2.0)
+	_turn_angle = PI * (0.5 - 0.5 * cos(PI * _turn_clock / half_turn_seconds))
+	queue_redraw()
 
 func _draw() -> void:
 	if not revealed or collected:
 		return
-	LIGHT.halo(self,Vector2.ZERO,Vector2(63,63),Color("eed09c"),0.46)
+	LIGHT.halo(self,Vector2.ZERO,Vector2(63,63) * visual_size,Color("eed09c"),0.46)
 	for side in [-1.0,1.0]:
-		LIGHT.diamond(self,Vector2(15.0*side,-8),1.8,Color("ffe5b6",0.76))
+		LIGHT.diamond(self,Vector2(15.0*side,-8) * visual_size,1.8 * visual_size,Color("ffe5b6",0.76))
+	# Rotate only the illustration; the world position and pickup radius stay fixed.
+	draw_set_transform(Vector2.ZERO, _turn_angle, Vector2.ONE * visual_size)
 	draw_circle(Vector2.ZERO, 9.0, Color("88714e"))
 	draw_circle(Vector2.ZERO, 7.0, Color("dfcfb3"))
 	draw_arc(Vector2(0,-11),3,0,TAU,16,Color("c8a772"),1.5,true)
 	draw_line(Vector2.ZERO,Vector2(0,-5),Color("3a3038"),1.2,true)
 	draw_line(Vector2.ZERO,Vector2(4,2),Color("3a3038"),1.2,true)
+
+	draw_set_transform(Vector2.ZERO)
