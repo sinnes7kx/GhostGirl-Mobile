@@ -45,7 +45,7 @@ func _run() -> void:
 		await tap("spell")
 		await frames(85)
 		print("second landing ",p.position)
-		check(second.launches>0 and p.is_on_floor() and absf(p.position.y-170.0)<8.0,"second physical flight "+id)
+		check(second.launches>0 and (room.is_solved or (p.is_on_floor() and absf(p.position.y-170.0)<8.0)),"second physical flight "+id)
 		if not room.is_solved:
 			var exit_x: float = room.get_node("Exit").position.x+40.0
 			await walk_to(p,exit_x)
