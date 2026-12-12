@@ -1,5 +1,5 @@
 extends "res://ui/hud.gd"
-## Wordless prototype HUD. Never records campaign times or grants rewards.
+## Campaign HUD with room-specific visual guidance.
 const GUIDANCE_GLOW := preload("res://art/effects/moon_glow.tres")
 var _guides: Array[Sprite2D] = []
 var _guide_clock := 0.0
@@ -50,6 +50,4 @@ func _sync_guidance(delta: float) -> void:
 			guide.hide()
 
 func _on_solved() -> void:
-	touch.release_all()
-	_hint.hide()
-	_sync_guidance(0.0)
+	super._on_solved()
