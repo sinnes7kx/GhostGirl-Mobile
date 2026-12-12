@@ -54,7 +54,7 @@ func _physics_process(_delta: float) -> void:
 	if active_receiver == 1 and first_powered and prism_transmitting and not sanctuary_powered:
 		sanctuary_powered = true
 		gate.set_open(true)
-	watch.update_reveal(player, sanctuary_powered and watch.global_position.distance_to(player.global_position + Vector2(0,-40)) < 165.0)
+	watch.update_reveal(player, sanctuary_powered)
 
 func _recover_prism_if_lost() -> void:
 	# A missed throw into the sanctuary or a shaft cannot strand the crystal.
