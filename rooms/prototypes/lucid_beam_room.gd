@@ -6,8 +6,6 @@ func _ready() -> void:
 func _on_interrupted() -> void:
 	latched = true
 	$Gate.set_open(true)
-func daily_result() -> void:
-	pass
 func _on_exit() -> void:
 	if latched:
 		super._on_exit()

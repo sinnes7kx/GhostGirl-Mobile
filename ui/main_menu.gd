@@ -243,12 +243,7 @@ func _open_times() -> void:
 
 func _start() -> void:
 	var records := StopwatchRecords.new()
-	var id: String = StopwatchRecords.ROOMS[0]
-	for room_id: String in StopwatchRecords.ROOMS:
-		if int(records.entry(room_id).clears)==0:
-			id = room_id
-			break
-	Controls.scene_to("res://rooms/"+id+".tscn")
+	Controls.scene_to(records.resume_scene())
 
 func _open_parlour(mode: String) -> void:
 	Controls.parlour_return_path = MENU
@@ -306,7 +301,7 @@ func _replay() -> void:
 func _replay_room(room: String) -> void:
 	if StopwatchRecords.ROOMS.has(room):
 		Controls.race_tape = {}
-		Controls.scene_to("res://rooms/"+room+".tscn")
+		Controls.scene_to(StopwatchRecords.scene_path(room))
 
 func _open_community() -> void:
 	if not is_instance_valid(_community):
@@ -349,7 +344,7 @@ func _race_file_selected(path: String) -> void:
 func _start_ghost_tape(tape: Dictionary) -> void:
 	var previous: Dictionary = Controls.race_tape
 	Controls.race_tape = tape
-	if not Controls.scene_to("res://rooms/"+str(tape.room)+".tscn"):
+	if not Controls.scene_to(StopwatchRecords.scene_path(str(tape.room))):
 		Controls.race_tape = previous
 
 func _record_status(message: String, day: String = "") -> void:

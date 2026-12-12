@@ -43,7 +43,7 @@ func _ready() -> void:
 
 func scene_to(path: String, fade_out: float = 0.48, fade_in: float = 0.55) -> bool:
 	var accepted: bool = scene_veil.go(path,fade_out,fade_in)
-	if accepted and path != "res://rooms/"+str(race_tape.get("room",""))+".tscn":
+	if accepted and path != StopwatchRecords.scene_path(str(race_tape.get("room",""))):
 		race_tape = {}
 	return accepted
 

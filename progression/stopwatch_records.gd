@@ -3,15 +3,16 @@ extends RefCounted
 ## Local campaign records. Standard clears and qualified secret-route clears
 ## are independent; only the latter earn the four stopwatch tiers.
 const SAVE_PATH := "user://stopwatch_records_v1.cfg"
-const ROOMS := ["weighed_door","lantern_bride","checkerboard_sacristy","second_hand","moon_lock","long_chain","falling_weight","wandering_anchor","hall_of_reflections","moonwoven_passage","borrowed_light","ancient_reliquary"]
-const PRACTICE_ROOMS := ["lucid_spore_room"]
-const NAMES := ["The Weighed Door","Lantern Bride","Checkerboard Sacristy","Second Hand","Moon-lock Conservatory","The Long Chain","The Falling Weight","The Wandering Anchor","Hall of Reflections","Moonwoven Passage","Cathedral of Borrowed Light","Reliquary of Echoes"]
+const ROOMS := ["weighed_door","lantern_bride","checkerboard_sacristy","second_hand","moon_lock","long_chain","falling_weight","wandering_anchor","hall_of_reflections","moonwoven_passage","borrowed_light","ancient_reliquary","lucid_grove","lucid_beam_room","lucid_catapult_room","lucid_spore_room"]
+const PRACTICE_ROOMS: Array[String] = []
+const LUCID_ROOMS := ["lucid_grove","lucid_beam_room","lucid_catapult_room","lucid_spore_room"]
+const NAMES := ["The Weighed Door","Lantern Bride","Checkerboard Sacristy","Second Hand","Moon-lock Conservatory","The Long Chain","The Falling Weight","The Wandering Anchor","Hall of Reflections","Moonwoven Passage","Cathedral of Borrowed Light","Reliquary of Echoes","Beyond the Violet Veil","Echoes of Mycelium","The Amethyst Hollow","The Spore Sea"]
 const TIERS := ["Bronze","Silver","Gold","Rose Gold"]
 const COLORS := [Color("bb8b63"),Color("c7c9db"),Color("dfbf77"),Color("d9a1a1")]
 const TEXTURES := ["bronze","silver","gold","rose_gold"]
 # Provisional per-room targets in seconds: Silver, Gold, Rose Gold.
 # These are tuning data, never deadlines and never gate progression.
-const TARGETS := [[85,55,35],[100,65,43],[120,78,52],[130,85,56],[150,100,65],[165,110,73],[150,95,60],[175,115,75],[280,180,120],[145,95,60],[300,195,130],[140,90,60]]
+const TARGETS := [[85,55,35],[100,65,43],[120,78,52],[130,85,56],[150,100,65],[165,110,73],[150,95,60],[175,115,75],[280,180,120],[145,95,60],[300,195,130],[140,90,60],[60,40,25],[60,40,25],[75,50,30],[90,60,40]]
 const DISPLAY_SLOTS := 6
 const DECORATIONS := ["None","Lantern","Clockwork gear","Carved stone"]
 const DECOR_PATHS := ["","res://art/clockwork_nave/lantern.png","res://art/clockwork_nave/background_cog.png","res://art/clockwork_nave/sacristy_stone.png"]
@@ -106,3 +107,21 @@ func _save() -> bool:
 		push_warning("Could not save local stopwatch records")
 		return false
 	return true
+
+
+static func scene_path(room: String) -> String:
+	if not ROOMS.has(room):
+		return ""
+	return "res://rooms/" + ("prototypes/" if LUCID_ROOMS.has(room) else "") + room + ".tscn"
+
+static func next_scene(room: String) -> String:
+	var index := ROOMS.find(room)
+	if index >= 0 and index + 1 < ROOMS.size():
+		return scene_path(ROOMS[index+1])
+	return "res://ui/main_menu.tscn"
+
+func resume_scene() -> String:
+	for room: String in ROOMS:
+		if int(entry(room).clears)==0:
+			return scene_path(room)
+	return scene_path(ROOMS[0])
