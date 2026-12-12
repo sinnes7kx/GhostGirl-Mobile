@@ -44,7 +44,7 @@ var _title_slot: Control
 var _bar: PanelContainer
 var _pause: Button
 var _room_picker: OptionButton
-const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "09 · Hall of Reflections", "10 · Moonwoven Passage", "11 · Cathedral of Borrowed Light", "12 · Reliquary of Echoes", "The Seamstress's Parlour", "Prototype · Beyond the Violet Veil", "Prototype · Echoes of Mycelium", "Prototype · The Amethyst Hollow", "Prototype · The Spore Sea"]
+const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "09 · Hall of Reflections", "10 · Moonwoven Passage", "11 · Cathedral of Borrowed Light", "12 · Reliquary of Echoes", "The Seamstress's Parlour", "13 · Beyond the Violet Veil", "14 · Echoes of Mycelium", "15 · The Amethyst Hollow", "16 · The Spore Sea"]
 const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy", "second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage", "borrowed_light", "ancient_reliquary", "seamstress", "prototypes/lucid_grove", "prototypes/lucid_beam_room", "prototypes/lucid_catapult_room", "prototypes/lucid_spore_room"]
 var _menu: ColorRect
 var _pause_home: VBoxContainer
@@ -242,7 +242,7 @@ func _run_time_ms() -> int:
 	return GhostTape.milliseconds(_race.ticks if is_instance_valid(_race) else _practice_ticks)
 
 func _physics_process(_delta: float) -> void:
-	if StopwatchRecords.PRACTICE_ROOMS.has(_timed_room) and not _room.is_solved and not _transitioning and not get_tree().paused and not Controls.scene_veil.active:
+	if StopwatchRecords.tracks(_timed_room) and not _room.is_solved and not _transitioning and not get_tree().paused and not Controls.scene_veil.active:
 		_practice_ticks += 1
 
 func _setup_ghost() -> void:
@@ -620,9 +620,13 @@ func _restart_room() -> void:
 	Controls.scene_to(_room.scene_file_path,0.38,fade_in_seconds)
 
 func completion_destination() -> String:
+	if is_instance_valid(_room):
+		var id := _room.scene_file_path.get_file().get_basename()
+		if StopwatchRecords.ROOMS.has(id):
+			return StopwatchRecords.next_scene(id)
 	if not next_room.is_empty() and ResourceLoader.exists(next_room):
 		return next_room
-	return "res://rooms/seamstress.tscn"
+	return "res://ui/main_menu.tscn"
 
 func _show_achievement_reward(drop: Dictionary, completed: Callable = Callable()) -> void:
 	var texture := Cosmetics.wearable_texture(str(drop.get("id","")))
