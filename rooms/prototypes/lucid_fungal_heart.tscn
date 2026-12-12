@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/prototypes/lucid_fungal_heart.gd" id="1"]
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://props/gate.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://props/zone.tscn" id="6"]
+[ext_resource type="Script" path="res://ui/hud.gd" id="7"]
+[ext_resource type="Script" path="res://props/lucid_weight_catapult.gd" id="8"]
+[ext_resource type="PackedScene" path="res://props/crate.tscn" id="9"]
+
+[ext_resource type="PackedScene" path="res://props/moon_catapult.tscn" id="10"]
+
+[ext_resource type="Script" path="res://props/lucid_beam.gd" id="11"]
+[ext_resource type="Script" path="res://props/elastic_mushroom.gd" id="12"]
+[ext_resource type="Texture2D" path="res://art/lucid/elastic_cap.png" id="13"]
+
+[node name="LucidFungalHeart" type="Node2D"]
+script = ExtResource("1")
+biome = "Lucid"
+room_name = "Cathedral of Dreaming Fungi"
+bounds = Rect2i(0,0,1800,720)
+wall_catwalks_enabled = false
+backdrop_wall_tint = Color(0.17,0.16,0.34,1)
+backdrop_glass_tint = Color(0.62,0.30,0.78,1)
+
+[node name="Floor" parent="." instance=ExtResource("2")]
+position = Vector2(0,610)
+size = Vector2(1800,110)
+
+[node name="WallLeft" parent="." instance=ExtResource("2")]
+position = Vector2(-40,0)
+size = Vector2(40,720)
+look = 2
+
+[node name="WallRight" parent="." instance=ExtResource("2")]
+position = Vector2(1800,0)
+size = Vector2(40,720)
+look = 2
+
+[node name="CastingLedge" parent="." instance=ExtResource("2")]
+position = Vector2(80,490)
+size = Vector2(350,32)
+
+[node name="Launcher" type="Node2D" parent="."]
+position = Vector2(463,610)
+script = ExtResource("8")
+cargo_path = NodePath("../Cargo")
+launch_velocity = Vector2(420,-550)
+
+[node name="Cargo" parent="." instance=ExtResource("9")]
+position = Vector2(573,588)
+
+[node name="Plate" parent="." instance=ExtResource("4")]
+position = Vector2(835,610)
+width = 180.0
+player_can_activate = false
+
+[node name="Beam" type="Node2D" parent="."]
+position = Vector2(1060,180)
+script = ExtResource("11")
+endpoint = Vector2(0,430)
+
+[node name="Gate" parent="." instance=ExtResource("5")]
+position = Vector2(960,610)
+height = 300.0
+
+[node name="FirstFlight" type="StaticBody2D" parent="."]
+position = Vector2(1060,610)
+script = ExtResource("12")
+cap_texture = ExtResource("13")
+player_enabled = false
+cargo_enabled = false
+player_impulse = Vector2(320,-900)
+
+[node name="MiddleGallery" parent="." instance=ExtResource("2")]
+position = Vector2(1260,390)
+size = Vector2(180,32)
+look = 1
+
+[node name="SecondFlight" parent="." instance=ExtResource("10")]
+position = Vector2(1350,390)
+launch_velocity = Vector2(320,-900)
+launch_cargo = false
+powered = false
+
+[node name="UpperGallery" parent="." instance=ExtResource("2")]
+position = Vector2(1550,170)
+size = Vector2(250,32)
+look = 1
+
+[node name="Exit" parent="." instance=ExtResource("6")]
+position = Vector2(1700,20)
+size = Vector2(100,150)
+kind = 1
+
+[node name="Player" parent="." instance=ExtResource("3")]
+position = Vector2(405,490)
+conjuration_enabled = true
+spell_enabled = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("7")
