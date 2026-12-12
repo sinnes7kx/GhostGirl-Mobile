@@ -61,8 +61,7 @@ func _physics_process(_delta: float) -> void:
 		gate.set_open(open)
 	$Catapult.powered = upper_live and seal_released
 	$CargoCatapult.powered = lift_released
-	var high := player.is_on_floor() and absf(player.global_position.y-430.0)<8.0
-	watch.update_reveal(player,high and upper_live and seal_released)
+	watch.update_reveal(player,upper_live and seal_released and $Catapult.launches>0)
 
 func _on_exit() -> void:
 	if lift_released and seal_released and _b_live and gate.is_open:
