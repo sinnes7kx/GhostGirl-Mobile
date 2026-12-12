@@ -19,11 +19,11 @@ func _run() -> void:
 	await frames(20)
 	var p := room.get_node("Player") as Player
 	var hud = room.get_node("HUD")
-	check(not watch.revealed and not watch.collected and not watch.is_processing(),"starts hidden and animation inactive")
+	check(not watch.revealed and not watch.collected and not watch.is_processing() and not watch.visible,"starts hidden and animation inactive")
 	p.position = Vector2(100, p.position.y)
 	watch.update_reveal(p,true)
 	await frames(2)
-	check(watch.revealed and not watch.collected and not room.route_qualified,"remote reveal is not collection or route qualification")
+	check(watch.revealed and watch.visible and not watch.collected and not room.route_qualified,"remote reveal is not collection or route qualification")
 	check(hud._title.text=="Secret revealed!" and hud._title_plate.visible and hud._title_material.get_shader_parameter("plaque_shadow")==Color("462432"),"rose gold title announcement")
 	watch.update_reveal(p,false)
 	check(watch.revealed,"revelation stays latched")
@@ -50,6 +50,13 @@ func _run() -> void:
 	p.global_position = watch.global_position+Vector2(0,40)
 	watch.update_reveal(p,false)
 	check(watch.collected and room.route_qualified and not watch.is_processing(),"physical pickup after condition ends stops animation")
+	var effect: Node2D
+	for child in room.get_children():
+		if child.get_script()==preload("res://effects/watch_pickup.gd"):
+			effect = child
+	check(is_instance_valid(effect) and not watch.visible,"world pickup flourish exists independently of hidden watch")
+	await frames(65)
+	check(not is_instance_valid(effect),"pickup flourish expires")
 	var saved := ConfigFile.new()
 	check(saved.load(path)==OK and saved.get_value("watches",watch.watch_id,false),"pickup persisted")
 	room.queue_free()
