@@ -3,7 +3,7 @@ extends RefCounted
 const WORLD := "res://art/parlour/world/"
 const ICONS := "res://art/parlour/icons/"
 const CLOCKWORK := "res://art/clockwork_nave/"
-const PAINTED_IDS := ["hook_silver_thorn","hook_moonclasp","wings_pale_moth","wings_nocturne","trail_rose_petals","trail_moon_dust","glow_rose_spark","glow_pale_wisp","halo_thorn","halo_moon","companion_pale_moth","companion_rose_wisp","veil_black_lace"]
+const PAINTED_IDS := ["hook_silver_thorn","hook_moonclasp","wings_pale_moth","wings_nocturne","trail_rose_petals","trail_moon_dust","glow_rose_spark","glow_pale_wisp","halo_thorn","halo_moon","companion_pale_moth","companion_rose_wisp","veil_black_lace", "halo_ink_spore", "trail_jade_pollen", "companion_lantern_slug", "halo_jade_caps", "companion_vesper_moth", "trail_ember_spores"]
 static var _cache: Dictionary = {}
 static func png(path: String) -> Texture2D:
 	if _cache.has(path):

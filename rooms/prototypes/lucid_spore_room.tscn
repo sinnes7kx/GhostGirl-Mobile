@@ -6,11 +6,10 @@
 [ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="6"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="7"]
-[ext_resource type="Script" path="res://props/elastic_mushroom.gd" id="8"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://props/spore_mushroom.tscn" id="8"]
 
 [ext_resource type="Texture2D" path="res://art/lucid/spore_sea.webp" id="9"]
-[ext_resource type="Texture2D" path="res://art/lucid/elastic_cap.png" id="10"]
 
 [ext_resource type="Shader" path="res://effects/spore_sea_light.gdshader" id="11"]
 
@@ -118,10 +117,8 @@ position = Vector2(80,490)
 size = Vector2(350,32)
 look = 1
 
-[node name="Mushroom" type="StaticBody2D" parent="."]
+[node name="Mushroom" parent="." instance=ExtResource("8")]
 position = Vector2(463,610)
-script = ExtResource("8")
-cap_texture = ExtResource("10")
 player_enabled = false
 cargo_impulse = Vector2(420,-550)
 
@@ -181,11 +178,9 @@ position = Vector2(980,610)
 height = 300.0
 retract_into_floor = true
 
-[node name="CrownMushroom" type="StaticBody2D" parent="."]
+[node name="CrownMushroom" parent="." instance=ExtResource("8")]
 position = Vector2(1070,610)
 z_index = 1
-script = ExtResource("8")
-cap_texture = ExtResource("10")
 player_enabled = false
 cargo_enabled = false
 player_impulse = Vector2(270,-1100)
@@ -214,7 +209,7 @@ camera_smoothing = 7.5
 camera_kick = 2.5
 conjuration_enabled = true
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" parent="." instance=ExtResource("7")]
 layer = 2
-script = ExtResource("7")
+next_room = "res://rooms/prototypes/spore_glasscap.tscn"
 touch_spell_action = "conjure"

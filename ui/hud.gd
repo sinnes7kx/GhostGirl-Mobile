@@ -44,8 +44,8 @@ var _title_slot: Control
 var _bar: PanelContainer
 var _pause: Button
 var _room_picker: OptionButton
-const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "09 · Hall of Reflections", "10 · Moonwoven Passage", "11 · Cathedral of Borrowed Light", "12 · Reliquary of Echoes", "The Seamstress's Parlour", "13 · Beyond the Violet Veil", "14 · Echoes of Mycelium", "15 · The Amethyst Hollow", "16 · The Spore Sea"]
-const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy", "second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage", "borrowed_light", "ancient_reliquary", "seamstress", "prototypes/lucid_grove", "prototypes/lucid_beam_room", "prototypes/lucid_catapult_room", "prototypes/lucid_spore_room"]
+const PREVIEW_NAMES := ["01 · The Weighed Door", "02 · Lantern Bride", "03 · Checkerboard Sacristy", "04 · Second Hand", "05 · Moon-lock Conservatory", "06 · The Long Chain", "07 · The Falling Weight", "08 · The Wandering Anchor", "09 · Hall of Reflections", "10 · Moonwoven Passage", "11 · Cathedral of Borrowed Light", "12 · Reliquary of Echoes", "The Seamstress's Parlour", "13 · Beyond the Violet Veil", "14 · Echoes of Mycelium", "15 · The Amethyst Hollow", "16 · The Spore Sea","17 · Glasscap Steps","18 · Prism Sluice","19 · Velvet Reversal","20 · The Mycelium Heart"]
+const PREVIEW_PATHS := ["weighed_door", "lantern_bride", "checkerboard_sacristy", "second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage", "borrowed_light", "ancient_reliquary", "seamstress", "prototypes/lucid_grove", "prototypes/lucid_beam_room", "prototypes/lucid_catapult_room", "prototypes/lucid_spore_room","prototypes/spore_glasscap","prototypes/spore_prism_sluice","prototypes/spore_velvet_reversal","prototypes/spore_mycelium_heart"]
 var _menu: ColorRect
 var _pause_home: VBoxContainer
 var _pause_settings: VBoxContainer
@@ -69,8 +69,7 @@ var _player: Node
 var _font := SystemFont.new()
 var _settings := ConfigFile.new()
 const GOTHIC := preload("res://ui/gothic_theme.gd")
-const CLOCK_FONT := preload("res://art/fonts/Lora.ttf")
-const RESTART_ART := preload("res://art/ui/restart.png")
+const HUD_BAR := preload("res://ui/room_hud_bar.tscn")
 const HUD_SIDE_WIDTH := 154.0
 const TITLE_INSET := 56.0
 const SETTINGS_PATH := "user://mobile_controls.cfg"
@@ -90,51 +89,23 @@ func _ready() -> void:
 		touch.hand_gesture_canceled.connect((_player as Player).cancel_hand_gesture)
 	_settings.load(SETTINGS_PATH)
 	touch.configure(bool(_settings.get_value("touch", "mirrored", false)), float(_settings.get_value("touch", "size", 1.0)), float(_settings.get_value("touch", "opacity", 0.35)))
-	_bar = PanelContainer.new()
-	_bar.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	add_child(_bar)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	_bar.add_child(row)
-	var actions_slot := Control.new()
-	actions_slot.custom_minimum_size.x = HUD_SIDE_WIDTH
-	actions_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(actions_slot)
-	var actions := HBoxContainer.new()
-	actions.name = "RoomActions"
-	actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	actions.add_theme_constant_override("separation",7)
-	actions_slot.add_child(actions)
-	actions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	_pause = _room_action("Pause",GOTHIC.PAUSE,_open_pause)
-	actions.add_child(_pause)
-	_restart = _room_action("Restart room (F1)",RESTART_ART,_restart_room)
-	actions.add_child(_restart)
-	_title = _label(_room.room_name if _room else "Ghost Girl", title_font_size)
-	_title.add_theme_font_override("font",title_font if title_font!=null else MENU_ART.font())
-	_title.add_theme_color_override("font_color",Color("f1eefa"))
-	_title.add_theme_color_override("font_shadow_color",Color("211b2e"))
-	_title.add_theme_constant_override("shadow_offset_y",2)
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var left_space := Control.new()
-	left_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(left_space)
-	_title_plate = PanelContainer.new()
-	_title_plate.name = "SilverTitle"
-	_title_plate.custom_minimum_size = Vector2(title_width,title_height)
-	_title_plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_title_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var title_style := GOTHIC.style(GOTHIC.TITLE,55.0,12.0)
-	title_style.content_margin_left = TITLE_INSET
-	title_style.content_margin_right = TITLE_INSET
-	title_style.content_margin_top = 4.0
-	title_style.content_margin_bottom = 6.0
-	_title_plate.add_theme_stylebox_override("panel",title_style)
-	_title_material = ShaderMaterial.new()
-	_title_material.shader = preload("res://ui/silver_title.gdshader")
+	_bar = get_node_or_null("HudBar") as PanelContainer
+	if _bar == null:
+		_bar = HUD_BAR.instantiate() as PanelContainer
+		add_child(_bar)
+	_pause = _bar.get_node("Row/ActionsSlot/RoomActions/Pause")
+	_restart = _bar.get_node("Row/ActionsSlot/RoomActions/Restart")
+	_pause.pressed.connect(_open_pause)
+	_restart.pressed.connect(_restart_room)
+	_title_slot = _bar.get_node("Row/TitleSlot")
+	_title_slot.custom_minimum_size.y = title_height
+	_title_plate = _title_slot.get_node("SilverTitle")
+	_title_plate.custom_minimum_size.y = title_height
+	_title = _title_plate.get_node("Title")
+	_title.text = _room.room_name if _room else "Ghost Girl"
+	if title_font != null:
+		_title.add_theme_font_override("font",title_font)
+	_title_material = _title_plate.material as ShaderMaterial
 	match _room.biome if _room else "Gothic":
 		"Aztec":
 			_title_material.set_shader_parameter("plaque_shadow",Color("202e24"))
@@ -142,29 +113,12 @@ func _ready() -> void:
 		"Lucid":
 			_title_material.set_shader_parameter("plaque_shadow",Color("28204b"))
 			_title_material.set_shader_parameter("plaque_metal",Color("c3eee8"))
-	_title_plate.material = _title_material
-	# The container owns a stationary slot, not the animated title. This keeps
-	# its position independent of layout passes and the pause/restart buttons.
-	_title_slot = Control.new()
-	_title_slot.name = "TitleSlot"
-	_title_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title_slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_title_slot.custom_minimum_size = Vector2(title_width,title_height)
-	row.add_child(_title_slot)
-	_title_slot.add_child(_title_plate)
-	_title_plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_title_plate.add_child(_title)
-	var right_space := Control.new()
-	right_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(right_space)
-	# Keep the title centered in both timed and untimed rooms.
-	var balance := Control.new()
-	balance.name = "TitleBalance"
-	balance.custom_minimum_size.x = HUD_SIDE_WIDTH
-	balance.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(balance)
-	if StopwatchRecords.tracks(_timed_room):
-		_build_stopwatch(balance)
+	var times := _bar.get_node("Row/TitleBalance/SpeedrunClock") as VBoxContainer
+	times.visible = StopwatchRecords.tracks(_timed_room)
+	if times.visible:
+		_speed_timer = times.get_node("RunTime")
+		_personal_best = times.get_node("PersonalBest")
+		_show_personal_best(int(_records.entry(_timed_room).best))
 	# Retain a hidden legacy node for scene compatibility; gameplay is wordless.
 	_hint = _label("", 17)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -183,51 +137,6 @@ func _ready() -> void:
 	_build_fade()
 	_play_title_intro()
 	_setup_ghost.call_deferred()
-
-func _room_action(tooltip: String, artwork: Texture2D, action: Callable) -> Button:
-	var button := Button.new()
-	button.icon = artwork
-	button.expand_icon = true
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.custom_minimum_size = Vector2(48,48)
-	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	button.tooltip_text = tooltip
-	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.add_theme_constant_override("icon_max_width",44)
-	button.add_theme_color_override("icon_hover_color",Color(1.18,1.10,1.20))
-	button.add_theme_color_override("icon_focus_color",Color(1.18,1.10,1.20))
-	button.add_theme_color_override("icon_pressed_color",Color(0.82,0.70,0.88))
-	for state in ["normal","hover","pressed","disabled","focus","hover_pressed"]:
-		button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
-	button.pressed.connect(action)
-	return button
-
-func _build_stopwatch(slot: Control) -> void:
-	var times := VBoxContainer.new()
-	times.name = "SpeedrunClock"
-	times.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	times.add_theme_constant_override("separation",0)
-	slot.add_child(times)
-	times.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	times.offset_right = -8
-	times.offset_top = 5
-	_speed_timer = _label("0:00.000",25)
-	var digits := FontVariation.new()
-	digits.base_font = CLOCK_FONT
-	var text_server := TextServerManager.get_primary_interface()
-	digits.opentype_features = {text_server.name_to_tag("tnum"): 1}
-	_speed_timer.add_theme_font_override("font",digits)
-	_speed_timer.add_theme_color_override("font_color",Color("eee5f6"))
-	times.add_child(_speed_timer)
-	_personal_best = _label("",15)
-	_personal_best.add_theme_font_override("font",digits)
-	_personal_best.add_theme_color_override("font_color",Color("d4c2aa"))
-	times.add_child(_personal_best)
-	for label in [_speed_timer,_personal_best]:
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		label.add_theme_color_override("font_outline_color",Color("14101ee0"))
-		label.add_theme_constant_override("outline_size",3)
-	_show_personal_best(int(_records.entry(_timed_room).best))
 
 func _show_personal_best(ms: int) -> void:
 	_personal_best.text = "Best  " + StopwatchRecords.format_time(ms)
@@ -683,6 +592,20 @@ func _on_solved() -> void:
 			_show_personal_best(int(result.best))
 			if prior_best == 0 or finished_ms < prior_best:
 				_speed_timer.add_theme_color_override("font_color",Color("f6ce8e"))
+	if StopwatchRecords.SPORE_ROOMS.has(_timed_room):
+		var racing_spore: bool = is_instance_valid(_race) and not _race.opponent.is_empty()
+		if get_tree().current_scene == _room:
+			for drop in Cosmetics.check_spore_rewards():
+				_show_achievement_reward(drop)
+			if not racing_spore:
+				if is_instance_valid(_race):
+					_race.finish()
+				var spore_trophy_reward := Cosmetics.check_prestige_reward(_records.path)
+				if not spore_trophy_reward.is_empty():
+					_show_achievement_reward(spore_trophy_reward)
+		if not racing_spore:
+			_show_spore_finish()
+			return
 	# Daily mode is not campaign progression: retain its time/result screen.
 	if _room and _room.has_method("daily_result"):
 		_room.call("daily_result")
@@ -701,6 +624,26 @@ func _on_solved() -> void:
 		_show_achievement_reward(prestige,_finish_campaign_clear.bind(racing,race_ms))
 		return
 	_finish_campaign_clear(racing,race_ms)
+
+func _show_spore_finish() -> void:
+	var destination := completion_destination()
+	var has_next := destination != "res://ui/main_menu.tscn"
+	var button := _button("Next room" if has_next else "Main menu",24)
+	button.name = "SporeContinue"
+	add_child(button)
+	button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	button.offset_left = -103
+	button.offset_right = 103
+	button.offset_top = -86
+	button.offset_bottom = -27
+	button.pressed.connect(func() -> void:
+		if get_tree().current_scene != _room or _transitioning:
+			return
+		_transitioning = true
+		_go_to_room(destination)
+	)
+	button.grab_focus()
+
 
 func _finish_campaign_clear(racing: bool, race_ms: int) -> void:
 	if racing:

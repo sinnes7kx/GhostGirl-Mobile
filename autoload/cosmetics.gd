@@ -76,6 +76,18 @@ const CATALOG := [
 		"tints":[["Rose","dca0c3"],["Wine","aa678c"],["Pearl","e9d8e9"]],"sku":""},
 	{"id":"trail_moon_dust","name":"Moon Dust","slot":"trail","tier":Tier.ROSE,
 		"tints":[["Moon-blue","bbd0f7"],["Lavender","c9b0f1"],["Silver","e6e3ff"]],"sku":""},
+	{"id":"halo_ink_spore","name":"Inkspore Halo","slot":"headpiece","tier":Tier.LACE,"reward_only":true,"requirement":"Clear The Spore Sea.","clear_room":"lucid_spore_room",
+		"tints":[["Original","dbc3f0"],["Dusk","d8a996"],["Moonlight","b6e0d6"]],"sku":""},
+	{"id":"trail_jade_pollen","name":"Jade Pollen","slot":"trail","tier":Tier.LACE,"reward_only":true,"requirement":"Clear Glasscap Steps.","clear_room":"spore_glasscap",
+		"tints":[["Original","b7e5d6"],["Dusk","d4c6f4"],["Moonlight","e8d2a6"]],"sku":""},
+	{"id":"companion_lantern_slug","name":"Lantern Snail","slot":"companion","tier":Tier.ROSE,"reward_only":true,"requirement":"Clear Prism Sluice.","clear_room":"spore_prism_sluice",
+		"tints":[["Original","e2c6e8"],["Dusk","e4bfb0"],["Moonlight","b3d9d4"]],"sku":""},
+	{"id":"halo_jade_caps","name":"Jadecap Circlet","slot":"headpiece","tier":Tier.ROSE,"reward_only":true,"requirement":"Clear Velvet Reversal.","clear_room":"spore_velvet_reversal",
+		"tints":[["Original","b9ded5"],["Dusk","c8b3ee"],["Moonlight","eac3c2"]],"sku":""},
+	{"id":"companion_vesper_moth","name":"Vesper Moth","slot":"companion","tier":Tier.MOONLIT,"reward_only":true,"requirement":"Clear The Mycelium Heart.","clear_room":"spore_mycelium_heart",
+		"tints":[["Original","cab1e8"],["Dusk","e2caaf"],["Moonlight","b2dadc"]],"sku":""},
+	{"id":"trail_ember_spores","name":"Ember Spores","slot":"trail","tier":Tier.MOONLIT,"reward_only":true,"requirement":"Find the off-route watch in Velvet Reversal.","watch":"spore_velvet_secret",
+		"tints":[["Original","f6c0b4"],["Dusk","d8b2f3"],["Moonlight","e2d3ab"]],"sku":""},
 ]
 ## Tint odds by index: the first tint is common, the last is rare.
 const TINT_ODDS := [70.0, 25.0, 5.0]
@@ -103,6 +115,7 @@ func _ready() -> void:
 	check_secret_watch_reward()
 	check_secret_wing_rewards()
 	check_prestige_reward()
+	check_spore_rewards()
 
 
 # ---------------------------------------------------------------------------- catalog
@@ -229,10 +242,40 @@ func check_prestige_reward(record_path: String = StopwatchRecords.SAVE_PATH) -> 
 	return _grant_achievement(PRESTIGE_HOOK,"rose_gold_trophies")
 
 
+func check_spore_rewards(record_path: String = StopwatchRecords.SAVE_PATH, watch_path: String = WATCH_SAVE_PATH) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var records := StopwatchRecords.new(record_path)
+	var watches := ConfigFile.new()
+	watches.load(watch_path)
+	for entry: Dictionary in CATALOG:
+		var cleared := entry.has("clear_room") and int(records.entry(str(entry.get("clear_room",""))).clears) > 0
+		var discovered := entry.has("watch") and bool(watches.get_value("watches",str(entry.get("watch","")),false))
+		if cleared or discovered:
+			var reward := _grant_achievement(str(entry.id),"spore_wing")
+			if not reward.is_empty():
+				result.append(reward)
+	return result
+
+func unlock_requirement(entry: Dictionary) -> String:
+	if entry.has("requirement"):
+		return str(entry.requirement)
+	match str(entry.id):
+		"wings_pale_moth":
+			return "Find %d campaign watch." % PALE_MOTH_SECRET_COUNT
+		"wings_nocturne":
+			return "Find %d campaign watches." % NOCTURNE_SECRET_COUNT
+		SECRET_HOOK:
+			return "Find all %d campaign watches." % SECRET_WATCH_IDS.size()
+		PRESTIGE_HOOK:
+			return "Earn %d Rose Gold route trophies." % PRESTIGE_ROSE_GOLD_COUNT
+	return "Earn a %s-tier drop in a Memory Chest." % TIER_NAMES[int(entry.tier)]
+
 ## Spend Thread on discovered looks. A SKU is also sold in the shop, not necessarily store-exclusive; earned catalog looks remain craftable.
 func craft_status(id: String, tint: int) -> String:
 	var entry := item(id)
-	if entry.is_empty() or entry.get("secret",false) or entry.get("reward_only",false) or not has_seen(id):
+	if entry.is_empty() or entry.get("secret",false) or not has_seen(id) or not cosmetic_art_available(id):
+		return "Not craftable"
+	if entry.get("reward_only",false) and not entry.has("clear_room") and not entry.has("watch"):
 		return "Not craftable"
 	if tint < 0 or tint >= entry.tints.size():
 		return "Invalid colour"
@@ -250,8 +293,6 @@ func craft(id: String, tint: int) -> bool:
 	var instance := {"id": id, "tier": entry.tier, "tint": tint, "wear": 0, "shimmer": false,
 		"source": "crafted", "roll_seed": 0}
 	instance["code"] = roll_code(instance)
-	if _owns_same_look(instance):
-		return false
 	thread -= THREAD_COST[entry.tier]
 	owned.append(instance)
 	save_game()

@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="6_gate"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="7_zone"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="8_player"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="9_hud"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="9_hud"]
 [ext_resource type="Script" path="res://rooms/sacristy_art.gd" id="10_art"]
 
 [ext_resource type="Texture2D" path="res://art/clockwork_nave/checkerboard_sacristy.jpg" id="11_hall"]
@@ -102,9 +102,8 @@ seep_opacity = 0.18
 ambient_profile = "sacristy_dust"
 smoke_tint = Color(0.62,0.58,0.72,1)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" parent="." instance=ExtResource("9_hud")]
 layer = 2
-script = ExtResource("9_hud")
 next_room = "res://rooms/second_hand.tscn"
 
 [node name="EnvironmentArt" type="Node2D" parent="."]

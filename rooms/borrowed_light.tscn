@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="11"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="12"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="13"]
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="14"]
 [ext_resource type="PackedScene" path="res://props/swinging_lantern.tscn" id="sp_lantern"]
@@ -162,7 +162,7 @@ size = Vector2(100,200)
 position = Vector2(200,2200)
 
 [node name="HiddenWatch" parent="." instance=ExtResource("13")]
-position = Vector2(2500,760)
+position = Vector2(620,760)
 watch_id = "borrowed_light"
 z_index = 2
 
@@ -176,9 +176,8 @@ fog_floor = 2200.0
 ambient_profile = "cathedral"
 smoke_tint = Color(0.70,0.65,0.55,1)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" parent="." instance=ExtResource("12")]
 layer = 2
-script = ExtResource("12")
 next_room = "res://rooms/ancient_reliquary.tscn"
 
 [node name="RoseWindow" parent="." instance=ExtResource("sp_rose")]

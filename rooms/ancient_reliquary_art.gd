@@ -10,8 +10,6 @@ var _painting: Texture2D
 var _stone: Texture2D
 var _carved: Texture2D
 var _floor: Texture2D
-var _lantern: Texture2D
-var _glow: Texture2D
 var _lamps: Array[Sprite2D] = []
 var _halos: Array[Sprite2D] = []
 var _lamp_roots: Array[Node2D] = []
@@ -34,20 +32,10 @@ func _ready() -> void:
 	_stone = load("res://art/reflections/masonry.png") as Texture2D
 	_carved = load("res://art/reflections/carved_stone.png") as Texture2D
 	_floor = load("res://art/reflections/carved_stone.png") as Texture2D
-	_lantern = load(BASE+"lantern.png") as Texture2D
-	_glow = load(BASE+"lantern_glow.png") as Texture2D
-	for at in [Vector2(185,875),Vector2(870,855),Vector2(1410,930),Vector2(200,265),Vector2(1060,185)]:
-		var root := Node2D.new()
-		root.position = at
-		add_child(root)
-		_lamp_roots.append(root)
-		var chain := load(PROP+"chain.png") as Texture2D
-		_sprite(root,chain,Vector2(0,32),Vector2(9,72))
-		var halo := _sprite(root,_glow,Vector2(0,82),Vector2(230,210))
-		halo.modulate = Color(1.0,0.83,0.62,0.40)
-		_halos.append(halo)
-		var lamp := _sprite(root,_lantern,Vector2(0,82),Vector2(32,61))
-		_lamps.append(lamp)
+	for root in $Lanterns.get_children():
+		_lamp_roots.append(root as Node2D)
+		_halos.append(root.get_node("Halo") as Sprite2D)
+		_lamps.append(root.get_node("Lamp") as Sprite2D)
 	var cargo := _room.get_node("Counterweight") as Crate
 	cargo.self_modulate.a = 0.0
 	_cargo_art = _sprite(cargo,load(PROP+"crate.png") as Texture2D,Vector2.ZERO,Vector2(44,44))

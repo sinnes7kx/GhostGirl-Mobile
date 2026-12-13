@@ -1,0 +1,291 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/prototypes/spore_trial.gd" id="1"]
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://props/gate.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://props/zone.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://props/spore_mushroom.tscn" id="8"]
+[ext_resource type="Texture2D" path="res://art/lucid/prism.webp" id="9"]
+[ext_resource type="Shader" path="res://effects/spore_sea_light.gdshader" id="11"]
+[ext_resource type="Texture2D" path="res://art/effects/moon_glow.tres" id="12"]
+[ext_resource type="Texture2D" path="res://art/reflections/carved_stone.png" id="13"]
+[ext_resource type="Texture2D" path="res://art/weighed_door/gate_header.png" id="14"]
+[ext_resource type="Script" path="res://props/lucid_beam.gd" id="15"]
+
+[ext_resource type="PackedScene" path="res://props/spore_vent.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://props/crate.tscn" id="17"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_spores"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Fade"]
+offsets = PackedFloat32Array(0,0.22,0.70,1)
+colors = PackedColorArray(1,1,1,0,1,1,1,0.9,1,1,1,0.72,1,1,1,0)
+
+[sub_resource type="ShaderMaterial" id="PaintingLight"]
+shader = ExtResource("11")
+shader_parameter/dream_depth = 0.47
+shader_parameter/drift_amount = 0.29
+shader_parameter/spore_colour = Color(0.86,0.42,0.9,1)
+
+[node name="PrismRoom" type="Node2D"]
+script = ExtResource("1")
+room_name = "Prism Sluice"
+biome = "Lucid"
+bounds = Rect2i(0,-80,1550,800)
+camera_zoom = 1.1587999999999998
+max_cover_crop = 0.25
+wall_catwalks_enabled = false
+spore_colour = Color(0.86,0.42,0.9,1)
+casting_sites = PackedVector2Array(430,605,980,465)
+beams = Array[NodePath]([NodePath("BeamA"), NodePath("BeamB")])
+inner_gate_path = NodePath("InnerGate")
+cargo_vent_path = NodePath("CubeVent")
+sockets = Array[NodePath]([NodePath("AirSocket")])
+
+[node name="CavernPainting" type="TextureRect" parent="."]
+z_index = -10
+offset_left = 0.0
+offset_top = -80.0
+offset_right = 1550.0
+offset_bottom = 720.0
+modulate = Color(0.83,0.8452999999999999,0.8775999999999999,1)
+material = SubResource("PaintingLight")
+mouse_filter = 2
+texture = ExtResource("9")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DistantSpores" type="CPUParticles2D" parent="."]
+z_index = -5
+position = Vector2(775,317)
+material = SubResource("CanvasItemMaterial_spores")
+amount = 78
+lifetime = 15.0
+preprocess = 15.0
+texture = ExtResource("12")
+emission_shape = 3
+emission_rect_extents = Vector2(821.5,290)
+direction = Vector2(1,-0.65)
+spread = 36.0
+gravity = Vector2(-0.752,-0.7989999999999999)
+initial_velocity_min = 6.00
+initial_velocity_max = 19.00
+scale_amount_min = 0.023
+scale_amount_max = 0.065
+color = Color(0.86,0.42,0.9,0.56)
+color_ramp = SubResource("Fade")
+
+[node name="NearSpores" type="CPUParticles2D" parent="."]
+z_index = 2
+position = Vector2(775,425)
+material = SubResource("CanvasItemMaterial_spores")
+amount = 51
+lifetime = 9.0
+preprocess = 9.0
+texture = ExtResource("12")
+emission_shape = 3
+emission_rect_extents = Vector2(821.5,250)
+direction = Vector2(-0.7,-0.65)
+spread = 36.0
+gravity = Vector2(-0.752,-0.7989999999999999)
+initial_velocity_min = 9.30
+initial_velocity_max = 29.45
+scale_amount_min = 0.033
+scale_amount_max = 0.095
+color = Color(0.86,0.42,0.9,0.41)
+color_ramp = SubResource("Fade")
+
+[node name="Floor" instance=ExtResource("2") parent="."]
+position = Vector2(0,610)
+size = Vector2(1550,110)
+look = 1
+
+[node name="WallLeft" instance=ExtResource("2") parent="."]
+position = Vector2(-40,-80)
+size = Vector2(40,832)
+look = 2
+
+[node name="WallRight" instance=ExtResource("2") parent="."]
+position = Vector2(1550,-80)
+size = Vector2(40,832)
+look = 2
+
+[node name="BeamA" type="Node2D" parent="."]
+position = Vector2(488,315)
+z_index = 1
+script = ExtResource("15")
+endpoint = Vector2(0,265)
+required_seconds = 0.52
+
+[node name="InnerGateFrame" type="Node2D" parent="."]
+position = Vector2(680,610)
+
+[node name="LeftTrack" type="TextureRect" parent="InnerGateFrame"]
+offset_left = -73.0
+offset_top = -292.0
+offset_right = -58.0
+offset_bottom = 0.0
+modulate = Color(0.61,0.53,0.69,1)
+mouse_filter = 2
+texture = ExtResource("13")
+expand_mode = 1
+
+[node name="RightTrack" type="TextureRect" parent="InnerGateFrame"]
+offset_left = 58.0
+offset_top = -292.0
+offset_right = 73.0
+offset_bottom = 0.0
+modulate = Color(0.61,0.53,0.69,1)
+mouse_filter = 2
+texture = ExtResource("13")
+expand_mode = 1
+
+[node name="Lintel" type="TextureRect" parent="InnerGateFrame"]
+offset_left = -76.0
+offset_top = -297.0
+offset_right = 76.0
+offset_bottom = -281.0
+modulate = Color(0.61,0.53,0.69,1)
+mouse_filter = 2
+texture = ExtResource("14")
+expand_mode = 1
+
+[node name="Sill" type="TextureRect" parent="InnerGateFrame"]
+offset_left = -74.0
+offset_top = -6.0
+offset_right = 74.0
+offset_bottom = 7.0
+modulate = Color(0.61,0.53,0.69,1)
+mouse_filter = 2
+texture = ExtResource("14")
+expand_mode = 1
+
+[node name="InnerGate" instance=ExtResource("5") parent="."]
+position = Vector2(680,610)
+height = 282.0
+retract_into_floor = true
+
+[node name="PrismCap" parent="." instance=ExtResource("8")]
+position = Vector2(763,610)
+z_index = 1
+player_enabled = true
+cargo_enabled = false
+player_impulse = Vector2(220,-820)
+air_steering = 235.0
+glow_tint = Color(0.86,0.42,0.9,1)
+
+[node name="CapLight" type="Sprite2D" parent="PrismCap"]
+material = SubResource("CanvasItemMaterial_spores")
+texture = ExtResource("12")
+position = Vector2(0,-8)
+scale = Vector2(1.48,0.66)
+
+[node name="PrismLedge" instance=ExtResource("2") parent="."]
+position = Vector2(875,470)
+size = Vector2(235,38)
+look = 1
+
+[node name="BeamB" type="Node2D" parent="."]
+position = Vector2(1038,219)
+z_index = 1
+script = ExtResource("15")
+endpoint = Vector2(0,218)
+required_seconds = 0.56
+
+[node name="GateFrame" type="Node2D" parent="."]
+position = Vector2(1455,610)
+
+[node name="LeftTrack" type="TextureRect" parent="GateFrame"]
+offset_left = -73.0
+offset_top = -245.0
+offset_right = -58.0
+offset_bottom = 0.0
+modulate = Color(0.61,0.53,0.69,1)
+mouse_filter = 2
+texture = ExtResource("13")
+expand_mode = 1
+
+[node name="RightTrack" type="TextureRect" parent="GateFrame"]
+offset_left = 58.0
+offset_top = -245.0
+offset_right = 73.0
+offset_bottom = 0.0
+modulate = Color(0.61,0.53,0.69,1)
+mouse_filter = 2
+texture = ExtResource("13")
+expand_mode = 1
+
+[node name="Lintel" type="TextureRect" parent="GateFrame"]
+offset_left = -76.0
+offset_top = -250.0
+offset_right = 76.0
+offset_bottom = -234.0
+modulate = Color(0.61,0.53,0.69,1)
+mouse_filter = 2
+texture = ExtResource("14")
+expand_mode = 1
+
+[node name="Sill" type="TextureRect" parent="GateFrame"]
+offset_left = -74.0
+offset_top = -6.0
+offset_right = 74.0
+offset_bottom = 7.0
+modulate = Color(0.61,0.53,0.69,1)
+mouse_filter = 2
+texture = ExtResource("14")
+expand_mode = 1
+
+[node name="Gate" instance=ExtResource("5") parent="."]
+position = Vector2(1455,610)
+height = 235.0
+retract_into_floor = true
+
+[node name="VentCube" instance=ExtResource("17") parent="."]
+position = Vector2(1185,588)
+
+[node name="CubeVent" instance=ExtResource("16") parent="."]
+position = Vector2(1260,610)
+cargo_path = NodePath("../VentCube")
+enabled = false
+lift_velocity = Vector2(150,-520)
+
+[node name="AirShelf" instance=ExtResource("2") parent="."]
+position = Vector2(1330,515)
+size = Vector2(106,25)
+look = 1
+
+[node name="AirSocket" instance=ExtResource("4") parent="."]
+position = Vector2(1383,515)
+width = 110.0
+player_can_activate = false
+
+[node name="Charged" type="Sprite2D" parent="AirSocket"]
+visible = false
+material = SubResource("CanvasItemMaterial_spores")
+texture = ExtResource("12")
+position = Vector2(0,-3)
+scale = Vector2(0.8,0.30)
+self_modulate = Color(0.52,1,0.94,0.90)
+
+[node name="Exit" instance=ExtResource("6") parent="."]
+position = Vector2(1491,470)
+size = Vector2(59,140)
+kind = 1
+
+[node name="Player" instance=ExtResource("3") parent="."]
+position = Vector2(430,610)
+camera_follow_offset = Vector2(0,-108)
+camera_smoothing = 7.5
+camera_kick = 2.5
+conjuration_enabled = true
+conjuration_hold_seconds = 0.94
+conjuration_released_seconds = 2.7
+
+[node name="HUD" parent="." instance=ExtResource("7")]
+layer = 2
+touch_spell_action = "conjure"
+next_room = "res://rooms/prototypes/spore_velvet_reversal.tscn"

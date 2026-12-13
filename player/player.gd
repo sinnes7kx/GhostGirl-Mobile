@@ -370,12 +370,16 @@ func kick_camera(direction: Vector2, strength: float = 1.0) -> void:
 
 
 var _catapult_active := false
+var _catapult_steering := 0.0
+var _catapult_lateral_speed := 0.0
 
 ## Launch through the ordinary swept character movement, never teleport.
-func launch_from_catapult(impulse: Vector2) -> bool:
+func launch_from_catapult(impulse: Vector2, steering: float = 0.0) -> bool:
 	if not is_on_floor() or _fading or hook_state != Hook.IDLE or carried != null or _object_phase != ObjectPhase.NONE:
 		return false
 	_catapult_active = true
+	_catapult_steering = steering
+	_catapult_lateral_speed = absf(impulse.x)
 	velocity = impulse
 	_casting = false
 	return true
@@ -412,6 +416,8 @@ func _walk(delta: float, axis: float) -> void:
 				velocity.y *= 0.55  # buffered tap already released: short hop
 		elif Input.is_action_just_released("jump") and velocity.y < -200.0:
 			velocity.y *= 0.55  # short hop on tap, full hop on hold
+	elif _catapult_steering > 0.0 and absf(axis) > 0.1:
+		velocity.x = move_toward(velocity.x, axis * _catapult_lateral_speed, _catapult_steering * delta)
 	var fall_speed := velocity.y
 	_contact_speed = maxf(0.0,fall_speed)
 	var before_x := global_position.x

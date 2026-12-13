@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="10"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="11"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="11"]
 [ext_resource type="Script" path="res://rooms/wing_two_layout_art.gd" id="12"]
 
 [ext_resource type="Texture2D" path="res://art/clockwork_nave/falling_weight.jpg" id="13_paint"]
@@ -106,9 +106,8 @@ fog_floor = 850.0
 ambient_profile = "archive_dust"
 smoke_tint = Color(0.66,0.59,0.53,1)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" parent="." instance=ExtResource("11")]
 layer = 2
-script = ExtResource("11")
 next_room = "res://rooms/wandering_anchor.tscn"
 
 [node name="LayoutArt" type="Node2D" parent="."]

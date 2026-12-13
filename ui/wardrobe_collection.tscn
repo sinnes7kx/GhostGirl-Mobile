@@ -207,6 +207,21 @@ theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
 text = "Try on before wearing.\nCosmetic changes only."
 autowrap_mode = 3
 
+[node name="CraftNotice" type="Label" parent="CollectionContent/ItemArea/Preview/Content"]
+visible = false
+layout_mode = 2
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 19
+autowrap_mode = 3
+
+[node name="Craft" type="Button" parent="CollectionContent/ItemArea/Preview/Content"]
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(142,48)
+text = "Craft with Thread"
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 19
+
 [node name="Reset" type="Button" parent="CollectionContent/ItemArea/Preview/Content"]
 layout_mode = 2
 custom_minimum_size = Vector2(142, 64)
