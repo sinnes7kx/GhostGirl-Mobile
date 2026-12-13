@@ -35,6 +35,7 @@ func _run() -> void:
 	check(is_equal_approx(hub._collection_canvas.scale.x,hub._collection_canvas.scale.y),"collection scale is uniform")
 	check(hub._collection_back.custom_minimum_size.x>=196.0 and hub._collection_back.has_node("EtherealFeedback"),"Back has a readable hitbox and feedback")
 	check(hub._filter_buttons.size()==5,"five real collection category filters")
+	hub._collection_canvas.get_node("CollectionContent/ItemArea/Preview/Content/Browse").pressed.emit()
 	hub._filter_buttons["hook"].pressed.emit()
 	var hooks := 0
 	for inst in cos.owned:
@@ -51,13 +52,13 @@ func _run() -> void:
 	hub._open_collection("*")
 	hub._browse_looks = true
 	hub._refresh_cards()
-	check(hub._cards.get_child_count()>=before,"unowned preview catalogue accessible")
+	check(hub._cards.get_child_count()>=before,"locked catalogue accessible")
+	var mysteries: Array[Node] = hub._cards.find_children("UnknownIcon","Label",true,false)
+	check(mysteries.any(func(label: Node) -> bool: return (label as Label).visible and (label as Label).text=="?"),"locked cosmetic cards use a question mark")
+	check(Cosmetics.unlock_requirement(Cosmetics.item("companion_vesper_moth")).contains("Mycelium Heart"),"Spore rewards publish the exact unlock room")
 	for card in hub._cards.get_children():
 		check(card.scene_file_path=="res://ui/cosmetic_card.tscn","owned and unowned cards use same authored template")
-	var first_card: Node = hub._cards.get_child(0)
-	var first_try := first_card.get_node("Row/Info/Actions/TryOn") as Button
-	first_try.pressed.emit()
-	check(not hub._preview_id.is_empty() and cos.owned.size()==before and cos.equipped==equipped,"authored card Try on routes to temporary preview")
+	check(hub._preview_id.is_empty() and cos.owned.size()==before and cos.equipped==equipped,"locked catalogue leaves the wearing preview and ownership alone")
 	for slot in ["dress","hook","spell_glow","headpiece","companion"]:
 		var count := 0
 		for entry: Dictionary in cos.CATALOG:
@@ -128,7 +129,7 @@ func _run() -> void:
 	else:
 		check(fx._particle_tex==null and fx._trail_points.is_empty(),"no fake trail with missing texture")
 	if strict:
-		check(missing.is_empty(),"all 13 complete painted cosmetic pairs installed")
+		check(missing.is_empty(),"all required painted world and wardrobe pairs installed")
 		check(painted.missing_world().is_empty(),"all required raster gameplay artwork installed")
 		var petal: Texture2D = painted.particle("trail_rose_petals")
 		var dust: Texture2D = painted.particle("trail_moon_dust")
@@ -139,5 +140,17 @@ func _run() -> void:
 		print("RASTER COVERAGE: %d/13 complete pairs; strict installed-art verification requires the PNG pack" % (13-missing.size()))
 	hub._close_shop()
 	check(cos.owned.size()==before and cos.equipped==equipped and hub._preview_id.is_empty(),"try-on leaves saved wardrobe unchanged")
+	var record_path := "user://test_seamstress_spore.cfg"
+	var records := StopwatchRecords.new(record_path)
+	records.record_clear("lucid_spore_room",8900,false)
+	cos.save_path = "user://test_seamstress_crafted_wardrobe.json"
+	var rewards: Array[Dictionary] = cos.check_spore_rewards(record_path,"user://test_no_spore_watch.cfg")
+	check(rewards.size()==1 and str(rewards[0].id)=="halo_ink_spore","a Spore clear unlocks the correct wardrobe reward")
+	check(cos.check_spore_rewards(record_path,"user://test_no_spore_watch.cfg").is_empty(),"Spore unlock does not grant duplicates")
+	cos.thread = 15
+	hub._try_on(cos.item("halo_ink_spore"),1)
+	check(hub._craft_button.visible and not hub._craft_button.disabled,"known tint offers the costed craft button")
+	hub._craft_button.pressed.emit()
+	check(cos.thread==5 and hub._craft_button.disabled and cos.craft_status("halo_ink_spore",1)=="Already owned","Craft spends Thread once and creates the selected tint")
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)

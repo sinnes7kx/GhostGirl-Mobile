@@ -3,7 +3,6 @@ const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 ## Presentation only: floors, rings, gate and receiver follow the existing puzzle bodies.
 const ART := "res://art/weighed_door/"
 const WING := "res://art/clockwork_nave/"
-const STONE := preload("res://art/clockwork_nave/moon_gallery.png")
 var room: Node2D
 var gate: Gate
 var bars: Sprite2D
@@ -22,31 +21,6 @@ func _ready() -> void:
 	var cargo := room.get_node("Crate") as Crate
 	for item in [gate,lower,upper,plate,cargo]:
 		item.self_modulate.a = 0.0
-	for key in ["LowerWest", "LowerEast", "LowerEastDockCatch", "UpperWest", "UpperEast"]:
-		var floor_node := room.get_node(key) as Node2D
-		var dimensions: Vector2 = floor_node.get("size")
-		for x in range(0,int(dimensions.x),115):
-			var w := minf(115.0,dimensions.x-x)
-			var s := Sprite2D.new()
-			s.texture = STONE
-			s.centered = false
-			s.position = Vector2(x,0)
-			s.region_enabled = true
-			s.region_rect = Rect2(0,0,STONE.get_width()*w/115.0,STONE.get_height())
-			s.scale = Vector2(115.0/STONE.get_width(),minf(dimensions.y,150.0)/STONE.get_height())
-			floor_node.add_child(s)
-		if dimensions.y > 150.0:
-			for x in range(0,int(dimensions.x),115):
-				var w := minf(115.0,dimensions.x-x)
-				var stone_base := Sprite2D.new()
-				stone_base.texture = STONE
-				stone_base.centered = false
-				stone_base.position = Vector2(x,150)
-				stone_base.region_enabled = true
-				stone_base.region_rect = Rect2(0,86,STONE.get_width()*w/115.0,94)
-				stone_base.scale = Vector2(115.0/STONE.get_width(),(dimensions.y-150.0)/94.0)
-				stone_base.modulate = Color(0.57,0.54,0.65)
-				floor_node.add_child(stone_base)
 	lower_art = _ring(lower)
 	upper_art = _ring(upper)
 	cargo_art = _sprite(cargo,ART+"crate.png",Vector2(-22,-22),Vector2(44,44),1)

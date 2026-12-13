@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="6_gate"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="7_zone"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="8_player"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="9_hud"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="9_hud"]
 [ext_resource type="Script" path="res://rooms/weighed_door_art.gd" id="10_art"]
 
 [ext_resource type="Texture2D" path="res://art/weighed_door/hall_background.jpg" id="11_hall"]
@@ -123,9 +123,8 @@ seep_opacity = 0.14
 ambient_profile = "moon_dust"
 smoke_tint = Color(0.67,0.63,0.78,1)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" parent="." instance=ExtResource("9_hud")]
 layer = 2
-script = ExtResource("9_hud")
 next_room = "res://rooms/lantern_bride.tscn"
 
 [node name="EnvironmentArt" type="Node2D" parent="."]

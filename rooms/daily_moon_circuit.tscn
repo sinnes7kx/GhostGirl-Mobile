@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="6"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="7"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="7"]
 
 [node name="DailyMoonCircuit" type="Node2D"]
 script = ExtResource("1")
@@ -66,9 +66,8 @@ size = Vector2(90,200)
 [node name="Player" parent="." instance=ExtResource("6")]
 position = Vector2(200,1300)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" parent="." instance=ExtResource("7")]
 layer = 2
-script = ExtResource("7")
 wing_preview_end = true
 
 [node name="MiddleEastBank" parent="." instance=ExtResource("2")]

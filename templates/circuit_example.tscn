@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="4"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="5"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://props/moon_rune.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://props/moon_bridge.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="8"]
@@ -63,9 +63,8 @@ size = Vector2(100,200)
 [node name="Player" parent="." instance=ExtResource("3")]
 position = Vector2(160,700)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" parent="." instance=ExtResource("5")]
 layer = 2
-script = ExtResource("5")
 
 [connection signal="illuminated" from="Rune" to="Bridge" method="materialize"]
 [connection signal="changed" from="Plate" to="Gate" method="set_open"]

@@ -4,7 +4,6 @@ const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 ## the two spell seals, lift rails and the independently moving gate.
 const ART := "res://art/weighed_door/"
 const WING := "res://art/clockwork_nave/"
-const STONE := preload("res://art/clockwork_nave/moon_gallery.png")
 var room: Node2D
 var gate: Gate
 var ring: HookRing
@@ -17,17 +16,6 @@ func _ready() -> void:
 	ring = room.get_node("Ring") as HookRing
 	gate.self_modulate.a = 0.0
 	ring.self_modulate.a = 0.0
-	for key in ["StartGallery", "ReservoirFloor", "ReservoirFloorEastBank", "ReservoirFloorDockCatch", "UpperGallery", "ExitGallery"]:
-		var floor_node := room.get_node(key) as Node2D
-		var dimensions: Vector2 = floor_node.get("size")
-		for x in range(0, int(dimensions.x), 100):
-			var w := minf(100.0, dimensions.x - x)
-			var s := Sprite2D.new()
-			s.texture = STONE
-			s.centered = false
-			s.position = Vector2(x, 0)
-			s.scale = Vector2(w, minf(dimensions.y, 100.0)) / STONE.get_size()
-			floor_node.add_child(s)
 	ring_art = _sprite(ring, HookRing.art_path("ring"), Vector2(-21,-22), Vector2(42,44))
 	bars = _sprite(gate, ART + "gate_bars.png", Vector2(-56,-gate.height), Vector2(112,gate.height))
 	PROP_PAINT.apply_sprite(bars,"gate",gate.prop_biome,gate.height)

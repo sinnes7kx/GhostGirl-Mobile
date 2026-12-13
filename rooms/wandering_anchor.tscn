@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="10"]
-[ext_resource type="Script" uid="uid://cqa8pxboltp8h" path="res://ui/hud.gd" id="11"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="11"]
 [ext_resource type="Script" uid="uid://dtw6m7tlsmwp4" path="res://rooms/wing_two_layout_art.gd" id="12"]
 [ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
 [ext_resource type="Script" uid="uid://c4lran7rv6q54" path="res://rooms/wandering_anchor_backdrop.gd" id="rose_hall"]
@@ -100,9 +100,8 @@ fog_floor = 1080.0
 smoke_tint = Color(0.51, 0.65, 0.72, 1)
 ambient_profile = "shaft_drift"
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1485597561]
+[node name="HUD" parent="." unique_id=1485597561 instance=ExtResource("11")]
 layer = 2
-script = ExtResource("11")
 next_room = "res://rooms/hall_of_reflections.tscn"
 
 [node name="LayoutArt" type="Node2D" parent="." unique_id=1267637499]

@@ -8,12 +8,14 @@
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="7"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="8"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="8"]
 [ext_resource type="Script" path="res://rooms/moon_lock_art.gd" id="9"]
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="10"]
 [ext_resource type="Texture2D" path="res://art/clockwork_nave/moon_lock.jpg" id="11"]
 
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/moon_gallery.png" id="99_surface"]
 
 [node name="MoonLockConservatory" type="Node2D"]
 self_modulate = Color(1,1,1,0)
@@ -134,7 +136,186 @@ fog_floor = 970.0
 ambient_profile = "conservatory"
 smoke_tint = Color(0.66,0.62,0.81,1)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" parent="." instance=ExtResource("8")]
 layer = 2
-script = ExtResource("8")
 next_room = "res://rooms/long_chain.tscn"
+
+[node name="GalleryTile0" type="Sprite2D" parent="StartGallery"]
+centered = false
+position = Vector2(0,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5)
+
+[node name="GalleryTile100" type="Sprite2D" parent="StartGallery"]
+centered = false
+position = Vector2(100,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5)
+
+[node name="GalleryTile200" type="Sprite2D" parent="StartGallery"]
+centered = false
+position = Vector2(200,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5)
+
+[node name="GalleryTile300" type="Sprite2D" parent="StartGallery"]
+centered = false
+position = Vector2(300,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5)
+
+[node name="GalleryTile400" type="Sprite2D" parent="StartGallery"]
+centered = false
+position = Vector2(400,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.15,0.5)
+
+[node name="GalleryTile0" type="Sprite2D" parent="ReservoirFloor"]
+centered = false
+position = Vector2(0,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile100" type="Sprite2D" parent="ReservoirFloor"]
+centered = false
+position = Vector2(100,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile200" type="Sprite2D" parent="ReservoirFloor"]
+centered = false
+position = Vector2(200,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile300" type="Sprite2D" parent="ReservoirFloor"]
+centered = false
+position = Vector2(300,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile400" type="Sprite2D" parent="ReservoirFloor"]
+centered = false
+position = Vector2(400,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile500" type="Sprite2D" parent="ReservoirFloor"]
+centered = false
+position = Vector2(500,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile600" type="Sprite2D" parent="ReservoirFloor"]
+centered = false
+position = Vector2(600,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile700" type="Sprite2D" parent="ReservoirFloor"]
+centered = false
+position = Vector2(700,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.35,0.5555555555555556)
+
+[node name="GalleryTile0" type="Sprite2D" parent="ReservoirFloorEastBank"]
+centered = false
+position = Vector2(0,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile100" type="Sprite2D" parent="ReservoirFloorEastBank"]
+centered = false
+position = Vector2(100,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile200" type="Sprite2D" parent="ReservoirFloorEastBank"]
+centered = false
+position = Vector2(200,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile300" type="Sprite2D" parent="ReservoirFloorEastBank"]
+centered = false
+position = Vector2(300,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile400" type="Sprite2D" parent="ReservoirFloorEastBank"]
+centered = false
+position = Vector2(400,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile500" type="Sprite2D" parent="ReservoirFloorEastBank"]
+centered = false
+position = Vector2(500,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile600" type="Sprite2D" parent="ReservoirFloorEastBank"]
+centered = false
+position = Vector2(600,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5555555555555556)
+
+[node name="GalleryTile700" type="Sprite2D" parent="ReservoirFloorEastBank"]
+centered = false
+position = Vector2(700,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.15,0.5555555555555556)
+
+[node name="GalleryTile0" type="Sprite2D" parent="ReservoirFloorDockCatch"]
+centered = false
+position = Vector2(0,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.25)
+
+[node name="GalleryTile100" type="Sprite2D" parent="ReservoirFloorDockCatch"]
+centered = false
+position = Vector2(100,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.25)
+
+[node name="GalleryTile200" type="Sprite2D" parent="ReservoirFloorDockCatch"]
+centered = false
+position = Vector2(200,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.25)
+
+[node name="GalleryTile0" type="Sprite2D" parent="UpperGallery"]
+centered = false
+position = Vector2(0,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5)
+
+[node name="GalleryTile100" type="Sprite2D" parent="UpperGallery"]
+centered = false
+position = Vector2(100,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.425,0.5)
+
+[node name="GalleryTile0" type="Sprite2D" parent="ExitGallery"]
+centered = false
+position = Vector2(0,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5)
+
+[node name="GalleryTile100" type="Sprite2D" parent="ExitGallery"]
+centered = false
+position = Vector2(100,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5)
+
+[node name="GalleryTile200" type="Sprite2D" parent="ExitGallery"]
+centered = false
+position = Vector2(200,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.5,0.5)
+
+[node name="GalleryTile300" type="Sprite2D" parent="ExitGallery"]
+centered = false
+position = Vector2(300,0)
+texture = ExtResource("99_surface")
+scale = Vector2(0.1,0.5)

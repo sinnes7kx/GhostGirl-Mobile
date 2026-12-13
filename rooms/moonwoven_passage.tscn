@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="7"]
-[ext_resource type="Script" path="res://ui/hud.gd" id="8"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="9"]
 [ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="10"]
 
@@ -110,9 +110,8 @@ fog_floor = 800.0
 ambient_profile = "moon_threads"
 smoke_tint = Color(0.65,0.56,0.79,1)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" parent="." instance=ExtResource("8")]
 layer = 2
-script = ExtResource("8")
 next_room = "res://rooms/borrowed_light.tscn"
 
 [node name="ShortcutRing" parent="." instance=ExtResource("11_ring")]

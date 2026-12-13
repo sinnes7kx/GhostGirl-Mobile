@@ -287,13 +287,9 @@ func _build_ui() -> void:
 		if not _preview_entry.is_empty():
 			_try_on(_preview_entry,index))
 	_tint_picker.hide()
-	_craft_notice = _label("",19)
-	_craft_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	preview_col.add_child(_craft_notice)
-	_craft_button = _button("Craft",_craft_selected)
-	preview_col.add_child(_craft_button)
-	_craft_notice.hide()
-	_craft_button.hide()
+	_craft_notice = preview_col.get_node("CraftNotice")
+	_craft_button = preview_col.get_node("Craft")
+	_style_authored_button(_craft_button,_craft_selected)
 	_style_authored_button(preview_col.get_node("Reset"),_reset_preview)
 	_style_authored_button(preview_col.get_node("Browse"),func() -> void:
 		_browse_looks = not _browse_looks
@@ -383,6 +379,7 @@ func _open_shop(store_mode: bool) -> void:
 	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.38,true)
 
 func _open_collection(slot: String) -> void:
+	_browse_looks = true
 	_wardrobe_filter = slot
 	_wardrobe_reference.hide()
 	_collection_canvas.show()
@@ -503,11 +500,11 @@ func _refresh_cards() -> void:
 				_add_card(entry,i)
 		if _browse_looks:
 			for entry: Dictionary in _cos.CATALOG:
-				if not bool(entry.get("secret",false)) and _matches_slot(str(entry.slot)) and not _cos.has_seen(str(entry.id)):
+				if _matches_slot(str(entry.slot)) and not _cos.has_seen(str(entry.id)):
 					_add_card(entry,-2)
 		if _cards.get_child_count()==0:
 			_empty_collection_card()
-		_status.text = ("All looks · Preview only for unowned items" if _browse_looks else "%d collected  ·  Thread: %d" % [_cos.owned.size(),_cos.thread])
+		_status.text = "%d collected  ·  Thread: %d" % [_cos.owned.size(),_cos.thread]
 
 func _add_card(entry: Dictionary, index: int) -> void:
 	var card := preload("res://ui/cosmetic_card.tscn").instantiate() as PanelContainer
@@ -525,6 +522,15 @@ func _add_card(entry: Dictionary, index: int) -> void:
 	var wear := info.get_node("Actions/Wear") as Button
 	var notice := info.get_node("Notice") as Label
 	wear.hide()
+	if index == -2:
+		icon.hide()
+		card.get_node("Row/UnknownIcon").show()
+		info.get_node("Name").text = "?"
+		info.get_node("Details").text = _cos.TIER_NAMES[int(entry.tier)] + " · " + str(entry.slot).replace("_"," ").capitalize()
+		try_on.hide()
+		notice.text = _cos.unlock_requirement(entry)
+		notice.show()
+		return
 	if not _cos.cosmetic_art_available(str(entry.id)):
 		try_on.hide()
 		notice.text = "Artwork not installed · ownership preserved"
@@ -537,9 +543,6 @@ func _add_card(entry: Dictionary, index: int) -> void:
 		_style_authored_button(wear,func() -> void: _cos.equip(index); _reset_preview())
 		wear.disabled = worn
 		wear.show()
-	elif index==-2:
-		notice.text = "Not collected · Try on"
-		notice.show()
 	elif _fixed_owned(entry):
 		notice.text = "OWNED"
 		notice.show()
