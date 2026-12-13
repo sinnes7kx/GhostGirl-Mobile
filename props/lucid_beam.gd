@@ -1,12 +1,15 @@
+class_name LucidBeam
 extends Node2D
 ## A real ray, obstructed by solid geometry. Only a summoned stone charges the receiver.
 signal interrupted
 @export var endpoint := Vector2(0,240)
 @export var required_seconds := 0.6
+@export var repeatable := false
 const STONE := preload("res://props/conjured_moonstone.gd")
 const GLOW := preload("res://art/effects/moon_glow.tres")
 var charge := 0.0
 var committed := false
+var interrupted_by: WeakRef
 var visible_end := Vector2.ZERO
 
 func _physics_process(delta: float) -> void:
@@ -15,10 +18,14 @@ func _physics_process(delta: float) -> void:
 	visible_end = endpoint if hit.is_empty() else to_local(hit.position)
 	var collider := hit.get("collider") as Node
 	var blocked: bool = is_instance_valid(collider) and collider.get_script() == STONE
+	if repeatable and committed and interrupted_by.get_ref() == null:
+		committed = false
+		charge = 0.0
 	if not committed:
 		charge = charge+delta if blocked else 0.0
 		if charge>=required_seconds:
 			committed = true
+			interrupted_by = weakref(collider)
 			interrupted.emit()
 	queue_redraw()
 

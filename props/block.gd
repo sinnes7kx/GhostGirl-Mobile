@@ -15,6 +15,11 @@ enum Look { CHECKER, STONE, WALL }
 		look = v
 		queue_redraw()
 
+@export var one_way := false:
+	set(value):
+		one_way = value
+		_rebuild()
+
 @export var surface_texture: Texture2D:
 	set(value):
 		surface_texture = value
@@ -44,6 +49,7 @@ func _rebuild() -> void:
 	var rect := RectangleShape2D.new()
 	rect.size = size
 	_shape.shape = rect
+	_shape.one_way_collision = one_way
 	_shape.position = size / 2.0
 	queue_redraw()
 

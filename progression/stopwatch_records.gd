@@ -4,7 +4,7 @@ extends RefCounted
 ## are independent; only the latter earn the four stopwatch tiers.
 const SAVE_PATH := "user://stopwatch_records_v1.cfg"
 const ROOMS := ["weighed_door","lantern_bride","checkerboard_sacristy","second_hand","moon_lock","long_chain","falling_weight","wandering_anchor","hall_of_reflections","moonwoven_passage","borrowed_light","ancient_reliquary"]
-const PRACTICE_ROOMS := ["lucid_spore_room"]
+const PRACTICE_ROOMS := ["lucid_spore_room","spore_glasscap","spore_prism_sluice","spore_velvet_reversal","spore_mycelium_heart"]
 const NAMES := ["The Weighed Door","Lantern Bride","Checkerboard Sacristy","Second Hand","Moon-lock Conservatory","The Long Chain","The Falling Weight","The Wandering Anchor","Hall of Reflections","Moonwoven Passage","Cathedral of Borrowed Light","Reliquary of Echoes"]
 const TIERS := ["Bronze","Silver","Gold","Rose Gold"]
 const COLORS := [Color("bb8b63"),Color("c7c9db"),Color("dfbf77"),Color("d9a1a1")]

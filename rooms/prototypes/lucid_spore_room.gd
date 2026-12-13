@@ -43,9 +43,6 @@ func _draw() -> void:
 		draw_texture_rect(GLOW,Rect2(mark - Vector2(33,14),Vector2(66,28)),false,tint)
 		draw_polyline(PackedVector2Array([mark + Vector2(-9,0),mark + Vector2(0,-7),mark + Vector2(9,0),mark + Vector2(0,4),mark + Vector2(-9,0)]),tint,1.5,true)
 
-func daily_result() -> void:
-	pass
-
 func _on_exit() -> void:
 	if latched:
 		super._on_exit()

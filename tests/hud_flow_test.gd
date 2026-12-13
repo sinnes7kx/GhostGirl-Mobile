@@ -19,6 +19,7 @@ func _run() -> void:
 	await frames(20)
 	var hud = room.get_node("HUD")
 	check(hud._restart is Button and not hud._restart.disabled,"visible one-tap restart button")
+	check(hud.scene_file_path=="res://ui/room_hud.tscn" and hud._bar.scene_file_path=="res://ui/room_hud_bar.tscn","campaign HUD uses authored layout resources")
 	check(is_equal_approx(hud._restart.size.x,hud._restart.size.y),"restart hitbox remains square")
 	check(hud._pause.get_parent() == hud._restart.get_parent() and hud._pause.size == hud._restart.size and hud._pause.icon != hud._restart.icon,"matched pause and restart medallions share one control group")
 	var clock := hud._bar.find_child("SpeedrunClock",true,false) as VBoxContainer

@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="6_gate"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="7_zone"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="8_player"]
-[ext_resource type="Script" uid="uid://cqa8pxboltp8h" path="res://ui/hud.gd" id="9_hud"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="9_hud"]
 [ext_resource type="Script" uid="uid://bjc7w2l8pqfnt" path="res://rooms/second_hand_art.gd" id="10_art"]
 [ext_resource type="Texture2D" uid="uid://8bmtroyu1hlq" path="res://art/clockwork_nave/second_hand_aligned.jpg" id="11_hall"]
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="12_watch"]
@@ -19,6 +19,11 @@
 [ext_resource type="Shader" uid="uid://dcow1aymiohnc" path="res://effects/background_cog.gdshader" id="cog_shader"]
 [ext_resource type="Texture2D" uid="uid://bbr2xs3kl0rxh" path="res://art/clockwork_nave/background_cog.png" id="cog_tex"]
 [ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
+
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/throwing_cog.png" id="native_cog"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/clock_doorway.png" id="native_door"]
+[ext_resource type="Texture2D" path="res://art/biome_props/gothic_gate.png" id="native_beam"]
+[ext_resource type="Texture2D" path="res://art/weighed_door/gate_header.png" id="native_header"]
 
 [sub_resource type="ShaderMaterial" id="CogMat0"]
 resource_local_to_scene = true
@@ -131,9 +136,8 @@ smoke_opacity = 0.15
 smoke_tint = Color(0.66, 0.59, 0.51, 1)
 ambient_profile = "clockwork"
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1356410814]
+[node name="HUD" parent="." unique_id=1356410814 instance=ExtResource("9_hud")]
 layer = 2
-script = ExtResource("9_hud")
 next_room = "res://rooms/moon_lock.tscn"
 
 [node name="EnvironmentArt" type="Node2D" parent="." unique_id=561007]
@@ -176,3 +180,43 @@ offset_bottom = 649.0
 mouse_filter = 2
 texture = ExtResource("cog_tex")
 expand_mode = 1
+
+[node name="Doorway" type="Sprite2D" parent="EnvironmentArt"]
+position = Vector2(1468,226)
+scale = Vector2(1,1)
+texture = ExtResource("native_door")
+centered = false
+z_index = -1
+texture_filter = 2
+
+[node name="PaintedCog" type="Sprite2D" parent="Crate"]
+position = Vector2(0,0)
+scale = Vector2(0.125,0.125)
+texture = ExtResource("native_cog")
+centered = true
+z_index = 2
+texture_filter = 2
+
+[node name="SocketCog" type="Sprite2D" parent="Socket"]
+position = Vector2(0,-25)
+scale = Vector2(0.078125,0.078125)
+texture = ExtResource("native_cog")
+centered = true
+z_index = 1
+texture_filter = 2
+
+[node name="PaintedBars" type="Sprite2D" parent="Gate"]
+position = Vector2(-75.18556701030928,-330)
+scale = Vector2(0.6804123711340206,0.6804123711340206)
+texture = ExtResource("native_beam")
+centered = false
+z_index = 0
+texture_filter = 2
+
+[node name="PaintedHeader" type="Sprite2D" parent="Gate"]
+position = Vector2(-64,-335)
+scale = Vector2(0.32323232323232326,0.2857142857142857)
+texture = ExtResource("native_header")
+centered = false
+z_index = 1
+texture_filter = 2

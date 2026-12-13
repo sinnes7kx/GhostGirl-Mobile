@@ -16,6 +16,7 @@ var _collection_canvas: Control
 var _collection_tabs: HBoxContainer
 var _filter_buttons: Dictionary = {}
 var _collection_back: Button
+var _craft: Button
 var _preview_frame: PanelContainer
 var _cards: VBoxContainer
 var _status: Label
@@ -285,6 +286,8 @@ func _build_ui() -> void:
 		if not _preview_entry.is_empty():
 			_try_on(_preview_entry,index))
 	_tint_picker.hide()
+	_craft = preview_col.get_node("Craft")
+	_style_authored_button(_craft,_craft_selected)
 	_style_authored_button(preview_col.get_node("Reset"),_reset_preview)
 	_style_authored_button(preview_col.get_node("Browse"),func() -> void:
 		_browse_looks = not _browse_looks
@@ -374,6 +377,7 @@ func _open_shop(store_mode: bool) -> void:
 	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.38,true)
 
 func _open_collection(slot: String) -> void:
+	_browse_looks = true
 	_wardrobe_filter = slot
 	_wardrobe_reference.hide()
 	_collection_canvas.show()
@@ -428,6 +432,7 @@ func _reset_preview() -> void:
 		_preview_icon.modulate = _preview_color
 		_mirror.set_look(_preview_look)
 		_tint_picker.hide()
+		_craft.hide()
 
 func _fixed_owned(entry: Dictionary) -> bool:
 	for inst: Dictionary in _cos.owned:
@@ -451,6 +456,22 @@ func _try_on(entry: Dictionary, tint: int = 0) -> void:
 		_tint_picker.add_item(str(choice[0]))
 	_tint_picker.select(tint)
 	_tint_picker.show()
+	_refresh_craft()
+
+func _refresh_craft() -> void:
+	if not is_instance_valid(_craft):
+		return
+	var unlocked: bool = not _store_mode and not _preview_entry.is_empty() and _cos.has_seen(_preview_id) and not bool(_preview_entry.get("secret",false))
+	_craft.visible = unlocked
+	if unlocked:
+		var cost := int(_cos.THREAD_COST[int(_preview_entry.tier)])
+		_craft.text = "Craft · %d Thread" % cost
+		_craft.disabled = not _cos.can_craft(_preview_id,_tint_picker.selected)
+
+func _craft_selected() -> void:
+	if _cos.craft(_preview_id,_tint_picker.selected):
+		_preview.text = "Crafted %s" % str(_preview_entry.name)
+		_refresh_craft()
 
 func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 	var painted_icon: Texture2D = _cos.icon_texture(str(entry.id))
@@ -491,11 +512,12 @@ func _refresh_cards() -> void:
 				_add_card(entry,i)
 		if _browse_looks:
 			for entry: Dictionary in _cos.CATALOG:
-				if not bool(entry.get("secret",false)) and _matches_slot(str(entry.slot)) and not _cos.has_seen(str(entry.id)):
+				if _matches_slot(str(entry.slot)) and not _cos.has_seen(str(entry.id)):
 					_add_card(entry,-2)
 		if _cards.get_child_count()==0:
 			_empty_collection_card()
-		_status.text = ("All looks · Preview only for unowned items" if _browse_looks else "%d collected  ·  Thread: %d" % [_cos.owned.size(),_cos.thread])
+		_status.text = "%d collected  ·  Thread: %d" % [_cos.owned.size(),_cos.thread]
+		_refresh_craft()
 
 func _add_card(entry: Dictionary, index: int) -> void:
 	var card := preload("res://ui/cosmetic_card.tscn").instantiate() as PanelContainer
@@ -513,6 +535,15 @@ func _add_card(entry: Dictionary, index: int) -> void:
 	var wear := info.get_node("Actions/Wear") as Button
 	var notice := info.get_node("Notice") as Label
 	wear.hide()
+	if index == -2:
+		icon.hide()
+		card.get_node("Row/UnknownIcon").show()
+		info.get_node("Name").text = "?"
+		info.get_node("Details").text = _cos.TIER_NAMES[int(entry.tier)] + " · " + str(entry.slot).replace("_"," ").capitalize()
+		try_on.hide()
+		notice.text = _cos.unlock_requirement(entry)
+		notice.show()
+		return
 	if not _cos.cosmetic_art_available(str(entry.id)):
 		try_on.hide()
 		notice.text = "Artwork not installed · ownership preserved"
@@ -525,9 +556,6 @@ func _add_card(entry: Dictionary, index: int) -> void:
 		_style_authored_button(wear,func() -> void: _cos.equip(index); _reset_preview())
 		wear.disabled = worn
 		wear.show()
-	elif index==-2:
-		notice.text = "Not collected · Try on"
-		notice.show()
 	elif _fixed_owned(entry):
 		notice.text = "OWNED"
 		notice.show()
