@@ -129,7 +129,7 @@ class Girl:
             v = d['leg_v']; f = d['leg_f']; keep = (v[f][:, :, 0] * sg > 0).all(1); u = np.unique(f[keep]); ix = np.zeros(len(v), int); ix[u] = np.arange(len(u)); legs = [(v[u], ix[f[keep]], d['leg_c'][u])] + [(d[n + S + '_v'], d[n + S + '_f'], d[n + S + '_c']) for n in ('shin', 'foot')]
             off = np.cumsum([0] + [len(g[0]) for g in legs]); v = np.concatenate([g[0] for g in legs]).astype(float); f = np.concatenate([g[1] + o for g, o in zip(legs, off)]); c = np.concatenate([g[2] for g in legs])
             toe = sm((-.062 - v[:, 1]) / .03 + .5) * (v[:, 2] < -.80); ank = sm((-.775 - v[:, 2] + .10 * 0) / .075 + .5); knee = sm((-.33 - v[:, 2]) / .13 + .5); s.parts['leg' + S] = (M.fit(v, [hip, kn, an]), f, c, [toe, ank, knee])
-            v = d['arm' + S + '_v'].astype(float); s.parts['arm' + S] = (M.fit(v, [sh, el, wr]), d['arm' + S + '_f'], d['arm' + S + '_c'], [along(v, el, wr, wr, .05), along(v, sh + (el - sh) * .5, wr, el, .10)])
+            v = d['arm' + S + '_v'].astype(float); tip, k1, k2 = (M.side(np.array(q), sg) for q in ((.285, -.035, -.035), (.262, -.035, .036), (.270, -.035, .004))); s.parts['arm' + S] = (M.fit(v, [sh, el, wr]), d['arm' + S + '_f'], d['arm' + S + '_c'], [along(v, wr, tip, k2, .016), along(v, wr, tip, k1, .020), along(v, el, wr, wr, .05), along(v, sh + (el - sh) * .5, wr, el, .10)])
         v = d['top_v'].astype(float); s.tz = sm((v[:, 2] - .27) / .18); s.sl = [np.clip(sm((v[:, 0] * sg - .085 - .02 * sm((v[:, 2] - .47) / .08)) / .085), 0, 1) for sg in (-1, 1)]
         s.fv = {k: M.fit(d[k + '_v']) for k in ('top', 'belt', 'neck', 'face')}
         v = d['neck_v']; s.nz = sm((v[:, 2] - .585) / .09); fv = d['face_v']; s.eye = d['face_c'].max(1) < .30; skin = np.median(d['face_c'][~s.eye], 0); s.skin = skin; s.fz = fv[:, 2]; s.fr = (fv[s.eye, 2].min(), fv[s.eye, 2].max())
@@ -161,7 +161,8 @@ def anchors(o, R):
     """Where things attach, as (right, up) from her feet in the picture, with the lean of back and head in radians."""
     flat = lambda q: [float((q - [0, .06, 0]) @ R), float(q[2] - M.FLOOR)]; lean = lambda r: float(np.arctan2(r.apply([0, 0, 1]) @ R, r.apply([0, 0, 1])[2]))
     (cj, cr), (hj, hr) = o['chest'], o['head']; at = lambda q: cj + cr.apply(M.fit(np.array(q)) - M.WAIST)
-    return dict(hands=[flat(q) for q in o['hands']], neck=flat(hj), head=flat(hj + hr.apply(np.array([.003, .02, .95]) - M.NECK)), back=flat(at([0, .10, .50])), back_lean=lean(cr), head_lean=lean(hr))
+    g = [(flat(q), float(np.arctan2(a[2], a @ R)) + o['cant'], c) for (q, a), c in zip(o['grip'], o['curl'])]
+    return dict(hands=[flat(q) for q in o['hands']], grip=g, neck=flat(hj), head=flat(hj + hr.apply(np.array([.003, .02, .95]) - M.NECK)), back=flat(at([0, .10, .50])), back_lean=lean(cr), head_lean=lean(hr))
 
 
 CLIPS = dict(dash=(M.dash, M.DASH_TIME, round(M.DASH_TIME * 60)), run=(M.run, M.RUN_TIME, 32), walk=(M.walk, M.WALK_TIME, 52), idle=(M.idle, M.IDLE_TIME, 64))
@@ -207,3 +208,5 @@ if __name__ == '__main__':
             c = acting.crate(name, times[i], P[i], grab)
             if c is not None: scene.mesh('crate', *acting.crate_mesh(c), smooth=False)
         scene.shot(f'{out}/{i:03d}.png', (0, .06, M.FLOOR + .90), 2.05, yaw, w, h)
+        hold = getattr(CLIPS[name][0], 'prop', None) in ('hook', 'rope')
+        if hold: scene.shot(f'{out}/front/{i:03d}.png', (0, .06, M.FLOOR + .90), 2.05, yaw, w, h, near=P[i]['grip'][1][0])          # goes over whatever hook she holds

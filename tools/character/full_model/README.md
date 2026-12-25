@@ -30,3 +30,11 @@ then), jump, hook, spell, swing, release, pickup, carry, carry_idle, throw. The
 near hand rests on her hip; the far hand holds the hook and casts, because the
 camera sees it. Every clip also writes `points.json` with hands, head, neck and back (for wings) per
 frame for attachments. `GG_PROPS=1` adds a preview crate.
+
+Nothing she holds is painted into her. Clips with `prop='hook'` or `'rope'` also
+write `front/NNN.png`: only what lies between the camera and her palm. Draw her,
+then any hook at `grip` (position, angle, how closed the hand is; index 1 is the
+hand with the hook), then `front`, and the hook sits inside her fist. The spell is cast with both
+hands and has no effect of its own: light belongs in Godot, from the middle of
+`hands`, released at 0.50 s. After a jump she tidies herself up from 1.2 s on;
+that tail is only for when the player leaves her standing.

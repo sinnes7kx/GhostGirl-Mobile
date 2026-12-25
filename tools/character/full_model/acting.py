@@ -2,7 +2,7 @@
 
 Each clip is a list of (seconds, changes to STAND). Body, then head, then arms and
 hands follow the same keys slightly later, so nothing ever moves all at once.
-arm = swing forward, out, turn in, elbow, wrist, flare; foot = forward, up, pitch, toe, side."""
+arm = swing forward, out, turn in, elbow, wrist, flare; grip 1 = fist; shut .45 = unimpressed; foot = forward, up, pitch, toe, side."""
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 import motion as M
@@ -12,7 +12,7 @@ HIP_HAND = (-.30, .62, 1.25, 1.62, .10, 0.)            # knuckles on her waist, 
 SOFT = (.05, .06, .10, .24, .02, .22)
 HOLD = (.34, .10, -.02, .98, -.20, 0.)
 STAND = dict(x=0., y=0., h=-.018, lean=-.02, yaw=0., roll=0., chest=-.05, twist=0., tilt=0., nod=-.12, look=0., cock=0., armR=HIP_HAND, armL=SOFT,
-             footR=(.035, 0., 0., 0., 0.), footL=(-.055, 0., 0., 0., 0.), wind=.5, vz=0., shut=0.)
+             footR=(.035, 0., 0., 0., 0.), footL=(-.055, 0., 0., 0., 0.), wind=.5, vz=0., shut=0., gripR=0., gripL=0., cant=0.)
 LAG = dict(nod=.035, look=.02, cock=.045, armR=.02, armL=.03, twist=.012, tilt=.02)
 LEVER = (M.ANKLE - M.BALL)[1:]
 
@@ -30,11 +30,11 @@ class Clip:
     def __call__(s, t):
         g = lambda k: s.f[k](t - LAG.get(k, 0.)); q = lambda k: float(g(k)[0]); beat = TAU * t / M.IDLE_TIME
         p = dict(pos=np.array([q('x'), -q('y'), q('h') * REACH]), pelvis=rz(q('yaw')) * rx(q('lean')) * ry(q('roll')), spine=rz(q('twist')) * rx(q('chest')) * ry(q('tilt')),
-                 head=rz(q('look')) * rx(q('nod')) * ry(q('cock')), wind=q('wind'), vz=q('vz'), blink=float(np.clip(q('shut'), 0, 1)), beat=beat, feet=[], arms=[])
+                 head=rz(q('look')) * rx(q('nod')) * ry(q('cock')), wind=q('wind'), cant=q('cant'), vz=q('vz'), blink=float(np.clip(q('shut'), 0, 1)), beat=beat, feet=[], arms=[])
         for sg, n in ((-1, 'R'), (1, 'L')):
             fw, up, a, toe, x = g('foot' + n); c, z = np.cos(a), np.sin(a); b = side(M.BALL, sg); r = side(M.ANKLE, sg)
             p['feet'].append(dict(ankle=np.array([r[0] + sg * x, b[1] - fw + c * LEVER[0] - z * LEVER[1], b[2] + up + z * LEVER[0] + c * LEVER[1]]), pitch=a, toe=toe, yaw=sg * .04))
-            w = s.f['arm' + n](t - LAG['arm' + n] - .025); m = g('arm' + n); p['arms'].append(dict(swing=m[0], out=m[1], turn=m[2], flex=w[3], wrist=w[4], flare=w[5]))
+            grip = q('grip' + n); w = s.f['arm' + n](t - LAG['arm' + n] - .025); m = g('arm' + n); p['arms'].append(dict(swing=m[0], out=m[1], turn=m[2], flex=w[3], wrist=w[4], flare=w[5], grip=grip))
         p['act'] = True; return p
 
 
@@ -85,9 +85,13 @@ def front(keys):
     return out
 
 
+def fist(keys): return [(t, {**c, 'gripL': 1.}) for t, c in front(keys)]     # the hand that holds the hook never opens
+
+
 UP, OUT = (.30, 1.10, .1, .45, -.2, .5), (-.25, .95, .1, .40, -.3, .6)
 FALLR, FALLL = (.42, .10, .45, .42, -.45, .15), (.18, .16, .40, .50, -.45, .15)                                                     # both hands keep the skirt down
-JUMP = Clip(1.55, [
+PRESSR, PRESSL = (.30, .04, .42, .30, -.35, 0.), (.26, .04, .42, .30, -.35, 0.)
+JUMP = Clip(3.9, [
     (0, S0), (.07, dict(h=-.12, lean=.28, chest=.10, nod=-.05, armR=(-.75, .22, .1, .55, .1, .2), armL=(-.80, .25, .1, .6, .1, .2), footR=(.05, 0, 0, 0, 0), footL=(-.08, 0, .25, .25, 0), vz=0)),
     (.17, dict(h=.01, lean=.10, chest=-.14, nod=-.28, armR=(.95, .30, .1, .35, -.2, .3), armL=(.70, .45, .1, .4, -.2, .4), footR=(.02, .05, .75, .3, 0), footL=(-.12, .07, .85, .3, 0), vz=2, wind=1.5)),
     (.28, dict(h=.03, lean=.06, chest=-.16, twist=-.12, nod=-.26, look=-.10, armR=(1.75, .42, .1, .40, -.3, .5), armL=(.35, 1.15, .1, .35, -.2, .5), footR=(.24, .30, .55, 0, 0), footL=(-.42, .20, 1.25, .1, 0), vz=2, wind=1.5)),
@@ -97,7 +101,19 @@ JUMP = Clip(1.55, [
     (.86, dict(h=-.02, lean=.06, chest=.0, nod=.08, armR=FALLR, armL=FALLL, footR=(.05, .0, .40, .35, 0), footL=(-.07, .0, .45, .4, 0), vz=-4.5, wind=1.0)),
     (.93, dict(h=-.20, lean=.20, chest=.03, nod=.04, armR=(.10, .62, .1, .40, -.4, .5), armL=(.0, .66, .1, .40, -.4, .5), footR=(.07, 0, 0, 0, 0), footL=(-.12, 0, .35, .35, 0), vz=0, wind=.6)),       # lands in a curtsy
     (1.03, dict(h=-.17, lean=.14, chest=-.04, nod=.10, armR=(.0, .60, .1, .35, -.3, .7), armL=(-.05, .62, .1, .35, -.3, .7), footR=(.07, 0, 0, 0, 0), footL=(-.12, 0, .35, .35, 0), wind=.5)),
-    (1.25, dict(h=-.015, lean=-.03, chest=-.13, nod=-.27, look=-.05, armR=(-.25, .70, .8, 1.2, .1, 0.), armL=(-.05, .26, .1, .30, .1, .5), wind=.4)), (1.55, S0)], hop=(.13, .87, 1.15))
+    (1.20, dict(h=-.035, lean=.03, chest=-.02, nod=-.02, look=-.02, armR=PRESSR, armL=PRESSL)),                                       # ...oh no
+    (1.36, dict(h=-.035, lean=.03, chest=-.04, nod=-.05, look=-.62, cock=.04, armR=PRESSR, armL=PRESSL)),                             # did anyone
+    (1.62, dict(h=-.035, lean=.03, chest=-.04, nod=-.05, look=-.64, cock=.07, armR=PRESSR, armL=PRESSL)),
+    (1.78, dict(h=-.035, lean=.03, chest=-.04, nod=-.05, look=.50, cock=-.04, armR=PRESSR, armL=PRESSL)),                             # see that
+    (1.98, dict(h=-.035, lean=.03, chest=-.04, nod=-.03, look=.52, cock=-.06, armR=PRESSR, armL=PRESSL)),
+    (2.16, dict(h=-.05, lean=.10, chest=.06, nod=.20, look=-.08, armR=(.30, .12, .34, .95, -.2, .1), armL=(.30, .12, .34, .95, -.2, .1), shut=.3)),   # smooths the skirt, twice
+    (2.30, dict(h=-.06, lean=.12, chest=.06, nod=.22, look=-.10, armR=(.34, .18, .30, .25, -.4, .3), armL=(.34, .18, .30, .25, -.4, .3), shut=.3)),
+    (2.42, dict(h=-.05, lean=.10, chest=.05, nod=.18, look=-.08, armR=(.30, .12, .34, .90, -.2, .1), armL=(.30, .12, .34, .90, -.2, .1), shut=.3)),
+    (2.56, dict(h=-.05, lean=.09, chest=.04, nod=.15, look=-.10, armR=(.30, .22, .30, .25, -.4, .4), armL=(.30, .22, .30, .25, -.4, .4))),
+    (2.82, dict(**{**A1, 'nod': -.04, 'look': -.16, 'cock': -.14}, chest=-.06, armL=(1.25, .30, .55, 2.05, -.2, .2), gripL=.35)),                     # tucks her hair back
+    (3.02, dict(**{**A1, 'nod': -.14, 'look': -.06, 'cock': -.10}, chest=-.12, armL=(1.00, .62, .30, 1.95, .1, .3), gripL=.2, shut=.45)),
+    (3.24, dict(**{**A1, 'nod': -.36, 'look': .20, 'cock': -.06}, chest=-.17, shut=.55, armL=(.20, .34, .1, .35, -.2, .5), wind=.8)),                 # nothing happened
+    (3.50, dict(**{**A1, 'nod': -.33, 'look': .16, 'cock': -.04}, chest=-.15, shut=.5, wind=.6)), (3.9, S0)], hop=(.13, .87, 1.15))
 
 HANG = (2.52, .0, 0., .12, .1, 0.)
 FLOAT = (.10, .85, .1, .35, -.3, .6)
@@ -106,51 +122,56 @@ FLOAT = (.10, .85, .1, .35, -.3, .6)
 def swinging(k):                                       # k: -1 back of the arc, +1 front
     lag = lambda a, b: a + (b - a) * (k + 1) / 2
     return dict(h=.02, lean=lag(.30, -.42), chest=lag(-.12, -.10), twist=lag(.10, -.16), nod=lag(-.12, -.30), look=lag(-.06, -.24), cock=lag(-.05, .14), armL=HANG, armR=tuple(np.array((lag(-.55, .75), lag(.70, 1.05), .1, lag(.55, .22), lag(.2, -.35), .5))),
-                footR=(lag(-.40, .42), lag(.16, .26), lag(1.35, .55), 0, 0), footL=(lag(-.52, .16), lag(.30, .12), lag(1.55, .85), .1, 0))
+                footR=(lag(-.40, .42), lag(.16, .26), lag(1.35, .55), 0, 0), gripL=1., shut=lag(0., .62), footL=(lag(-.52, .16), lag(.30, .12), lag(1.55, .85), .1, 0))
 
 
 SWT = 1.6
 SWING = Clip(SWT, [(0, dict(**swinging(-1), wind=0.)), (.40, dict(**{**swinging(.05), 'lean': .06}, wind=4.2)), (.80, dict(**swinging(1), wind=.0)), (1.20, dict(**{**swinging(-.05), 'lean': -.10}, wind=-2.6)), (SWT, dict(**swinging(-1), wind=0.))], loop=True, prop='rope')
 LETGO = Clip(.95, [(0, dict(**swinging(.6), wind=3.)),
-    (.10, dict(h=.02, lean=.10, chest=-.20, nod=-.32, look=-.10, armL=(2.5, .45, .1, .30, -.4, .5), armR=(1.6, .8, .1, .3, -.2, .5), footR=(.05, .20, 1.0, 0, 0), footL=(-.30, .26, 1.4, .1, 0), wind=3.6, vz=2.5)),
+    (.10, dict(h=.02, lean=.10, chest=-.20, nod=-.32, look=-.10, gripL=.2, armL=(2.5, .45, .1, .30, -.4, .5), armR=(1.6, .8, .1, .3, -.2, .5), footR=(.05, .20, 1.0, 0, 0), footL=(-.30, .26, 1.4, .1, 0), wind=3.6, vz=2.5)),
     (.30, dict(h=.02, lean=.20, chest=-.24, nod=-.30, look=-.22, cock=.12, armR=(1.7, .85, .1, .20, -.2, .6), armL=(.6, 1.35, .1, .20, -.1, .6), footR=(-.22, .22, 1.35, .1, 0), footL=(-.52, .38, 1.60, .1, 0), wind=4., vz=.8)),       # swan dive
     (.55, dict(h=.02, lean=.12, chest=-.10, nod=-.02, armR=(.95, .60, .3, .45, -.2, .4), armL=(.35, .85, .3, .45, -.2, .4), footR=(.04, .22, .75, 0, 0), footL=(-.26, .24, 1.05, 0, 0), wind=3., vz=-2.5)),
     (.75, dict(h=.01, lean=.06, chest=.02, nod=.12, armR=FALLR, armL=FALLL, footR=(.05, .10, .45, 0, 0), footL=(-.08, .12, .60, 0, 0), vz=-5, wind=2.)), (.95, dict(h=.01, lean=.06, chest=.02, nod=.12, armR=FALLR, armL=FALLL, footR=(.05, .10, .45, 0, 0), footL=(-.08, .12, .60, 0, 0), vz=-5, wind=2.))], prop='letgo')
 
-HOOK = Clip(1.05, front([(0, S0),
-    (.10, dict(h=-.06, y=-.03, lean=-.06, twist=.40, chest=-.08, nod=-.16, look=.06, armR=(-.75, .50, .1, .95, -.3, .2), footR=(.05, 0, 0, 0, 0), footL=(-.10, 0, .1, .1, 0))),
-    (.19, dict(h=-.05, y=.0, lean=.02, twist=.30, chest=-.14, nod=-.22, armR=(1.25, 1.05, .1, 1.90, -.4, .2), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, .2, .2, 0))),          # over the shoulder
-    (.27, dict(h=-.08, y=.08, lean=.17, twist=-.42, chest=.02, nod=-.24, look=-.04, armR=(2.05, .05, .1, .06, .35, 0.), footR=(.20, 0, 0, 0, 0), footL=(-.16, 0, .55, .55, 0), wind=1.2)),
-    (.36, dict(h=-.08, y=.09, lean=.19, twist=-.46, chest=.02, nod=-.26, look=-.10, armR=(1.92, .05, .1, .05, .55, 0.), footR=(.20, 0, 0, 0, 0), footL=(-.16, 0, .60, .60, 0), wind=1.)),
-    (.58, dict(h=-.05, y=.05, lean=.08, twist=-.28, chest=-.08, nod=-.24, look=-.20, cock=.12, armR=(1.80, .08, .1, .16, .0, .2), footR=(.18, 0, 0, 0, 0), footL=(-.14, 0, .35, .35, 0))),       # of course it hit
-    (.80, dict(h=-.03, lean=.0, twist=-.08, chest=-.09, nod=-.22, look=-.10, armR=(.80, .26, .1, .80, -.3, .5), footR=(.10, .015, .1, 0, 0))), (1.05, S0)]), prop='hook')
-SPELL = Clip(1.25, front([(0, S0),
-    (.14, dict(h=-.07, y=-.02, lean=-.05, twist=.24, chest=.03, nod=.05, look=-.10, armR=(.15, .10, .75, 1.95, .5, 0.))),
-    (.30, dict(h=-.03, y=-.02, lean=-.06, twist=.32, chest=-.12, nod=-.20, look=-.16, armR=(1.15, .95, .1, 1.45, -.6, .5), wind=1.)),           # draws the moon out of the air
-    (.44, dict(h=.0, lean=-.02, twist=.14, chest=-.17, nod=-.28, look=-.10, armR=(2.15, .75, .1, .85, -.7, .4), wind=1.4)),
-    (.54, dict(h=-.06, y=.06, lean=.13, twist=-.34, chest=.0, nod=-.16, look=-.04, armR=(1.50, .06, .1, .22, -.55, .1), footR=(.15, 0, 0, 0, 0), footL=(-.12, 0, .45, .45, 0), wind=1.6)),     # and flicks it away
-    (.62, dict(h=-.06, y=.06, lean=.14, twist=-.36, chest=.0, nod=-.17, look=-.06, armR=(1.55, .06, .1, .12, .75, .0), footR=(.15, 0, 0, 0, 0), footL=(-.12, 0, .5, .5, 0), wind=1.2)),
-    (.86, dict(h=-.04, y=.02, lean=.03, twist=-.16, chest=-.10, nod=-.28, look=.18, cock=-.10, armR=(1.38, .14, .1, .34, .85, .1), footR=(.14, 0, 0, 0, 0), footL=(-.10, 0, .2, .2, 0))),     # already bored of it
-    (1.05, dict(h=-.03, chest=-.08, nod=-.24, look=.10, armR=(.5, .2, .1, .6, .2, .3), footR=(.08, .015, .1, 0, 0))), (1.25, S0)]), prop='orb')
+HOOK = Clip(1.45, fist([(0, S0),
+    (.10, dict(cant=-.35, h=-.06, y=-.03, lean=-.06, twist=.40, chest=-.08, nod=-.16, look=.06, armR=(-.75, .50, .1, .95, -.3, .2), footR=(.05, 0, 0, 0, 0), footL=(-.10, 0, .1, .1, 0))),
+    (.19, dict(cant=-1.0, h=-.05, y=.0, lean=.02, twist=.30, chest=-.14, nod=-.22, armR=(1.25, 1.05, .1, 1.90, -.4, .2), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, .2, .2, 0))),          # over the shoulder
+    (.27, dict(cant=-1.0, h=-.08, y=.08, lean=.17, twist=-.42, chest=.02, nod=-.24, look=-.04, armR=(2.05, .05, .1, .06, .35, 0.), footR=(.20, 0, 0, 0, 0), footL=(-.16, 0, .55, .55, 0), wind=1.2)),
+    (.36, dict(cant=-1.0, h=-.08, y=.09, lean=.19, twist=-.46, chest=.02, nod=-.26, look=-.10, armR=(1.92, .05, .1, .05, .55, 0.), footR=(.20, 0, 0, 0, 0), footL=(-.16, 0, .60, .60, 0), wind=1.)),
+    (.62, dict(cant=-.8, h=-.05, y=.05, lean=.06, twist=-.26, chest=-.10, nod=-.28, look=-.34, cock=.18, shut=.5, armR=(1.80, .08, .1, .16, .0, .2), footR=(.18, 0, 0, 0, 0), footL=(-.14, 0, .35, .35, 0))),     # of course it hit
+    (.86, dict(cant=-.8, h=-.05, y=.05, lean=.05, twist=-.24, chest=-.11, nod=-.29, look=-.36, cock=.20, shut=.5, armR=(1.76, .08, .1, .20, .1, .2), footR=(.18, 0, 0, 0, 0), footL=(-.14, 0, .35, .35, 0))),
+    (1.02, dict(cant=-.9, h=-.03, lean=.0, twist=-.05, chest=-.10, nod=-.26, look=-.14, cock=.06, shut=.3, armR=(.95, .22, .1, 1.25, -.5, .4), footR=(.10, .015, .1, 0, 0))),
+    (1.18, dict(cant=-.7, h=-.03, chest=-.13, nod=-.30, look=.14, cock=-.08, shut=.4, armR=(.55, .30, .1, 1.05, .1, .6), footR=(.05, 0, 0, 0, 0))), (1.45, S0)]), prop='hook')
+SPELL = Clip(1.55, [(0, S0),
+    (.13, dict(h=-.12, y=-.03, lean=.06, twist=-.42, chest=.06, nod=.02, look=.10, cock=.08, shut=.3, armR=(-.35, .40, .3, 1.25, .5, .1), armL=(.10, .02, .95, 1.55, .5, .0), gripR=.5, gripL=.5, footR=(.05, 0, 0, 0, 0), footL=(-.09, 0, .15, .15, 0))),   # gathers it at her side
+    (.30, dict(h=.035, y=.0, lean=-.05, twist=.10, chest=-.24, nod=-.34, look=-.06, shut=.6, armR=(2.45, .10, .1, .62, -.5, .1), armL=(2.45, .16, .1, .62, -.5, .1), gripR=.1, gripL=.1, footR=(.05, 0, .55, .55, 0), footL=(-.08, 0, .60, .60, 0), wind=1.4)),   # up on her toes, arms like a crown
+    (.38, dict(h=.040, y=.0, lean=-.06, twist=.10, chest=-.26, nod=-.36, look=-.06, shut=.6, armR=(2.62, .14, .1, .58, -.75, .3), armL=(2.62, .20, .1, .58, -.75, .3), footR=(.05, 0, .58, .58, 0), footL=(-.08, 0, .62, .62, 0), wind=1.5)),
+    (.50, dict(h=-.11, y=.11, lean=.20, twist=-.08, chest=.04, nod=-.22, look=-.06, armR=(1.38, -.48, .1, .06, .95, .1), armL=(1.54, .06, .1, .08, .95, .1), footR=(.24, 0, 0, 0, 0), footL=(-.18, 0, .60, .60, 0), wind=1.8)),   # and there it goes
+    (.60, dict(h=-.10, y=.10, lean=.17, twist=-.10, chest=.02, nod=-.24, look=-.08, armR=(1.46, -.44, .1, .12, 1.05, .2), armL=(1.62, .10, .1, .14, 1.05, .2), footR=(.24, 0, 0, 0, 0), footL=(-.18, 0, .60, .60, 0), wind=1.6)),
+    (.84, dict(h=-.06, y=.05, lean=.04, chest=-.12, nod=-.32, look=.22, cock=-.12, shut=.5, armR=(1.10, .42, .1, .45, .5, .5), armL=(1.20, .42, .1, .45, .5, .5), footR=(.18, 0, 0, 0, 0), footL=(-.13, 0, .3, .3, 0))),   # does not even watch
+    (1.04, dict(**{**A1, 'nod': -.32, 'look': .16, 'cock': -.10}, chest=-.14, shut=.5, armR=HIP_HAND, armL=(1.05, .18, .1, 1.05, -.6, .2), footR=(.08, .015, .1, 0, 0))),
+    (1.16, dict(**{**A1, 'nod': -.30, 'look': .10, 'cock': -.08}, chest=-.14, shut=.5, armR=HIP_HAND, armL=(1.00, .22, .1, .70, .55, .3))),               # you may go
+    (1.55, S0)])
 
 CR = dict(h=-.036, x=.02, lean=-.06, chest=-.11, nod=-.20, armR=HOLD, armL=HOLD)
-PICK = Clip(1.15, [(0, S0),
-    (.18, dict(h=-.03, lean=.02, chest=-.05, nod=.22, look=-.12, cock=.15, armR=(.25, .45, .1, .45, -.4, .6), armL=(.20, .48, .1, .45, -.4, .6))),                             # must I?
+PICK = Clip(1.3, [(0, S0),
+    (.14, dict(h=.01, chest=-.20, nod=-.38, look=.16, cock=-.14, shut=.45, armR=(.25, .55, .1, .75, -.9, .6), armL=(.30, .58, .1, .75, -.9, .6))),
+    (.26, dict(h=-.08, lean=.05, chest=.06, nod=.20, look=-.12, cock=.16, shut=.5, armR=(.25, .25, .1, .35, -.2, .3), armL=(.25, .25, .1, .35, -.2, .3))),                             # must I?
     (.44, dict(h=-.41, y=-.02, lean=.30, chest=.06, nod=-.02, look=-.22, armR=(1.00, .10, .0, .22, -.1, 0.), armL=(1.00, .10, .0, .22, -.1, 0.), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, .62, .62, 0))),
     (.56, dict(h=-.43, y=-.02, lean=.33, chest=.07, nod=-.02, look=-.24, armR=(1.00, .08, .0, .20, -.2, 0.), armL=(1.00, .08, .0, .20, -.2, 0.), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, .64, .64, 0))),
     (.76, dict(h=-.10, y=-.02, lean=.02, chest=-.12, nod=-.12, look=-.10, armR=(.62, .10, .0, .85, -.2, 0.), armL=(.62, .10, .0, .85, -.2, 0.), footR=(.08, 0, 0, 0, 0), footL=(-.10, 0, .3, .3, 0))),
-    (.92, dict(**{**CR, 'h': .0, 'chest': -.16, 'nod': -.28})), (1.15, CR)], prop='pick')
-CARRY_IDLE = Clip(I, [(0, dict(**CR, look=-.05)), (.7, dict(**{**CR, 'h': -.024, 'chest': -.14, 'nod': -.24}, look=-.22, cock=.12, wind=.7)), (1.35, dict(**{**CR, 'x': -.02, 'h': -.030}, look=-.10, cock=.0, footL=(-.055, 0, 0, -.3, 0), wind=.8)),
+    (.92, dict(**{**CR, 'h': .0, 'chest': -.20, 'nod': -.36}, look=.16, cock=-.10, shut=.45)), (1.05, dict(**{**CR, 'nod': -.28}, look=.10, cock=-.06, shut=.45)), (1.3, CR)], prop='pick')
+CARRY_IDLE = Clip(I, [(0, dict(**CR, look=-.05)), (.7, dict(**{**CR, 'h': -.024, 'chest': -.14, 'nod': -.24}, look=-.30, cock=.16, shut=.45, wind=.7)), (1.35, dict(**{**CR, 'x': -.02, 'h': -.030}, look=-.10, cock=.0, footL=(-.055, 0, 0, -.3, 0), wind=.8)),
     (1.72, dict(**{**CR, 'x': -.02, 'h': -.026, 'chest': -.13}, look=.12, cock=-.05, shut=1., wind=.6)), (1.86, dict(**{**CR, 'x': -.018, 'h': -.026, 'chest': -.13}, look=.14, cock=-.06, wind=.5)), (I, dict(**CR, look=-.05))], loop=True, prop='held')
 THROW = Clip(1.75, [(0, CR),
     (.14, dict(h=-.10, y=-.07, lean=-.12, chest=-.12, nod=-.12, armR=(.20, .10, .0, 1.50, -.3, 0.), armL=(.20, .10, .0, 1.50, -.3, 0.), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, 0, 0, 0))),
     (.27, dict(h=-.03, y=.10, lean=.22, chest=.03, nod=-.24, armR=(1.95, .05, .1, .22, -.3, 0.), armL=(1.95, .05, .1, .22, -.3, 0.), footR=(.18, 0, 0, 0, 0), footL=(-.16, 0, .72, .7, 0), wind=1.4)),
     (.38, dict(h=-.06, y=.10, lean=.26, chest=.05, nod=-.22, armR=(1.62, .10, .1, .10, .5, 0.), armL=(1.62, .10, .1, .10, .5, 0.), footR=(.18, 0, 0, 0, 0), footL=(-.16, 0, .72, .7, 0), wind=1.)),
     (.68, dict(h=-.04, lean=.0, chest=-.08, nod=-.06, look=-.08, armR=(.62, .10, .42, 1.35, -.10, .1), armL=(.50, .06, .42, 1.30, .15, .1), footR=(.12, 0, 0, 0, 0), footL=(-.08, 0, .1, .1, 0))),
-    (.80, dict(h=-.04, chest=-.08, nod=-.04, look=-.10, cock=.05, armR=(.40, .06, .46, 1.42, .20, .0), armL=(.66, .08, .42, 1.30, -.15, .1), footR=(.11, 0, 0, 0, 0))),            # dusts off her hands
-    (.92, dict(h=-.04, chest=-.08, nod=-.05, look=-.12, cock=.08, armR=(.66, .08, .42, 1.30, -.15, .1), armL=(.40, .06, .46, 1.42, .20, .0), footR=(.11, 0, 0, 0, 0))),
-    (1.04, dict(h=-.04, chest=-.09, nod=-.06, look=-.12, cock=.08, armR=(.40, .06, .46, 1.42, .20, .0), armL=(.66, .08, .42, 1.30, -.15, .1), footR=(.11, 0, 0, 0, 0))),
-    (1.30, dict(h=-.02, chest=-.14, nod=-.30, look=.20, cock=-.10, armR=(-.25, .70, .8, 1.3, .1, 0.), armL=(-.05, .42, .1, .40, -.2, .6), footR=(.06, .015, .1, 0, 0), wind=.9)), (1.75, S0)], prop='throw')
+    (.80, dict(h=-.04, chest=-.08, nod=.06, look=-.10, cock=.14, shut=.4, armR=(.40, .06, .46, 1.42, .20, .0), armL=(.66, .08, .42, 1.30, -.15, .1), footR=(.11, 0, 0, 0, 0))),            # dusts off her hands
+    (.92, dict(h=-.04, chest=-.08, nod=.06, look=-.12, cock=.14, shut=.4, armR=(.66, .08, .42, 1.30, -.15, .1), armL=(.40, .06, .46, 1.42, .20, .0), footR=(.11, 0, 0, 0, 0))),
+    (1.04, dict(h=-.04, chest=-.09, nod=.06, look=-.12, cock=.14, shut=.4, armR=(.40, .06, .46, 1.42, .20, .0), armL=(.66, .08, .42, 1.30, -.15, .1), footR=(.11, 0, 0, 0, 0))),
+    (1.30, dict(h=-.02, chest=-.17, nod=-.36, look=.26, cock=-.14, shut=.5, armR=(-.25, .70, .8, 1.3, .1, 0.), armL=(-.05, .42, .1, .40, -.2, .6), footR=(.06, .015, .1, 0, 0), wind=.9)), (1.75, S0)], prop='throw')
 
 
 def carry(t):
