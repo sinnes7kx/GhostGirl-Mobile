@@ -149,7 +149,7 @@ class Girl:
         return out
 
 
-CLIPS = dict(dash=(M.dash, M.DASH_TIME, round(M.DASH_TIME * 60)), run=(M.run, M.RUN_TIME, 32), idle=(M.idle, M.IDLE_TIME, 64))
+CLIPS = dict(dash=(M.dash, M.DASH_TIME, round(M.DASH_TIME * 60)), run=(M.run, M.RUN_TIME, 32), walk=(M.walk, M.WALK_TIME, 64), idle=(M.idle, M.IDLE_TIME, 64))
 
 
 def once(name):
@@ -164,7 +164,7 @@ def once(name):
 def loop(name):
     if name == 'dash': return once(name)
     """Poses and settled cloth for every frame of a loop, closed without a seam."""
-    fn, T, n = CLIPS[name]; k = max(1, round(T / n / SUB)); N = n * k; dt = T / N; P = [M.solve(fn(i * dt)) for i in range(N)]; g = Girl(); laps = 6 if T < 1 else 3; keep = [[], []]
+    fn, T, n = CLIPS[name]; k = max(1, round(T / n / SUB)); N = n * k; dt = T / N; P = [M.solve(fn(i * dt)) for i in range(N)]; g = Girl(); laps = 6 if T < 2 else 3; keep = [[], []]
     for i in range(laps * N):
         g.step(P[i % N], dt)
         if i >= (laps - 2) * N and i % k == k - 1: keep[i // N - laps + 2].append(g.state())

@@ -88,6 +88,35 @@ def run(t):
     return p
 
 
+# --- walk: a princess's glide. Toes touch first, back tall, hands float beside the skirt ---
+WALK_STRIDE, WALK_TIME, WALK_DUTY = 1.25 * REACH, 16 / 15, .60
+
+
+def _glide():
+    T, K = [], []; lever = (ANKLE - BALL)[1:]
+    for t in np.linspace(0, WALK_DUTY, 17):
+        q = t / WALK_DUTY; heel = .84 * sm((q - .60) / .40) ** 1.2; a = heel + .20 * (1 - sm(q / .24)); c, s = np.cos(a), np.sin(a)
+        T.append(t); K.append([-.36 * REACH + WALK_STRIDE * t + c * lever[0] - s * lever[1], BALL[2] + s * lever[0] + c * lever[1], a, min(heel, .7)])
+    for t, y, z, a, toe in ((.70, .290, -.655, 1.02, .12), (.80, .030, -.665, .70, 0.), (.90, -.215, -.712, .36, 0.)): T.append(t); K.append([y * REACH, float(fit_z(z)), a, toe])
+    T.append(1.); K.append(K[0]); return CubicSpline(T, np.array(K), bc_type='periodic')
+
+
+GLIDE = _glide()
+
+
+def walk(t):
+    u = (t / WALK_TIME) % 1; w = TAU * u; b = 2 * w - .65               # b = 0 while both feet are down
+    p = dict(pos=np.array([.013 * np.cos(w - 1.7), 0, REACH * (-.026 - .013 * np.cos(b))]),
+             pelvis=rz(.085 * np.cos(w - .1)) * rx(-.015) * ry(-.022 * np.cos(w - 1.5)),
+             spine=rz(-.15 * np.cos(w - .35)) * rx(-.045 + .012 * np.cos(b - .8)) * ry(.030 * np.cos(w - 1.8)),
+             head=rz(.035 * np.cos(w - 1.2)) * rx(-.075 + .026 * np.cos(b - 1.4)) * ry(.040 * np.cos(w - 2.3)), feet=[], arms=[], wind=1.25 + .15 * np.cos(b), beat=w)
+    for s, o in ((-1, 0.), (1, .5)):
+        y, z, a, toe = GLIDE((u + o) % 1); v = w + TAU * o
+        p['feet'].append(dict(ankle=np.array([s * .046, y, z]), pitch=a, toe=toe, yaw=s * .02))
+        p['arms'].append(dict(swing=.02 - .20 * np.cos(v - .30), out=.20 + .025 * np.cos(b - 1.2), turn=.12, flex=.34 - .10 * np.cos(v - .85), wrist=-.12 + .20 * np.cos(v - 1.7), flare=.62 + .14 * np.cos(b - 2.2)))
+    return p
+
+
 # --- idle: weight drifts from one leg to the other, breath runs through it ---
 IDLE_TIME = 8 / 3
 
@@ -159,7 +188,7 @@ def solve(p):
     for s, m in zip((-1, 1), p['arms']):
         J, E, W = side(SHOULDER, s), side(ELBOW, s), side(WRIST, s); sh = chest(J)
         Ru = Rc * rx(-m['swing']) * ry(-s * m['out']) * rz(-s * m['turn']); ax = np.array([-1, 0, -s * .12]); el = sh + Ru.apply(E - J); Re = Ru * Rot.from_rotvec(ax * m['flex'])
-        wr = el + Re.apply(W - E); o['arms'].append((sh, J, Ru, [(W, np.array([-m['wrist'], 0, 0])), (E, ax * m['flex'])]))
+        wr = el + Re.apply(W - E); o['arms'].append((sh, J, Ru, [(W, np.array([-m['wrist'], -s * m.get('flare', 0.), 0])), (E, ax * m['flex'])]))
         o['caps'] += [(sh, el, .040), (el, wr, .030)]
     o['caps'] += [(chest(np.array([-.09, .005, .50])), chest(np.array([.09, .005, .50])), .098), (chest(np.array([0, -.01, .33])), chest(np.array([0, .0, .52])), .100), (neck, neck + Rh.apply([0, .02, .20]), .095)]
     return o
