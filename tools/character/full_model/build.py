@@ -34,6 +34,8 @@ for _ in range(120): w=np.maximum(w0*0,(A@w)/D)*.5+w0*.5
 for _ in range(160): q=q+((A@q)/D[:,None]-q)*(.6*w0)[:,None]
 q[:,1]-=.0035*w0*sm((w-.4)/.4); v[ids]=q; th=np.arctan2(x,-(y-.02)); lace=.5+.5*np.sin(x*2*np.pi/.0105+3*np.sin(z*55))*np.sin(z*2*np.pi/.0105); rib=.80+.20*np.cos(x*2*np.pi/.021)
 yk=mix(P['yoke']*.75,P['yoke']*1.9,(sm((lace-.62)/.2)*.55)[:,None])*rib[:,None]; col=np.where(neck[:,None],np.clip(yk,0,1),col)
+# --- a modest bodice: ease the corset front back to one gentle line
+zz=[.32,.36,.40,.44,.48,.52,.56]; ease=np.interp(z,zz,[0,.004,.022,.034,.034,.018,0])*sm((-.015-y)/.075)*(ax<.150); v[:,1]+=ease; y=v[:,1]
 # --- take the puppets, strings, arms and (barefoot) boots away
 string=(ax>.074)&(ax<.102)&(z<.720)&(z>.655)&(y<.03)&~face
 skull=np.sqrt((x/.1125)**2+((y-.025)/.125)**2+((z-.80)/.113)**2); nobunch=(z>.60)&(skull>1.0)&~face&~((ax<.075)&(z<.70))&~((ax<.110)&(z<.79))|((ax>.10)&(z>.575)&(skull>1)&(lum*0+z>.66))
@@ -82,7 +84,7 @@ else:
         o=np.c_[cx+r*np.cos(t),cy+(ctr[:,1]-.026)+r*np.sin(t),zj-.2+h]; C=np.tile(SK,(len(o),1)); C=mix(C,SH*1.1,(.30*sm((.02-h)/.02))[:,None]); C=mix(C,hx('a7a4d6'),(nail*.7)[:,None]); add(o,ff[keepf][:,::-1] if sg<0 else ff[keepf],C)
 # --- arms: the model's own right arm, lowered; mirrored for the left
 q,g,k=O('arm'); k=fit(k,np.median(k,0))
-if not plain: g=g[(q[:,2]<.425)[g].all(1)]; q=q+[-.050,-.020,0]
+if not plain: g=g[(q[:,2]<.440)[g].all(1)]; q=(q-[-.147,.034,.43])*[.90,.90,1]+[-.199,.004,.43]
 add(q,g,k); add(q*[-1,1,1],g[:,::-1],k)
 V=np.concatenate([p[0] for p in parts]); o=np.cumsum([0]+[len(p[0]) for p in parts]); F=np.concatenate([p[1]+k for p,k in zip(parts,o)]); C=np.concatenate([p[2] for p in parts]); print(sys.argv[1:],len(V),len(F),flush=True)
 if len(sys.argv)>5: np.savez(sys.argv[5],v=V.astype(np.float32),f=F.astype(np.int32),c=(np.clip(C,0,1)*255).astype(np.uint8))
