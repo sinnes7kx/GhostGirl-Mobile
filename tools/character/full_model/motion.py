@@ -171,6 +171,24 @@ def _basis(d, pole):
     d = d / np.linalg.norm(d); x = np.cross(d, pole); x /= np.linalg.norm(x); return np.stack([x, np.cross(x, d), d], 1)
 
 
+FIST = np.array([-.012, -.008, -.066])
+
+
+def arm(chest, Rc, s, m):
+    J, E, W = side(SHOULDER, s), side(ELBOW, s), side(WRIST, s); L = m.get('long', 1.); E, W = J + (E - J) * L, J + (W - J) * L; Ru = Rc * rx(-m['swing']) * ry(-s * m['out']) * rz(-s * m['turn']); d = (Rc.inv() * Ru).apply((E - J) / np.linalg.norm(E - J)); up = float(sm((np.arccos(np.clip(-d[2], -1, 1)) - 1.35) / 1.1))
+    lift = np.array([-s * .010, 0, .032]) * up; sh = chest(J + lift); ax = np.array([-1, 0, -s * .12]); el = sh + Ru.apply(E - J); Re = Ru * Rot.from_rotvec(ax * m['flex'])          # a raised arm takes its shoulder along
+    return sh, Ru, ax, el, Re, el + Re.apply(W - E), Re * Rot.from_rotvec([-m['wrist'], -s * m.get('flare', 0.), 0]), up, lift
+
+
+def reach(chest, Rc, s, m, goal, w):
+    """Bend the arm so that her fist closes around `goal`, staying near the pose it was given."""
+    k = ('swing', 'out', 'turn', 'flex'); x0 = np.array([m[q] for q in k]); x = x0.copy()
+    def miss(x): _, _, _, _, _, wr, Rw, _, _ = arm(chest, Rc, s, {**m, **dict(zip(k, x))}); return np.r_[(wr + Rw.apply(FIST * [s, 1, 1]) - goal) * 20, (x - x0) * [.05, .05, .10, .02], 5 * min(0, x[3])]
+    for _ in range(9):
+        r = miss(x); D = np.array([(miss(x + 1e-4 * np.eye(4)[i]) - r) / 1e-4 for i in range(4)]).T; x = x - np.clip(np.linalg.solve(D.T @ D + 1e-3 * np.eye(4), D.T @ r), -.35, .35)
+    return {**m, **dict(zip(k, x0 + (x - x0) * w))}
+
+
 def solve(p):
     """World transforms. Limbs come back as (root, root rotation, [(joint, local rotvec), ...]) from tip to root."""
     Rp = p['pelvis']; at = lambda q: PELVIS + p['pos'] + Rp.apply(q - PELVIS); spine = p['spine'].as_rotvec(); Rc = Rp * p['spine']
@@ -188,12 +206,11 @@ def solve(p):
         o['caps'] += [(h, k, .070 * WIDE * FULL), (k, a, .060 * WIDE * FULL)]
     for s, m in zip((-1, 1), p['arms']):
         J, E, W = side(SHOULDER, s), side(ELBOW, s), side(WRIST, s)
-        Ru = Rc * rx(-m['swing']) * ry(-s * m['out']) * rz(-s * m['turn']); d = (Rc.inv() * Ru).apply((E - J) / np.linalg.norm(E - J)); up = float(sm((np.arccos(np.clip(-d[2], -1, 1)) - 1.35) / 1.1))
-        lift = np.array([-s * .010, 0, .032]) * up; sh = chest(J + lift); o.setdefault('raised', []).append((up, lift))          # a raised arm takes its shoulder along
-        ax = np.array([-1, 0, -s * .12]); el = sh + Ru.apply(E - J); Re = Ru * Rot.from_rotvec(ax * m['flex'])
-        wr = el + Re.apply(W - E); Rw = Re * Rot.from_rotvec([-m['wrist'], -s * m.get('flare', 0.), 0]); g = m.get('grip', 0.); o['hands'].append(wr + Rw.apply(np.array([s * .025, -.01, -.085])))
-        o.setdefault('grip', []).append((wr + Rw.apply(np.array([s * -.012, -.008, -.066])), Rw.apply([0, -1., 0]))); o.setdefault('curl', []).append(g)      # the middle of her fist, and where a handle in it points
-        o['arms'].append((sh, J, Ru, [(side(KNUCKLE2, s), np.array([0, s * 1.35 * g, 0])), (side(KNUCKLE, s), np.array([0, s * 1.25 * g, 0])), (W, np.array([-m['wrist'], -s * m.get('flare', 0.), 0])), (E, ax * m['flex'])]))
+        L = 1 + .25 * p.get('hang', 0.); far = (W - J) * (L - 1); m = {**m, 'long': L}; o.setdefault('long', []).append(L - 1)          # hanging by her hands stretches her a little, or they would not clear her head
+        if p.get('grab') is not None: m = reach(chest, Rc, s, m, p['grab'][s > 0], p['hang'])
+        sh, Ru, ax, el, Re, wr, Rw, up, lift = arm(chest, Rc, s, m); o.setdefault('raised', []).append((up, lift)); g = m.get('grip', 0.); o['hands'].append(wr + Rw.apply(np.array([s * .025, -.01, -.085])))
+        o.setdefault('grip', []).append((wr + Rw.apply(FIST * [s, 1, 1]), Rw.apply([0, -1., 0]))); o.setdefault('curl', []).append(g)      # the middle of her fist, and where a handle in it points
+        o['arms'].append((sh, J, Ru, [(side(KNUCKLE2, s) + far, np.array([0, s * 1.35 * g, 0])), (side(KNUCKLE, s) + far, np.array([0, s * 1.25 * g, 0])), (W + far, np.array([-m['wrist'], -s * m.get('flare', 0.), 0])), (E + (E - J) * (L - 1), ax * m['flex'])]))
         o['caps'] += [(sh, el, .040), (el, wr, .030)]
     o['caps'] += [(chest(np.array([-.09, .005, .50])), chest(np.array([.09, .005, .50])), .098), (chest(np.array([0, -.01, .33])), chest(np.array([0, .0, .52])), .100), (neck, neck + Rh.apply([0, .02, .20]), .095)]
     return o

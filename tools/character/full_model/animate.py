@@ -25,6 +25,11 @@ def limb(v, joints, weights, root):
     return h + R.apply(v - H)
 
 
+def longer(v, sg, k):
+    if k < 1e-4: return v
+    J, E, W = (M.side(q, sg) for q in (M.SHOULDER, M.ELBOW, M.WRIST)); t = lambda a, b: np.clip((v - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)[:, None]; return v + k * (t(J, E) * (E - J) + t(E, W) * (W - E))
+
+
 def along(v, a, b, at, soft):          # 0 before joint `at` on the line a..b, 1 after
     d = (b - a) / np.linalg.norm(b - a); return sm(((v - at) @ d) / soft + .5)
 
@@ -116,6 +121,35 @@ class Cloth:
         F = s.frames(p); return sum(w * (p[a, b] + np.einsum('nij,nj->ni', F[a, b], q)) for a, b, w, q in s.B)
 
 
+class Lids:
+    """Eyelids that sink along the shape of her eyes, with a dark edge and short lashes that show once she lowers them, and a little blush."""
+    def __init__(s, d):
+        from scipy.interpolate import LinearNDInterpolator
+        v = d['face_v'].astype(float); c = d['face_c'].astype(float); lum = c.max(1); dark = lum < .30; s.skin = np.median(c[~dark], 0); near = (v[:, 1] < -.02); s.surf = LinearNDInterpolator(v[near][:, [0, 2]], v[near][:, 1]); s.eyes = []
+        for sg in (-1, 1):
+            e = v[dark & (v[:, 0] * sg > .012)]; x0, x1 = np.percentile(e[:, 0], (1.5, 98.5)); x = np.linspace(x0, x1, 17); w = (x[1] - x[0]) * 1.2
+            top, low = (np.array([np.percentile(e[np.abs(e[:, 0] - q) < w, 2], p) for q in x]) for p in (97, 5)); S = lambda q: gaussian_filter1d(q, 1.2, mode='nearest')
+            zone = near & (v[:, 0] > x0 - .012) & (v[:, 0] < x1 + .012) & (v[:, 2] > low.min() - .008) & (v[:, 2] < top.max() + .008) & (lum < s.skin.max() * .93); s.eyes.append((sg, x, S(top), S(low), zone))
+        blush = sum(np.exp(-((v[:, 0] - sg * .060) / .019) ** 2 - ((v[:, 2] - .708) / .0105) ** 2) for sg in (-1, 1)) * near * (lum > .5); s.v = v; s.c = c * (1 - .19 * blush[:, None]) + np.array([.97, .50, .62]) * .19 * blush[:, None]
+
+    def shape(s, blink):
+        b = min(1., blink * 1.2); c = s.c.copy(); V, F, n = [], [], 0; k = float(sm(b / .45))
+        for sg, x, top, low, zone in s.eyes:
+            z = top * (1 - b) + (low + .004) * b; z = z + .002 * (1 - b)
+            if b > .02: m = zone & (s.v[:, 2] > np.interp(s.v[:, 0], x, z)); c[m] = s.skin * np.array([.95, .95, .98])
+            y = s.surf(x, z); y = np.where(np.isnan(y), np.nanmean(y), y) - .0012; L = np.c_[x, y, z]; out = np.clip((x * sg - np.min(x * sg)) / np.ptp(x), 0, 1)
+            lines = [(L[1:-1], (.0010 + .0013 * k) * np.sin(np.linspace(.5, np.pi - .35, 15) if sg > 0 else np.linspace(.35, np.pi - .5, 15)))]
+            for i in range(3, 16, 2) if sg > 0 else range(13, 0, -2):                                                                   # lashes, longer towards the outer corner
+                if out[i] > .86: continue                                                                                                 # those would stick out of her hair
+                u = np.linspace(0, 1, 7); l = (.004 + .013 * k) * (.60 + .40 * np.sin(np.pi * min(1, out[i] / .8) * .5 + .0)); d = np.array([sg * (.15 + .55 * out[i]), -.75, .55 - .95 * k]); d /= np.linalg.norm(d)
+                lines.append((L[i] + np.outer(u * l, d) + np.outer(u ** 2 * l * .45, [sg * .2, 0, 1.]), .0011 * (1 - u) ** .7 + .0002))
+            for P, w in lines:
+                t = np.gradient(P, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; a = np.cross(t, [0, 1, 0]); a /= np.linalg.norm(a, axis=1)[:, None] + 1e-9; e = np.cross(t, a); q = np.arange(6) / 6 * M.TAU
+                V.append((P[:, None] + w[:, None, None] * (np.cos(q)[None, :, None] * a[:, None] + np.sin(q)[None, :, None] * e[:, None])).reshape(-1, 3)); i, j = np.meshgrid(np.arange(len(P) - 1), np.arange(6), indexing='ij'); h = lambda g, r: (g * 6 + r % 6).ravel() + n
+                F.append(np.r_[np.c_[h(i, j), h(i, j + 1), h(i + 1, j)], np.c_[h(i, j + 1), h(i + 1, j + 1), h(i + 1, j)]]); n += len(P) * 6
+        V = np.concatenate(V); return c, (M.fit(V), np.concatenate(F), np.full((len(V), 3), .05))
+
+
 class Girl:
     def __init__(s):
         d = D; s.G = M.fit(d['skirt'].reshape(-1, 3)).reshape(d['skirt'].shape); h = np.linspace(0, 1, len(s.G))[:, None, None] ** 2.2 * .55; from_ring = s.G - gaussian_filter1d(s.G, 45, axis=1, mode='wrap'); s.G = s.G + from_ring * h     # deeper rolling waves towards the hem
@@ -134,7 +168,7 @@ class Girl:
         s.hair.bind(hv, (zt - hv[:, 2]) / (zt - zb) * (n - 1), (a + np.pi) / M.TAU * m); s.hw = sm((.775 - hv[:, 2]) / .07)[:, None]
         rest = M.solve(dict(pos=np.zeros(3), pelvis=M.rx(0), spine=M.rx(0), head=M.rx(0), feet=[M.foot_rest(-1), M.foot_rest(1)], arms=[dict(swing=0, out=0, turn=0, flex=0, wrist=0)] * 2, wind=0))
         for c in (s.skirt, s.hair): c.gap = c.rest_gap(rest['caps'])
-        s.parts = {}
+        s.parts = {}; s.lids = Lids(d)
         for i, sg in enumerate((-1, 1)):
             S = 'RL'[i]; hip, kn, an, sh, el, wr = (M.side(M.RAW[k], sg) for k in ('hip', 'knee', 'ankle', 'shoulder', 'elbow', 'wrist'))
             v = d['leg_v']; f = d['leg_f']; keep = (v[f][:, :, 0] * sg > 0).all(1); u = np.unique(f[keep]); ix = np.zeros(len(v), int); ix[u] = np.arange(len(u)); legs = [(v[u], ix[f[keep]], d['leg_c'][u])] + [(d[n + S + '_v'], d[n + S + '_f'], d[n + S + '_c']) for n in ('shin', 'foot')]
@@ -144,7 +178,7 @@ class Girl:
         v = d['top_v'].astype(float); s.tz = sm((v[:, 2] - .27) / .18); s.sl = [np.clip(sm((v[:, 0] * sg - .085 - .02 * sm((v[:, 2] - .47) / .08)) / .085), 0, 1) for sg in (-1, 1)]
         s.cuff = [np.maximum(w, follow(v, d['top_f'], sg)) for w, sg in zip(s.sl, (-1, 1))]
         s.fv = {k: M.fit(d[k + '_v']) for k in ('top', 'belt', 'neck', 'face')}
-        v = d['neck_v']; s.nz = sm((v[:, 2] - .585) / .09); fv = d['face_v']; s.eye = d['face_c'].max(1) < .30; skin = np.median(d['face_c'][~s.eye], 0); s.skin = skin; s.fz = fv[:, 2]; s.fr = (fv[s.eye, 2].min(), fv[s.eye, 2].max())
+        v = d['neck_v']; s.nz = sm((v[:, 2] - .585) / .09)
 
     def step(s, o, dt=SUB): s.skirt.step(o, dt); s.hair.step(o, dt)
 
@@ -153,7 +187,7 @@ class Girl:
     def shape(s, o, st):
         d = D; out = {}; J, R = o['pelvis']; pel = lambda v: J + R.apply(v - M.PELVIS)
         for S, i in (('R', 0), ('L', 1)):
-            for n, k in (('leg', 'legs'), ('arm', 'arms')): v, f, c, w = s.parts[n + S]; out[n + S] = (limb(v, None, w, o[k][i]), f, c)
+            for n, k in (('leg', 'legs'), ('arm', 'arms')): v, f, c, w = s.parts[n + S]; v = v if n == 'leg' else longer(v, (-1, 1)[i], o['long'][i]); out[n + S] = (limb(v, None, w, o[k][i]), f, c)
         v = s.fv['top']
         for i in (0, 1):                                    # sleeves follow the arms
             _, Js, Ru, _ = o['arms'][i]; rel = (o['chest'][1].inv() * Ru).as_rotvec(); up, lift = o['raised'][i]
@@ -163,9 +197,8 @@ class Girl:
             v = Js + rot(rel, sl, v - Js) + lift * sl[:, None]
         v = M.WAIST + rot(o['spine'], s.tz, v - M.WAIST); out['top'] = (pel(v), d['top_f'], d['top_c']); out['belt'] = (pel(s.fv['belt']), d['belt_f'], d['belt_c'])
         v = s.fv['neck']; v = M.NECK + rot(o['neck'], s.nz, v - M.NECK); cj, cr = o['chest']; out['neck'] = (cj + cr.apply(v - M.WAIST), d['neck_f'], d['neck_c'])
-        nj, hr = o['head']; hd = lambda v: nj + hr.apply(v - M.NECK); c = d['face_c'].copy()
-        if o['blink'] > .02: k = s.eye & (s.fz > s.fr[1] + .003 - (s.fr[1] - s.fr[0] - .004) * o['blink']); c[k] = s.skin * .97
-        out['face'] = (hd(s.fv['face']), d['face_f'], c)
+        nj, hr = o['head']; hd = lambda v: nj + hr.apply(v - M.NECK); c, (lv, lf, lc) = s.lids.shape(o['blink'])
+        out['face'] = (hd(s.fv['face']), d['face_f'], c); out['lash'] = (hd(lv), lf, lc)
         sk, hp = st; v = s.hair.carry(hp); out['hair'] = (v * s.hw + hd(s.hv.astype(float)) * (1 - s.hw), d['hair_f'], d['hair_c'])
         G = s.skirt.carry(sk).reshape(s.G.shape); n, m = G.shape[:2]; i, j = np.meshgrid(np.arange(n - 1), np.arange(m), indexing='ij'); a = (i * m + j).ravel(); b = (i * m + (j + 1) % m).ravel(); out['skirt'] = (G.reshape(-1, 3), np.r_[np.c_[a, a + m, b], np.c_[b, a + m, b + m]], d['skirtc'].reshape(-1, 3))
         E = G[-1]; t = np.roll(E, -1, 0) - np.roll(E, 1, 0); t /= np.linalg.norm(t, axis=1)[:, None]; dn = E - G[-4]; dn -= t * (dn * t).sum(1)[:, None]; dn /= np.linalg.norm(dn, axis=1)[:, None]; sd = np.cross(t, dn); u = np.linspace(0, M.TAU, 10, endpoint=False)[:, None, None]; T = E + .0052 * (np.cos(u) * dn + np.sin(u) * sd)

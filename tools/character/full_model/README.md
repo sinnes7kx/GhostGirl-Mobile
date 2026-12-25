@@ -42,3 +42,11 @@ that tail is only for when the player leaves her standing.
 `airhook` throws the hook while she is off the ground (released at 0.24 s) and
 ends in the first pose of `swing`, so the two play straight on. All clips face
 right; facing left is the mirror image, with the hook mirrored along.
+
+Hanging clips set `hang=1`: her body is placed under `CHAIN` and both fists are
+solved onto it, with arms a quarter longer than life so they clear her head.
+`swing` is one pass, back to front, as if the chain hung straight down. In the
+game turn the picture with the chain, pick the frame from her place on the arc
+and mirror her for the way back. `fall` loops for as long as a drop lasts;
+`jump` gives the take-off (to 0.62 s) and the landing (from 0.86 s).
+Lids, lid edge, lashes and blush are made by `Lids` in `animate.py`.
