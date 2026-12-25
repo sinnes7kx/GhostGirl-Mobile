@@ -207,7 +207,7 @@ def solve(p):
     for s, m in zip((-1, 1), p['arms']):
         J, E, W = side(SHOULDER, s), side(ELBOW, s), side(WRIST, s)
         L = 1 + .25 * p.get('hang', 0.); far = (W - J) * (L - 1); m = {**m, 'long': L}; o.setdefault('long', []).append(L - 1)          # hanging by her hands stretches her a little, or they would not clear her head
-        if p.get('grab') is not None: m = reach(chest, Rc, s, m, p['grab'][s > 0], p['hang'])
+        if p.get('grab') is not None: m = reach(chest, Rc, s, m, p['grab'][s > 0], p.get('reach', p.get('hang', 0.)))
         sh, Ru, ax, el, Re, wr, Rw, up, lift = arm(chest, Rc, s, m); o.setdefault('raised', []).append((up, lift)); g = m.get('grip', 0.); o['hands'].append(wr + Rw.apply(np.array([s * .025, -.01, -.085])))
         o.setdefault('grip', []).append((wr + Rw.apply(FIST * [s, 1, 1]), Rw.apply([0, -1., 0]))); o.setdefault('curl', []).append(g)      # the middle of her fist, and where a handle in it points
         o['arms'].append((sh, J, Ru, [(side(KNUCKLE2, s) + far, np.array([0, s * 1.35 * g, 0])), (side(KNUCKLE, s) + far, np.array([0, s * 1.25 * g, 0])), (W + far, np.array([-m['wrist'], -s * m.get('flare', 0.), 0])), (E + (E - J) * (L - 1), ax * m['flex'])]))

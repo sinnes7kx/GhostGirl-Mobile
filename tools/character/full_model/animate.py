@@ -251,7 +251,7 @@ if __name__ == '__main__':
     name, out = sys.argv[1:3]; w, h, smp, yaw = [int(x) for x in (sys.argv[3:7] + ['600', '720', '16', '-55'][len(sys.argv[3:7]):])]; part = sys.argv[7] if len(sys.argv) > 7 else '0/1'; a, b = map(int, part.split('/')); only = [int(x) for x in sys.argv[8].split(',')] if len(sys.argv) > 8 else None
     g, P, st = loop(name); os.makedirs(out, exist_ok=True); import bpy, scene
     sc = scene.start(); sc.cycles.samples = smp; sc.render.threads_mode = 'FIXED'; sc.render.threads = max(1, os.cpu_count() // b); ob = None
-    T = CLIPS[name][1]; times = [(i + 1) / len(P) * T for i in range(len(P))]; key = {'pickup': .54, 'throw': .29}.get(name); grab = P[int(np.argmin([abs(t - key) for t in times]))]['hands'] if key else None
+    T = CLIPS[name][1]; times = [(i + 1) / len(P) * T for i in range(len(P))]; key = {'pickup': .56, 'throw': .29}.get(name); grab = P[int(np.argmin([abs(t - key) for t in times]))]['hands'] if key else None
     if a == 0:
         import json; R = np.array([np.cos(np.radians(yaw)), np.sin(np.radians(yaw)), 0]); json.dump([anchors(o, *view(o, yaw)[2:]) for o in P], open(f'{out}/points.json', 'w'))
     for i in (only or range(len(P)))[a::b]:

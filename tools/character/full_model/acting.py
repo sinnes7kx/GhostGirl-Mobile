@@ -44,6 +44,8 @@ class Clip:
             top = M.PELVIS + p['pelvis'].apply(M.WAIST - M.PELVIS) + (p['pelvis'] * p['spine']).apply(M.SHOULDER * [0, 1, 1] - M.WAIST); ear = M.PELVIS + p['pelvis'].apply(M.WAIST - M.PELVIS) + (p['pelvis'] * p['spine']).apply(M.NECK - M.WAIST) + p['head'].apply([0, .075, .17]); d = (CHAIN - [0, 0, HANGS] - [top[0], ear[1], top[2]] - p['pos']) * w; p['pos'] = p['pos'] + d
             for f in p['feet']: f['ankle'] = f['ankle'] + d
             p.update(grab=[CHAIN - [0, 0, .055], CHAIN], hang=w)
+        if s.prop == 'pick':                                 # her palms meet the sides of the crate and stay there until it is off the floor
+            c = REST + [0, 0, BOX / 2 - .11]; r = BOX / 2 + .012; p.update(grab=[c - [r, 0, 0], c + [r, 0, 0]], reach=float(sm((t - .32) / .13) * (1 - sm((t - .58) / .20))))
         return p
 
 
@@ -183,8 +185,8 @@ CR = dict(h=-.036, x=.02, lean=-.06, chest=-.11, nod=-.20, armR=HOLD, armL=HOLD)
 PICK = Clip(1.3, [(0, S0),
     (.14, dict(h=.01, chest=-.20, nod=-.38, look=.16, cock=-.14, shut=.45, armR=(.25, .55, .1, .75, -.9, .6), armL=(.30, .58, .1, .75, -.9, .6))),
     (.26, dict(h=-.08, lean=.05, chest=.06, nod=.20, look=-.12, cock=.16, shut=.5, armR=(.25, .25, .1, .35, -.2, .3), armL=(.25, .25, .1, .35, -.2, .3))),                             # must I?
-    (.44, dict(h=-.41, y=-.02, lean=.30, chest=.06, nod=-.02, look=-.22, armR=(1.00, .10, .0, .22, -.1, 0.), armL=(1.00, .10, .0, .22, -.1, 0.), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, .62, .62, 0))),
-    (.56, dict(h=-.43, y=-.02, lean=.33, chest=.07, nod=-.02, look=-.24, armR=(1.00, .08, .0, .20, -.2, 0.), armL=(1.00, .08, .0, .20, -.2, 0.), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, .64, .64, 0))),
+    (.44, dict(h=-.45, y=-.02, lean=.40, chest=.06, nod=-.02, look=-.22, armR=(1.00, .10, .0, .22, -.1, 0.), armL=(1.00, .10, .0, .22, -.1, 0.), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, .62, .62, 0))),
+    (.56, dict(h=-.47, y=-.02, lean=.43, chest=.07, nod=-.02, look=-.24, armR=(1.00, .08, .0, .20, -.2, 0.), armL=(1.00, .08, .0, .20, -.2, 0.), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, .64, .64, 0))),
     (.76, dict(h=-.10, y=-.02, lean=.02, chest=-.12, nod=-.12, look=-.10, armR=(.62, .10, .0, .85, -.2, 0.), armL=(.62, .10, .0, .85, -.2, 0.), footR=(.08, 0, 0, 0, 0), footL=(-.10, 0, .3, .3, 0))),
     (.92, dict(**{**CR, 'h': .0, 'chest': -.20, 'nod': -.36}, look=.16, cock=-.10, shut=.45)), (1.05, dict(**{**CR, 'nod': -.28}, look=.10, cock=-.06, shut=.45)), (1.3, CR)], prop='pick')
 CARRY_IDLE = Clip(I, [(0, dict(**CR, look=-.05)), (.7, dict(**{**CR, 'h': -.024, 'chest': -.14, 'nod': -.24}, look=-.30, cock=.16, shut=.45, wind=.7)), (1.35, dict(**{**CR, 'x': -.02, 'h': -.030}, look=-.10, cock=.0, footL=(-.055, 0, 0, -.3, 0), wind=.8)),
@@ -212,13 +214,14 @@ CLIPS = dict(idle=IDLE, nails=NAILS, jump=JUMP, swing=SWING, fall=FALL, release=
 
 # --- things she holds, for previews and for the attachment points -------------
 BOX = .40
+REST = np.array([.0, -.46, M.FLOOR + BOX / 2])                       # where a crate waits to be picked up
 
 
 def crate(clip, t, o, grab):
     """Centre of the crate, or None. `grab` is where her hands meet it."""
     held = lambda h: (h[0] + h[1]) / 2 + [0, -.10, .07]
     if clip == 'pickup':
-        g = held(grab); rest = np.array([g[0], g[1], M.FLOOR + BOX / 2]); w = float(sm((t - .54) / .16)); return rest * (1 - w) + held(o['hands']) * w
+        w = float(sm((t - .56) / .30)); m = (o['hands'][0] + o['hands'][1]) / 2; g = (grab[0] + grab[1]) / 2; return REST if t < .56 else m + (REST - g) * (1 - w) + np.array([0, -.10, .07]) * w          # off the floor her hands slide underneath
     if clip in ('carry', 'carry_idle') or clip == 'throw' and t < .29: return held(o['hands'])
     if clip == 'throw': d = t - .29; return held(grab) + [0, -7.5 * d, 4.5 * d - 11 * d * d]
 
