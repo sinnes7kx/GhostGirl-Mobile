@@ -1,5 +1,6 @@
 import os, sys; from scene import *
 from scipy.sparse import coo_matrix, diags
+from scipy.ndimage import gaussian_filter1d
 from scipy.sparse.csgraph import connected_components
 from matplotlib.path import Path
 S=os.environ['GG_WORK'].rstrip('/')+'/'; hx=lambda h: np.array([int(h[i:i+2],16) for i in (0,2,4)])/255.
@@ -82,11 +83,17 @@ if plain:
 # --- legs and feet
 if boots: add(v,lg,col)
 else:
-    lc=np.tile(SK,(n,1)); lc=mix(lc,SH*1.15,(.35*sm((-.30-z)/-.35*0+(z+.45)/.35))[:,None]); q=v.copy(); add(q,lg,lc); ft=np.load(S+'foot.npz'); fv,ff,nail=ft['v'],ft['f'],ft['nail']; zj=-.655
+    lc=np.tile(SK,(n,1)); lc=mix(lc,SH*1.15,(.35*sm((-.30-z)/-.35*0+(z+.45)/.35))[:,None]); q=v.copy(); add(q,lg[z[lg].min(1)>-.508],lc); ft=np.load(S+'foot.npz'); fv,ff,nail=ft['v'],ft['f'],ft['nail']; zj=-.655
+    ZT,HB,NA=-.500,.098,96; av=np.linspace(-np.pi,np.pi,NA,endpoint=False); wrap=lambda d: np.angle(np.exp(1j*d))
+    def ring(P,h,c=None):           # outline of a limb at one height: centre and radius per angle
+        p=P[np.abs(P[:,2]-h)<.004][:,:2]; c=(p.min(0)+p.max(0))/2 if c is None else c; d=p-c; t=np.arctan2(d[:,1],d[:,0]); r=np.hypot(*d.T); R=np.array([np.median(r[np.abs(wrap(t-a))<.09]) if (np.abs(wrap(t-a))<.09).any() else np.nan for a in av]); ok=~np.isnan(R); return c,gaussian_filter1d(np.interp(av,np.r_[av[ok]-2*np.pi,av[ok],av[ok]+2*np.pi],np.tile(R[ok],3)),1.5,mode='wrap')
+    LV=np.unique(lg); 
     for sg in (-1,1):
-        u=np.unique(lg); u=u[(x[u]*sg>0)&(np.abs(z[u]-zj)<.006)]; cx,cy=[(v[u,i].min()+v[u,i].max())/2 for i in (0,1)]; tb=np.arctan2(v[u,1]-cy,v[u,0]-cx); rb=np.hypot(v[u,0]-cx,v[u,1]-cy); B=np.array([np.median(rb[np.abs(np.angle(np.exp(1j*(tb-t))))<.12]) for t in np.linspace(-np.pi,np.pi,49)])
-        p=fv*[-sg if sg>0 else 1,1,1] if False else fv*[(-1 if sg>0 else 1),1,1]; h=p[:,2]; keepf=h[ff].max(1)<.2; ctr=np.stack([np.zeros(len(h)),np.interp(h,[0,.06,.12,.2],[.03,.03,.028,.026])],1); dx=p[:,:2]-ctr; r=np.hypot(*dx.T); t=np.arctan2(dx[:,1],dx[:,0]); w=sm((h-.085)/.10); r=mix(r,np.interp(t,np.linspace(-np.pi,np.pi,49),B),w)
-        o=np.c_[cx+r*np.cos(t),cy+(ctr[:,1]-.026)+r*np.sin(t),zj-.2+h]; C=np.tile(SK,(len(o),1)); C=mix(C,SH*1.1,(.30*sm((.02-h)/.02))[:,None]); C=mix(C,hx('a7a4d6'),(nail*.7)[:,None]); add(o,ff[keepf][:,::-1] if sg<0 else ff[keepf],C)
+        P=v[LV[x[LV]*sg>0]]; j=P[np.abs(P[:,2]+.655)<.006]; base=(j.min(0)+j.max(0))/2; a0=sg*.13; fx=fv*[(-1 if sg>0 else 1),1,1]; X,Y=fx[:,0],fx[:,1]-.026; o=np.c_[base[0]+X*np.cos(a0)-Y*np.sin(a0),base[1]+X*np.sin(a0)+Y*np.cos(a0),-.855+fx[:,2]]; h=fx[:,2]; ZB=-.855+HB
+        c1,r1=ring(P,ZT); c1u,r1u=ring(P,ZT+.03); c0,r0=ring(o,ZB); c0d,r0d=ring(o,ZB-.012); L=ZT-ZB; tt=np.linspace(0,1,70)[:,None]; H=[2*tt**3-3*tt**2+1,tt**3-2*tt**2+tt,-2*tt**3+3*tt**2,tt**3-tt**2]
+        her=lambda a,da,b,db: H[0]*a+H[1]*da*L+H[2]*b+H[3]*db*L; RR=her(r1,(r1-r1u)/.03,r0,(r0d-r0)/.012*.8); CC=her(c1,(c1-c1u)/.03,c0,(c0d-c0)/.012*.8)
+        G=np.stack([CC[:,:1]+RR*np.cos(av),CC[:,1:]+RR*np.sin(av),np.repeat(ZT-L*tt,NA,1)],-1).reshape(-1,3); i,jj=np.meshgrid(np.arange(69),np.arange(NA),indexing='ij'); p0=(i*NA+jj).ravel(); p1=(i*NA+(jj+1)%NA).ravel(); add(G,np.r_[np.c_[p0,p0+NA,p1],np.c_[p1,p0+NA,p1+NA]],np.tile(SK,(len(G),1)))
+        C=np.tile(SK,(len(o),1)); C=mix(C,SH*1.1,(.22*sm((.012-h)/.012))[:,None]); C=mix(C,hx('c9c8ea'),(nail*.6)[:,None]); k=h[ff].max(1)<HB+.0015; add(o,ff[k][:,::-1] if sg<0 else ff[k],C)
 # --- arms: the model's own right arm, lowered; mirrored for the left
 q,g,k=O('arm'); k=fit(k,np.median(k,0))
 from scipy.ndimage import gaussian_filter      # the upper arm was fused to the old dress: rebuild it as one smooth sleeve of skin
