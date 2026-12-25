@@ -3,7 +3,7 @@ import math
 import numpy as np
 
 A = .152
-BASE = dict(x=0., h=1.035, lean=.04, chest=0., tuck=0., nod=.02, yaw=-.38, legR=(.05, A, 0.), legL=(-.05, A, 0.), armR=(.18, .16, .30), armL=(-.05, .14, .22),
+BASE = dict(x=0., h=1.018, lean=.05, chest=-.03, tuck=0., nod=.04, yaw=-.30, legR=(.10, A, 0.), legL=(-.07, A, .06), armR=(.18, .16, .30), armL=(-.05, .14, .22),
             wind=.12, lift=0., skirt=.05, puff=0., hook=1., blink=0.)
 LOOPS = {'hook_idle', 'hook_walk', 'object_carry', 'carry_idle'}
 FRAMES = {'hook_idle': 32}
@@ -38,7 +38,7 @@ CARRY = dict(armR=(1.02, .10, .72), armL=(1.02, .10, .72), hook=0., chest=-.07)
 
 def idle(u):
     w = 2 * math.pi * u; b = math.sin(w); p = dict(BASE)
-    p.update(h=1.035 + .010 * b, chest=-.018 * b, nod=.02 + .022 * math.sin(w - .7), yaw=-.38 + .05 * math.sin(w - .3), armR=(.18 + .03 * b, .16 + .015 * b, .30), armL=(-.05 + .03 * b, .14, .24),
+    p.update(h=1.018 + .009 * b, chest=-.03 - .018 * b, nod=.04 + .022 * math.sin(w - .7), yaw=-.30 + .05 * math.sin(w - .3), armR=(.18 + .03 * b, .16 + .015 * b, .30), armL=(-.05 + .03 * b, .14, .24),
              wind=.14 + .07 * math.sin(w - .9), skirt=.06 + .10 * math.sin(w - 1.2), blink=1. if .70 < u < .79 else 0.)
     return p
 

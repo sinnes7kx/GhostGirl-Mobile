@@ -7,7 +7,7 @@ N = 336
 C = lambda h: np.array([(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)])
 
 
-def skirt(rig, J, p, M, legs, length, flare, color, pleats=13, depth=.055, start=.225, trim=None, trim_rows=5, scallop=0., points=0., grow=0., rows=44, hemwave=1.):
+def skirt(rig, J, p, M, legs, length, flare, color, pleats=13, depth=.055, start=.225, trim=None, trim_rows=5, scallop=0., points=0., grow=0., rows=44, hemwave=1., gather=.0020):
     """Cloth marched ring by ring: constant length, carried by the legs, lagging the body."""
     R = J['Rp']; a = np.linspace(0, 2 * np.pi, N, endpoint=False)
     top = np.array([0, 0, start]); w0, d0, y0 = [np.interp(start, TORSO[:, 0], TORSO[:, i]) for i in (1, 2, 3)]
@@ -35,7 +35,7 @@ def skirt(rig, J, p, M, legs, length, flare, color, pleats=13, depth=.055, start
         depthv = depthv + np.sqrt(ds * ds - dr * dr) * (1 - np.clip(p['puff'], 0, 1) * .10 * s)
         # The model's own folds, drifting a little with the cloth, plus fine gathers at the waist.
         turn = p['skirt'] * 5 * s + 1.5 * np.sin(ph - s * 2); at = np.arange(N) + turn; row = rig.fold[min(63, int(s * 63))]
-        fold = depth / .05 * np.interp(at % N, np.arange(N + 1), np.r_[row, row[0]]) + .0020 * np.sin(a * pleats * 3) * np.exp(-s * 5)
+        fold = depth / .05 * np.interp(at % N, np.arange(N + 1), np.r_[row, row[0]]) + gather * np.sin(a * pleats * 3) * np.exp(-s * 5)
         fold = np.maximum(fold, np.where(near > 0, near + .012 + grow - r, -1))
         drop = depthv - rig.hem[(np.arange(N) + int(turn[0] if np.ndim(turn) else turn)) % N] * s ** 2 * hemwave + (points * s ** 2 * np.abs(np.sin(a * 3.5)) if points else 0)
         if scallop and k == rows:
@@ -67,7 +67,10 @@ def bodice(J, M, color, collar, belt, buttons=None, high=False, lace=True, plain
         return np.stack([(w + grow) * np.sin(a), y - (d + grow) * np.cos(a), np.broadcast_to(zz, n)], 1)
     for z in zs:
         t = (z - .232) / (end - .232); sash = z < .236
-        soft = np.sin(a * 44 + .5 * np.sin(a * 5)) * (smooth((t - .45) / .5) * .9 + .55 * smooth((.22 - t) / .22)) * (not sash) * (.25 if plain else 1)
+        if plain:                                            # a few easy folds rising from the sash
+            drape = np.sin(a * 9 + 1.3 * np.sin(a * 2) + 2.2 * t) * np.exp(-3.2 * max(t, 0)) + .35 * np.sin(a * 5 - 4 * t + 1) * np.sin(np.pi * np.clip(t, 0, 1))
+        soft = np.sin(a * 44 + .5 * np.sin(a * 5)) * (smooth((t - .45) / .5) * .9 + .55 * smooth((.22 - t) / .22)) * (not sash)
+        if plain: soft = 1.5 * drape * (not sash)
         seam = .62 + .30 * smooth(t); cut = np.exp(-((np.abs(side) - seam) / .035) ** 2) + np.exp(-((np.abs(side) - 1.62) / .04) ** 2); cut = cut * (0 if plain else 1)
         rows.append(ring(z, .009 + .0013 * soft - .0022 * cut * (not sash) + .004 * sash))
         shade = (1 + .13 * soft) * (1 - .30 * cut) * (1 - .22 * smooth((np.abs(side) - .7) / .9)) * (.86 + .16 * smooth(t))
@@ -92,7 +95,7 @@ def ball(M, c, r, color, n=8):
     M.add(v, grid_faces(n, n * 2), color)
 
 
-def sleeves(J, M, color, cuff, reach=.36, puff=.030, frill=.018, long=False):
+def sleeves(J, M, color, cuff, reach=.36, puff=.030, frill=.018, long=False, plain=False):
     n = 48; a = np.linspace(0, 2 * np.pi, n, endpoint=False)
     for k in 'RL':
         sh, el, wr, _ = J['arm' + k]; pts, t = limb(sh, el, wr, .07, 60); total = 1. if long else reach
@@ -102,6 +105,7 @@ def sleeves(J, M, color, cuff, reach=.36, puff=.030, frill=.018, long=False):
             T = unit(tan[i]); side = unit(side - T * side.dot(T)); b = np.cross(T, side)
             arm = np.interp(s[i] * total, [0, .45, .6, 1], [.038, .033, .032, .0235]); f = max(0, (s[i] - .80) / .20)
             r = arm + .008 + (puff * math.sin(min(1, s[i] / .82) * math.pi) ** .8 if not long else puff * math.exp(-((s[i] - .16) / .13) ** 2)) + frill * f
+            if plain: r = arm + .009 + .016 * smooth((s[i] - .15) / .85) + .0012 * np.sin(a * 3 + 5 * s[i]); rows.append(P[i] + np.outer(np.cos(a) * (r if i > 3 else [.030, .040, .044, .046][i]), side) + np.outer(np.sin(a) * (r if i > 3 else [.030, .040, .044, .046][i]), b)); col.append(np.tile(np.asarray(color) * (.8 if i == len(P) - 1 else 1), (n, 1))); continue
             r = r * (1 + (.05 + .13 * f) * np.sin(a * 9)) if i > 3 else np.full(n, [.022, .038, .046, .049][i])
             rows.append(P[i] + np.outer(np.cos(a) * r, side) + np.outer(np.sin(a) * r, b)); col.append(np.tile(cuff if s[i] > .84 else color, (n, 1)))
         M.add(np.concatenate(rows), grid_faces(len(P), n), np.concatenate(col))
@@ -130,8 +134,8 @@ def capelet(J, M, color, edge, drop=.17, spread=.105, points=0.):
 def ivory(rig, J, p, M, pal, legs):
     """The model's own dress: one flowing skirt, a gathered waist, open short sleeves."""
     a, c = C('c9cce6'), C('b6b9d8')
-    skirt(rig, J, p, M, legs, .635, .20, a, depth=.072)
-    bodice(J, M, a, a, c, lace=False, plain=True); sleeves(J, M, a, a, reach=.30, puff=.004, frill=.010)
+    skirt(rig, J, p, M, legs, .635, .20, a, depth=.080, gather=.0006)
+    bodice(J, M, a, a, c, lace=False, plain=True); sleeves(J, M, a, a, reach=.29, plain=True)
 
 
 def mourning(rig, J, p, M, pal, legs):

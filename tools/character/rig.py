@@ -104,7 +104,7 @@ def ik(hip, ankle):
 
 # Slender, modest torso: height above the pelvis, half width, half depth, y shift
 TORSO = np.array([[-.10, .100, .084, .010], [-.04, .120, .096, .012], [.03, .122, .096, .012], [.10, .110, .088, .008], [.16, .090, .076, .002], [.21, .076, .066, -.002], [.25, .076, .066, -.005],
-                  [.29, .086, .068, -.005], [.34, .099, .072, -.005], [.38, .109, .074, -.005], [.42, .116, .074, -.004], [.455, .116, .069, -.002], [.48, .101, .056, .005], [.505, .066, .046, .011], [.53, .038, .037, .015], [.56, .033, .034, .018], [.64, .033, .035, .016]])
+                  [.29, .087, .072, -.007], [.34, .101, .079, -.009], [.38, .111, .081, -.009], [.42, .116, .077, -.006], [.455, .116, .069, -.002], [.48, .101, .056, .005], [.505, .066, .046, .011], [.53, .038, .037, .015], [.56, .033, .034, .018], [.64, .033, .035, .016]])
 _z = np.linspace(-.10, .64, 149); TORSO = np.c_[_z, PchipInterpolator(TORSO[:, 0], TORSO[:, 1:])(_z)]
 
 
@@ -125,13 +125,17 @@ class Rig:
         elbow = np.array([-.175, .035, .31]); ax = unit(wrist - elbow); off = np.linalg.norm(np.cross(c - elbow, ax), axis=1)
         body = body[~((c[:, 2] > .10) & (c[:, 2] < .30) & (c[:, 0] < 0) & (off > .047))]; c = v[body].mean(1)
         self.hand = self._part(v, self._near(v, body[(c[:, 2] < .175) & (c[:, 0] < -np.interp(-c[:, 2], [-.27, -.2, -.1, 0], [.125, .172, .208, .22]))], wrist), wrist)
-        self.foot = self._part(v, self._near(v, body[c[:, 2] < -.77], ankle), ankle)       # the foremost of the model's three
+        self.foot = self._part(v, self._near(v, body[c[:, 2] < -.66], ankle), ankle)       # the foremost of the model's three
         self.hand_axis = unit(np.array([-.236, .0, .118]) - np.array([-.175, .035, .31]))
         # Tuck the cut ends inside the rebuilt limb, so no edge shows at wrist or ankle.
         def tuck(part, ax, start, run):
             q, f = part; d = q @ ax; near = np.abs(d - start) < .02; mid = q[near].mean(0) if near.any() else 0 * ax; mid = mid - ax * mid.dot(ax); r = q - mid - np.outer(d, ax)
             return mid * (1 - .6 * smooth((d - start) / run))[:, None] + np.outer(d, ax) + r * (1 - .62 * smooth((d - start) / run))[:, None], f
-        self.hand = tuck(self.hand, -self.hand_axis, .004, .045); self.foot = tuck(self.foot, np.array([0, 0, 1.]), .010, .030)
+        self.hand = tuck(self.hand, -self.hand_axis, .004, .045)
+        # Foot, ankle and lower shin stay one piece of the model; it bends at the ankle and joins mid-shin.
+        q, ff = self.foot; mid = lambda z: (lambda m: (q[m].min(0) + q[m].max(0)) / 2)(np.abs(q[:, 2] - z) < .02)
+        self.shin_axis = unit(mid(.11) - mid(.03)); foot0 = mid(.03) - self.shin_axis * .03; q = q - foot0 * smooth((q[:, 2:3] + .02) / .05)
+        d = q @ self.shin_axis; r = q - np.outer(d, self.shin_axis); self.foot = np.outer(d, self.shin_axis) + r * (1 - .16 * smooth((d - .085) / .055))[:, None], ff
 
     @staticmethod
     def _part(v, f, origin):
@@ -201,15 +205,18 @@ class Rig:
             # Shape from the model: real knee, shin and calf; a plain taper above them.
             g = self.leg[:, ::7]; low = np.clip((t - j + .02) / (1 - j + .02), 0, 1) * (len(g) - 1); i0 = np.minimum(low.astype(int), len(g) - 2); fr = (low - i0)[:, None]
             shape = g[i0] * (1 - fr) + g[i0 + 1] * fr; w = smooth((t - .30) / .20)[:, None]; shape = rad[:, None] * (1 - w) + shape * w
-            shape = shape * (1 - .30 * smooth((t - .955) / .045))[:, None]          # slips inside the foot
             tan = np.gradient(pts, axis=0); tan /= np.linalg.norm(tan, axis=1)[:, None]; ahead = np.cross(tan, LAT); ahead /= np.linalg.norm(ahead, axis=1)[:, None]
             ahead *= np.sign((ahead @ FWD) + (ahead @ UP) * .8 + 1e-9)[:, None]; out = np.cross(ahead, tan); out *= np.sign(out @ LAT)[:, None] * s
             q = np.linspace(0, 2 * np.pi, shape.shape[1], endpoint=False)
+            keep = np.linalg.norm(pts - ank, axis=1) > .070; keep |= t < .7; shape = shape[keep] * (1 - .17 * smooth((t[keep] - t[keep][-1] + .12) / .12))[:, None]; pts, ahead, out = pts[keep], ahead[keep], out[keep]
             lv = pts[:, None] + shape[:, :, None] * (np.cos(q)[None, :, None] * ahead[:, None] + np.sin(q)[None, :, None] * out[:, None])
             lf = grid_faces(len(pts), len(q)); M['skin'].add(lv.reshape(-1, 3), lf if s < 0 else [z[::-1] for z in lf], pal['skin'])
-            tube(M['slip'], pts[~m], rad[~m] + .006, pal['slip'], 18)
+            tube(M['slip'], pts[:(~m).sum()], rad[~m] + .006, pal['slip'], 18)
             fv, ff = self.foot; fv = fv * [s * 1., 1, 1]
-            M['skin'].add(fv @ rx(pitch).T + ank, ff if s > 0 else ff[:, ::-1], pal['skin'])
+            def basis(z):
+                x = unit(LAT - z * LAT.dot(z)); return np.stack([x, np.cross(z, x), z], 1)
+            ax = self.shin_axis * [s, 1, 1]; shin = basis(unit(knee - ank)) @ basis(ax).T; up = smooth((fv @ ax + .015) / .065)[:, None]
+            M['skin'].add((fv @ rx(pitch).T) * (1 - up) + (fv @ shin.T) * up + ank, ff if s > 0 else ff[:, ::-1], pal['skin'])
             sh, el, wr, Rf = J['arm' + k]; pts, t = limb(sh, el, wr, .07)
             tube(M['skin'], pts, np.interp(t, [0, .45, .66, .80, .87, .93, 1], [.038, .034, .0345, .0295, .0265, .017, .010]), pal['skin'], 28)
             hv, hf = self.hand; hv = hv * [-s, 1, 1]; ax = self.hand_axis * [-s, 1, 1]
