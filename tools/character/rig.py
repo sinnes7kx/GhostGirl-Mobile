@@ -197,7 +197,7 @@ class Rig:
         neck = prof[prof[:, 0] > .43]; low = prof[prof[:, 0] < .47]
         M['skin'].add(J['body'](np.concatenate(rings(neck, 0))), grid_faces(len(neck), n), pal['skin'])
         M['slip'].add(J['body'](np.concatenate(rings(low, -.004))), grid_faces(len(low), n), pal['slip'])
-        legs = []
+        legs = []; J['shell'] = []
         for k, s in (('R', -1), ('L', 1)):
             hip, knee, ank, pitch = J['leg' + k]; pts, t = limb(hip, knee, ank, .10)
             rad = np.interp(t, [0, .25, .5, .62, .74, .93, 1], [.066, .066, .054, .054, .050, .034, .0375]); legs.append((pts, rad))
@@ -210,6 +210,7 @@ class Rig:
             q = np.linspace(0, 2 * np.pi, shape.shape[1], endpoint=False)
             keep = np.linalg.norm(pts - ank, axis=1) > .070; keep |= t < .7; shape = shape[keep] * (1 - .17 * smooth((t[keep] - t[keep][-1] + .12) / .12))[:, None]; pts, ahead, out = pts[keep], ahead[keep], out[keep]
             lv = pts[:, None] + shape[:, :, None] * (np.cos(q)[None, :, None] * ahead[:, None] + np.sin(q)[None, :, None] * out[:, None])
+            J['shell'].append(dict(side=s, pts=pts, shape=shape, ahead=ahead, out=out, up=np.maximum(0, (1 - t[keep]) * (THIGH + SHIN))))      # for stockings and boots
             lf = grid_faces(len(pts), len(q)); M['skin'].add(lv.reshape(-1, 3), lf if s < 0 else [z[::-1] for z in lf], pal['skin'])
             tube(M['slip'], pts[:(~m).sum()], rad[~m] + .006, pal['slip'], 18)
             fv, ff = self.foot; fv = fv * [s * 1., 1, 1]
@@ -217,6 +218,7 @@ class Rig:
                 x = unit(LAT - z * LAT.dot(z)); return np.stack([x, np.cross(z, x), z], 1)
             ax = self.shin_axis * [s, 1, 1]; shin = basis(unit(knee - ank)) @ basis(ax).T; up = smooth((fv @ ax + .015) / .065)[:, None]
             M['skin'].add((fv @ rx(pitch).T) * (1 - up) + (fv @ shin.T) * up + ank, ff if s > 0 else ff[:, ::-1], pal['skin'])
+            J['shell'][-1].update(foot=(fv @ rx(pitch).T) * (1 - up) + (fv @ shin.T) * up + ank, faces=ff if s > 0 else ff[:, ::-1])
             sh, el, wr, Rf = J['arm' + k]; pts, t = limb(sh, el, wr, .07)
             tube(M['skin'], pts, np.interp(t, [0, .45, .66, .80, .87, .93, 1], [.038, .034, .0345, .0295, .0265, .017, .010]), pal['skin'], 28)
             hv, hf = self.hand; hv = hv * [-s, 1, 1]; ax = self.hand_axis * [-s, 1, 1]

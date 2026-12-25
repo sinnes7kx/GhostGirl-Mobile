@@ -1,13 +1,16 @@
 """Dress patterns. Each is cut to the same rig, so any one fits every pose."""
 import math
+import os
 import numpy as np
-from rig import TORSO, FWD, UP, LAT, grid_faces, limb, smooth, unit
+from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.spatial import ConvexHull
+from rig import TORSO, FWD, UP, LAT, grid_faces, limb, smooth, tube, unit
 
 N = 336
 C = lambda h: np.array([(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)])
 
 
-def skirt(rig, J, p, M, legs, length, flare, color, pleats=13, depth=.055, start=.225, trim=None, trim_rows=5, scallop=0., points=0., grow=0., rows=44, hemwave=1., gather=.0020):
+def skirt(rig, J, p, M, legs, length, flare, color, pleats=13, depth=.055, start=.225, trim=None, trim_rows=5, scallop=0., points=0., grow=0., rows=44, hemwave=1., gather=.0020, tatter=None):
     """Cloth marched ring by ring: constant length, carried by the legs, lagging the body."""
     R = J['Rp']; a = np.linspace(0, 2 * np.pi, N, endpoint=False)
     top = np.array([0, 0, start]); w0, d0, y0 = [np.interp(start, TORSO[:, 0], TORSO[:, i]) for i in (1, 2, 3)]
@@ -40,6 +43,7 @@ def skirt(rig, J, p, M, legs, length, flare, color, pleats=13, depth=.055, start
         drop = depthv - rig.hem[(np.arange(N) + int(turn[0] if np.ndim(turn) else turn)) % N] * s ** 2 * hemwave + (points * s ** 2 * np.abs(np.sin(a * 3.5)) if points else 0)
         if scallop and k == rows:
             drop = drop + scallop * np.abs(np.sin(a * N / 16))
+        if tatter is not None: drop = drop + tatter * smooth((s - .62) / .38)
         sway = np.sin(ph - s * 2.6) * .018 * s * (1 + abs(p['skirt']))
         out.append(np.stack([dirs[:, 0] * (r + fold), y0 + dirs[:, 1] * (r + fold) + sway, start - drop], 1))
     g = np.stack(out); col = np.tile(np.asarray(color(a, np.linspace(0, 1, rows + 1)) if callable(color) else np.tile(color, (rows + 1, N, 1))), 1).reshape(rows + 1, N, 3).copy()
@@ -75,8 +79,9 @@ def bodice(J, M, color, collar, belt, buttons=None, high=False, lace=True, plain
         rows.append(ring(z, .009 + .0013 * soft - .0022 * cut * (not sash) + .004 * sash))
         shade = (1 + .13 * soft) * (1 - .30 * cut) * (1 - .22 * smooth((np.abs(side) - .7) / .9)) * (.86 + .16 * smooth(t))
         if sash: shade = .92 + .08 * np.sin(z * 900) + 0 * a
-        c = belt if sash else collar if high and z > end - .034 else color
-        col.append(np.asarray(c)[None] * shade[:, None] ** np.array([1.2, 1.12, .8]))
+        c = belt if sash else collar if high and z > end - .034 else color(side, z) if callable(color) else color
+        c = np.asarray(c); c = c[None] if c.ndim == 1 else c
+        col.append(c * shade[:, None] ** np.array([1.2, 1.12, .8]))
     M.add(J['body'](np.concatenate(rows)), grid_faces(len(zs), n), np.concatenate(col))
     if lace and not high:
         rows, col = [], []
@@ -87,6 +92,8 @@ def bodice(J, M, color, collar, belt, buttons=None, high=False, lace=True, plain
     if buttons is not None:
         for z in np.linspace(.27, .43, 5):
             w, d, y = [np.interp(z, TORSO[:, 0], TORSO[:, i]) for i in (1, 2, 3)]; ball(M, J['body'](np.array([0, y - d - .012, z])), .0065, buttons)
+
+    return lambda z, th, grow=.016: J['body'](ring(z, grow)[int(round(th / (2 * np.pi) * n)) % n])
 
 
 def ball(M, c, r, color, n=8):
@@ -105,9 +112,9 @@ def sleeves(J, M, color, cuff, reach=.36, puff=.030, frill=.018, long=False, pla
             T = unit(tan[i]); side = unit(side - T * side.dot(T)); b = np.cross(T, side)
             arm = np.interp(s[i] * total, [0, .45, .6, 1], [.038, .033, .032, .0235]); f = max(0, (s[i] - .80) / .20)
             r = arm + .008 + (puff * math.sin(min(1, s[i] / .82) * math.pi) ** .8 if not long else puff * math.exp(-((s[i] - .16) / .13) ** 2)) + frill * f
-            if plain: r = arm + .009 + .016 * smooth((s[i] - .15) / .85) + .0012 * np.sin(a * 3 + 5 * s[i]); rows.append(P[i] + np.outer(np.cos(a) * (r if i > 3 else [.030, .040, .044, .046][i]), side) + np.outer(np.sin(a) * (r if i > 3 else [.030, .040, .044, .046][i]), b)); col.append(np.tile(np.asarray(color) * (.8 if i == len(P) - 1 else 1), (n, 1))); continue
+            if plain: r = arm + .009 + .9 * frill * smooth((s[i] - .15) / .85) + .0012 * np.sin(a * 3 + 5 * s[i]); rows.append(P[i] + np.outer(np.cos(a) * (r if i > 3 else [.030, .040, .044, .046][i]), side) + np.outer(np.sin(a) * (r if i > 3 else [.030, .040, .044, .046][i]), b)); col.append(np.tile(np.asarray(cuff) * (.8 if i == len(P) - 1 else 1), (n, 1)) if s[i] > .90 or not callable(color) else color(a)); continue
             r = r * (1 + (.05 + .13 * f) * np.sin(a * 9)) if i > 3 else np.full(n, [.022, .038, .046, .049][i])
-            rows.append(P[i] + np.outer(np.cos(a) * r, side) + np.outer(np.sin(a) * r, b)); col.append(np.tile(cuff if s[i] > .84 else color, (n, 1)))
+            rows.append(P[i] + np.outer(np.cos(a) * r, side) + np.outer(np.sin(a) * r, b)); col.append(np.tile(cuff, (n, 1)) if s[i] > .84 else color(a) if callable(color) else np.tile(color, (n, 1)))
         M.add(np.concatenate(rows), grid_faces(len(P), n), np.concatenate(col))
 
 
@@ -181,4 +188,102 @@ def rosemourning(rig, J, p, M, pal, legs):
         rose(M, J['body'](np.array([x - .02, -.082, .222])), unit(np.array([x * 5 - .5, -1, .1])), .026, r)
 
 
-DRESSES = {'ivory': ivory, 'dress_mourning': mourning, 'dress_moth_wing': moth, 'dress_stained_glass': glass, 'dress_moonlace': moonlace, 'dress_rose_mourning': rosemourning}
+
+# ---- drafts after the owner's puppeteer model (needs GG_PARTS and GG_BUNCHES, see puppeteer.py)
+def bow(M, c, out, size, color):
+    """Two loops, two tails and a knot."""
+    out = unit(out); x = unit(np.cross(UP, out)); y = np.cross(out, x)
+    for sgn in (-1, 1):
+        for wide, drop, reach in ((.42, .10, 1.), (.17, -1.15, .55)):
+            g = []
+            for t in np.linspace(0, 1, 7):
+                mid = c + size * (x * sgn * reach * t + y * (drop * t ** 1.2) + out * (.10 + .30 * math.sin(math.pi * t) * (wide > .3)))
+                for e in (-1, 0, 1): g.append(mid + size * (y if wide > .3 else x) * e * wide * (.30 + .70 * t) + out * size * .06 * (e == 0))
+            f = grid_faces(7, 3, False); M.add(g, f, np.asarray(color) * (1 if wide > .3 else .78)); M.add(np.array(g) - out * .002, [q[::-1] for q in f], np.asarray(color) * .5)
+    ball(M, c + out * size * .2, size * .20, np.asarray(color) * .8)
+
+
+def hosiery(J, M, one, two, boot, lace):
+    """Full striped stockings and flat, soft ankle boots."""
+    for L in J['shell']:
+        fine = np.linspace(0, len(L['pts']) - 1, len(L['pts']) * 5); at = np.arange(len(L['pts'])); I = lambda q: np.stack([np.interp(fine, at, c) for c in q.T], 1)
+        P, Sh, A, O, h = I(L['pts']), I(L['shape']), I(L['ahead']), I(L['out']), np.interp(fine, at, L['up']); q = np.linspace(0, 2 * np.pi, Sh.shape[1], endpoint=False); s = L['side']
+        top = .185; inside = h < top; Sh = Sh + .004 + np.where(inside, .007 + .004 * np.exp(-((h - top) / .012) ** 2), 0)[:, None]
+        V = P[:, None] + Sh[:, :, None] * (np.cos(q)[None, :, None] * A[:, None] + np.sin(q)[None, :, None] * O[:, None])
+        c = np.where(((h / .046).astype(int) % 2 == 0)[:, None], one, two); c[inside] = boot; c[inside & (h > top - .014)] = np.asarray(boot) * 1.9; f = grid_faces(len(P), len(q))
+        M.add(V.reshape(-1, 3), f if s < 0 else [z[::-1] for z in f], np.repeat(c, len(q), 0))
+        v, F = L['foot'], np.asarray(L['faces']); key = np.unique(np.round(v / 1e-5).astype(np.int64), axis=0, return_inverse=True)[1].ravel()
+        n = np.zeros((key.max() + 1, 3)); fn = np.cross(v[F[:, 1]] - v[F[:, 0]], v[F[:, 2]] - v[F[:, 0]])
+        for i in range(3): np.add.at(n, key[F[:, i]], fn)
+        n = n[key]; n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12; M.add(v + n * .0105, F, boot)
+        toe = v[np.linalg.norm(v - v[(v - v.mean(0)) @ unit(v[v[:, 2].argmin()] - v[v[:, 2].argmax()]) == ((v - v.mean(0)) @ unit(v[v[:, 2].argmin()] - v[v[:, 2].argmax()])).max()][0], axis=1) < .105]      # a rounded cap over the toes
+        ball8 = np.array([[math.sin(t) * math.cos(q), math.sin(t) * math.sin(q), math.cos(t)] for t in np.linspace(0, np.pi, 6) for q in np.linspace(0, 2 * np.pi, 10, endpoint=False)]) * .0125
+        cloud = (toe[:, None] + ball8[None]).reshape(-1, 3); H = ConvexHull(cloud); used, idx = np.unique(H.simplices, return_inverse=True); T = idx.reshape(-1, 3); W = cloud[used]; mid = W.mean(0)
+        flip = np.einsum('ij,ij->i', np.cross(W[T[:, 1]] - W[T[:, 0]], W[T[:, 2]] - W[T[:, 0]]), W[T[:, 0]] - mid) < 0; T[flip] = T[flip][:, ::-1]; M.add(W, T, boot)
+        for z in (.085, .112, .139, .166):                     # laces up the front
+            i = int(np.argmin(np.abs(h - z)))
+            for sg in (-1, 1):
+                a, b = [P[i + d] + A[i + d] * (Sh[i + d, 0] + .001) + O[i + d] * sg * e * .017 for d, e in ((0, 1), (-6, -1))]; tube(M, np.linspace(a, b, 4), np.full(4, .0024), lace, 6)
+
+
+_bunch = None
+def bunches(J, M, p, ribbon_a, ribbon_b, shade, light):
+    """The puppeteer's two hair bunches, silvered, with their ribbons recoloured."""
+    global _bunch
+    if _bunch is None: _bunch = dict(np.load(os.environ['GG_BUNCHES']))
+    v, f, c = _bunch['v'] - [0, -.015, .045], _bunch['f'], _bunch['c']; f = f[(v[f][:, :, 2].min(1) > .578) | (np.abs(v[f][:, :, 0]).min(1) > .175)]; lum = c.mean(1); sat = c.max(1) - c.min(1); red = (sat > .16) & (c[:, 0] > c[:, 2]); pale = (lum > .42) & ~red
+    k = np.clip((lum - .05) / .30, 0, 1)[:, None] ** .8; col = np.asarray(shade) * (1 - k) + np.asarray(light) * k; bright = np.clip(lum / .35, .5, 1.5)[:, None]; col = np.where(red[:, None], np.asarray(ribbon_a) * bright, np.where(pale[:, None], np.asarray(ribbon_b) * np.clip(lum / .6, .7, 1.2)[:, None], col))
+    d = np.clip((.80 - v[:, 2]) / .22, 0, 1); ph = p['t'] * 2 * np.pi; w = J['headf'](v); w = w - FWD * (d ** 1.3 * (p['wind'] * .16 + .012 * np.sin(ph - d * 3)))[:, None] + UP * (d * (p['lift'] * .06 + max(0, p['wind']) ** 1.4 * .05))[:, None]
+    M.add(w, f, col)
+
+
+# ---- the puppeteer's real skirt, bound to Ghost Girl's rig
+_real = None
+def real():
+    global _real
+    if _real is not None: return _real
+    d = dict(np.load(os.environ['GG_PARTS'])); R = {}; top, hem = .280, .355
+    v, f, c = d['skirt_v'], d['skirt_f'], d['skirt_c']; dep = top - v[:, 2]; ang = np.arctan2(v[:, 0], -v[:, 1] / .64) % (2 * np.pi); rad = np.hypot(v[:, 0], v[:, 1] / .64)
+    nd, na = 36, 48; di, ai = np.clip((dep / hem * nd).astype(int), 0, nd - 1), (ang / (2 * np.pi) * na).astype(int) % na; env = np.zeros((nd, na)); body = dep < hem; np.maximum.at(env, (di[body], ai[body]), rad[body])
+    env = gaussian_filter(env, (1.2, 1.2), mode=('nearest', 'wrap')); prof = env.mean(1); arc = np.r_[0, np.cumsum(np.hypot(np.diff(prof), hem / nd))]; arc /= arc[-1]
+    s = np.where(dep < hem, np.interp(dep, (np.arange(nd) + .5) * hem / nd, arc), 1 + (dep - hem) / .46); off = rad - env[di, ai]; off = np.where(dep < hem, off, rad - env[-1, ai])
+    f = f[(off[f].min(1) > -.075) & (np.ptp(s[f], axis=1) < .2)]; R['skirt'] = (s, ang, np.clip(off, -.05, .05), f, c)
+    _real = R; return R
+
+
+def tinted(c, red, teal, dark, pale):
+    """Keep the painted light and wear, swap the dyes."""
+    lum = c.mean(1); w = np.clip((c[:, 0] - np.maximum(c[:, 1], c[:, 2])) / .14, 0, 1)[:, None]; t = np.clip((np.minimum(c[:, 1], c[:, 2]) - c[:, 0]) / .07, 0, 1)[:, None]
+    g = np.clip(lum / .72, 0, 1)[:, None]; grey = dark * (1 - g) + pale * g; return grey * (1 - w) * (1 - t) + red * w * np.clip(lum / .26, .35, 1.7)[:, None] + teal * t * (1 - w) * np.clip(lum / .30, .35, 1.7)[:, None]
+
+
+class Void:
+    def add(self, *a): pass
+
+
+def puppeteer(red, teal, dark, pale, bow_color, boot, hair, buns=True):
+    red, teal, dark, pale, knot, boot = map(C, (red, teal, dark, pale, bow_color, boot))
+    def make(rig, J, p, M, pal, legs):
+        R = real(); dye = lambda c: tinted(c, red, teal, dark, pale)
+        hosiery(J, M, red, dark * 1.2, boot, pale)
+        g = skirt(rig, J, p, Void(), legs, .585, .235, dark, depth=.018, grow=.010, rows=50, gather=0., hemwave=.3); y0 = np.interp(.225, TORSO[:, 0], TORSO[:, 3])
+        s, ang, off, f, c = R['skirt']; at = lambda sv: np.stack([map_coordinates(np.concatenate([g[:, :, k], g[:, :1, k]], 1), [np.clip(sv, 0, 1) * 50, ang / (2 * np.pi) * N], order=1) for k in range(3)], 1)
+        q = at(s); d = np.stack([np.sin(ang), -np.cos(ang), np.full(len(ang), .45)], 1); q = J['body'](q + d * (off * .9)[:, None]); past = np.maximum(0, s - 1)[:, None] * .46; ph = p['t'] * 2 * np.pi
+        q = q - UP * past * (1 - .4 * min(1, abs(p['skirt']))) - FWD * past * (p['skirt'] * .9 + .10 * np.sin(ph - past * 14 + ang[:, None] * 3)); M.add(q, f, dye(c))
+        for q, r in legs: tube(M, q[:22], r[:22] + .013, dark, 24)                # opaque shorts, so nothing shows when the skirt lifts
+        sleeves(J, M, lambda q: np.where((np.sin(q * 7) > 0)[:, None], red, dark * 1.4), knot, reach=.42, frill=.006, plain=True)
+        side = lambda a, z: np.where((np.abs(a) < .34)[:, None], dark * 1.3, np.where((np.sin(np.abs(a) * 9 + .6) > 0)[:, None], red, teal)); at = bodice(J, M, side, pale, knot, high=True)
+        for z in np.linspace(.262, .43, 6):
+            for sg in (-1, 1): tube(M, np.linspace(at(z, sg * .27), at(z + .030, -sg * .27), 5), np.full(5, .0028), pale, 6)
+        bow(M, at(.500, 0., .020), J['Rc'] @ np.array([0, -1., .1]), .040, knot)
+        if buns: bunches(J, M, p, knot, pale, *map(C, hair))
+    return make
+
+
+silver = ('6f76a0', 'dfe2f4')
+patch = puppeteer('8c3547', '3b6a76', '23202e', 'd8d4e4', 'a03448', '25212c', silver)
+moonlit = puppeteer('9a86c4', '8ea6d2', '4a4d74', 'eeedfb', '7f6fae', '4b4c70', silver)
+midnight = puppeteer('6a2444', '3a3358', '191622', 'a99cb8', '8a2c50', '1d1924', silver, buns=False)
+
+
+DRESSES = {'draft_patchwork': patch, 'draft_moonlit': moonlit, 'draft_midnight': midnight, 'ivory': ivory, 'dress_mourning': mourning, 'dress_moth_wing': moth, 'dress_stained_glass': glass, 'dress_moonlace': moonlace, 'dress_rose_mourning': rosemourning}
