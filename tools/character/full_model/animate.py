@@ -149,7 +149,7 @@ class Girl:
         return out
 
 
-CLIPS = dict(dash=(M.dash, M.DASH_TIME, round(M.DASH_TIME * 60)), run=(M.run, M.RUN_TIME, 32), walk=(M.walk, M.WALK_TIME, 64), idle=(M.idle, M.IDLE_TIME, 64))
+CLIPS = dict(dash=(M.dash, M.DASH_TIME, round(M.DASH_TIME * 60)), run=(M.run, M.RUN_TIME, 32), walk=(M.walk, M.WALK_TIME, 52), idle=(M.idle, M.IDLE_TIME, 64))
 
 
 def once(name):

@@ -22,5 +22,5 @@ The models are the owner's files and are not in the repository. Intermediate fil
 
 `motion.py` holds the skeleton and the performances. Feet follow the ground
 exactly while planted. `animate.py` bends the mesh and simulates hair and skirt;
-the skirt always wraps around both legs. Loops: run 32 frames in 8/15 s, walk 64 frames in 16/15 s, idle 64
+the skirt always wraps around both legs. Loops: run 32 frames in 8/15 s, walk 52 frames in 13/15 s, idle 64
 frames in 8/3 s. `dash` is idle, push-off, run, skid and settle in one take.

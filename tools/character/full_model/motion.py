@@ -88,32 +88,32 @@ def run(t):
     return p
 
 
-# --- walk: a princess's glide. Toes touch first, back tall, hands float beside the skirt ---
-WALK_STRIDE, WALK_TIME, WALK_DUTY = 1.25 * REACH, 16 / 15, .60
+# --- walk: a princess who owns the castle. Long heel-led strides, open chest, free arms ---
+WALK_STRIDE, WALK_TIME, WALK_DUTY = 1.55 * REACH, 13 / 15, .56
 
 
-def _glide():
+def _stride():
     T, K = [], []; lever = (ANKLE - BALL)[1:]
     for t in np.linspace(0, WALK_DUTY, 17):
-        q = t / WALK_DUTY; heel = .84 * sm((q - .60) / .40) ** 1.2; a = heel + .20 * (1 - sm(q / .24)); c, s = np.cos(a), np.sin(a)
-        T.append(t); K.append([-.36 * REACH + WALK_STRIDE * t + c * lever[0] - s * lever[1], BALL[2] + s * lever[0] + c * lever[1], a, min(heel, .7)])
-    for t, y, z, a, toe in ((.70, .290, -.655, 1.02, .12), (.80, .030, -.665, .70, 0.), (.90, -.215, -.712, .36, 0.)): T.append(t); K.append([y * REACH, float(fit_z(z)), a, toe])
+        q = t / WALK_DUTY; heel = .92 * sm((q - .52) / .48) ** 1.2; up = .24 * (1 - sm(q / .22)); a = heel - up; c, s = np.cos(a), np.sin(a)
+        T.append(t); K.append([-.425 * REACH + WALK_STRIDE * t + c * lever[0] - s * lever[1], BALL[2] + s * lever[0] + c * lever[1] + .137 * np.sin(up), a, min(heel, .7)])
+    for t, y, z, a, toe in ((.66, .370, -.625, 1.12, .12), (.77, .070, -.640, .72, 0.), (.88, -.250, -.690, .06, -.08)): T.append(t); K.append([y * REACH, float(fit_z(z)), a, toe])
     T.append(1.); K.append(K[0]); return CubicSpline(T, np.array(K), bc_type='periodic')
 
 
-GLIDE = _glide()
+STEP = _stride()
 
 
 def walk(t):
-    u = (t / WALK_TIME) % 1; w = TAU * u; b = 2 * w - .65               # b = 0 while both feet are down
-    p = dict(pos=np.array([.013 * np.cos(w - 1.7), 0, REACH * (-.026 - .013 * np.cos(b))]),
-             pelvis=rz(.085 * np.cos(w - .1)) * rx(-.015) * ry(-.022 * np.cos(w - 1.5)),
-             spine=rz(-.15 * np.cos(w - .35)) * rx(-.045 + .012 * np.cos(b - .8)) * ry(.030 * np.cos(w - 1.8)),
-             head=rz(.035 * np.cos(w - 1.2)) * rx(-.075 + .026 * np.cos(b - 1.4)) * ry(.040 * np.cos(w - 2.3)), feet=[], arms=[], wind=1.25 + .15 * np.cos(b), beat=w)
+    u = (t / WALK_TIME) % 1; w = TAU * u; b = 2 * w - .40               # b = 0 while both feet are down
+    p = dict(pos=np.array([.012 * np.cos(w - 1.6), 0, REACH * (-.034 - .021 * np.cos(b))]),
+             pelvis=rz(.13 * np.cos(w - .1)) * rx(.025) * ry(-.022 * np.cos(w - 1.4)),
+             spine=rz(-.27 * np.cos(w - .3)) * rx(-.085 + .020 * np.cos(b - .7)) * ry(.030 * np.cos(w - 1.7)),
+             head=rz(.030 * np.cos(w - 1.1)) * rx(-.085 + .036 * np.cos(b - 1.2)) * ry(.035 * np.cos(w - 2.)), feet=[], arms=[], wind=2.0 + .25 * np.cos(b), beat=w)
     for s, o in ((-1, 0.), (1, .5)):
-        y, z, a, toe = GLIDE((u + o) % 1); v = w + TAU * o
+        y, z, a, toe = STEP((u + o) % 1); v = w + TAU * o
         p['feet'].append(dict(ankle=np.array([s * .046, y, z]), pitch=a, toe=toe, yaw=s * .02))
-        p['arms'].append(dict(swing=.02 - .20 * np.cos(v - .30), out=.20 + .025 * np.cos(b - 1.2), turn=.12, flex=.34 - .10 * np.cos(v - .85), wrist=-.12 + .20 * np.cos(v - 1.7), flare=.62 + .14 * np.cos(b - 2.2)))
+        p['arms'].append(dict(swing=-.04 - .43 * np.cos(v - .22), out=.13 + .02 * np.cos(b - 1.), turn=.12, flex=.36 - .19 * np.cos(v - .70), wrist=-.02 + .24 * np.cos(v - 1.5), flare=.34 + .10 * np.cos(b - 2.)))
     return p
 
 
