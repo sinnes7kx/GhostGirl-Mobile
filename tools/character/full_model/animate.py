@@ -83,10 +83,10 @@ class Cloth:
 
     def air(s, o):
         """Head wind. In the hair it also travels down the strands as a ripple, twice per stride."""
-        if s.ring > .5: return np.array([0, o['wind'], -.15 * o['vz']])
+        if s.ring > .5: return np.array([.35 * o.get('cross', 0.), o['wind'], -.15 * o['vz']])
         q = np.linspace(0, 1, s.n)[:, None]; c = np.arange(s.m)[None] * M.TAU / s.m; g = o['wind'] * q
         lift = np.sin(2 * o['beat'] - 4.2 * q + .8 * np.sin(c * 2)); sway = np.sin(o['beat'] - 3.4 * q + .6 * np.cos(c * 3))
-        return np.stack([.42 * g * sway, o['wind'] * (1 + .30 * q * lift), .62 * np.abs(g) * lift + .10 * np.abs(g) - o['vz'] * q], -1)
+        return np.stack([.42 * g * sway + o.get('cross', 0.) * q, o['wind'] * (1 + .30 * q * lift), .62 * np.abs(g) * lift + .10 * np.abs(g) - o['vz'] * q], -1)
 
     def step(s, o, dt):
         tg, rigid = s.target(o)
@@ -206,9 +206,14 @@ class Girl:
         return out
 
 
-def anchors(o, R):
+def view(o, yaw):
+    """Turning on the chain: rather than spinning all her cloth, the camera goes around the chain."""
+    t = o.get('turn', 0.); a = yaw * (1 - t); C = acting.CHAIN * [1, 1, 0]; at = C + M.rz(np.radians(a - yaw)).apply(np.array([0, .06, 0]) - C); return a, (at[0], at[1], M.FLOOR + .90), np.array([np.cos(np.radians(a)), np.sin(np.radians(a)), 0]), at
+
+
+def anchors(o, R, at0=(0, .06, 0)):
     """Where things attach, as (right, up) from her feet in the picture, with the lean of back and head in radians."""
-    flat = lambda q: [float((q - [0, .06, 0]) @ R), float(q[2] - M.FLOOR)]; lean = lambda r: float(np.arctan2(r.apply([0, 0, 1]) @ R, r.apply([0, 0, 1])[2]))
+    flat = lambda q: [float((q - at0) @ R), float(q[2] - M.FLOOR)]; lean = lambda r: float(np.arctan2(r.apply([0, 0, 1]) @ R, r.apply([0, 0, 1])[2]))
     (cj, cr), (hj, hr) = o['chest'], o['head']; at = lambda q: cj + cr.apply(M.fit(np.array(q)) - M.WAIST)
     g = [(flat(q), float(np.arctan2(a[2], a @ R)) + o['cant'], c) for (q, a), c in zip(o['grip'], o['curl'])]
     return dict(hands=[flat(q) for q in o['hands']], grip=g, neck=flat(hj), head=flat(hj + hr.apply(np.array([.003, .02, .95]) - M.NECK)), back=flat(at([0, .10, .50])), back_lean=lean(cr), head_lean=lean(hr))
@@ -248,7 +253,7 @@ if __name__ == '__main__':
     sc = scene.start(); sc.cycles.samples = smp; sc.render.threads_mode = 'FIXED'; sc.render.threads = max(1, os.cpu_count() // b); ob = None
     T = CLIPS[name][1]; times = [(i + 1) / len(P) * T for i in range(len(P))]; key = {'pickup': .54, 'throw': .29}.get(name); grab = P[int(np.argmin([abs(t - key) for t in times]))]['hands'] if key else None
     if a == 0:
-        import json; R = np.array([np.cos(np.radians(yaw)), np.sin(np.radians(yaw)), 0]); json.dump([anchors(o, R) for o in P], open(f'{out}/points.json', 'w'))
+        import json; R = np.array([np.cos(np.radians(yaw)), np.sin(np.radians(yaw)), 0]); json.dump([anchors(o, *view(o, yaw)[2:]) for o in P], open(f'{out}/points.json', 'w'))
     for i in (only or range(len(P)))[a::b]:
         for o in list(bpy.data.objects):
             if o.type == 'MESH': me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
@@ -256,6 +261,7 @@ if __name__ == '__main__':
         if os.environ.get('GG_PROPS'):
             c = acting.crate(name, times[i], P[i], grab)
             if c is not None: scene.mesh('crate', *acting.crate_mesh(c), smooth=False)
-        scene.shot(f'{out}/{i:03d}.png', (0, .06, M.FLOOR + .90), 2.05, yaw, w, h)
+        cam, at = view(P[i], yaw)[:2]; scene.lights(np.radians(cam - yaw))
+        scene.shot(f'{out}/{i:03d}.png', at, 2.05, cam, w, h)
         hold = getattr(CLIPS[name][0], 'prop', None) in ('hook', 'rope')
-        if hold: scene.shot(f'{out}/front/{i:03d}.png', (0, .06, M.FLOOR + .90), 2.05, yaw, w, h, near=P[i]['grip'][1][0])          # goes over whatever hook she holds
+        if hold: scene.shot(f'{out}/front/{i:03d}.png', at, 2.05, cam, w, h, near=P[i]['grip'][1][0])          # goes over whatever hook she holds

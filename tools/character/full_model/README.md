@@ -50,3 +50,6 @@ game turn the picture with the chain, pick the frame from her place on the arc
 and mirror her for the way back. `fall` loops for as long as a drop lasts;
 `jump` gives the take-off (to 0.62 s) and the landing (from 0.86 s).
 Lids, lid edge, lashes and blush are made by `Lids` in `animate.py`.
+At both ends of the swing she turns past the camera (`turn`, 0 side view to 1
+facing us), so its last frame, mirrored, runs into its first. After a hook
+throw, start the first pass at 0.24 s, where `airhook` ends.

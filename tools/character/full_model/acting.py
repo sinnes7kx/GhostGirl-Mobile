@@ -12,7 +12,7 @@ HIP_HAND = (-.30, .62, 1.25, 1.62, .10, 0.)            # knuckles on her waist, 
 SOFT = (.05, .06, .10, .24, .02, .22)
 HOLD = (.34, .10, -.02, .98, -.20, 0.)
 STAND = dict(x=0., y=0., h=-.018, lean=-.02, yaw=0., roll=0., chest=-.05, twist=0., tilt=0., nod=-.12, look=0., cock=0., armR=HIP_HAND, armL=SOFT,
-             footR=(.035, 0., 0., 0., 0.), footL=(-.055, 0., 0., 0., 0.), wind=.5, vz=0., shut=0., gripR=0., gripL=0., cant=0., hang=0.)
+             footR=(.035, 0., 0., 0., 0.), footL=(-.055, 0., 0., 0., 0.), wind=.5, vz=0., shut=0., gripR=0., gripL=0., cant=0., hang=0., turn=0., cross=0.)
 LAG = dict(nod=.035, look=.02, cock=.045, armR=.02, armL=.03, twist=.012, tilt=.02)
 LEVER = (M.ANKLE - M.BALL)[1:]
 
@@ -34,7 +34,7 @@ class Clip:
     def __call__(s, t):
         g = lambda k: s.f[k](t - LAG.get(k, 0.)); q = lambda k: float(g(k)[0]); beat = TAU * t / M.IDLE_TIME
         p = dict(pos=np.array([q('x'), -q('y'), q('h') * REACH]), pelvis=rz(q('yaw')) * rx(q('lean')) * ry(q('roll')), spine=rz(q('twist')) * rx(q('chest')) * ry(q('tilt')),
-                 head=rz(q('look')) * rx(q('nod')) * ry(q('cock')), wind=q('wind'), cant=q('cant'), vz=q('vz'), blink=float(np.clip(q('shut'), 0, 1)), beat=beat, feet=[], arms=[])
+                 head=rz(q('look')) * rx(q('nod')) * ry(q('cock')), wind=q('wind'), cant=q('cant'), turn=q('turn'), cross=q('cross'), vz=q('vz'), blink=float(np.clip(q('shut'), 0, 1)), beat=beat, feet=[], arms=[])
         for sg, n in ((-1, 'R'), (1, 'L')):
             fw, up, a, toe, x = g('foot' + n); c, z = np.cos(a), np.sin(a); b = side(M.BALL, sg); r = side(M.ANKLE, sg)
             p['feet'].append(dict(ankle=np.array([r[0] + sg * x, b[1] - fw + c * LEVER[0] - z * LEVER[1], b[2] + up + z * LEVER[0] + c * LEVER[1]]), pitch=a, toe=toe, yaw=sg * .04))
@@ -129,13 +129,16 @@ GRIPS = dict(hang=1., armL=HANG, armR=HANG2, gripL=1., gripR=1.)
 # One pass of the swing, from the back of the arc to the front, drawn as if the chain hung straight down: Godot turns the
 # picture with the chain and picks the frame from how far along the arc she is. She always faces the way she is going, so the
 # next pass is the mirror image, and the last pose is the mirror image of the first: legs out in front become legs out behind.
+APEX = dict(**GRIPS, h=.02, lean=.0, chest=-.10, nod=-.26, look=0., turn=1., footR=(-.10, .16, 1.15, 0, -.01), footL=(-.10, .16, 1.15, 0, -.01), wind=.5)     # long and straight, facing us: the same in a mirror
 SWING = Clip(1.1, [
-    (0, dict(**GRIPS, h=.02, lean=.42, chest=-.10, nod=-.30, look=-.34, footR=(-.46, .30, 1.35, 0, 0), footL=(-.58, .38, 1.55, .1, 0), wind=.2)),
-    (.22, dict(**GRIPS, h=.02, lean=.38, chest=-.16, nod=-.34, look=-.32, footR=(-.44, .22, 1.30, 0, 0), footL=(-.58, .32, 1.50, .1, 0), wind=3.2)),
-    (.46, dict(**GRIPS, h=.02, lean=.24, chest=-.20, nod=-.34, look=-.34, footR=(-.26, .20, 1.10, 0, 0), footL=(-.42, .30, 1.40, .1, 0), wind=4.6)),
-    (.68, dict(**GRIPS, h=.02, lean=-.06, chest=-.16, twist=-.08, nod=-.30, look=-.36, cock=.08, shut=.25, footR=(.20, .26, .75, 0, 0), footL=(.02, .24, 1.05, .1, 0), wind=3.6)),
-    (.88, dict(**GRIPS, h=.02, lean=-.36, chest=-.10, twist=-.14, nod=-.30, look=-.38, cock=.16, shut=.50, footR=(.50, .34, .45, 0, 0), footL=(.40, .28, .60, 0, .0), wind=1.6)),       # legs out, ankles together, very pleased
-    (1.1, dict(**GRIPS, h=.02, lean=-.46, chest=-.08, twist=-.14, nod=-.30, look=-.38, cock=.16, shut=.55, footR=(.58, .42, .35, 0, 0), footL=(.50, .36, .45, 0, .0), wind=.2))], prop='rope')
+    (0, dict(APEX, shut=.35, cross=1.5)),
+    (.10, dict(**GRIPS, h=.02, lean=.22, chest=-.10, nod=-.28, look=-.20, turn=.45, shut=.10, footR=(-.28, .22, 1.25, 0, 0), footL=(-.36, .26, 1.35, .05, 0), wind=1.4, cross=1.2)),
+    (.24, dict(**GRIPS, h=.02, lean=.40, chest=-.16, nod=-.34, look=-.32, footR=(-.46, .24, 1.30, 0, 0), footL=(-.58, .34, 1.50, .1, 0), wind=3.0)),
+    (.42, dict(**GRIPS, h=.02, lean=.24, chest=-.20, nod=-.34, look=-.34, footR=(-.26, .20, 1.10, 0, 0), footL=(-.42, .30, 1.40, .1, 0), wind=4.6)),
+    (.60, dict(**GRIPS, h=.02, lean=-.10, chest=-.16, twist=-.08, nod=-.30, look=-.36, cock=.08, shut=.25, footR=(.24, .26, .75, 0, 0), footL=(.06, .24, 1.05, .1, 0), wind=3.6)),
+    (.78, dict(**GRIPS, h=.02, lean=-.40, chest=-.10, twist=-.14, nod=-.30, look=-.38, cock=.16, shut=.55, footR=(.54, .38, .40, 0, 0), footL=(.44, .32, .50, 0, .0), wind=2.0)),       # legs out, ankles together, very pleased
+    (.98, dict(**GRIPS, h=.02, lean=-.20, chest=-.10, twist=-.06, nod=-.28, look=-.18, cock=.06, turn=.50, shut=.50, footR=(.22, .24, .80, 0, 0), footL=(.14, .22, .90, 0, .0), wind=.9, cross=-1.2)),
+    (1.1, dict(APEX, shut=.35, cross=-1.5))], prop='rope')
 F0 = dict(h=.02, lean=.10, chest=.04, nod=.10, look=-.06, armR=(.40, .16, .42, .46, -.45, .15), armL=(.75, 1.15, .1, .40, .1, .6), vz=-3., wind=.9)
 FALL = Clip(.9, [(0, dict(**F0, footR=(.08, .16, .55, 0, 0), footL=(-.16, .22, .85, 0, 0))),                                                 # a long drop: one hand on the skirt, one for balance
     (.45, dict(**{**F0, 'h': .035, 'lean': .06, 'nod': .06, 'cock': .06, 'armL': (.60, 1.30, .1, .30, -.2, .7)}, footR=(-.06, .20, .75, 0, 0), footL=(.04, .18, .60, 0, 0))),

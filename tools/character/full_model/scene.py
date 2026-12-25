@@ -9,5 +9,11 @@ def start():
     w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.62,.66,.85,1); w.node_tree.nodes['Background'].inputs[1].default_value=.5
     for e,d,c in ((2.0,(-.5,-1,.9),(1,.97,.95)),(1.1,(.9,.7,.6),(.7,.78,1))): l=bpy.data.objects.new('l',bpy.data.lights.new('l','SUN')); l.data.energy=e; l.data.angle=.3; l.data.color=c; l.rotation_euler=Vector(d).to_track_quat('Z','Y').to_euler(); s.collection.objects.link(l)
     c=bpy.data.objects.new('c',bpy.data.cameras.new('c')); s.collection.objects.link(c); s.camera=c; c.data.type='ORTHO'; return s
+def lights(a):                                                # they stay with the camera when it goes around her
+    import mathutils
+    for l in bpy.data.objects:
+        if l.type=='LIGHT': l['q']=l.get('q') or list(l.rotation_euler.to_quaternion()); l.rotation_mode='QUATERNION'; l.rotation_quaternion=mathutils.Quaternion((0,0,1),a)@mathutils.Quaternion(l['q'])
+
+
 def shot(path,at,scale,yaw,w,h,pitch=.05,near=None):          # near: only what lies in front of this point
     s=bpy.context.scene; a=math.radians(yaw); D=Vector((math.sin(a),-math.cos(a),pitch)); c=s.camera; c.location=Vector(at)+D*4; c.rotation_euler=(-D).to_track_quat('-Z','Y').to_euler(); c.data.ortho_scale=scale; c.data.clip_end=100 if near is None else (Vector(at)+D*4-Vector(near)).dot(D.normalized()); s.render.resolution_x=w; s.render.resolution_y=h; s.render.filepath=path; bpy.ops.render.render(write_still=True)

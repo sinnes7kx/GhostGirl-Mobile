@@ -193,7 +193,7 @@ def solve(p):
     """World transforms. Limbs come back as (root, root rotation, [(joint, local rotvec), ...]) from tip to root."""
     Rp = p['pelvis']; at = lambda q: PELVIS + p['pos'] + Rp.apply(q - PELVIS); spine = p['spine'].as_rotvec(); Rc = Rp * p['spine']
     chest = lambda q: at(WAIST + p['spine'].apply(q - WAIST)); Rh = p['head']; neck = chest(NECK)
-    o = dict(pelvis=(PELVIS + p['pos'], Rp), spine=spine, chest=(at(WAIST), Rc), head=(neck, Rh), neck=(Rc.inv() * Rh).as_rotvec(), legs=[], arms=[], wind=p['wind'], push=p.get('push', 0.), beat=p.get('beat', 0.), vz=p.get('vz', 0.), hands=[], act=p.get('act', False), cant=p.get('cant', 0.), blink=p.get('blink', 0.), caps=[])
+    o = dict(pelvis=(PELVIS + p['pos'], Rp), spine=spine, chest=(at(WAIST), Rc), head=(neck, Rh), neck=(Rc.inv() * Rh).as_rotvec(), legs=[], arms=[], wind=p['wind'], turn=p.get('turn', 0.), cross=p.get('cross', 0.), push=p.get('push', 0.), beat=p.get('beat', 0.), vz=p.get('vz', 0.), hands=[], act=p.get('act', False), cant=p.get('cant', 0.), blink=p.get('blink', 0.), caps=[])
     for s, f in zip((-1, 1), p['feet']):
         H, K, A = side(HIP, s), side(KNEE, s), side(ANKLE, s); h = at(H); a = f['ankle'].copy(); l1, l2 = np.linalg.norm(K - H), np.linalg.norm(A - K)
         d = a - h; L = np.linalg.norm(d); M = (l1 + l2) * .9985
