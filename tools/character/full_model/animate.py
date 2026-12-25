@@ -34,7 +34,7 @@ class Cloth:
     def __init__(s, rest, pin, bone, ks, drag, up, ring, vm=None, hem=None):
         s.X = rest; s.n, s.m = rest.shape[:2]; s.pin = pin; s.bone = bone; s.ks = ks[:, None, None]; s.drag = drag[:, None, None]; s.up = up[:, None, None]; s.ring = ring; s.hem = hem; s.p = None
         s.ld = np.linalg.norm(rest[1:] - rest[:-1], axis=-1); s.lr = np.linalg.norm(np.roll(rest, -1, 1) - rest, axis=-1); s.ls = np.linalg.norm(rest[2:] - rest[:-2], axis=-1); s.re = None
-        s.F0 = s.frames(rest); s.stiff = (.16, .25) if ring > .5 else (.30, .06); c = rest - rest.mean(1, keepdims=True); s.out = c[-1] * [1, 1, 0]
+        s.F0 = s.frames(rest); s.stiff = (.08, .12) if ring > .5 else (.03, .006); c = rest - rest.mean(1, keepdims=True); s.out = c[-1] * [1, 1, 0]
 
     def frames(s, p):
         d = np.gradient(p, axis=0); d /= np.linalg.norm(d, axis=-1, keepdims=True) + 1e-9; r = np.roll(p, -1, 1) - np.roll(p, 1, 1)
@@ -65,10 +65,17 @@ class Cloth:
             d = b - a; t = np.clip(((s.X - a) @ d) / (d @ d), 0, 1); out.append(np.linalg.norm(s.X - a - t[..., None] * d, axis=-1))
         return out
 
+    def air(s, o):
+        """Head wind. In the hair it also travels down the strands as a ripple, twice per stride."""
+        if s.ring > .5: return np.array([0, o['wind'], 0.])
+        q = np.linspace(0, 1, s.n)[:, None]; c = np.arange(s.m)[None] * M.TAU / s.m; g = o['wind'] * q
+        lift = np.sin(2 * o['beat'] - 4.2 * q + .8 * np.sin(c * 2)); sway = np.sin(o['beat'] - 3.4 * q + .6 * np.cos(c * 3))
+        return np.stack([.42 * g * sway, o['wind'] * (1 + .30 * q * lift), .62 * g * lift + .10 * g], -1)
+
     def step(s, o, dt):
         tg, rigid = s.target(o)
         if s.p is None: s.p = tg.copy(); s.q = tg.copy()
-        v = (s.p - s.q) / dt; wind = np.array([0, o['wind'], 0.]); acc = s.ks * (tg - s.p) + s.drag * (wind - v) + np.array([0, .32 * o['push'], 0]); s.q = s.p; p = s.p + v * dt + acc * dt * dt
+        v = (s.p - s.q) / dt; wind = s.air(o); acc = s.ks * (tg - s.p) + s.drag * (wind - v) + np.array([0, .32 * o['push'], 0]); s.q = s.p; p = s.p + v * dt + acc * dt * dt
         for it in range(6):
             for i in (0, 1):
                 a, b = p[i:-1:2], p[i + 1::2]; k = min(len(a), len(b)); d = b[:k] - a[:k]; l = np.linalg.norm(d, axis=-1); e = ((l - s.ld[i::2][:k]) / (l + 1e-9) * .5)[..., None] * d; a[:k] += e; b[:k] -= e
@@ -104,7 +111,7 @@ class Girl:
                 k = near & (np.abs(hv[:, 2] - z[i]) < .03)
                 if k.sum() > 6: rad[i] = np.median(np.hypot(hv[k, 0], hv[k, 1] - .03))
             rad = np.array(rad); ok = ~np.isnan(rad); rad = np.interp(np.arange(n), np.flatnonzero(ok), rad[ok]) if ok.any() else np.full(n, .13); rad = np.convolve(np.r_[rad[0], rad, rad[-1]], [.25, .5, .25], 'valid'); H[:, j] = np.c_[rad * np.sin(t), .03 + rad * np.cos(t), z]
-        q = np.linspace(0, 1, n); s.hair = Cloth(H, 2, 'head', 420 * (1 - q) ** 2.2 + 36, .7 + 2.3 * q, .25 + .7 * q, .12); s.hair.r_ref = lambda p: np.broadcast_to(np.array([1., 0, 0]), p.shape); s.hair.F0 = s.hair.frames(H)
+        q = np.linspace(0, 1, n); s.hair = Cloth(H, 2, 'head', 160 * (1 - q) ** 2.4 + 4, .8 + 3.6 * q, .25 + .7 * q, .08); s.hair.r_ref = lambda p: np.broadcast_to(np.array([1., 0, 0]), p.shape); s.hair.F0 = s.hair.frames(H)
         s.hair.bind(hv, (zt - hv[:, 2]) / (zt - zb) * (n - 1), (a + np.pi) / M.TAU * m); s.hw = sm((.775 - hv[:, 2]) / .07)[:, None]
         rest = M.solve(dict(pos=np.zeros(3), pelvis=M.rx(0), spine=M.rx(0), head=M.rx(0), feet=[M.foot_rest(-1), M.foot_rest(1)], arms=[dict(swing=0, out=0, turn=0, flex=0, wrist=0)] * 2, wind=0))
         for c in (s.skirt, s.hair): c.gap = c.rest_gap(rest['caps'])

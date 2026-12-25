@@ -79,7 +79,7 @@ def run(t):
     p = dict(pos=np.array([.012 * np.cos(w - .9), 0, REACH * (-.078 - .034 * np.cos(b) - .006 * np.cos(2 * b))]),
              pelvis=rz(.20 * np.cos(w)) * rx(.17 + .035 * np.cos(b + .5)) * ry(-.055 * np.cos(w - .8)),
              spine=rz(-.46 * np.cos(w - .18)) * rx(.10 + .045 * np.cos(b - .7)) * ry(.075 * np.cos(w - 1.)),
-             head=rz(-.02 * np.cos(w - .5)) * rx(-.02 + .045 * np.cos(b - 1.5)) * ry(.03 * np.cos(w - 1.4)), feet=[], arms=[], wind=5.6)
+             head=rz(-.085 * np.cos(w - .75)) * rx(.0 + .105 * np.cos(b - 1.25)) * ry(.075 * np.cos(w - 1.3)), feet=[], arms=[], wind=5.6, beat=w)
     for s, o in ((-1, 0.), (1, .5)):
         y, z, a, toe = GAIT((u + o) % 1); v = w + TAU * o
         p['feet'].append(dict(ankle=np.array([s * .048, y, z]), pitch=a, toe=toe, yaw=s * -.10))
@@ -115,7 +115,7 @@ CROUCH = dict(pos=np.array([0, -.05, -.150 * REACH]), pelvis=rz(-.22) * rx(.36),
 
 def blend(a, b, w, feet=None):
     f = w if feet is None else feet; L = lambda x, y, t: x + (y - x) * t; Q = lambda x, y: x * Rot.from_rotvec((x.inv() * y).as_rotvec() * w)
-    return dict(pos=L(a['pos'], b['pos'], w), pelvis=Q(a['pelvis'], b['pelvis']), spine=Q(a['spine'], b['spine']), head=Q(a['head'], b['head']), wind=L(a['wind'], b['wind'], w), blink=L(a.get('blink', 0.), b.get('blink', 0.), np.clip(w, 0, 1)),
+    return dict(pos=L(a['pos'], b['pos'], w), pelvis=Q(a['pelvis'], b['pelvis']), spine=Q(a['spine'], b['spine']), head=Q(a['head'], b['head']), wind=L(a['wind'], b['wind'], w), beat=b.get('beat', a.get('beat', 0.)), blink=L(a.get('blink', 0.), b.get('blink', 0.), np.clip(w, 0, 1)),
                 feet=[{k: L(x[k], y[k], f) for k in x} for x, y in zip(a['feet'], b['feet'])], arms=[{k: L(x[k], y[k], w) for k in x} for x, y in zip(a['arms'], b['arms'])])
 
 
@@ -145,7 +145,7 @@ def solve(p):
     """World transforms. Limbs come back as (root, root rotation, [(joint, local rotvec), ...]) from tip to root."""
     Rp = p['pelvis']; at = lambda q: PELVIS + p['pos'] + Rp.apply(q - PELVIS); spine = p['spine'].as_rotvec(); Rc = Rp * p['spine']
     chest = lambda q: at(WAIST + p['spine'].apply(q - WAIST)); Rh = p['head']; neck = chest(NECK)
-    o = dict(pelvis=(PELVIS + p['pos'], Rp), spine=spine, chest=(at(WAIST), Rc), head=(neck, Rh), neck=(Rc.inv() * Rh).as_rotvec(), legs=[], arms=[], wind=p['wind'], push=p.get('push', 0.), blink=p.get('blink', 0.), caps=[])
+    o = dict(pelvis=(PELVIS + p['pos'], Rp), spine=spine, chest=(at(WAIST), Rc), head=(neck, Rh), neck=(Rc.inv() * Rh).as_rotvec(), legs=[], arms=[], wind=p['wind'], push=p.get('push', 0.), beat=p.get('beat', 0.), blink=p.get('blink', 0.), caps=[])
     for s, f in zip((-1, 1), p['feet']):
         H, K, A = side(HIP, s), side(KNEE, s), side(ANKLE, s); h = at(H); a = f['ankle'].copy(); l1, l2 = np.linalg.norm(K - H), np.linalg.norm(A - K)
         d = a - h; L = np.linalg.norm(d); M = (l1 + l2) * .9985
