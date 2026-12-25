@@ -127,6 +127,15 @@ def swinging(k):                                       # k: -1 back of the arc, 
 
 SWT = 1.6
 SWING = Clip(SWT, [(0, dict(**swinging(-1), wind=0.)), (.40, dict(**{**swinging(.05), 'lean': .06}, wind=4.2)), (.80, dict(**swinging(1), wind=.0)), (1.20, dict(**{**swinging(-.05), 'lean': -.10}, wind=-2.6)), (SWT, dict(**swinging(-1), wind=0.))], loop=True, prop='rope')
+AIRBORNE = dict(h=.03, lean=.04, chest=-.12, nod=-.18, look=-.08, armR=(.55, .85, .1, .40, -.2, .5), armL=(.35, .75, .1, .45, -.2, .5), footR=(.16, .24, .60, 0, 0), footL=(-.30, .22, 1.10, .1, 0), gripL=1., wind=1.)
+AIRHOOK = Clip(.95, [(0, AIRBORNE),
+    (.09, dict(h=.02, lean=-.10, chest=-.20, twist=-.42, nod=-.30, look=.14, cant=-.9, armR=(1.20, .30, .1, .35, -.2, .4), armL=(-.65, .70, .1, .95, -.3, .2), footR=(.30, .34, .35, 0, 0), footL=(-.38, .34, 1.45, .1, 0), gripL=1., wind=1.2)),                  # coils up like a bow
+    (.17, dict(h=.02, lean=.06, chest=-.16, twist=-.10, nod=-.34, look=.02, cant=-1.1, armR=(.80, .60, .1, .35, -.2, .4), armL=(1.60, .85, .1, 1.60, -.4, .1), footR=(.22, .30, .55, 0, 0), footL=(-.44, .36, 1.55, .1, 0), gripL=1., wind=1.4)),
+    (.24, dict(h=.03, lean=.24, chest=-.06, twist=.40, nod=-.42, look=-.12, cant=-1., armR=(-.70, .80, .1, .30, -.4, .6), armL=(2.40, .05, .1, .05, .35, 0.), footR=(-.10, .18, 1.05, 0, 0), footL=(-.50, .30, 1.60, .1, 0), gripL=1., wind=1.6)),              # and lets fly
+    (.34, dict(h=.03, lean=.22, chest=-.08, twist=.42, nod=-.40, look=-.14, cant=-1., armR=(-.80, .90, .1, .22, -.5, .6), armL=(2.42, .05, .1, .03, .45, 0.), footR=(-.14, .18, 1.10, 0, 0), footL=(-.52, .30, 1.60, .1, 0), gripL=1., wind=1.4)),
+    (.52, dict(h=.02, lean=.10, chest=-.18, twist=.24, nod=-.34, look=-.30, cock=.16, shut=.5, armR=(-.20, 1.10, .1, .30, -.2, .7), armL=(2.46, .03, .0, .10, .2, 0.), footR=(.14, .26, .75, 0, 0), footL=(-.34, .28, 1.35, .1, 0), gripL=1., wind=1.)),          # caught it, naturally
+    (.70, dict(h=.04, lean=.14, chest=-.16, twist=.14, nod=-.26, look=-.16, cock=.04, shut=.2, armR=(-.40, .85, .1, .45, .0, .6), armL=HANG, footR=(-.14, .22, 1.05, 0, 0), footL=(-.42, .30, 1.50, .05, 0), gripL=1., wind=.6)),
+    (.95, dict(**swinging(-1), wind=0.))], prop='hook')                                                                                                                     # and the ride begins
 LETGO = Clip(.95, [(0, dict(**swinging(.6), wind=3.)),
     (.10, dict(h=.02, lean=.10, chest=-.20, nod=-.32, look=-.10, gripL=.2, armL=(2.5, .45, .1, .30, -.4, .5), armR=(1.6, .8, .1, .3, -.2, .5), footR=(.05, .20, 1.0, 0, 0), footL=(-.30, .26, 1.4, .1, 0), wind=3.6, vz=2.5)),
     (.30, dict(h=.02, lean=.20, chest=-.24, nod=-.30, look=-.22, cock=.12, armR=(1.7, .85, .1, .20, -.2, .6), armL=(.6, 1.35, .1, .20, -.1, .6), footR=(-.22, .22, 1.35, .1, 0), footL=(-.52, .38, 1.60, .1, 0), wind=4., vz=.8)),       # swan dive
@@ -181,7 +190,7 @@ def carry(t):
     p['arms'] = [dict(swing=HOLD[0] + j, out=HOLD[1], turn=HOLD[2], flex=HOLD[3] + 2 * j, wrist=HOLD[4], flare=0.)] * 2; return p
 
 
-CLIPS = dict(idle=IDLE, nails=NAILS, jump=JUMP, swing=SWING, release=LETGO, hook=HOOK, spell=SPELL, pickup=PICK, carry_idle=CARRY_IDLE, throw=THROW)
+CLIPS = dict(idle=IDLE, nails=NAILS, jump=JUMP, swing=SWING, release=LETGO, hook=HOOK, airhook=AIRHOOK, spell=SPELL, pickup=PICK, carry_idle=CARRY_IDLE, throw=THROW)
 
 
 # --- things she holds, for previews and for the attachment points -------------

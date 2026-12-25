@@ -38,3 +38,7 @@ hand with the hook), then `front`, and the hook sits inside her fist. The spell 
 hands and has no effect of its own: light belongs in Godot, from the middle of
 `hands`, released at 0.50 s. After a jump she tidies herself up from 1.2 s on;
 that tail is only for when the player leaves her standing.
+
+`airhook` throws the hook while she is off the ground (released at 0.24 s) and
+ends in the first pose of `swing`, so the two play straight on. All clips face
+right; facing left is the mirror image, with the hook mirrored along.

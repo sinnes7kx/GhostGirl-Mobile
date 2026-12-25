@@ -29,6 +29,17 @@ def along(v, a, b, at, soft):          # 0 before joint `at` on the line a..b, 1
     d = (b - a) / np.linalg.norm(b - a); return sm(((v - at) @ d) / soft + .5)
 
 
+def follow(v, f, sg):
+    """How much of a sleeve belongs to the arm, measured along the cloth from the cuff: all of it, up to the armpit."""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import dijkstra
+    u, ix = np.unique(np.round(v, 5), axis=0, return_inverse=True); g = ix.ravel()[f]; e = np.sort(np.concatenate([g[:, [0, 1]], g[:, [1, 2]], g[:, [2, 0]]]), 1); e = e[e[:, 0] != e[:, 1]]; e, n = np.unique(e, axis=0, return_counts=True)
+    rim = np.flatnonzero((u[:, 0] * sg > .113) & (u[:, 2] < .402)); L = np.linalg.norm(u[e[:, 0]] - u[e[:, 1]], axis=1); G = coo_matrix((L, (e[:, 0], e[:, 1])), shape=(len(u),) * 2)
+    q = dijkstra(G, directed=False, indices=rim, min_only=True); w = (1 - sm((q - .03) / .055)) * sm((u[:, 0] * sg - .104) / .030)
+    N = G + G.T; N.data[:] = 1; n = np.asarray(N.sum(1)).ravel()
+    for _ in range(24): w = .5 * w + .5 * (N @ w) / n                                   # no seam between what follows and what stays
+    return w[ix.ravel()]
+
+
 class Cloth:
     """A sheet of points hung from a bone, that also carries a detailed mesh."""
     def __init__(s, rest, pin, bone, ks, drag, up, ring, vm=None, hem=None):
@@ -131,6 +142,7 @@ class Girl:
             toe = sm((-.062 - v[:, 1]) / .03 + .5) * (v[:, 2] < -.80); ank = sm((-.775 - v[:, 2] + .10 * 0) / .075 + .5); knee = sm((-.33 - v[:, 2]) / .13 + .5); s.parts['leg' + S] = (M.fit(v, [hip, kn, an]), f, c, [toe, ank, knee])
             v = d['arm' + S + '_v'].astype(float); tip, k1, k2 = (M.side(np.array(q), sg) for q in ((.285, -.035, -.035), (.262, -.035, .036), (.270, -.035, .004))); s.parts['arm' + S] = (M.fit(v, [sh, el, wr]), d['arm' + S + '_f'], d['arm' + S + '_c'], [along(v, wr, tip, k2, .016), along(v, wr, tip, k1, .020), along(v, el, wr, wr, .05), along(v, sh + (el - sh) * .5, wr, el, .10)])
         v = d['top_v'].astype(float); s.tz = sm((v[:, 2] - .27) / .18); s.sl = [np.clip(sm((v[:, 0] * sg - .085 - .02 * sm((v[:, 2] - .47) / .08)) / .085), 0, 1) for sg in (-1, 1)]
+        s.cuff = [np.maximum(w, follow(v, d['top_f'], sg)) for w, sg in zip(s.sl, (-1, 1))]
         s.fv = {k: M.fit(d[k + '_v']) for k in ('top', 'belt', 'neck', 'face')}
         v = d['neck_v']; s.nz = sm((v[:, 2] - .585) / .09); fv = d['face_v']; s.eye = d['face_c'].max(1) < .30; skin = np.median(d['face_c'][~s.eye], 0); s.skin = skin; s.fz = fv[:, 2]; s.fr = (fv[s.eye, 2].min(), fv[s.eye, 2].max())
 
@@ -144,7 +156,11 @@ class Girl:
             for n, k in (('leg', 'legs'), ('arm', 'arms')): v, f, c, w = s.parts[n + S]; out[n + S] = (limb(v, None, w, o[k][i]), f, c)
         v = s.fv['top']
         for i in (0, 1):                                    # sleeves follow the arms
-            _, Js, Ru, _ = o['arms'][i]; rel = (o['chest'][1].inv() * Ru).as_rotvec(); v = Js + rot(rel, s.sl[i], v - Js)
+            _, Js, Ru, _ = o['arms'][i]; rel = (o['chest'][1].inv() * Ru).as_rotvec(); up, lift = o['raised'][i]
+            sl = s.sl[i] + (s.cuff[i] - s.sl[i]) * up
+            if up > 0:                                       # and the cuff then hugs the arm instead of gaping
+                a = M.side(M.ELBOW, (-1, 1)[i]) - Js; a = a / np.linalg.norm(a); t = (v - Js) @ a; ax = Js + t[:, None] * a; q = v - ax; r = np.linalg.norm(q, axis=1) + 1e-9; w = sl * up * sm(t / .06); v = v + q * (w * (np.minimum(r, .047 + .25 * np.maximum(0, r - .047)) / r - 1))[:, None] + a * (.022 * w)[:, None]
+            v = Js + rot(rel, sl, v - Js) + lift * sl[:, None]
         v = M.WAIST + rot(o['spine'], s.tz, v - M.WAIST); out['top'] = (pel(v), d['top_f'], d['top_c']); out['belt'] = (pel(s.fv['belt']), d['belt_f'], d['belt_c'])
         v = s.fv['neck']; v = M.NECK + rot(o['neck'], s.nz, v - M.NECK); cj, cr = o['chest']; out['neck'] = (cj + cr.apply(v - M.WAIST), d['neck_f'], d['neck_c'])
         nj, hr = o['head']; hd = lambda v: nj + hr.apply(v - M.NECK); c = d['face_c'].copy()

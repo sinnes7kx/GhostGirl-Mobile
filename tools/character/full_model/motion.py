@@ -187,8 +187,10 @@ def solve(p):
         o['legs'].append((h, H, Rt, [(side(BALL, s), np.array([-f['toe'], 0, 0])), (A, (Rs.inv() * Rf).as_rotvec()), (K, (Rt.inv() * Rs).as_rotvec())]))
         o['caps'] += [(h, k, .070 * WIDE * FULL), (k, a, .060 * WIDE * FULL)]
     for s, m in zip((-1, 1), p['arms']):
-        J, E, W = side(SHOULDER, s), side(ELBOW, s), side(WRIST, s); sh = chest(J)
-        Ru = Rc * rx(-m['swing']) * ry(-s * m['out']) * rz(-s * m['turn']); ax = np.array([-1, 0, -s * .12]); el = sh + Ru.apply(E - J); Re = Ru * Rot.from_rotvec(ax * m['flex'])
+        J, E, W = side(SHOULDER, s), side(ELBOW, s), side(WRIST, s)
+        Ru = Rc * rx(-m['swing']) * ry(-s * m['out']) * rz(-s * m['turn']); d = (Rc.inv() * Ru).apply((E - J) / np.linalg.norm(E - J)); up = float(sm((np.arccos(np.clip(-d[2], -1, 1)) - 1.35) / 1.1))
+        lift = np.array([-s * .010, 0, .032]) * up; sh = chest(J + lift); o.setdefault('raised', []).append((up, lift))          # a raised arm takes its shoulder along
+        ax = np.array([-1, 0, -s * .12]); el = sh + Ru.apply(E - J); Re = Ru * Rot.from_rotvec(ax * m['flex'])
         wr = el + Re.apply(W - E); Rw = Re * Rot.from_rotvec([-m['wrist'], -s * m.get('flare', 0.), 0]); g = m.get('grip', 0.); o['hands'].append(wr + Rw.apply(np.array([s * .025, -.01, -.085])))
         o.setdefault('grip', []).append((wr + Rw.apply(np.array([s * -.012, -.008, -.066])), Rw.apply([0, -1., 0]))); o.setdefault('curl', []).append(g)      # the middle of her fist, and where a handle in it points
         o['arms'].append((sh, J, Ru, [(side(KNUCKLE2, s), np.array([0, s * 1.35 * g, 0])), (side(KNUCKLE, s), np.array([0, s * 1.25 * g, 0])), (W, np.array([-m['wrist'], -s * m.get('flare', 0.), 0])), (E, ax * m['flex'])]))
