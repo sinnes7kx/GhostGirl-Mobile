@@ -55,18 +55,20 @@ def skirt(rig, J, p, M, legs, length, flare, color, pleats=13, depth=.055, start
     return g
 
 
-def bodice(J, M, color, collar, belt, buttons=None, high=False, lace=True):
-    """Tailored: soft gathers from the neckline, curved seams, a sash and a lace collar."""
-    n = 224; a = np.linspace(0, 2 * np.pi, n, endpoint=False); end = .545 if high else .492; zs = np.linspace(.195, end, 90)
+def bodice(J, M, color, collar, belt, buttons=None, high=False, lace=True, plain=False):
+    """Hangs straight from the shoulders to a sash, with a lace collar or, if plain, a simple high neck."""
+    n = 224; a = np.linspace(0, 2 * np.pi, n, endpoint=False); end = .545 if high else .510 if plain else .500; zs = np.linspace(.195, end, 90)
     side = np.angle(np.exp(1j * a)); rows, col = [], []
     def ring(z, grow, sink=1.):
-        zz = z - (0 if high else .022 * sink) * np.maximum(0, np.cos(a)) ** 1.5 * smooth((z - .36) / (end - .36))
+        zz = z - (0 if high else .006 * sink) * np.maximum(0, np.cos(a)) ** 1.5 * smooth((z - .36) / (end - .36))
         w, d, y = [np.interp(zz, TORSO[:, 0], TORSO[:, k]) for k in (1, 2, 3)]
+        top, low = [[np.interp(q, TORSO[:, 0], TORSO[:, k]) for k in (1, 2, 3)] for q in (.42, .236)]; t = np.clip((zz - .236) / (.42 - .236), 0, 1); on = (zz > .236) & (zz < .42); ease = .010 * np.sin(np.pi * t)
+        w, d, y = [np.where(on, np.maximum(q, lo + (hi - lo) * t + e), q) for q, lo, hi, e in zip((w, d), low[:2], top[:2], (ease, ease))] + [np.where(on, low[2] + (top[2] - low[2]) * t, y)]       # loose cloth: no body contour
         return np.stack([(w + grow) * np.sin(a), y - (d + grow) * np.cos(a), np.broadcast_to(zz, n)], 1)
     for z in zs:
         t = (z - .232) / (end - .232); sash = z < .236
-        soft = np.sin(a * 44 + .5 * np.sin(a * 5)) * (smooth((t - .45) / .5) * .9 + .55 * smooth((.22 - t) / .22)) * (not sash)
-        seam = .62 + .30 * smooth(t); cut = np.exp(-((np.abs(side) - seam) / .035) ** 2) + np.exp(-((np.abs(side) - 1.62) / .04) ** 2)
+        soft = np.sin(a * 44 + .5 * np.sin(a * 5)) * (smooth((t - .45) / .5) * .9 + .55 * smooth((.22 - t) / .22)) * (not sash) * (.25 if plain else 1)
+        seam = .62 + .30 * smooth(t); cut = np.exp(-((np.abs(side) - seam) / .035) ** 2) + np.exp(-((np.abs(side) - 1.62) / .04) ** 2); cut = cut * (0 if plain else 1)
         rows.append(ring(z, .009 + .0013 * soft - .0022 * cut * (not sash) + .004 * sash))
         shade = (1 + .13 * soft) * (1 - .30 * cut) * (1 - .22 * smooth((np.abs(side) - .7) / .9)) * (.86 + .16 * smooth(t))
         if sash: shade = .92 + .08 * np.sin(z * 900) + 0 * a
@@ -127,9 +129,9 @@ def capelet(J, M, color, edge, drop=.17, spread=.105, points=0.):
 
 def ivory(rig, J, p, M, pal, legs):
     """The model's own dress: one flowing skirt, a gathered waist, open short sleeves."""
-    a, b, c = C('e4e2f6'), C('fbf8ff'), C('b39bd6')
-    skirt(rig, J, p, M, legs, .635, .20, a, depth=.066, trim=b, trim_rows=2, scallop=.006)
-    bodice(J, M, a, b, c); sleeves(J, M, a, b, reach=.30, puff=.008, frill=.016)
+    a, c = C('c9cce6'), C('b6b9d8')
+    skirt(rig, J, p, M, legs, .635, .20, a, depth=.072)
+    bodice(J, M, a, a, c, lace=False, plain=True); sleeves(J, M, a, a, reach=.30, puff=.004, frill=.010)
 
 
 def mourning(rig, J, p, M, pal, legs):
