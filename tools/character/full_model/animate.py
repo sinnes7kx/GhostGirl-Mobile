@@ -75,11 +75,19 @@ class Cloth:
     def step(s, o, dt):
         tg, rigid = s.target(o)
         if s.p is None: s.p = tg.copy(); s.q = tg.copy()
-        v = (s.p - s.q) / dt; wind = s.air(o); acc = s.ks * (tg - s.p) + s.drag * (wind - v) + np.array([0, .32 * o['push'], 0]); s.q = s.p; p = s.p + v * dt + acc * dt * dt
+        v = (s.p - s.q) / dt; wind = s.air(o); acc = s.ks * (tg - s.p) + s.drag * (wind - v) + np.array([0, (.32 if s.ring > .5 else .085) * o['push'], 0])
+        calm = 0. if s.ring > .5 else float(sm(1 - o['wind'] / 1.7))              # out of the wind, hair falls and settles
+        if calm: acc = acc + calm * (26 * (tg - s.p) - 5.5 * v); acc[..., 2] -= calm * 7 * np.clip((s.p[..., 2] - tg[..., 2]) / .12, 0, 1)
+        s.q = s.p; p = s.p + v * dt + acc * dt * dt
         for it in range(6):
             for i in (0, 1):
                 a, b = p[i:-1:2], p[i + 1::2]; k = min(len(a), len(b)); d = b[:k] - a[:k]; l = np.linalg.norm(d, axis=-1); e = ((l - s.ld[i::2][:k]) / (l + 1e-9) * .5)[..., None] * d; a[:k] += e; b[:k] -= e
             p[:s.pin] = rigid[:s.pin]
+            if s.ring < .5:                                        # a strand may curve but never fold back on itself
+                for k in (2, 4):
+                    d = p[k:] - p[:-k]; l = np.linalg.norm(d, axis=-1); far = np.linalg.norm(s.X[k:] - s.X[:-k], axis=-1) * (.96 if k == 2 else .88); e = (np.clip(far - l, 0, None) / (l + 1e-9) * .5)[..., None] * d; q = np.zeros_like(p); q[k:] += e; q[:-k] -= e; p += q * .5
+                p[:s.pin] = rigid[:s.pin]
+            if s.ring < .5: p[..., 2] = np.minimum(p[..., 2], rigid[s.pin - 1, :, 2] + .02 - .06 * np.linspace(0, 1, s.n)[:, None])     # never flips over her head
             if s.ring > 0:
                 for i in (0, 1):
                     a, b = p[:, i::2], np.roll(p, -1, 1)[:, i::2]; d = b - a; l = np.linalg.norm(d, axis=-1); e = ((l - s.lr[:, i::2]) / (l + 1e-9) * .5 * s.ring)[..., None] * d; p[:, i::2] += e; j = (np.arange(i, s.m, 2) + 1) % s.m; p[:, j] -= e

@@ -123,13 +123,13 @@ IDLE_TIME = 8 / 3
 
 def idle(t):
     w = TAU * t / IDLE_TIME; br = np.sin(2 * w - .4); sway = np.sin(w)
-    p = dict(pos=np.array([.020 * sway, .004 * np.cos(w), -.014 + .004 * br - .005 * np.cos(2 * w)]),
+    p = dict(pos=np.array([.027 * sway, .006 * np.cos(w), -.016 + .006 * br - .006 * np.cos(2 * w)]),
              pelvis=rz(.035 * np.sin(w - .5)) * ry(.045 * sway) * rx(-.015),
-             spine=rz(-.05 * np.sin(w - .9)) * ry(-.075 * np.sin(w - .35)) * rx(-.015 - .022 * br),
-             head=rz(.055 * np.sin(w - 1.5)) * ry(.065 * np.sin(w - 1.1)) * rx(-.10 + .028 * np.sin(2 * w - 1.6)), feet=[], arms=[], wind=.35 + .30 * np.sin(w - .6), blink=float(np.exp(-((t % IDLE_TIME - 1.72) / .055) ** 4)))
+             spine=rz(-.05 * np.sin(w - .9)) * ry(-.075 * np.sin(w - .35)) * rx(-.035 - .030 * br),
+             head=rz(.12 * np.sin(w - 1.5)) * ry(.085 * np.sin(w - 1.1)) * rx(-.085 + .040 * np.sin(2 * w - 1.6)), feet=[], arms=[], wind=.45 + .45 * np.sin(w - .6), beat=w, blink=float(np.exp(-((t % IDLE_TIME - 1.72) / .055) ** 4)))
     for s in (-1, 1):
         p['feet'].append(foot_rest(s, y=.055 if s > 0 else -.035, yaw=.06))
-        p['arms'].append(dict(swing=.04 + .055 * np.sin(w - .8 + .5 * s), out=-.02 + .030 * np.sin(2 * w - .9) - .02 * s * sway, turn=.10, flex=.20 + .07 * np.sin(w - 1.5 + .5 * s), wrist=.05 + .13 * np.sin(w - 2.2 + .5 * s)))
+        p['arms'].append(dict(swing=.04 + .055 * np.sin(w - .8 + .5 * s), out=.02 + .035 * np.sin(2 * w - .9) - .02 * s * sway, turn=.10, flare=.16 + .10 * np.sin(2 * w - 1.7), flex=.22 + .07 * np.sin(w - 1.5 + .5 * s), wrist=.05 + .13 * np.sin(w - 2.2 + .5 * s)))
     return p
 
 
@@ -145,7 +145,7 @@ CROUCH = dict(pos=np.array([0, -.05, -.150 * REACH]), pelvis=rz(-.22) * rx(.36),
 def blend(a, b, w, feet=None):
     f = w if feet is None else feet; L = lambda x, y, t: x + (y - x) * t; Q = lambda x, y: x * Rot.from_rotvec((x.inv() * y).as_rotvec() * w)
     return dict(pos=L(a['pos'], b['pos'], w), pelvis=Q(a['pelvis'], b['pelvis']), spine=Q(a['spine'], b['spine']), head=Q(a['head'], b['head']), wind=L(a['wind'], b['wind'], w), beat=b.get('beat', a.get('beat', 0.)), blink=L(a.get('blink', 0.), b.get('blink', 0.), np.clip(w, 0, 1)),
-                feet=[{k: L(x[k], y[k], f) for k in x} for x, y in zip(a['feet'], b['feet'])], arms=[{k: L(x[k], y[k], w) for k in x} for x, y in zip(a['arms'], b['arms'])])
+                feet=[{k: L(x[k], y[k], f) for k in x} for x, y in zip(a['feet'], b['feet'])], arms=[{k: L(x.get(k, 0.), y.get(k, 0.), w) for k in {**x, **y}} for x, y in zip(a['arms'], b['arms'])])
 
 
 SPEED = RUN_STRIDE / RUN_TIME; GO, LAPS = .60, 3; STOP = GO + .10 + LAPS * RUN_TIME; DASH_TIME = STOP + 1.70
