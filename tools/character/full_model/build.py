@@ -43,26 +43,25 @@ cut=np.zeros(n,bool); up=z>.285; sl=(z>.36)&up&(z<.66); bodyw=np.interp(z,[.285,
 cut|=up&(z<.44)&(ax>bodyw)&~((z>.385)&(ax>.145)&(ax<.27)); cut|=sl&beyond(-1,(-.150,.55),(-.206,.4375),.052); cut|=sl&beyond(1,(.150,.57),(.225,.487),.036); cut|=(z>.60)&(ax>.252); cut|=(z<=.285)&(ax>half); cut|=(z<.56)&(y<-.155)&(ax>.10)&up
 skirt=(z<.285)&~((z<-.10)&(ax<.158)&(y<.12)&(y>-.115)); low=z<=.285; leg=(z<-.13)&(ax<.158)&(np.abs(y)<.13); cut|=low&~skirt&~leg; cut|=string; cut|=(z>.44)&(z<.62)&(x>.245)&((y<-.06)|(x>.275))
 if style in ('long','bob'): cut|=nobunch
-if plain: cut|=up&(z<.622)
+cut|=up if plain else (z>.652)|((z>.60)&(ax>.10)&(z>.618))
 def comp(F,least):
     q=np.unique(F,return_inverse=True); k=q[1].reshape(-1,3); m=len(q[0]); _,l=connected_components(coo_matrix((np.ones(2*len(k),np.int8),(np.r_[k[:,0],k[:,1]],np.r_[k[:,1],k[:,2]])),(m,m)),False); s=np.bincount(l[k[:,0]]); return F[s[l[k[:,0]]]>=least]
-keep=~cut[f].any(1); fz=z[f]; top=comp(f[keep&(fz.min(1)>=.285-.004)],2500); isk=skirt&low; top=top if not plain else comp(f[keep&(fz.min(1)>.622)],2500); sk=comp(f[keep&isk[f].all(1)],2500); lg=f[keep&leg[f].all(1)]
+keep=~cut[f].any(1); fz=z[f]; top=comp(f[keep&(fz.min(1)>=.285-.004)],2500); isk=skirt&low;  sk=comp(f[keep&isk[f].all(1)],2500); lg=f[keep&leg[f].all(1)]
 if not boots: lg=lg[fz[keep&leg[f].all(1)].min(1)>-.668]
 lg=comp(lg,60000 if not boots else 40000)
 parts=[]
 def add(V,F,C): u,i=np.unique(F,return_inverse=True); parts.append((V[u],i.reshape(-1,3),C[u]))
-add(v,top,col)
+plain or add(v,top,col)
 # --- the skirt, a little longer, over two more tiers cut from its own lower half
-if style in ('long','half','bob'):
-    h=np.load(S+'hair2.npz'); hv,hf=h['v'].astype(float),h['f']
-    th=np.arctan2(hv[:,0],hv[:,1]-.03)
-    for _ in range(1):
-        ty=np.interp(hv[:,2],[.28,.34,.40,.46,.52,.57,.60,.64],[-.10,-.125,-.148,-.158,-.142,-.095,-.06,-.03]); tx=np.interp(hv[:,2],[.28,.40,.50,.58,.62],[.12,.15,.19,.17,.07]); inn=(np.abs(hv[:,0])<tx)&(hv[:,1]<.02)&(hv[:,1]>ty)&(hv[:,2]<.62); 
-        for sg in (-1,1):          # move each front lock forward as one piece
-            L=(hv[:,0]*sg>0)&(hv[:,1]<.03)&(hv[:,2]<.72); b=np.clip(((hv[:,2]-.1)/.01).astype(int),0,63); need=np.zeros(64); p=inn&L; np.maximum.at(need,b[p],(hv[:,1]-ty+.006)[p]); need=np.convolve(np.maximum.reduce([np.roll(need,k) for k in range(-3,4)]),np.ones(9)/9,'same'); hv[:,1]-=np.where(L,np.interp(hv[:,2],.105+.01*np.arange(64),need)*sm((.03-hv[:,1])/.03),0)
-    rng=np.random.default_rng(4); N1=np.interp((th+np.pi)/(2*np.pi)*900+5*np.sin(hv[:,2]*20),np.arange(901),rng.uniform(0,1,901)); N2=np.interp((th+np.pi)/(2*np.pi)*140+1.5*np.sin(hv[:,2]*11),np.arange(141),rng.uniform(0,1,141)); hc=mix(hx('9aa0c8'),hx('f0f2fc'),np.clip(.25+.35*N1+.45*N2,0,1)[:,None]); hc=mix(hc,hx('8f90c4'),(.45*sm((.42-hv[:,2])/.32))[:,None])
-    if style=='bob': jag=.560+.018*np.interp((th+np.pi)*22,np.arange(140),rng.uniform(-1,1,140)); hf=hf[(hv[:,2]>jag)[hf].all(1)]
-    add(hv,hf,hc); u1,u2=np.meshgrid(np.linspace(.02,np.pi-.02,60),np.linspace(0,2*np.pi,120),indexing='ij'); E=np.stack([.104*np.sin(u1)*np.cos(u2),.030+.112*np.sin(u1)*np.sin(u2),.80+.106*np.cos(u1)],-1).reshape(-1,3); i,j=np.meshgrid(np.arange(59),np.arange(119),indexing='ij'); p0=(i*120+j).ravel(); ef=np.r_[np.c_[p0,p0+120,p0+1],np.c_[p0+1,p0+120,p0+121]]; ef=ef[((E[:,1]>.0)|(E[:,2]>.85))[ef].all(1)]; add(E,ef,np.tile(hx('8f94c0'),(len(E),1)))
+og=np.load(S+'oldgirl.npz'); DY=-.028; O=lambda n:(og[n+'_v'].astype(float)+[0,DY,0],og[n+'_f'],og[n+'_c'].astype(float)); fit=lambda c,m: np.clip(c*(SK/m),0,1)
+q,g,k=O('face'); l=k.mean(1); add(q,g,fit(k,np.median(k,0)*1.02)*sm((l-.20)/.25)[:,None]); q,g,k=O('neck'); g=g[(q[:,2]>(.560 if plain else .642))[g].all(1)]; add(q,g,fit(k,np.median(k,0)))
+hv,hf,hc=O('hair'); hc=np.clip(hc**.88,0,1); front=[[.28,.34,.40,.46,.52,.57,.60,.64],[-.125,-.130,-.150,-.158,-.142,-.095,-.075,-.05]]
+ty=np.interp(hv[:,2],*front); tx=np.interp(hv[:,2],[.28,.40,.50,.58,.62],[.12,.15,.19,.17,.08]); inn=(np.abs(hv[:,0])<tx)&(hv[:,1]<.02)&(hv[:,1]>ty)&(hv[:,2]<.62)
+for sg in (-1,1):          # move each front lock forward as one piece
+    L=(hv[:,0]*sg>0)&(hv[:,1]<.03)&(hv[:,2]<.72); b=np.clip(((hv[:,2]-.1)/.01).astype(int),0,63); need=np.zeros(64); p=inn&L; np.maximum.at(need,b[p],(hv[:,1]-ty+.006)[p]); need=np.convolve(np.maximum.reduce([np.roll(need,k) for k in range(-3,4)]),np.ones(9)/9,'same'); hv[:,1]-=np.where(L,np.interp(hv[:,2],.105+.01*np.arange(64),need)*sm((.03-hv[:,1])/.03),0)
+if style in ('bob','pigtails'): th=np.arctan2(hv[:,0],hv[:,1]-.03); rng=np.random.default_rng(4); jag=(.560 if style=='bob' else .625)+.014*np.interp((th+np.pi)*22,np.arange(140),rng.uniform(-1,1,140)); hf=hf[(hv[:,2]>jag)[hf].all(1)]
+add(hv,hf,hc)
+if style in ('half','pigtails'): bm=(z>np.interp(ax,[.085,.13,.18],[.617,.617,.596]))&(ax>.088)&(ax<.252)&(np.sqrt((x/.1125)**2+((y-.025)/.125)**2+((z-.80)/.113)**2)>1.02)&~((ax<.110)&(z<.79)); add(v+[0,.005,.012],comp(f[bm[f].all(1)],2500),np.where(((c[:,0]-c[:,2]>.10))[:,None],col,np.clip(col*[.97,.99,1.0],0,1)))
 dep=np.maximum(0,.285-z); a=np.arctan2(x,-y/.64); S1=v.copy(); S1[:,2]=.285-dep*1.16; (None if plain else add(S1,sk,col))
 for shift,turn,flare,shade in () if plain else ((.185,.9,.95,.86),(.345,2.3,1.03,.74)):
     q=v.copy(); ct,st=np.cos(turn),np.sin(turn); X,Y=x,y/.64; q[:,0]=(X*ct-Y*st)*flare; q[:,1]=(X*st+Y*ct)*.64*flare; zz=.285-dep*1.10-shift; floor=-.60-(.10 if shift>.3 else 0); q[:,2]=np.where(zz<floor,floor+(zz-floor)*.33,zz); F=sk[(z[sk].max(1)<.075)]; add(q,F,col*shade)
@@ -82,14 +81,12 @@ else:
         p=fv*[-sg if sg>0 else 1,1,1] if False else fv*[(-1 if sg>0 else 1),1,1]; h=p[:,2]; keepf=h[ff].max(1)<.2; ctr=np.stack([np.zeros(len(h)),np.interp(h,[0,.06,.12,.2],[.03,.03,.028,.026])],1); dx=p[:,:2]-ctr; r=np.hypot(*dx.T); t=np.arctan2(dx[:,1],dx[:,0]); w=sm((h-.085)/.10); r=mix(r,np.interp(t,np.linspace(-np.pi,np.pi,49),B),w)
         o=np.c_[cx+r*np.cos(t),cy+(ctr[:,1]-.026)+r*np.sin(t),zj-.2+h]; C=np.tile(SK,(len(o),1)); C=mix(C,SH*1.1,(.30*sm((.02-h)/.02))[:,None]); C=mix(C,hx('a7a4d6'),(nail*.7)[:,None]); add(o,ff[keepf][:,::-1] if sg<0 else ff[keepf],C)
 # --- arms: the model's own right arm, lowered; mirrored for the left
-A=np.load(S+'armR.npz'); av,af=A['v'],A['f']
-for sg in (-1,1):
-    q=av*[-sg,1,1]; s0=np.array([sg*.165,-.005,.53])
-    if sg>0 and not plain: q=(q-s0); ang=.16; q=np.c_[q[:,0]*np.cos(ang)-q[:,2]*np.sin(ang),q[:,1],q[:,2]*np.cos(ang)+q[:,0]*np.sin(ang)]; q=q+[.165,-.005,.552]
-    hz=sm((.10-q[:,2])/.25)*.22; add(q,af[:,::-1] if sg<0 else af,mix(np.tile(SK,(len(q),1)),SH,hz[:,None]))
+q,g,k=O('arm'); k=fit(k,np.median(k,0))
+if not plain: g=g[(q[:,2]<.425)[g].all(1)]; q=q+[-.050,-.020,0]
+add(q,g,k); add(q*[-1,1,1],g[:,::-1],k)
 V=np.concatenate([p[0] for p in parts]); o=np.cumsum([0]+[len(p[0]) for p in parts]); F=np.concatenate([p[1]+k for p,k in zip(parts,o)]); C=np.concatenate([p[2] for p in parts]); print(sys.argv[1:],len(V),len(F),flush=True)
 if len(sys.argv)>5: np.savez(sys.argv[5],v=V.astype(np.float32),f=F.astype(np.int32),c=(np.clip(C,0,1)*255).astype(np.uint8))
 start(); m=mesh('girl',V,F,np.clip(C,0,1)); bpy.context.scene.cycles.samples=int(sys.argv[4]); mt=m.data.materials[0]; nt=mt.node_tree; b=nt.nodes['Principled BSDF']; r=nt.nodes.new('ShaderNodeMath'); r.operation='MULTIPLY'; r.inputs[1].default_value=2.5; r.use_clamp=True; nt.links.new(nt.nodes['Color Attribute'].outputs[0],r.inputs[0]); mm=nt.nodes.new('ShaderNodeMath'); mm.operation='MULTIPLY'; mm.inputs[1].default_value=.45; nt.links.new(r.outputs[0],mm.inputs[0]); nt.links.new(mm.outputs[0],b.inputs['Specular IOR Level'])
 for i in views:
-    if i=='face': shot(f'{S}r/g_{sys.argv[1]}_{sys.argv[2]}_face.png',(0,0,.67),.62,-18,900,900)
+    if i=='face': shot(f'{S}r/g_{sys.argv[1]}_{sys.argv[2]}_face.png',(0,0,.70),.62,-18,900,900)
     else: shot(f'{S}r/g_{sys.argv[1]}_{sys.argv[2]}_{i}.png',(0,0,-.01),2.02,float(i),700,1400)
