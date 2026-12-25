@@ -157,6 +157,13 @@ class Girl:
         return out
 
 
+def anchors(o, R):
+    """Where things attach, as (right, up) from her feet in the picture, with the lean of back and head in radians."""
+    flat = lambda q: [float((q - [0, .06, 0]) @ R), float(q[2] - M.FLOOR)]; lean = lambda r: float(np.arctan2(r.apply([0, 0, 1]) @ R, r.apply([0, 0, 1])[2]))
+    (cj, cr), (hj, hr) = o['chest'], o['head']; at = lambda q: cj + cr.apply(M.fit(np.array(q)) - M.WAIST)
+    return dict(hands=[flat(q) for q in o['hands']], neck=flat(hj), head=flat(hj + hr.apply(np.array([.003, .02, .95]) - M.NECK)), back=flat(at([0, .10, .50])), back_lean=lean(cr), head_lean=lean(hr))
+
+
 CLIPS = dict(dash=(M.dash, M.DASH_TIME, round(M.DASH_TIME * 60)), run=(M.run, M.RUN_TIME, 32), walk=(M.walk, M.WALK_TIME, 52), idle=(M.idle, M.IDLE_TIME, 64))
 
 
@@ -191,7 +198,7 @@ if __name__ == '__main__':
     sc = scene.start(); sc.cycles.samples = smp; sc.render.threads_mode = 'FIXED'; sc.render.threads = max(1, os.cpu_count() // b); ob = None
     T = CLIPS[name][1]; times = [(i + 1) / len(P) * T for i in range(len(P))]; key = {'pickup': .54, 'throw': .29}.get(name); grab = P[int(np.argmin([abs(t - key) for t in times]))]['hands'] if key else None
     if a == 0:
-        import json; R = np.array([np.cos(np.radians(yaw)), np.sin(np.radians(yaw)), 0]); json.dump([dict(hands=[[float((q - [0, .06, 0]) @ R), float(q[2] - M.FLOOR)] for q in o['hands']], head=[float((o['head'][0] - [0, .06, 0]) @ R), float(o['head'][0][2] - M.FLOOR)]) for o in P], open(f'{out}/points.json', 'w'))
+        import json; R = np.array([np.cos(np.radians(yaw)), np.sin(np.radians(yaw)), 0]); json.dump([anchors(o, R) for o in P], open(f'{out}/points.json', 'w'))
     for i in (only or range(len(P)))[a::b]:
         for o in list(bpy.data.objects):
             if o.type == 'MESH': me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)

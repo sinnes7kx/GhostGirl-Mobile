@@ -28,5 +28,5 @@ frames in 8/3 s. `dash` is idle, push-off, run, skid and settle in one take.
 `acting.py` holds her performances as keyed poses: idle, nails (idle now and
 then), jump, hook, spell, swing, release, pickup, carry, carry_idle, throw. The
 near hand rests on her hip; the far hand holds the hook and casts, because the
-camera sees it. Every clip also writes `points.json` with hands and head per
+camera sees it. Every clip also writes `points.json` with hands, head, neck and back (for wings) per
 frame for attachments. `GG_PROPS=1` adds a preview crate.
