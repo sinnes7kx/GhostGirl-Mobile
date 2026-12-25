@@ -1,5 +1,6 @@
 """Her skeleton and performance. A pose is a dict of joint rotations and foot targets;
 nothing here knows about meshes. x = her left, -y = forward, z = up, seconds for time."""
+import os
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.spatial.transform import Rotation as Rot
@@ -8,7 +9,32 @@ FLOOR = -.855
 PELVIS, WAIST, NECK = np.array([0, 0, .08]), np.array([0, 0, .36]), np.array([.003, .025, .62])
 HIP, KNEE, ANKLE, BALL = (np.array(p) for p in ((.078, -.005, .04), (.080, -.010, -.33), (.068, .034, -.775), (.086, -.062, -.835)))
 SHOULDER, ELBOW, WRIST = (np.array(p) for p in ((.146, .031, .475), (.172, .018, .245), (.250, -.030, .085)))
-RUN_STRIDE, RUN_TIME = 3.0, 8 / 15          # model units and seconds per cycle
+
+# --- build: shorter legs and torso, slightly fuller limbs; head and feet keep their size ---
+FIT = os.environ.get('GG_FIT', '1') == '1'
+LEG, TORSO, WIDE, FULL = (.86, .95, 1.05, 1.03) if FIT else (1., 1., 1., 1.)
+RAW = dict(hip=HIP, knee=KNEE, ankle=ANKLE, shoulder=SHOULDER, elbow=ELBOW, wrist=WRIST)
+
+
+def fit_z(z):
+    a, b, c = .62, .28, -.775; B = a - (a - b) * TORSO; C = B - (b - c) * LEG
+    return np.interp(z, [c - 1, c, b, a, a + 1], [C - 1, C, B, a, a + 1])
+
+
+def fit(v, bones=None):
+    """Refit points of the original sculpt; `bones` is the limb they belong to, which also gets fuller."""
+    v = np.array(v, float); one = v.ndim == 1; v = np.atleast_2d(v)
+    if bones is not None:
+        best = np.full(len(v), 9.); q = v.copy()
+        for a, b in zip(bones, bones[1:]):
+            d = b - a; c = a + np.clip((v - a) @ d / (d @ d), 0, 1)[:, None] * d; l = np.linalg.norm(v - c, axis=1); k = l < best; best[k] = l[k]; q[k] = c[k]
+        end = np.clip(1 - np.maximum(0, (v - bones[-1]) @ (bones[-1] - bones[-2]) / np.linalg.norm(bones[-1] - bones[-2]) + .05) / .05, 0, 1); v = q + (v - q) * (1 + (FULL - 1) * end)[:, None]
+    w = 1 + (WIDE - 1) * np.clip((.62 - v[:, 2]) / .08, 0, 1); v[:, 0] *= w; v[:, 1] *= w; v[:, 2] = fit_z(v[:, 2]); return v[0] if one else v
+
+
+PELVIS, WAIST, NECK, HIP, KNEE, ANKLE, BALL, SHOULDER, ELBOW, WRIST = map(fit, (PELVIS, WAIST, NECK, HIP, KNEE, ANKLE, BALL, SHOULDER, ELBOW, WRIST)); FLOOR = float(fit_z(FLOOR))
+REACH = (np.linalg.norm(KNEE - HIP) + np.linalg.norm(ANKLE - KNEE)) / .8169     # how far she can step compared with the sculpt
+RUN_STRIDE, RUN_TIME = 3.0 * REACH, 8 / 15          # model units and seconds per cycle
 TAU = 2 * np.pi
 
 
@@ -34,13 +60,13 @@ def _gait():
     for t in np.linspace(0, DUTY, 13):                       # planted: moves exactly with the ground
         q = t / DUTY
         heel = 1.02 * sm((q - .38) / .62) ** 1.25; toe_up = .17 * (1 - sm(q / .30))
-        ball = np.array([-.440 + RUN_STRIDE * t, BALL[2]])
+        ball = np.array([-.440 * REACH + RUN_STRIDE * t, BALL[2]])
         a = heel - toe_up; c, s = np.cos(a), np.sin(a)
         ank = ball + [c * lever[0] - s * lever[1], s * lever[0] + c * lever[1]]
         T.append(t); K.append([ank[0], ank[1], a, min(heel, .75)])
     for t, k in ((.37, (.470, -.525, 1.45, .15)), (.47, (.470, -.370, 1.62, .0)), (.58, (.170, -.455, 1.15, .0)),
                  (.69, (-.180, -.555, .48, -.05)), (.80, (-.385, -.635, -.04, -.12)), (.90, (-.445, -.710, -.24, -.12))):
-        T.append(t); K.append(k)
+        T.append(t); K.append((k[0] * REACH, float(fit_z(k[1])), k[2], k[3]))
     T.append(1.); K.append(K[0])
     return CubicSpline(T, np.array(K), bc_type='periodic')
 
@@ -50,7 +76,7 @@ GAIT = _gait()
 
 def run(t):
     u = (t / RUN_TIME) % 1; w = TAU * u; b = 2 * TAU * (u - .125)      # b = 0 at the lowest point of each step
-    p = dict(pos=np.array([.012 * np.cos(w - .9), 0, -.078 - .034 * np.cos(b) - .006 * np.cos(2 * b)]),
+    p = dict(pos=np.array([.012 * np.cos(w - .9), 0, REACH * (-.078 - .034 * np.cos(b) - .006 * np.cos(2 * b))]),
              pelvis=rz(.20 * np.cos(w)) * rx(.17 + .035 * np.cos(b + .5)) * ry(-.055 * np.cos(w - .8)),
              spine=rz(-.46 * np.cos(w - .18)) * rx(.10 + .045 * np.cos(b - .7)) * ry(.075 * np.cos(w - 1.)),
              head=rz(-.02 * np.cos(w - .5)) * rx(-.02 + .045 * np.cos(b - 1.5)) * ry(.03 * np.cos(w - 1.4)), feet=[], arms=[], wind=5.6)
@@ -79,11 +105,11 @@ def idle(t):
 
 
 # --- idle -> push-off -> run -> skid -> settle, as one performance ------------
-SKID = dict(pos=np.array([0, .03, -.135]), pelvis=rz(.30) * rx(-.20), spine=rz(-.22) * rx(.02), head=rz(-.04) * rx(.10), wind=0.,
-            feet=[dict(ankle=np.array([-.075, -.40, -.755]), pitch=-.20, toe=-.1, yaw=.05), dict(ankle=np.array([.085, .20, -.715]), pitch=.62, toe=.62, yaw=.25)],
+SKID = dict(pos=np.array([0, .03, -.135 * REACH]), pelvis=rz(.30) * rx(-.20), spine=rz(-.22) * rx(.02), head=rz(-.04) * rx(.10), wind=0.,
+            feet=[dict(ankle=fit([-.075, -.40, -.755]), pitch=-.20, toe=-.1, yaw=.05), dict(ankle=fit([.085, .20, -.715]), pitch=.62, toe=.62, yaw=.25)],
             arms=[dict(swing=-.62, out=.42, turn=.1, flex=.75, wrist=-.25), dict(swing=.72, out=.38, turn=.2, flex=.80, wrist=-.30)])
-CROUCH = dict(pos=np.array([0, -.05, -.150]), pelvis=rz(-.22) * rx(.36), spine=rz(.30) * rx(.20), head=rx(-.02), wind=0.,
-              feet=[dict(ankle=np.array([-.07, -.13, -.775]), pitch=0., toe=0., yaw=.0), dict(ankle=np.array([.07, .24, -.700]), pitch=.70, toe=.70, yaw=.1)],
+CROUCH = dict(pos=np.array([0, -.05, -.150 * REACH]), pelvis=rz(-.22) * rx(.36), spine=rz(.30) * rx(.20), head=rx(-.02), wind=0.,
+              feet=[dict(ankle=fit([-.07, -.13, -.775]), pitch=0., toe=0., yaw=.0), dict(ankle=fit([.07, .24, -.700]), pitch=.70, toe=.70, yaw=.1)],
               arms=[dict(swing=.55, out=.12, turn=.3, flex=1.35, wrist=0.), dict(swing=-.85, out=.20, turn=.1, flex=1.05, wrist=0.)])
 
 
@@ -129,7 +155,7 @@ def solve(p):
         c = (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L); k = h + d / L * l1 * c + pole * l1 * np.sqrt(max(0, 1 - c * c))
         rp = np.array([0, -1., 0]); Rt = Rot.from_matrix(_basis(k - h, pole) @ _basis(K - H, rp).T); Rs = Rot.from_matrix(_basis(a - k, pole) @ _basis(A - K, rp).T); Rf = rz(f['yaw']) * rx(f['pitch'])
         o['legs'].append((h, H, Rt, [(side(BALL, s), np.array([-f['toe'], 0, 0])), (A, (Rs.inv() * Rf).as_rotvec()), (K, (Rt.inv() * Rs).as_rotvec())]))
-        o['caps'] += [(h, k, .070), (k, a, .060)]
+        o['caps'] += [(h, k, .070 * WIDE * FULL), (k, a, .060 * WIDE * FULL)]
     for s, m in zip((-1, 1), p['arms']):
         J, E, W = side(SHOULDER, s), side(ELBOW, s), side(WRIST, s); sh = chest(J)
         Ru = Rc * rx(-m['swing']) * ry(-s * m['out']) * rz(-s * m['turn']); ax = np.array([-1, 0, -s * .12]); el = sh + Ru.apply(E - J); Re = Ru * Rot.from_rotvec(ax * m['flex'])
