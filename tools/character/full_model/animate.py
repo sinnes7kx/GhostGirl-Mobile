@@ -7,7 +7,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 from scipy.spatial.transform import Rotation as Rot
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import motion as M
+import motion as M, acting
 from motion import sm
 W = os.environ['GG_WORK'].rstrip('/') + '/'
 D = dict(np.load(W + 'lite.npz')); SUB = 1 / 240
@@ -67,31 +67,31 @@ class Cloth:
 
     def air(s, o):
         """Head wind. In the hair it also travels down the strands as a ripple, twice per stride."""
-        if s.ring > .5: return np.array([0, o['wind'], 0.])
+        if s.ring > .5: return np.array([0, o['wind'], -.15 * o['vz']])
         q = np.linspace(0, 1, s.n)[:, None]; c = np.arange(s.m)[None] * M.TAU / s.m; g = o['wind'] * q
         lift = np.sin(2 * o['beat'] - 4.2 * q + .8 * np.sin(c * 2)); sway = np.sin(o['beat'] - 3.4 * q + .6 * np.cos(c * 3))
-        return np.stack([.42 * g * sway, o['wind'] * (1 + .30 * q * lift), .62 * g * lift + .10 * g], -1)
+        return np.stack([.42 * g * sway, o['wind'] * (1 + .30 * q * lift), .62 * np.abs(g) * lift + .10 * np.abs(g) - o['vz'] * q], -1)
 
     def step(s, o, dt):
         tg, rigid = s.target(o)
         if s.p is None: s.p = tg.copy(); s.q = tg.copy()
         v = (s.p - s.q) / dt; wind = s.air(o); acc = s.ks * (tg - s.p) + s.drag * (wind - v) + np.array([0, (.32 if s.ring > .5 else .085) * o['push'], 0])
-        calm = 0. if s.ring > .5 else float(sm(1 - o['wind'] / 1.7))              # out of the wind, hair falls and settles
+        calm = 0. if s.ring > .5 else float(sm(1 - (abs(o['wind']) + abs(o['vz'])) / 1.7))              # out of the wind, hair falls and settles
         if calm: acc = acc + calm * (26 * (tg - s.p) - 5.5 * v); acc[..., 2] -= calm * 7 * np.clip((s.p[..., 2] - tg[..., 2]) / .12, 0, 1)
         s.q = s.p; p = s.p + v * dt + acc * dt * dt
         for it in range(6):
             for i in (0, 1):
                 a, b = p[i:-1:2], p[i + 1::2]; k = min(len(a), len(b)); d = b[:k] - a[:k]; l = np.linalg.norm(d, axis=-1); e = ((l - s.ld[i::2][:k]) / (l + 1e-9) * .5)[..., None] * d; a[:k] += e; b[:k] -= e
             p[:s.pin] = rigid[:s.pin]
-            if s.ring < .5:                                        # a strand may curve but never fold back on itself
+            if s.ring < .5 or o['act']:                            # a strand may curve but never fold back on itself
                 for k in (2, 4):
                     d = p[k:] - p[:-k]; l = np.linalg.norm(d, axis=-1); far = np.linalg.norm(s.X[k:] - s.X[:-k], axis=-1) * (.96 if k == 2 else .88); e = (np.clip(far - l, 0, None) / (l + 1e-9) * .5)[..., None] * d; q = np.zeros_like(p); q[k:] += e; q[:-k] -= e; p += q * .5
                 p[:s.pin] = rigid[:s.pin]
-            if s.ring < .5: p[..., 2] = np.minimum(p[..., 2], rigid[s.pin - 1, :, 2] + .02 - .06 * np.linspace(0, 1, s.n)[:, None])     # never flips over her head
+            if s.ring < .5: p[..., 2] = np.minimum(p[..., 2], rigid[s.pin - 1, :, 2] + .02 + (-.06 + .20 * min(1, max(0, -o['vz']) / 3)) * np.linspace(0, 1, s.n)[:, None])     # never flips over her head
             if s.ring > 0:
                 for i in (0, 1):
                     a, b = p[:, i::2], np.roll(p, -1, 1)[:, i::2]; d = b - a; l = np.linalg.norm(d, axis=-1); e = ((l - s.lr[:, i::2]) / (l + 1e-9) * .5 * s.ring)[..., None] * d; p[:, i::2] += e; j = (np.arange(i, s.m, 2) + 1) % s.m; p[:, j] -= e
-            if s.hem is not None: top = p[:s.pin].mean((0, 1))[2]; p[..., 2] = np.minimum(p[..., 2], top - s.hem)     # the skirt always stays down
+            if s.hem is not None: top = p[:s.pin].mean((0, 1))[2]; p[..., 2] = np.minimum(p[..., 2], top - s.hem * (1 + .30 * min(1, abs(o['vz']) / 2)))     # the skirt always stays down
             e = p - rigid; g = np.zeros_like(e); g[1:-1] = (e[2:] + e[:-2]) / 2 - e[1:-1]; g[-1] = (2 * e[-2] - e[-3] - e[-1]) * .5; p += s.stiff[0] * g; e = p - rigid; p += s.stiff[1] * ((np.roll(e, 1, 1) + np.roll(e, -1, 1)) / 2 - e)     # bend resistance: folds stay broad
             (s.wrap(p, o) if s.ring > .5 else s.push(p, o['caps'][8:], s.gap[8:])); p[:s.pin] = rigid[:s.pin]
         s.p = p
@@ -160,6 +160,10 @@ class Girl:
 CLIPS = dict(dash=(M.dash, M.DASH_TIME, round(M.DASH_TIME * 60)), run=(M.run, M.RUN_TIME, 32), walk=(M.walk, M.WALK_TIME, 52), idle=(M.idle, M.IDLE_TIME, 64))
 
 
+CLIPS.update({k: (c, c.T, round(c.T * (24 if k == 'idle' or k == 'carry_idle' else 60))) for k, c in acting.CLIPS.items()}, carry=(acting.carry, M.RUN_TIME, 32))
+ONCE = {'dash'} | {k for k, c in acting.CLIPS.items() if not c.loop}
+
+
 def once(name):
     fn, T, n = CLIPS[name]; g = Girl(); P = []; st = []; k = 4; o = M.solve(fn(0))
     for i in range(360): g.step(o)
@@ -170,7 +174,7 @@ def once(name):
 
 
 def loop(name):
-    if name == 'dash': return once(name)
+    if name in ONCE: return once(name)
     """Poses and settled cloth for every frame of a loop, closed without a seam."""
     fn, T, n = CLIPS[name]; k = max(1, round(T / n / SUB)); N = n * k; dt = T / N; P = [M.solve(fn(i * dt)) for i in range(N)]; g = Girl(); laps = 6 if T < 2 else 3; keep = [[], []]
     for i in range(laps * N):
@@ -185,8 +189,14 @@ if __name__ == '__main__':
     name, out = sys.argv[1:3]; w, h, smp, yaw = [int(x) for x in (sys.argv[3:7] + ['600', '720', '16', '-55'][len(sys.argv[3:7]):])]; part = sys.argv[7] if len(sys.argv) > 7 else '0/1'; a, b = map(int, part.split('/')); only = [int(x) for x in sys.argv[8].split(',')] if len(sys.argv) > 8 else None
     g, P, st = loop(name); os.makedirs(out, exist_ok=True); import bpy, scene
     sc = scene.start(); sc.cycles.samples = smp; sc.render.threads_mode = 'FIXED'; sc.render.threads = max(1, os.cpu_count() // b); ob = None
+    T = CLIPS[name][1]; times = [(i + 1) / len(P) * T for i in range(len(P))]; key = {'pickup': .54, 'throw': .29}.get(name); grab = P[int(np.argmin([abs(t - key) for t in times]))]['hands'] if key else None
+    if a == 0:
+        import json; R = np.array([np.cos(np.radians(yaw)), np.sin(np.radians(yaw)), 0]); json.dump([dict(hands=[[float((q - [0, .06, 0]) @ R), float(q[2] - M.FLOOR)] for q in o['hands']], head=[float((o['head'][0] - [0, .06, 0]) @ R), float(o['head'][0][2] - M.FLOOR)]) for o in P], open(f'{out}/points.json', 'w'))
     for i in (only or range(len(P)))[a::b]:
         for o in list(bpy.data.objects):
             if o.type == 'MESH': me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
         for n, (v, f, c) in g.shape(P[i], st[i]).items(): scene.mesh(n, v, f, c)
+        if os.environ.get('GG_PROPS'):
+            c = acting.crate(name, times[i], P[i], grab)
+            if c is not None: scene.mesh('crate', *acting.crate_mesh(c), smooth=False)
         scene.shot(f'{out}/{i:03d}.png', (0, .06, M.FLOOR + .90), 2.05, yaw, w, h)

@@ -1,0 +1,185 @@
+"""Her performances: a proud little princess with plenty of attitude.
+
+Each clip is a list of (seconds, changes to STAND). Body, then head, then arms and
+hands follow the same keys slightly later, so nothing ever moves all at once.
+arm = swing forward, out, turn in, elbow, wrist, flare; foot = forward, up, pitch, toe, side."""
+import numpy as np
+from scipy.interpolate import PchipInterpolator
+import motion as M
+from motion import rx, ry, rz, sm, side, TAU, REACH
+
+HIP_HAND = (-.30, .62, 1.25, 1.62, .10, 0.)            # knuckles on her waist, elbow out
+SOFT = (.05, .06, .10, .24, .02, .22)
+HOLD = (.34, .10, -.02, .98, -.20, 0.)
+STAND = dict(x=0., y=0., h=-.018, lean=-.02, yaw=0., roll=0., chest=-.05, twist=0., tilt=0., nod=-.12, look=0., cock=0., armR=HIP_HAND, armL=SOFT,
+             footR=(.035, 0., 0., 0., 0.), footL=(-.055, 0., 0., 0., 0.), wind=.5, vz=0., shut=0.)
+LAG = dict(nod=.035, look=.02, cock=.045, armR=.02, armL=.03, twist=.012, tilt=.02)
+LEVER = (M.ANKLE - M.BALL)[1:]
+
+
+class Clip:
+    def __init__(s, time, keys, loop=False, prop=None, hop=None):
+        s.T = time; s.loop = loop; s.prop = prop; s.hop = hop; full = [(t, {**STAND, **c}) for t, c in keys]; s.f = {}
+        ts = np.array([t for t, _ in full])
+        for k in STAND:
+            v = np.array([np.atleast_1d(c[k]) for _, c in full], float)
+            if loop: T = np.r_[ts[:-1] - time, ts, ts[1:] + time]; v = np.concatenate([v[:-1], v, v[1:]])
+            else: T = np.r_[ts[0] - 1, ts, ts[-1] + 1]; v = np.concatenate([v[:1], v, v[-1:]])
+            s.f[k] = PchipInterpolator(T, v)
+
+    def __call__(s, t):
+        g = lambda k: s.f[k](t - LAG.get(k, 0.)); q = lambda k: float(g(k)[0]); beat = TAU * t / M.IDLE_TIME
+        p = dict(pos=np.array([q('x'), -q('y'), q('h') * REACH]), pelvis=rz(q('yaw')) * rx(q('lean')) * ry(q('roll')), spine=rz(q('twist')) * rx(q('chest')) * ry(q('tilt')),
+                 head=rz(q('look')) * rx(q('nod')) * ry(q('cock')), wind=q('wind'), vz=q('vz'), blink=float(np.clip(q('shut'), 0, 1)), beat=beat, feet=[], arms=[])
+        for sg, n in ((-1, 'R'), (1, 'L')):
+            fw, up, a, toe, x = g('foot' + n); c, z = np.cos(a), np.sin(a); b = side(M.BALL, sg); r = side(M.ANKLE, sg)
+            p['feet'].append(dict(ankle=np.array([r[0] + sg * x, b[1] - fw + c * LEVER[0] - z * LEVER[1], b[2] + up + z * LEVER[0] + c * LEVER[1]]), pitch=a, toe=toe, yaw=sg * .04))
+            w = s.f['arm' + n](t - LAG['arm' + n] - .025); m = g('arm' + n); p['arms'].append(dict(swing=m[0], out=m[1], turn=m[2], flex=w[3], wrist=w[4], flare=w[5]))
+        p['act'] = True; return p
+
+
+def breath(t, T, **c):
+    """Keys for a loop that never quite stands still."""
+    return c
+
+
+I = M.IDLE_TIME
+A1 = dict(h=-.030, x=.030, roll=.060, tilt=-.10, cock=.10, look=-.10, nod=-.16)
+IDLE = Clip(I, [
+    (0, dict(**A1, chest=-.05, armL=(.03, .05, .1, .24, .05, .25), wind=.3)),
+    (.55, dict(**{**A1, 'nod': -.20, 'h': -.022}, chest=-.10, armL=(.07, .10, .1, .30, .10, .42), wind=.7, footL=(-.055, 0, 0, -.38, 0))),
+    (.75, dict(**{**A1, 'look': -.18}, chest=-.10, armL=(.08, .09, .1, .30, .0, .40), wind=.8, footL=(-.055, 0, 0, 0, 0))),
+    (.95, dict(**{**A1, 'look': -.20, 'cock': .13}, chest=-.09, armL=(.08, .08, .1, .30, -.05, .34), wind=.9, footL=(-.055, 0, 0, -.38, 0))),
+    (1.15, dict(**{**A1, 'look': -.20, 'cock': .13}, chest=-.08, wind=.9)),
+    (1.62, dict(**{**A1, 'look': -.02, 'cock': .06, 'x': .024}, chest=-.05, armL=(.03, .04, .1, .22, -.05, .18), wind=.6)),
+    (1.72, dict(**{**A1, 'look': .04, 'cock': .04, 'x': .024}, chest=-.055, shut=1., wind=.5)),
+    (1.84, dict(**{**A1, 'look': .06, 'cock': .03, 'x': .024}, chest=-.07, wind=.4)),
+    (2.2, dict(**{**A1, 'look': .02, 'nod': -.19}, chest=-.10, armL=(.00, .09, .1, .26, .0, .34), wind=.3)),
+    (I, dict(**A1, chest=-.05, armL=(.03, .05, .1, .24, .05, .25), wind=.3))], loop=True)
+N1 = dict(h=-.040, x=.036, roll=.075, tilt=-.12)
+S0 = dict(**A1, chest=-.05, armL=(.03, .05, .1, .24, .05, .25), wind=.3)
+NAILS = Clip(4.4, [
+    (0, S0), (.30, dict(**{**A1, 'nod': -.20, 'look': .10}, chest=-.09, armL=(-.10, .12, .1, .30, .15, .2))),
+    (.72, dict(**N1, chest=.0, nod=.12, look=-.24, cock=.14, armL=(.98, .06, .34, 1.50, -.55, .10))),                                 # brings them up
+    (1.15, dict(**N1, chest=.02, nod=.17, look=-.26, cock=.20, armL=(1.02, .10, .30, 1.46, -.25, .30))),
+    (1.50, dict(**N1, chest=.01, nod=.15, look=-.20, cock=.08, armL=(1.00, .04, .42, 1.56, -.80, -.20))),                              # tilts the hand to the light
+    (1.85, dict(**N1, chest=.02, nod=.18, look=-.28, cock=.22, armL=(1.02, .10, .30, 1.46, -.15, .35))),
+    (2.05, dict(**N1, chest=.02, nod=.18, look=-.28, cock=.22, armL=(1.02, .10, .30, 1.46, -.15, .35), shut=1.)),
+    (2.18, dict(**N1, chest=.02, nod=.14, look=-.26, cock=.20, armL=(.90, .08, .40, 1.62, -.1, .20))),
+    (2.40, dict(**N1, chest=-.04, nod=.10, look=-.14, cock=.10, armL=(.34, .10, .72, 2.18, .35, .0))),                                # buffs them on the dress
+    (2.52, dict(**N1, chest=-.04, nod=.11, look=-.14, cock=.12, armL=(.42, .12, .60, 2.10, .30, .0))),
+    (2.64, dict(**N1, chest=-.04, nod=.10, look=-.14, cock=.10, armL=(.34, .10, .72, 2.18, .35, .0))),
+    (2.95, dict(**N1, chest=-.02, nod=.06, look=-.24, cock=.18, armL=(1.16, .18, .16, 1.08, -.80, .30))),                              # approves
+    (3.22, dict(**N1, chest=-.06, nod=.02, look=-.10, cock=.05, armL=(.80, .50, .10, 2.10, .30, .2))),
+    (3.45, dict(**{**A1, 'nod': -.34, 'look': .34, 'cock': -.12}, chest=-.15, armL=(.10, .72, .0, .80, -.4, .7), wind=1.2)),  # and a toss of the hair
+    (3.75, dict(**{**A1, 'nod': -.24, 'look': .10}, chest=-.10, armL=(.02, .26, .1, .34, .2, .4), wind=.8)), (4.4, S0)])
+
+
+
+def front(keys):
+    """Play keys written for the near arm with the far one, where the camera sees it; the near hand stays on her hip."""
+    out = []
+    for t, c in keys:
+        if c is not S0: c = {**c, 'armL': c.get('armR', SOFT), 'armR': HIP_HAND, 'twist': -c.get('twist', 0.)}
+        out.append((t, c))
+    return out
+
+
+UP, OUT = (.30, 1.10, .1, .45, -.2, .5), (-.25, .95, .1, .40, -.3, .6)
+FALLR, FALLL = (.42, .10, .45, .42, -.45, .15), (.18, .16, .40, .50, -.45, .15)                                                     # both hands keep the skirt down
+JUMP = Clip(1.55, [
+    (0, S0), (.07, dict(h=-.12, lean=.28, chest=.10, nod=-.05, armR=(-.75, .22, .1, .55, .1, .2), armL=(-.80, .25, .1, .6, .1, .2), footR=(.05, 0, 0, 0, 0), footL=(-.08, 0, .25, .25, 0), vz=0)),
+    (.17, dict(h=.01, lean=.10, chest=-.14, nod=-.28, armR=(.95, .30, .1, .35, -.2, .3), armL=(.70, .45, .1, .4, -.2, .4), footR=(.02, .05, .75, .3, 0), footL=(-.12, .07, .85, .3, 0), vz=2, wind=1.5)),
+    (.28, dict(h=.03, lean=.06, chest=-.16, twist=-.12, nod=-.26, look=-.10, armR=(1.75, .42, .1, .40, -.3, .5), armL=(.35, 1.15, .1, .35, -.2, .5), footR=(.24, .30, .55, 0, 0), footL=(-.42, .20, 1.25, .1, 0), vz=2, wind=1.5)),
+    (.46, dict(h=.03, lean=.03, chest=-.18, twist=-.14, nod=-.22, look=-.22, cock=.12, armR=(1.90, .50, .1, .50, -.1, .6), armL=(.20, 1.25, .1, .30, .1, .6), footR=(.27, .33, .50, 0, 0), footL=(-.44, .24, 1.30, .1, 0), vz=.3, wind=1.3)),   # hangs there, enjoying it
+    (.62, dict(h=.02, lean=.05, chest=-.05, nod=.08, look=-.05, armR=(.80, .45, .3, .55, -.2, .3), armL=(.30, .60, .3, .55, -.2, .3), footR=(.10, .22, .55, 0, 0), footL=(-.18, .20, .85, 0, 0), vz=-3, wind=1.2)),
+    (.78, dict(h=.01, lean=.06, chest=.02, nod=.12, armR=FALLR, armL=FALLL, footR=(.05, .10, .45, 0, 0), footL=(-.08, .12, .60, 0, 0), vz=-5, wind=1.2)),
+    (.86, dict(h=-.02, lean=.06, chest=.0, nod=.08, armR=FALLR, armL=FALLL, footR=(.05, .0, .40, .35, 0), footL=(-.07, .0, .45, .4, 0), vz=-4.5, wind=1.0)),
+    (.93, dict(h=-.20, lean=.20, chest=.03, nod=.04, armR=(.10, .62, .1, .40, -.4, .5), armL=(.0, .66, .1, .40, -.4, .5), footR=(.07, 0, 0, 0, 0), footL=(-.12, 0, .35, .35, 0), vz=0, wind=.6)),       # lands in a curtsy
+    (1.03, dict(h=-.17, lean=.14, chest=-.04, nod=.10, armR=(.0, .60, .1, .35, -.3, .7), armL=(-.05, .62, .1, .35, -.3, .7), footR=(.07, 0, 0, 0, 0), footL=(-.12, 0, .35, .35, 0), wind=.5)),
+    (1.25, dict(h=-.015, lean=-.03, chest=-.13, nod=-.27, look=-.05, armR=(-.25, .70, .8, 1.2, .1, 0.), armL=(-.05, .26, .1, .30, .1, .5), wind=.4)), (1.55, S0)], hop=(.13, .87, 1.15))
+
+HANG = (2.52, .0, 0., .12, .1, 0.)
+FLOAT = (.10, .85, .1, .35, -.3, .6)
+
+
+def swinging(k):                                       # k: -1 back of the arc, +1 front
+    lag = lambda a, b: a + (b - a) * (k + 1) / 2
+    return dict(h=.02, lean=lag(.30, -.42), chest=lag(-.12, -.10), twist=lag(.10, -.16), nod=lag(-.12, -.30), look=lag(-.06, -.24), cock=lag(-.05, .14), armL=HANG, armR=tuple(np.array((lag(-.55, .75), lag(.70, 1.05), .1, lag(.55, .22), lag(.2, -.35), .5))),
+                footR=(lag(-.40, .42), lag(.16, .26), lag(1.35, .55), 0, 0), footL=(lag(-.52, .16), lag(.30, .12), lag(1.55, .85), .1, 0))
+
+
+SWT = 1.6
+SWING = Clip(SWT, [(0, dict(**swinging(-1), wind=0.)), (.40, dict(**{**swinging(.05), 'lean': .06}, wind=4.2)), (.80, dict(**swinging(1), wind=.0)), (1.20, dict(**{**swinging(-.05), 'lean': -.10}, wind=-2.6)), (SWT, dict(**swinging(-1), wind=0.))], loop=True, prop='rope')
+LETGO = Clip(.95, [(0, dict(**swinging(.6), wind=3.)),
+    (.10, dict(h=.02, lean=.10, chest=-.20, nod=-.32, look=-.10, armL=(2.5, .45, .1, .30, -.4, .5), armR=(1.6, .8, .1, .3, -.2, .5), footR=(.05, .20, 1.0, 0, 0), footL=(-.30, .26, 1.4, .1, 0), wind=3.6, vz=2.5)),
+    (.30, dict(h=.02, lean=.20, chest=-.24, nod=-.30, look=-.22, cock=.12, armR=(1.7, .85, .1, .20, -.2, .6), armL=(.6, 1.35, .1, .20, -.1, .6), footR=(-.22, .22, 1.35, .1, 0), footL=(-.52, .38, 1.60, .1, 0), wind=4., vz=.8)),       # swan dive
+    (.55, dict(h=.02, lean=.12, chest=-.10, nod=-.02, armR=(.95, .60, .3, .45, -.2, .4), armL=(.35, .85, .3, .45, -.2, .4), footR=(.04, .22, .75, 0, 0), footL=(-.26, .24, 1.05, 0, 0), wind=3., vz=-2.5)),
+    (.75, dict(h=.01, lean=.06, chest=.02, nod=.12, armR=FALLR, armL=FALLL, footR=(.05, .10, .45, 0, 0), footL=(-.08, .12, .60, 0, 0), vz=-5, wind=2.)), (.95, dict(h=.01, lean=.06, chest=.02, nod=.12, armR=FALLR, armL=FALLL, footR=(.05, .10, .45, 0, 0), footL=(-.08, .12, .60, 0, 0), vz=-5, wind=2.))], prop='letgo')
+
+HOOK = Clip(1.05, front([(0, S0),
+    (.10, dict(h=-.06, y=-.03, lean=-.06, twist=.40, chest=-.08, nod=-.16, look=.06, armR=(-.75, .50, .1, .95, -.3, .2), footR=(.05, 0, 0, 0, 0), footL=(-.10, 0, .1, .1, 0))),
+    (.19, dict(h=-.05, y=.0, lean=.02, twist=.30, chest=-.14, nod=-.22, armR=(1.25, 1.05, .1, 1.90, -.4, .2), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, .2, .2, 0))),          # over the shoulder
+    (.27, dict(h=-.08, y=.08, lean=.17, twist=-.42, chest=.02, nod=-.24, look=-.04, armR=(2.05, .05, .1, .06, .35, 0.), footR=(.20, 0, 0, 0, 0), footL=(-.16, 0, .55, .55, 0), wind=1.2)),
+    (.36, dict(h=-.08, y=.09, lean=.19, twist=-.46, chest=.02, nod=-.26, look=-.10, armR=(1.92, .05, .1, .05, .55, 0.), footR=(.20, 0, 0, 0, 0), footL=(-.16, 0, .60, .60, 0), wind=1.)),
+    (.58, dict(h=-.05, y=.05, lean=.08, twist=-.28, chest=-.08, nod=-.24, look=-.20, cock=.12, armR=(1.80, .08, .1, .16, .0, .2), footR=(.18, 0, 0, 0, 0), footL=(-.14, 0, .35, .35, 0))),       # of course it hit
+    (.80, dict(h=-.03, lean=.0, twist=-.08, chest=-.09, nod=-.22, look=-.10, armR=(.80, .26, .1, .80, -.3, .5), footR=(.10, .015, .1, 0, 0))), (1.05, S0)]), prop='hook')
+SPELL = Clip(1.25, front([(0, S0),
+    (.14, dict(h=-.07, y=-.02, lean=-.05, twist=.24, chest=.03, nod=.05, look=-.10, armR=(.15, .10, .75, 1.95, .5, 0.))),
+    (.30, dict(h=-.03, y=-.02, lean=-.06, twist=.32, chest=-.12, nod=-.20, look=-.16, armR=(1.15, .95, .1, 1.45, -.6, .5), wind=1.)),           # draws the moon out of the air
+    (.44, dict(h=.0, lean=-.02, twist=.14, chest=-.17, nod=-.28, look=-.10, armR=(2.15, .75, .1, .85, -.7, .4), wind=1.4)),
+    (.54, dict(h=-.06, y=.06, lean=.13, twist=-.34, chest=.0, nod=-.16, look=-.04, armR=(1.50, .06, .1, .22, -.55, .1), footR=(.15, 0, 0, 0, 0), footL=(-.12, 0, .45, .45, 0), wind=1.6)),     # and flicks it away
+    (.62, dict(h=-.06, y=.06, lean=.14, twist=-.36, chest=.0, nod=-.17, look=-.06, armR=(1.55, .06, .1, .12, .75, .0), footR=(.15, 0, 0, 0, 0), footL=(-.12, 0, .5, .5, 0), wind=1.2)),
+    (.86, dict(h=-.04, y=.02, lean=.03, twist=-.16, chest=-.10, nod=-.28, look=.18, cock=-.10, armR=(1.38, .14, .1, .34, .85, .1), footR=(.14, 0, 0, 0, 0), footL=(-.10, 0, .2, .2, 0))),     # already bored of it
+    (1.05, dict(h=-.03, chest=-.08, nod=-.24, look=.10, armR=(.5, .2, .1, .6, .2, .3), footR=(.08, .015, .1, 0, 0))), (1.25, S0)]), prop='orb')
+
+CR = dict(h=-.036, x=.02, lean=-.06, chest=-.11, nod=-.20, armR=HOLD, armL=HOLD)
+PICK = Clip(1.15, [(0, S0),
+    (.18, dict(h=-.03, lean=.02, chest=-.05, nod=.22, look=-.12, cock=.15, armR=(.25, .45, .1, .45, -.4, .6), armL=(.20, .48, .1, .45, -.4, .6))),                             # must I?
+    (.44, dict(h=-.41, y=-.02, lean=.30, chest=.06, nod=-.02, look=-.22, armR=(1.00, .10, .0, .22, -.1, 0.), armL=(1.00, .10, .0, .22, -.1, 0.), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, .62, .62, 0))),
+    (.56, dict(h=-.43, y=-.02, lean=.33, chest=.07, nod=-.02, look=-.24, armR=(1.00, .08, .0, .20, -.2, 0.), armL=(1.00, .08, .0, .20, -.2, 0.), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, .64, .64, 0))),
+    (.76, dict(h=-.10, y=-.02, lean=.02, chest=-.12, nod=-.12, look=-.10, armR=(.62, .10, .0, .85, -.2, 0.), armL=(.62, .10, .0, .85, -.2, 0.), footR=(.08, 0, 0, 0, 0), footL=(-.10, 0, .3, .3, 0))),
+    (.92, dict(**{**CR, 'h': .0, 'chest': -.16, 'nod': -.28})), (1.15, CR)], prop='pick')
+CARRY_IDLE = Clip(I, [(0, dict(**CR, look=-.05)), (.7, dict(**{**CR, 'h': -.024, 'chest': -.14, 'nod': -.24}, look=-.22, cock=.12, wind=.7)), (1.35, dict(**{**CR, 'x': -.02, 'h': -.030}, look=-.10, cock=.0, footL=(-.055, 0, 0, -.3, 0), wind=.8)),
+    (1.72, dict(**{**CR, 'x': -.02, 'h': -.026, 'chest': -.13}, look=.12, cock=-.05, shut=1., wind=.6)), (1.86, dict(**{**CR, 'x': -.018, 'h': -.026, 'chest': -.13}, look=.14, cock=-.06, wind=.5)), (I, dict(**CR, look=-.05))], loop=True, prop='held')
+THROW = Clip(1.75, [(0, CR),
+    (.14, dict(h=-.10, y=-.07, lean=-.12, chest=-.12, nod=-.12, armR=(.20, .10, .0, 1.50, -.3, 0.), armL=(.20, .10, .0, 1.50, -.3, 0.), footR=(.10, 0, 0, 0, 0), footL=(-.12, 0, 0, 0, 0))),
+    (.27, dict(h=-.03, y=.10, lean=.22, chest=.03, nod=-.24, armR=(1.95, .05, .1, .22, -.3, 0.), armL=(1.95, .05, .1, .22, -.3, 0.), footR=(.18, 0, 0, 0, 0), footL=(-.16, 0, .72, .7, 0), wind=1.4)),
+    (.38, dict(h=-.06, y=.10, lean=.26, chest=.05, nod=-.22, armR=(1.62, .10, .1, .10, .5, 0.), armL=(1.62, .10, .1, .10, .5, 0.), footR=(.18, 0, 0, 0, 0), footL=(-.16, 0, .72, .7, 0), wind=1.)),
+    (.68, dict(h=-.04, lean=.0, chest=-.08, nod=-.06, look=-.08, armR=(.62, .10, .42, 1.35, -.10, .1), armL=(.50, .06, .42, 1.30, .15, .1), footR=(.12, 0, 0, 0, 0), footL=(-.08, 0, .1, .1, 0))),
+    (.80, dict(h=-.04, chest=-.08, nod=-.04, look=-.10, cock=.05, armR=(.40, .06, .46, 1.42, .20, .0), armL=(.66, .08, .42, 1.30, -.15, .1), footR=(.11, 0, 0, 0, 0))),            # dusts off her hands
+    (.92, dict(h=-.04, chest=-.08, nod=-.05, look=-.12, cock=.08, armR=(.66, .08, .42, 1.30, -.15, .1), armL=(.40, .06, .46, 1.42, .20, .0), footR=(.11, 0, 0, 0, 0))),
+    (1.04, dict(h=-.04, chest=-.09, nod=-.06, look=-.12, cock=.08, armR=(.40, .06, .46, 1.42, .20, .0), armL=(.66, .08, .42, 1.30, -.15, .1), footR=(.11, 0, 0, 0, 0))),
+    (1.30, dict(h=-.02, chest=-.14, nod=-.30, look=.20, cock=-.10, armR=(-.25, .70, .8, 1.3, .1, 0.), armL=(-.05, .42, .1, .40, -.2, .6), footR=(.06, .015, .1, 0, 0), wind=.9)), (1.75, S0)], prop='throw')
+
+
+def carry(t):
+    """Runs with the crate held high, as if somebody else should be doing this."""
+    p = M.run(t); w = TAU * t / M.RUN_TIME; b = 2 * w - np.pi / 2; j = .05 * np.cos(b - 1.2)
+    p.update(pelvis=rz(.13 * np.cos(w)) * rx(.04), spine=rz(-.13 * np.cos(w - .1)) * rx(-.10 + .03 * np.cos(b - .7)), head=rz(-.06 * np.cos(w - .75)) * rx(-.14 + .08 * np.cos(b - 1.25)) * ry(.05 * np.cos(w - 1.3)))
+    p['arms'] = [dict(swing=HOLD[0] + j, out=HOLD[1], turn=HOLD[2], flex=HOLD[3] + 2 * j, wrist=HOLD[4], flare=0.)] * 2; return p
+
+
+CLIPS = dict(idle=IDLE, nails=NAILS, jump=JUMP, swing=SWING, release=LETGO, hook=HOOK, spell=SPELL, pickup=PICK, carry_idle=CARRY_IDLE, throw=THROW)
+
+
+# --- things she holds, for previews and for the attachment points -------------
+BOX = .40
+
+
+def crate(clip, t, o, grab):
+    """Centre of the crate, or None. `grab` is where her hands meet it."""
+    held = lambda h: (h[0] + h[1]) / 2 + [0, -.10, .07]
+    if clip == 'pickup':
+        g = held(grab); rest = np.array([g[0], g[1], M.FLOOR + BOX / 2]); w = float(sm((t - .54) / .16)); return rest * (1 - w) + held(o['hands']) * w
+    if clip in ('carry', 'carry_idle') or clip == 'throw' and t < .29: return held(o['hands'])
+    if clip == 'throw': d = t - .29; return held(grab) + [0, -7.5 * d, 4.5 * d - 11 * d * d]
+
+
+def crate_mesh(c):
+    n = 13; g = np.linspace(-.5, .5, n); a, b = np.meshgrid(g, g, indexing='ij'); V, F, C = [], [], []
+    for ax in range(3):
+        for sg in (-1, 1):
+            p = np.zeros((n * n, 3)); p[:, ax] = .5 * sg; p[:, (ax + 1) % 3] = a.ravel(); p[:, (ax + 2) % 3] = b.ravel(); e = np.maximum(np.abs(a), np.abs(b)).ravel(); i, j = np.meshgrid(np.arange(n - 1), np.arange(n - 1), indexing='ij'); q = (i * n + j).ravel() + len(V) * n * n
+            f = np.r_[np.c_[q, q + n, q + 1], np.c_[q + 1, q + n, q + n + 1]]; F.append(f if sg > 0 else f[:, ::-1]); col = np.where((e > .40)[:, None], [.36, .28, .40], [.50, .39, .50]); col = np.where((np.abs(a - b).ravel() < .09)[:, None] & (e <= .40)[:, None], [.40, .31, .43], col); V.append(p * BOX * (1 + .03 * (e > .40))[:, None] + c); C.append(col)
+    return np.concatenate(V), np.concatenate(F), np.concatenate(C)

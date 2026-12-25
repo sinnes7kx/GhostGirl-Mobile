@@ -24,3 +24,9 @@ The models are the owner's files and are not in the repository. Intermediate fil
 exactly while planted. `animate.py` bends the mesh and simulates hair and skirt;
 the skirt always wraps around both legs. Loops: run 32 frames in 8/15 s, walk 52 frames in 13/15 s, idle 64
 frames in 8/3 s. `dash` is idle, push-off, run, skid and settle in one take.
+
+`acting.py` holds her performances as keyed poses: idle, nails (idle now and
+then), jump, hook, spell, swing, release, pickup, carry, carry_idle, throw. The
+near hand rests on her hip; the far hand holds the hook and casts, because the
+camera sees it. Every clip also writes `points.json` with hands and head per
+frame for attachments. `GG_PROPS=1` adds a preview crate.

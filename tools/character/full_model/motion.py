@@ -174,7 +174,7 @@ def solve(p):
     """World transforms. Limbs come back as (root, root rotation, [(joint, local rotvec), ...]) from tip to root."""
     Rp = p['pelvis']; at = lambda q: PELVIS + p['pos'] + Rp.apply(q - PELVIS); spine = p['spine'].as_rotvec(); Rc = Rp * p['spine']
     chest = lambda q: at(WAIST + p['spine'].apply(q - WAIST)); Rh = p['head']; neck = chest(NECK)
-    o = dict(pelvis=(PELVIS + p['pos'], Rp), spine=spine, chest=(at(WAIST), Rc), head=(neck, Rh), neck=(Rc.inv() * Rh).as_rotvec(), legs=[], arms=[], wind=p['wind'], push=p.get('push', 0.), beat=p.get('beat', 0.), blink=p.get('blink', 0.), caps=[])
+    o = dict(pelvis=(PELVIS + p['pos'], Rp), spine=spine, chest=(at(WAIST), Rc), head=(neck, Rh), neck=(Rc.inv() * Rh).as_rotvec(), legs=[], arms=[], wind=p['wind'], push=p.get('push', 0.), beat=p.get('beat', 0.), vz=p.get('vz', 0.), hands=[], act=p.get('act', False), blink=p.get('blink', 0.), caps=[])
     for s, f in zip((-1, 1), p['feet']):
         H, K, A = side(HIP, s), side(KNEE, s), side(ANKLE, s); h = at(H); a = f['ankle'].copy(); l1, l2 = np.linalg.norm(K - H), np.linalg.norm(A - K)
         d = a - h; L = np.linalg.norm(d); M = (l1 + l2) * .9985
@@ -188,7 +188,7 @@ def solve(p):
     for s, m in zip((-1, 1), p['arms']):
         J, E, W = side(SHOULDER, s), side(ELBOW, s), side(WRIST, s); sh = chest(J)
         Ru = Rc * rx(-m['swing']) * ry(-s * m['out']) * rz(-s * m['turn']); ax = np.array([-1, 0, -s * .12]); el = sh + Ru.apply(E - J); Re = Ru * Rot.from_rotvec(ax * m['flex'])
-        wr = el + Re.apply(W - E); o['arms'].append((sh, J, Ru, [(W, np.array([-m['wrist'], -s * m.get('flare', 0.), 0])), (E, ax * m['flex'])]))
+        wr = el + Re.apply(W - E); o['hands'].append(wr + Re.apply(Rot.from_rotvec([-m['wrist'], -s * m.get('flare', 0.), 0]).apply(np.array([s * .025, -.01, -.085])))); o['arms'].append((sh, J, Ru, [(W, np.array([-m['wrist'], -s * m.get('flare', 0.), 0])), (E, ax * m['flex'])]))
         o['caps'] += [(sh, el, .040), (el, wr, .030)]
     o['caps'] += [(chest(np.array([-.09, .005, .50])), chest(np.array([.09, .005, .50])), .098), (chest(np.array([0, -.01, .33])), chest(np.array([0, .0, .52])), .100), (neck, neck + Rh.apply([0, .02, .20]), .095)]
     return o
