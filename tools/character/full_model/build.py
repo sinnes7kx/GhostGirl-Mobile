@@ -57,7 +57,7 @@ plain or add(v,top,col)
 # --- the skirt, a little longer, over two more tiers cut from its own lower half
 og=np.load(S+'oldgirl.npz'); DY=-.028; O=lambda n:(og[n+'_v'].astype(float)+[0,DY,0],og[n+'_f'],og[n+'_c'].astype(float)); fit=lambda c,m: np.clip(c*(SK/m),0,1)
 q,g,k=O('face'); l=k.mean(1); add(q,g,fit(k,np.median(k,0)*1.02)*sm((l-.20)/.25)[:,None]); q,g,k=O('neck'); g=g[(q[:,2]>(.560 if plain else .642))[g].all(1)]; add(q,g,fit(k,np.median(k,0)))
-hv,hf,hc=O('hair'); hc=np.clip(hc**.88,0,1); front=[[.28,.34,.40,.46,.52,.57,.60,.64],[-.125,-.130,-.150,-.158,-.142,-.095,-.075,-.05]]
+hv,hf,hc=O('hair'); hc=np.clip(hc**.88,0,1); front=[[.28,.34,.40,.46,.52,.57,.60,.64],[-.100,-.108,-.120,-.127,-.122,-.100,-.075,-.05]] if plain else [[.28,.34,.40,.46,.52,.57,.60,.64],[-.120,-.120,-.128,-.130,-.122,-.095,-.075,-.05]]
 ty=np.interp(hv[:,2],*front); tx=np.interp(hv[:,2],[.28,.40,.50,.58,.62],[.12,.15,.19,.17,.08]); inn=(np.abs(hv[:,0])<tx)&(hv[:,1]<.02)&(hv[:,1]>ty)&(hv[:,2]<.62)
 for sg in (-1,1):          # move each front lock forward as one piece
     L=(hv[:,0]*sg>0)&(hv[:,1]<.03)&(hv[:,2]<.72); b=np.clip(((hv[:,2]-.1)/.01).astype(int),0,63); need=np.zeros(64); p=inn&L; np.maximum.at(need,b[p],(hv[:,1]-ty+.006)[p]); need=np.convolve(np.maximum.reduce([np.roll(need,k) for k in range(-3,4)]),np.ones(9)/9,'same'); hv[:,1]-=np.where(L,np.interp(hv[:,2],.105+.01*np.arange(64),need)*sm((.03-hv[:,1])/.03),0)
@@ -71,8 +71,8 @@ tt=np.linspace(0,2*np.pi,241)[:-1]; zs=np.linspace(.24,-.47,60); plain or 0; rr0
 i,j=np.meshgrid(np.arange(59),np.arange(240),indexing='ij'); p0=(i*240+j).ravel(); p1=(i*240+(j+1)%240).ravel(); plain or add(G,np.r_[np.c_[p0,p0+240,p1],np.c_[p1,p0+240,p1+240]],np.tile(P['dark']*.8,(len(G),1)))
 if plain:
     IV,IS=hx('e9e4ee'),hx('a9a3cc'); t=np.load(S+'top.npz'); tv=t['v']; tc=mix(np.tile(IV,(len(tv),1)),hx('c9c2e0'),(t['s']*.55)[:,None]); w0,c0,d0=t['wd']; k=((tv[:,2]>.268)&(tv[:,2]<.302)&(np.abs(tv[:,0])<.135)); tt=np.linspace(0,2*np.pi,361); bz=np.array([.266,.268,.284,.300,.302]); bo=np.array([.004,.021,.0225,.021,.004]); B=np.stack([np.stack([(w0+o)*np.sin(tt),c0-(d0+o)*np.cos(tt),np.full(361,q)],1) for q,o in zip(bz,bo)]).reshape(-1,3); i,j=np.meshgrid(np.arange(4),np.arange(360),indexing='ij'); p0=(i*361+j).ravel(); add(B,np.r_[np.c_[p0,p0+1,p0+361],np.c_[p0+1,p0+362,p0+361]],np.tile(hx('9a91c6'),(len(B),1))); add(tv,t['f'][:,::-1],tc)
-    M1,R1=1440,420; T=np.linspace(0,2*np.pi,M1,endpoint=False); q=np.linspace(0,1,R1)[:,None]; phs=T+.16*np.sin(3*T+1)+.10*np.sin(5*T+2); amp=sm(q/.9)*.030+.004; fold=np.sin(phs*15+.5*np.sin(q*3))*amp*.62+np.sin(phs*31+1.3)*amp*.22+np.sin(phs*7+2)*amp*.45
-    rad=w0+.006+(q**.80)*.225+.022*np.sin(np.clip(q*3.2,0,np.pi))+fold*sm(q/.05+.1); asp=mix(np.full_like(q,d0/w0),.84,sm(q/.6)); zz1=.284-q*(.80+.022*np.sin(3*T+.6)+.012*np.sin(7*T)); SX=rad*np.sin(T); SY=c0*(1-q)+.012*q-rad*asp*np.cos(T); G=np.stack([SX,SY,np.broadcast_to(zz1,SX.shape)],-1).reshape(-1,3)
+    M1,R1=1440,420; T=np.linspace(0,2*np.pi,M1,endpoint=False); q=np.linspace(0,1,R1)[:,None]; phs=T+.16*np.sin(3*T+1)+.10*np.sin(5*T+2); amp=sm(q/.9)*.021+.003; fold=np.sin(phs*15+.5*np.sin(q*3))*amp*.62+np.sin(phs*31+1.3)*amp*.22+np.sin(phs*7+2)*amp*.45
+    rad=w0+.006+(q**.85)*.118+.030*np.sin(np.clip(q*3.2,0,np.pi))+fold*sm(q/.05+.1); asp=mix(np.full_like(q,d0/w0),.84,sm(q/.6)); zz1=.284-q*(.80+.022*np.sin(3*T+.6)+.012*np.sin(7*T)); SX=rad*np.sin(T); SY=c0*(1-q)+.012*q-rad*asp*np.cos(T); G=np.stack([SX,SY,np.broadcast_to(zz1,SX.shape)],-1).reshape(-1,3)
     i,j=np.meshgrid(np.arange(R1-1),np.arange(M1),indexing='ij'); p0=(i*M1+j).ravel(); p1=(i*M1+(j+1)%M1).ravel(); val=np.clip(fold/(amp+1e-6),-1,1); gc=mix(np.tile(IV,(R1*M1,1)),IS,np.clip(.30*np.maximum(0,-val)+.38*sm((q-.55)/.45),0,1).reshape(-1,1)); hem=((q>.965)|((q>.935)&(q<.945)))*np.ones((1,M1)); gc=mix(gc,hx('8f86bd'),(hem*.6).reshape(-1,1)); add(G,np.r_[np.c_[p0,p0+M1,p1],np.c_[p1,p0+M1,p1+M1]],gc)
 # --- legs and feet
 if boots: add(v,lg,col)
@@ -84,6 +84,16 @@ else:
         o=np.c_[cx+r*np.cos(t),cy+(ctr[:,1]-.026)+r*np.sin(t),zj-.2+h]; C=np.tile(SK,(len(o),1)); C=mix(C,SH*1.1,(.30*sm((.02-h)/.02))[:,None]); C=mix(C,hx('a7a4d6'),(nail*.7)[:,None]); add(o,ff[keepf][:,::-1] if sg<0 else ff[keepf],C)
 # --- arms: the model's own right arm, lowered; mirrored for the left
 q,g,k=O('arm'); k=fit(k,np.median(k,0))
+from scipy.ndimage import gaussian_filter      # the upper arm was fused to the old dress: rebuild it as one smooth sleeve of skin
+J=.135; zs=np.linspace(J,.47,90); an=np.linspace(-np.pi,np.pi,72,endpoint=False); CX=np.interp(zs,[.10,.15,.20,.24,.30,.35,.47],[-.232,-.205,-.185,-.172,-.160,-.150,-.145]); CY=np.interp(zs,[.12,.2,.3,.47],[.022,.040,.060,.062])+DY; RR=np.full((90,72),np.nan)
+for i,h in enumerate(zs):
+    p=q[np.abs(q[:,2]-h)<.005]; dx,dy=p[:,0]-CX[i],p[:,1]-CY[i]; r=np.hypot(dx,dy); t=np.arctan2(dy,dx); md=np.median(r)
+    for j in range(72):
+        w=(np.abs(np.angle(np.exp(1j*(t-an[j]))))<.07)&(r>md*np.interp(h,[.17,.21],[.3,.72]))&(r<md*np.interp(h,[.17,.21],[2.,1.22]))
+        if w.any() and not (h>.215 and abs(np.angle(np.exp(1j*(an[j]+.5))))<1.25): RR[i,j]=np.median(r[w])
+    ok=~np.isnan(RR[i]); RR[i]=np.interp(an,np.r_[an[ok]-2*np.pi,an[ok],an[ok]+2*np.pi],np.tile(RR[i][ok],3))
+SM=gaussian_filter(RR,(7,3),mode=('nearest','wrap')); w=sm((zs-J)/.09)[:,None]; RR=RR*(1-w)+SM*w; g=g[(q[:,2]<J+.004)[g].all(1)]
+k=mix(k,SK,sm((q[:,2]-J+.09)/.085)[:,None]); lq=np.stack([CX[:,None]+RR*np.cos(an),CY[:,None]+RR*np.sin(an),np.repeat(zs[:,None],72,1)],-1).reshape(-1,3); i,j=np.meshgrid(np.arange(89),np.arange(72),indexing='ij'); p0=(i*72+j).ravel(); p1=(i*72+(j+1)%72).ravel(); lf=np.r_[np.c_[p0,p1,p0+72],np.c_[p1,p1+72,p0+72]]+len(q); q=np.r_[q,lq]; g=np.r_[g,lf]; k=np.r_[k,np.tile(SK,(len(lq),1))]
 if not plain: g=g[(q[:,2]<.440)[g].all(1)]; q=(q-[-.147,.034,.43])*[.90,.90,1]+[-.199,.004,.43]
 add(q,g,k); add(q*[-1,1,1],g[:,::-1],k)
 V=np.concatenate([p[0] for p in parts]); o=np.cumsum([0]+[len(p[0]) for p in parts]); F=np.concatenate([p[1]+k for p,k in zip(parts,o)]); C=np.concatenate([p[2] for p in parts]); print(sys.argv[1:],len(V),len(F),flush=True)
