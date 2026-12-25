@@ -116,6 +116,8 @@ func try_boarded_spell() -> bool:
 	if is_solved:
 		return false
 	for child in get_children():
+		if child is EchoDial and child.try_cast():
+			return true
 		if child is MoonLift and child.has_method("request_landing") and child.powered and child.has_rider():
 			if child.phase<0.01 or child.phase>0.99:
 				child.call("request_landing",child.phase<0.5)

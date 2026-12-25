@@ -20,7 +20,7 @@ var _glow: Node2D
 func _ready() -> void:
 	_plate_paint = PAINT.art("plate",prop_biome,surface_texture)
 	monitoring = true
-	collision_mask = 4 | (2 if player_can_activate else 0)
+	collision_mask = 4 | 32 | (2 if player_can_activate else 0)
 	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
 	if shape==null:
 		shape = CollisionShape2D.new()

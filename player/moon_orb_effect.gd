@@ -97,6 +97,8 @@ func _physics_process(delta: float) -> void:
 		_accepted = bool(target.call("receive_moonlight"))
 		GameplayFeedback.play_at(self,"spell_hit" if _accepted else "spell_miss",global_position,1.0,false)
 		_impact = true
+	elif not wall.is_empty() and _pass_glass(axis):
+		pass
 	elif not wall.is_empty() or _distance >= travel_range - 0.01:
 		# Legacy rooms may activate via the cast-release signal: don't add a
 		# misleading failed-rune sound where no projectile targets exist.
@@ -106,6 +108,18 @@ func _physics_process(delta: float) -> void:
 				break
 		_impact = true
 	queue_redraw()
+
+## Follow an open doorway and keep flying on the other side.
+func _pass_glass(axis: Vector2) -> bool:
+	var pane := LookingGlass.at_contact(get_parent(), global_position, axis)
+	if pane == null:
+		return false
+	var out := pane.carry_point(global_position)
+	aim_axis = pane.carry_direction(axis).normalized()
+	global_position = out
+	_trail.clear()
+	_trail_age.clear()
+	return true
 
 # Cosmetic samples track the actual swept projectile, not a projected path.
 func _record_trail(at: Vector2) -> void:

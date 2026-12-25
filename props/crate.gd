@@ -4,6 +4,7 @@ extends RigidBody2D
 ## Ordinary plates accept grounded players too; dedicated cargo sockets opt out.
 
 const SIZE := 44.0
+const SOLID := 1 | 4 | 8 | 64  ## masonry, other keepsakes, bars, light bridges
 const LIGHT := preload("res://effects/interaction_light.gd")
 var _selection_light := 0.0
 var _selection_clock := 0.0
@@ -32,7 +33,7 @@ func _ready() -> void:
 	add_to_group("carryable")
 	add_to_group("heavy")
 	collision_layer = 4
-	collision_mask = 1 | 4
+	collision_mask = SOLID
 	lock_rotation = true
 	continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
 	physics_material_override = PhysicsMaterial.new()
@@ -75,7 +76,7 @@ func _set_held(on: bool) -> void:
 	freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC
 	freeze = on
 	collision_layer = 0 if on else 4
-	collision_mask = 0 if on else (1 | 4)
+	collision_mask = 0 if on else SOLID
 	linear_velocity = Vector2.ZERO
 	sleeping = false
 

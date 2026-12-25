@@ -131,6 +131,8 @@ var _visuals: Node2D
 @export_range(1.0,6000.0,1.0) var spell_speed := 800.0
 @export_range(1.0,100.0,1.0) var spell_hit_radius := 25.0
 @export var directional_spell_aim := true
+## Half-angle of the gentle aim assist towards receivers ahead of her.
+@export_range(10.0,75.0,1.0) var spell_aim_cone := 35.0
 @export var spell_color := Color("c6afff")
 @export_range(0.1,0.6,0.01) var spell_trail_seconds := 0.26
 @export_range(0.25,2.0,0.05) var spell_effect_scale := 1.0
@@ -183,7 +185,8 @@ func _ready() -> void:
 	feedback.particles_enabled = show_feedback_particles
 	add_child(feedback)
 	collision_layer = 2
-	collision_mask = 1
+	# Masonry, bars, an echo's shoulders and roads of light.
+	collision_mask = 1 | 8 | 16 | 64
 	floor_snap_length = 6.0
 	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
 	if shape==null:
@@ -383,6 +386,35 @@ func launch_from_catapult(impulse: Vector2, steering: float = 0.0) -> bool:
 	velocity = impulse
 	_casting = false
 	return true
+
+## Leave a looking-glass (or a memory) at `at` with the given velocity. Fast
+## sideways exits stay ballistic, so a long fall becomes a long flight.
+func pass_through_glass(at: Vector2, out: Vector2, steering: float) -> void:
+	if hook_state != Hook.IDLE:
+		release_hook(false)
+	_casting = false
+	global_position = at
+	velocity = out
+	_contact_speed = 0.0
+	_coyote_left = 0.0
+	_jumped_since_ground = false
+	_catapult_active = absf(out.x) > walk_speed + 1.0
+	_catapult_steering = steering
+	_catapult_lateral_speed = absf(out.x)
+	if absf(out.x) > 1.0:
+		facing = signi(int(signf(out.x)))
+
+## Let go of a held object without throwing it.
+func drop_keepsake() -> void:
+	if carried == null:
+		return
+	var crate := carried
+	carried = null
+	_cancel_object_action()
+	crate.set_carried(false)
+
+func cancel_cast() -> void:
+	_casting = false
 
 func _walk(delta: float, axis: float) -> void:
 	var was_grounded := is_on_floor()
@@ -624,7 +656,7 @@ func hand_position() -> Vector2:
 func _clear_line(from: Vector2, target: Node2D) -> bool:
 	var space := get_world_2d().direct_space_state
 	for edge: Vector2 in [Vector2.ZERO, Vector2(-20, 0), Vector2(20, 0), Vector2(0, -20)]:
-		var query := PhysicsRayQueryParameters2D.create(from, target.global_position + edge, 1)
+		var query := PhysicsRayQueryParameters2D.create(from, target.global_position + edge, 9 if target is Crate else 1)
 		query.exclude = [get_rid()]
 		if target is CollisionObject2D:
 			query.exclude.append((target as CollisionObject2D).get_rid())
@@ -868,7 +900,7 @@ func _spell_aim(origin: Vector2) -> Vector2:
 		if distance<1.0 or distance>spell_range:
 			continue
 		var alignment := forward.dot(offset/distance)
-		if alignment<cos(deg_to_rad(35.0)):
+		if alignment<cos(deg_to_rad(spell_aim_cone)):
 			continue
 		var ray := PhysicsRayQueryParameters2D.create(origin,point,1)
 		ray.exclude = [get_rid()]
