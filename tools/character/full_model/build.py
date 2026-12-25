@@ -109,7 +109,8 @@ k=mix(k,SK,sm((q[:,2]-J+.09)/.085)[:,None]); lq=np.stack([CX[:,None]+RR*np.cos(a
 if not plain: g=g[(q[:,2]<.440)[g].all(1)]; q=(q-[-.147,.034,.43])*[.90,.90,1]+[-.199,.004,.43]
 add(q,g,k); add(q*[-1,1,1],g[:,::-1],k)
 V=np.concatenate([p[0] for p in parts]); o=np.cumsum([0]+[len(p[0]) for p in parts]); F=np.concatenate([p[1]+k for p,k in zip(parts,o)]); C=np.concatenate([p[2] for p in parts]); print(sys.argv[1:],len(V),len(F),flush=True)
-if len(sys.argv)>5: np.savez(sys.argv[5],v=V.astype(np.float32),f=F.astype(np.int32),c=(np.clip(C,0,1)*255).astype(np.uint8))
+if len(sys.argv)>5: np.savez(sys.argv[5],**{f'{k}{i}':a.astype(t) for i,q in enumerate(parts) for k,a,t in zip('vfc',q,(np.float32,np.int32,np.float32))},skirt=G3 if plain else 0)
+if views==['none']: sys.exit()
 start(); m=mesh('girl',V,F,np.clip(C,0,1)); bpy.context.scene.cycles.samples=int(sys.argv[4]); mt=m.data.materials[0]; nt=mt.node_tree; b=nt.nodes['Principled BSDF']; r=nt.nodes.new('ShaderNodeMath'); r.operation='MULTIPLY'; r.inputs[1].default_value=2.5; r.use_clamp=True; nt.links.new(nt.nodes['Color Attribute'].outputs[0],r.inputs[0]); mm=nt.nodes.new('ShaderNodeMath'); mm.operation='MULTIPLY'; mm.inputs[1].default_value=.45; nt.links.new(r.outputs[0],mm.inputs[0]); nt.links.new(mm.outputs[0],b.inputs['Specular IOR Level'])
 for i in views:
     if i=='face': shot(f'{S}r/g_{sys.argv[1]}_{sys.argv[2]}_face.png',(0,0,.70),.62,-18,900,900)

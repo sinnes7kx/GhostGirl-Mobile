@@ -13,3 +13,14 @@ The models are the owner's files and are not in the repository. Intermediate fil
    - At most three at once: each needs several GB of memory.
 
 `two_legs.py` (needs `GG_GLB`) removes the first model's extra leg and writes `ghost_girl_two_legs.glb`.
+
+## Animation
+
+1. `build.py patch ivory-bare-long none 1 $GG_WORK/girl.npz` exports the finished parts.
+2. `lite.py` makes lighter copies (`lite.npz`).
+3. `animate.py run|idle|dash OUT_DIR [WIDTH HEIGHT SAMPLES YAW PART/OF FRAMES]` renders a clip.
+
+`motion.py` holds the skeleton and the performances. Feet follow the ground
+exactly while planted. `animate.py` bends the mesh and simulates hair and skirt;
+the skirt always wraps around both legs. Loops: run 32 frames in 8/15 s, idle 64
+frames in 8/3 s. `dash` is idle, push-off, run, skid and settle in one take.

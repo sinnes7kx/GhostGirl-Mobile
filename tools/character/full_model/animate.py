@@ -1,0 +1,174 @@
+"""animate.py CLIP OUT_DIR [WIDTH HEIGHT SAMPLES YAW PART/OF]   renders one clip, frame by frame.
+
+Bends the finished character over motion.py's skeleton and lets hair and skirt
+swing under their own weight. Needs lite.npz from lite.py in GG_WORK."""
+import os, sys
+import numpy as np
+from scipy.spatial.transform import Rotation as Rot
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import motion as M
+from motion import sm
+W = os.environ['GG_WORK'].rstrip('/') + '/'
+D = dict(np.load(W + 'lite.npz')); SUB = 1 / 240
+
+
+def rot(rv, w, p):                     # rotate each point by its own share of a rotation: joints keep their volume
+    a = np.linalg.norm(rv)
+    if a < 1e-9: return p
+    k = rv / a; t = (a * w)[:, None]; return p * np.cos(t) + np.cross(k, p) * np.sin(t) + k * (p @ k)[:, None] * (1 - np.cos(t))
+
+
+def limb(v, joints, weights, root):
+    h, H, R, js = root
+    for (J, rv), w in zip(js, weights): v = J + rot(rv, w, v - J)
+    return h + R.apply(v - H)
+
+
+def along(v, a, b, at, soft):          # 0 before joint `at` on the line a..b, 1 after
+    d = (b - a) / np.linalg.norm(b - a); return sm(((v - at) @ d) / soft + .5)
+
+
+class Cloth:
+    """A sheet of points hung from a bone, that also carries a detailed mesh."""
+    def __init__(s, rest, pin, bone, ks, drag, up, ring, vm=None, hem=None):
+        s.X = rest; s.n, s.m = rest.shape[:2]; s.pin = pin; s.bone = bone; s.ks = ks[:, None, None]; s.drag = drag[:, None, None]; s.up = up[:, None, None]; s.ring = ring; s.hem = hem; s.p = None
+        s.ld = np.linalg.norm(rest[1:] - rest[:-1], axis=-1); s.lr = np.linalg.norm(np.roll(rest, -1, 1) - rest, axis=-1); s.ls = np.linalg.norm(rest[2:] - rest[:-2], axis=-1); s.re = None
+        s.F0 = s.frames(rest); s.stiff = (.16, .25) if ring > .5 else (.30, .06); c = rest - rest.mean(1, keepdims=True); s.out = c[-1] * [1, 1, 0]
+
+    def frames(s, p):
+        d = np.gradient(p, axis=0); d /= np.linalg.norm(d, axis=-1, keepdims=True) + 1e-9; r = np.roll(p, -1, 1) - np.roll(p, 1, 1)
+        if s.ring < .5: r = s.r_ref(p) if hasattr(s, 'r_ref') else r
+        r = r - d * (r * d).sum(-1, keepdims=True); r /= np.linalg.norm(r, axis=-1, keepdims=True) + 1e-9; return np.stack([r, d, np.cross(r, d)], -1)
+
+    def target(s, o):
+        J, R = o[s.bone]; J0 = dict(pelvis=M.PELVIS, head=M.NECK)[s.bone]; q = s.X.reshape(-1, 3); rigid = (J + R.apply(q - J0)).reshape(s.X.shape); hang = rigid[s.pin - 1][None] + s.X - s.X[s.pin - 1][None]
+        k = s.up; return rigid * (1 - k) + hang * k, rigid
+
+    def push(s, p, caps, first):
+        for i, (a, b, r) in enumerate(caps):
+            d = b - a; t = np.clip(((p - a) @ d) / (d @ d), 0, 1); c = a + t[..., None] * d; q = p - c; l = np.linalg.norm(q, axis=-1)
+            e = np.minimum(r + .014, first[i]); k = l < e; p[k] = (c + q / (l[..., None] + 1e-9) * e[..., None])[k]
+
+    def wrap(s, p, o):
+        """Keep the skirt outside both thighs and knees, measured along each fold's own outward direction,
+        so a leg can lift the cloth but never pass through it."""
+        R = o['pelvis'][1]; n = R.apply(s.out); n[:, 2] = 0; n /= np.linalg.norm(n, axis=1)[:, None]; reach = np.full(p.shape[:2], -9.)
+        for i, (a, b, r) in enumerate(o['caps'][:4]):
+            for t in np.linspace(.28, 1, 8) if i % 2 == 0 else np.linspace(0, .30, 4):
+                c = a + (b - a) * t; dz = (p[..., 2] - c[2]) / (r + .05); h = np.sqrt(np.clip(1 - dz * dz, 0, 1)); reach = np.maximum(reach, np.where(np.abs(dz) < 1, c @ n.T + (r + .004 + .018 * sm((p[:1, :, 2].mean() - p[..., 2] - .10) / .20)) * h, -9.))
+        gap = reach - np.einsum('ijk,jk->ij', p, n); gap[:s.pin] = 0; p += np.maximum(0, gap)[..., None] * n[None]
+
+    def rest_gap(s, caps):
+        out = []
+        for a, b, r in caps:
+            d = b - a; t = np.clip(((s.X - a) @ d) / (d @ d), 0, 1); out.append(np.linalg.norm(s.X - a - t[..., None] * d, axis=-1))
+        return out
+
+    def step(s, o, dt):
+        tg, rigid = s.target(o)
+        if s.p is None: s.p = tg.copy(); s.q = tg.copy()
+        v = (s.p - s.q) / dt; wind = np.array([0, o['wind'], 0.]); acc = s.ks * (tg - s.p) + s.drag * (wind - v) + np.array([0, .32 * o['push'], 0]); s.q = s.p; p = s.p + v * dt + acc * dt * dt
+        for it in range(6):
+            for i in (0, 1):
+                a, b = p[i:-1:2], p[i + 1::2]; k = min(len(a), len(b)); d = b[:k] - a[:k]; l = np.linalg.norm(d, axis=-1); e = ((l - s.ld[i::2][:k]) / (l + 1e-9) * .5)[..., None] * d; a[:k] += e; b[:k] -= e
+            p[:s.pin] = rigid[:s.pin]
+            if s.ring > 0:
+                for i in (0, 1):
+                    a, b = p[:, i::2], np.roll(p, -1, 1)[:, i::2]; d = b - a; l = np.linalg.norm(d, axis=-1); e = ((l - s.lr[:, i::2]) / (l + 1e-9) * .5 * s.ring)[..., None] * d; p[:, i::2] += e; j = (np.arange(i, s.m, 2) + 1) % s.m; p[:, j] -= e
+            if s.hem is not None: top = p[:s.pin].mean((0, 1))[2]; p[..., 2] = np.minimum(p[..., 2], top - s.hem)     # the skirt always stays down
+            e = p - rigid; g = np.zeros_like(e); g[1:-1] = (e[2:] + e[:-2]) / 2 - e[1:-1]; g[-1] = (2 * e[-2] - e[-3] - e[-1]) * .5; p += s.stiff[0] * g; e = p - rigid; p += s.stiff[1] * ((np.roll(e, 1, 1) + np.roll(e, -1, 1)) / 2 - e)     # bend resistance: folds stay broad
+            (s.wrap(p, o) if s.ring > .5 else s.push(p, o['caps'], s.gap)); p[:s.pin] = rigid[:s.pin]
+        s.p = p
+
+    def bind(s, v, r, c):              # r,c = fractional row/column of each vertex on the sheet
+        r = np.clip(r, 0, s.n - 1.001); i = r.astype(int); fr = r - i; c = c % s.m; j = c.astype(int); fc = c - j; s.B = []
+        for di, dj, w in ((0, 0, (1 - fr) * (1 - fc)), (1, 0, fr * (1 - fc)), (0, 1, (1 - fr) * fc), (1, 1, fr * fc)):
+            a, b = i + di, (j + dj) % s.m; s.B.append((a, b, w[:, None], np.einsum('nji,nj->ni', s.F0[a, b], v - s.X[a, b])))
+
+    def carry(s, p):
+        F = s.frames(p); return sum(w * (p[a, b] + np.einsum('nij,nj->ni', F[a, b], q)) for a, b, w, q in s.B)
+
+
+class Girl:
+    def __init__(s):
+        d = D; s.G = d['skirt']; R, C = s.G.shape[:2]; rows = np.linspace(0, R - 1, 17).round().astype(int); X = s.G[rows][:, ::6].astype(float); q = np.linspace(0, 1, 17)
+        s.skirt = Cloth(X, 1, 'pelvis', 260 * (1 - q) ** 2 + 52, .7 + 1.2 * q, .35 + .45 * q, 1., hem=np.maximum(0, .42 * q - .02)[:, None])
+        s.skirt.bind(s.G.reshape(-1, 3), np.repeat(np.interp(np.arange(R), rows, np.arange(17)), C), np.tile(np.arange(C) / 6, R))
+        # hair: a curtain of strands around her head
+        hv = d['hair_v']; s.hv = hv; zt, zb, n, m = .74, .235, 15, 28; ang = lambda v: np.arctan2(v[:, 0], v[:, 1] - .03); a = ang(hv); z = np.linspace(zt, zb, n); H = np.zeros((n, m, 3))
+        for j in range(m):
+            t = -np.pi + M.TAU * j / m; near = np.abs(np.angle(np.exp(1j * (a - t)))) < .20; rad = [np.nan] * n
+            for i in range(n):
+                k = near & (np.abs(hv[:, 2] - z[i]) < .03)
+                if k.sum() > 6: rad[i] = np.median(np.hypot(hv[k, 0], hv[k, 1] - .03))
+            rad = np.array(rad); ok = ~np.isnan(rad); rad = np.interp(np.arange(n), np.flatnonzero(ok), rad[ok]) if ok.any() else np.full(n, .13); rad = np.convolve(np.r_[rad[0], rad, rad[-1]], [.25, .5, .25], 'valid'); H[:, j] = np.c_[rad * np.sin(t), .03 + rad * np.cos(t), z]
+        q = np.linspace(0, 1, n); s.hair = Cloth(H, 2, 'head', 420 * (1 - q) ** 2.2 + 36, .5 + 1.7 * q, .25 + .7 * q, .12); s.hair.r_ref = lambda p: np.broadcast_to(np.array([1., 0, 0]), p.shape); s.hair.F0 = s.hair.frames(H)
+        s.hair.bind(hv, (zt - hv[:, 2]) / (zt - zb) * (n - 1), (a + np.pi) / M.TAU * m); s.hw = sm((.775 - hv[:, 2]) / .07)[:, None]
+        rest = M.solve(dict(pos=np.zeros(3), pelvis=M.rx(0), spine=M.rx(0), head=M.rx(0), feet=[M.foot_rest(-1), M.foot_rest(1)], arms=[dict(swing=0, out=0, turn=0, flex=0, wrist=0)] * 2, wind=0))
+        for c in (s.skirt, s.hair): c.gap = c.rest_gap(rest['caps'])
+        s.parts = {}
+        for i, sg in enumerate((-1, 1)):
+            S = 'RL'[i]; hip, kn, an, ba = (M.side(p, sg) for p in (M.HIP, M.KNEE, M.ANKLE, M.BALL)); sh, el, wr = (M.side(p, sg) for p in (M.SHOULDER, M.ELBOW, M.WRIST))
+            v = d['leg_v']; f = d['leg_f']; keep = (v[f][:, :, 0] * sg > 0).all(1); u = np.unique(f[keep]); ix = np.zeros(len(v), int); ix[u] = np.arange(len(u)); legs = [(v[u], ix[f[keep]], d['leg_c'][u])] + [(d[n + S + '_v'], d[n + S + '_f'], d[n + S + '_c']) for n in ('shin', 'foot')]
+            off = np.cumsum([0] + [len(g[0]) for g in legs]); v = np.concatenate([g[0] for g in legs]).astype(float); f = np.concatenate([g[1] + o for g, o in zip(legs, off)]); c = np.concatenate([g[2] for g in legs])
+            toe = sm((-.062 - v[:, 1]) / .03 + .5) * (v[:, 2] < -.80); ank = sm((-.775 - v[:, 2] + .10 * 0) / .075 + .5); knee = sm((-.33 - v[:, 2]) / .13 + .5); s.parts['leg' + S] = (v, f, c, [toe, ank, knee])
+            v = d['arm' + S + '_v'].astype(float); s.parts['arm' + S] = (v, d['arm' + S + '_f'], d['arm' + S + '_c'], [along(v, el, wr, wr, .05), along(v, sh + (el - sh) * .5, wr, el, .10)])
+        v = d['top_v'].astype(float); s.tz = sm((v[:, 2] - .27) / .18); s.sl = [np.clip(sm((v[:, 0] * sg - .085 - .02 * sm((v[:, 2] - .47) / .08)) / .085), 0, 1) for sg in (-1, 1)]
+        v = d['neck_v']; s.nz = sm((v[:, 2] - .585) / .09); fv = d['face_v']; s.eye = d['face_c'].max(1) < .30; skin = np.median(d['face_c'][~s.eye], 0); s.skin = skin; s.fz = fv[:, 2]; s.fr = (fv[s.eye, 2].min(), fv[s.eye, 2].max())
+
+    def step(s, o, dt=SUB): s.skirt.step(o, dt); s.hair.step(o, dt)
+
+    def state(s): return s.skirt.p.copy(), s.hair.p.copy()
+
+    def shape(s, o, st):
+        d = D; out = {}; J, R = o['pelvis']; pel = lambda v: J + R.apply(v - M.PELVIS)
+        for S, i in (('R', 0), ('L', 1)):
+            for n, k in (('leg', 'legs'), ('arm', 'arms')): v, f, c, w = s.parts[n + S]; out[n + S] = (limb(v, None, w, o[k][i]), f, c)
+        v = d['top_v'].astype(float)
+        for i in (0, 1):                                    # sleeves follow the arms
+            _, Js, Ru, _ = o['arms'][i]; rel = (o['chest'][1].inv() * Ru).as_rotvec(); v = Js + rot(rel, s.sl[i], v - Js)
+        v = M.WAIST + rot(o['spine'], s.tz, v - M.WAIST); out['top'] = (pel(v), d['top_f'], d['top_c']); out['belt'] = (pel(d['belt_v'].astype(float)), d['belt_f'], d['belt_c'])
+        v = d['neck_v'].astype(float); v = M.NECK + rot(o['neck'], s.nz, v - M.NECK); cj, cr = o['chest']; out['neck'] = (cj + cr.apply(v - M.WAIST), d['neck_f'], d['neck_c'])
+        nj, hr = o['head']; hd = lambda v: nj + hr.apply(v - M.NECK); c = d['face_c'].copy()
+        if o['blink'] > .02: k = s.eye & (s.fz > s.fr[1] + .003 - (s.fr[1] - s.fr[0] - .004) * o['blink']); c[k] = s.skin * .97
+        out['face'] = (hd(d['face_v'].astype(float)), d['face_f'], c)
+        sk, hp = st; v = s.hair.carry(hp); out['hair'] = (v * s.hw + hd(s.hv.astype(float)) * (1 - s.hw), d['hair_f'], d['hair_c'])
+        G = s.skirt.carry(sk).reshape(s.G.shape); n, m = G.shape[:2]; i, j = np.meshgrid(np.arange(n - 1), np.arange(m), indexing='ij'); a = (i * m + j).ravel(); b = (i * m + (j + 1) % m).ravel(); out['skirt'] = (G.reshape(-1, 3), np.r_[np.c_[a, a + m, b], np.c_[b, a + m, b + m]], d['skirtc'].reshape(-1, 3))
+        E = G[-1]; t = np.roll(E, -1, 0) - np.roll(E, 1, 0); t /= np.linalg.norm(t, axis=1)[:, None]; dn = E - G[-4]; dn -= t * (dn * t).sum(1)[:, None]; dn /= np.linalg.norm(dn, axis=1)[:, None]; sd = np.cross(t, dn); u = np.linspace(0, M.TAU, 10, endpoint=False)[:, None, None]; T = E + .0052 * (np.cos(u) * dn + np.sin(u) * sd)
+        i, j = np.meshgrid(np.arange(10), np.arange(m), indexing='ij'); g = lambda a, b: ((a % 10) * m + b % m).ravel(); out['hem'] = (T.reshape(-1, 3), np.r_[np.c_[g(i, j), g(i, j + 1), g(i + 1, j)], np.c_[g(i, j + 1), g(i + 1, j + 1), g(i + 1, j)]], np.tile(d['hemc'], (10 * m, 1)))
+        return out
+
+
+CLIPS = dict(dash=(M.dash, M.DASH_TIME, round(M.DASH_TIME * 60)), run=(M.run, M.RUN_TIME, 32), idle=(M.idle, M.IDLE_TIME, 64))
+
+
+def once(name):
+    fn, T, n = CLIPS[name]; g = Girl(); P = []; st = []; k = 4; o = M.solve(fn(0))
+    for i in range(360): g.step(o)
+    for i in range(n):
+        for j in range(k): o = M.solve(fn((i + (j + 1) / k) / 60)); g.step(o)
+        P.append(o); st.append(g.state())
+    print(name, n, 'frames, max leg reach %.3f' % max(max(o['stretch']) for o in P), flush=True); return g, P, st
+
+
+def loop(name):
+    if name == 'dash': return once(name)
+    """Poses and settled cloth for every frame of a loop, closed without a seam."""
+    fn, T, n = CLIPS[name]; k = max(1, round(T / n / SUB)); N = n * k; dt = T / N; P = [M.solve(fn(i * dt)) for i in range(N)]; g = Girl(); laps = 6 if T < 1 else 3; keep = [[], []]
+    for i in range(laps * N):
+        g.step(P[i % N], dt)
+        if i >= (laps - 2) * N and i % k == k - 1: keep[i // N - laps + 2].append(g.state())
+    a, b = keep; gap = max(np.abs(a[-1][q] - b[-1][q]).max() for q in (0, 1)); st = []
+    for i in range(n): w = sm((i + 1) / n); st.append(tuple(b[i][q] * (1 - w) + a[i][q] * w for q in (0, 1)))
+    print(name, 'loop gap %.4f' % gap, 'max leg reach %.3f' % max(max(o['stretch']) for o in P), flush=True); return g, [P[(i + 1) * k - 1] for i in range(n)], st
+
+
+if __name__ == '__main__':
+    name, out = sys.argv[1:3]; w, h, smp, yaw = [int(x) for x in (sys.argv[3:7] + ['600', '720', '16', '-55'][len(sys.argv[3:7]):])]; part = sys.argv[7] if len(sys.argv) > 7 else '0/1'; a, b = map(int, part.split('/')); only = [int(x) for x in sys.argv[8].split(',')] if len(sys.argv) > 8 else None
+    g, P, st = loop(name); os.makedirs(out, exist_ok=True); import bpy, scene
+    sc = scene.start(); sc.cycles.samples = smp; sc.render.threads_mode = 'FIXED'; sc.render.threads = max(1, os.cpu_count() // b); ob = None
+    for i in (only or range(len(P)))[a::b]:
+        for o in list(bpy.data.objects):
+            if o.type == 'MESH': me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
+        for n, (v, f, c) in g.shape(P[i], st[i]).items(): scene.mesh(n, v, f, c)
+        scene.shot(f'{out}/{i:03d}.png', (0, .06, .045), 2.05, yaw, w, h)
