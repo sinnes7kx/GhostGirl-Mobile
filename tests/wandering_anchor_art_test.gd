@@ -25,6 +25,7 @@ func _run() -> void:
 	var painting_present := ResourceLoader.exists(backdrop.ART_PATH,"Texture2D")
 	var bob_present := ResourceLoader.exists(pendulum.bob_art_path,"Texture2D")
 	check((backdrop.painting!=null)==painting_present,"painting loads when installed; masonry fallback otherwise")
+	check(pendulum.bob_art_path=="res://art/wandering_anchor/rose_pendulum.webp" and pendulum._bob_art!=null,"the rose pendulum hangs here, never the plain weight")
 	check((pendulum._bob_art!=null)==bob_present,"room-specific bob loads when installed; original fallback otherwise")
 	if painting_present:
 		check(backdrop.painting.get_size()==Vector2(1600,1450) and backdrop.AREA==Rect2(room.bounds),"painting matches native room bounds")
@@ -33,7 +34,9 @@ func _run() -> void:
 	check(backdrop.z_index<pendulum.z_index and pendulum.z_index<layout.z_index,"pendulum behind all playable gallery art")
 	check(pendulum.position==Vector2(820,-150) and pendulum.rod_length==1020.0 and pendulum.swing_degrees==13.0 and pendulum.period==4.0,"original suspension and swing parameters retained")
 	check(pendulum.get_child_count()==0 and not pendulum.is_in_group("hook_target"),"pendulum has no collision or hook target")
-	check(layout.stone_coping and layout.floors.size()==6 and room.get_node("WestGallery").position==Vector2(175,620) and room.get_node("EastGallery").position==Vector2(1060,620),"native floor geometry and gap retained")
+	var west := room.get_node("WestGallery") as Block
+	var east := room.get_node("EastGallery") as Block
+	check(layout.floors.size()==5 and west.position.x+west.size.x==760.0 and east.position==Vector2(1060,620) and west.position.y==620.0,"both galleries and the gap she swings over retained")
 	var initial: float = pendulum.rotation
 	await frames(45)
 	check(absf(pendulum.rotation-initial)>0.02 and absf(pendulum.rotation)<=deg_to_rad(13.0)+0.001,"original swing motion continues")

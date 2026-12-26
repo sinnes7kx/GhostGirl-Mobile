@@ -8,7 +8,7 @@ This page contains spoilers. A room-specific action reveals its watch for the re
 | Lantern Bride | Before crossing, carry the lantern back to the mirror on the far left. Its light reveals the watch. |
 | Checkerboard Sacristy | Push the heavy stone to the far bank, then jump from it to the watch overhead. |
 | Second Hand | Charge the gear and living contacts to latch the mechanism. Take the route toward the watch on the right landing. |
-| Moon-lock Conservatory | Power the lower sigil, then return to the far-left end of the lower reservoir. |
+| Moon-lock Conservatory | At low tide, walk into the cave under the first bank. |
 | The Long Chain | Complete the lower crossing, then approach the watch by the lower east gallery. |
 | The Falling Weight | Latch the lower receiver, then backtrack toward the return lift on the left. |
 | The Wandering Anchor | Swing to the east gallery after moving the anchor. The watch can reveal along that gallery as soon as the crossing is complete. |

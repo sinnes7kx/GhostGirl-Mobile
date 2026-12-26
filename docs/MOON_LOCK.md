@@ -1,8 +1,26 @@
-# Moon-lock Conservatory (Room 5)
+# Room 5: Moon-lock Conservatory
 
-Three elevations in a single 1800 × 1080 scene. Start on the middle balcony, walk off the right end into the lower reservoir, and face right near the moon seal. Cast with Q/L or the moon button. The lower seal permanently powers the lift for this attempt; optionally explore back left for a watch. Hop onto the brass deck and wait for it to lift to the upper gallery. Walk off to the right, face the next seal and cast again. The ring is revealed for six seconds, but an attached tether will never be cut by expiry. Swing to the upper east bank; the gate opens only after a real attachment and landing. Missed casts are repeatable and falls return to the lower floor; the lift returns when empty. Replay resets the two seals, gate and lift, but retains the watch.
+A lock, as on a canal. Moonlight wakes the moon, and the moon draws the tide.
 
-The player controller, physics constants and approved animation atlases are unchanged. Collision geometry is authored independently of the background. The background is a provisional composition from clean cropped details of generated conservatory concept artwork, not a bespoke final-resolution environment. Foreground galleries reuse the painted clocktower stone material; rails, seals and gate remain independently rendered. The current room ends at the preview completion panel until Room 6 is available.
+## How it works
+- Moonlight on the gem turns the tide. The moon in the great window fills and wanes with the water, so it always shows how high it stands.
+- The first basin follows the moon. The second is joined to it by a sluice, and keeps whatever water it was given while the sluice is shut.
+- The sluice is only up while something rests on the plate by the gem.
+- Rafts and the crate float. She cannot swim: caught by the water she wakes at the start, and the tide stays as it is.
 
-## Validation
-Godot 4.5.1 fixture: `godot --headless --path game --fixed-fps 60 res://tests/moon_lock_test.tscn` after import. 19 new checks passed, including actual input descent, two spell casts, lift movement, hook swing, expiry/recast, exit, watch persistence and previous room progression. Facing is set directly for the negative-direction check; expiry is forced during a real swing to test tether protection. Previous room fixtures: Lantern Bride 18 checks, Sacristy 18 checks, Second Hand 15 checks. These fixtures use the real Player and relevant gameplay scripts, simplified Room/Block/Zone and stub cosmetics/reward services; full original checkout and physical-phone testing remain outstanding. OpenGL previews captured from the authored room with positioned player for clarity, not a recorded playthrough.
+## The intended way
+1. Turn the tide: the first basin fills. It is now too wide to cross, and the second is still dry.
+2. Stand on the plate until the second basin is full, then step off. The sluice shuts the water in.
+3. Turn the tide again. The first basin empties and its bed is a road; the ledges lead up the lock.
+4. The far raft and the crate have floated up. Take the crate over the raft to the gallery and set it on the plate. The gate opens.
+
+The gem is out of reach from the lock, so both waters must be set right before she goes. Nothing can be locked: the first raft lifts her back to the bank (moonlight works directly while she stands on it), and ledges lead out of either basin. A crate thrown past the gate comes back.
+
+## Secrets (spoilers)
+- **Watch:** in the cave under the first bank, at low tide.
+- **Over the gate:** a leap from the top of the lock reaches the high ring, the swing lands on the gallery without any water, and the next ring carries her over the shut gate, past a hidden petal. It counts as her own way and gives one surprise.
+
+## Making of
+`rooms/moon_lock.gd` holds the rules; `props/tide_basin.gd`, `tide_raft.gd` and `sluice_door.gd` are reusable. `tools/level_art/moon_conservatory.py` makes the painting: the sky of The Weighed Door behind forged tracery, the arcade of the clock hall below. It also cuts moon, gem, rafts and sluice. Nothing is stretched.
+
+`godot --headless --path . --fixed-fps 60 res://tests/moon_lock_test.tscn` plays all of this with real input, and the short cuts that must fail. `GHOST_ONLY_LOCK=1` plays only the two ways out, for filming.

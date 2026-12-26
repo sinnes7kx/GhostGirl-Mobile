@@ -20,6 +20,8 @@ func _run() -> void:
 	add_child(room)
 	var p := room.get_node("Player") as Player
 	await frames(15)
+	var seal_hits := [0]
+	var seal := room.add_spell_target(Vector2(650,914),func() -> void: seal_hits[0] += 1)
 	p.global_position = Vector2(220,970)
 	p.velocity = Vector2.ZERO
 	p.facing = 1
@@ -31,13 +33,13 @@ func _run() -> void:
 	room.add_child(wall)
 	await frames(3)
 	await cast()
-	check(not room.lower_powered,"wall blocks real projectile to legacy seal")
+	check(seal_hits[0]==0,"wall blocks real projectile to a seal")
 	wall.queue_free()
 	await frames(3)
 	Input.action_press("spell")
 	await frames(2)
 	Input.action_release("spell")
-	check(not room.lower_powered,"legacy seal waits for projectile impact")
+	check(seal_hits[0]==0,"distant seal waits for projectile impact")
 	var orb: Node2D
 	for child in room.get_children():
 		if child.get_script()==Orb:
@@ -57,8 +59,9 @@ func _run() -> void:
 	check(is_instance_valid(orb) and orb._trail.is_empty(),"afterglow remains while trail dissipates")
 	await frames(40)
 	check(not is_instance_valid(orb),"spell effect frees itself after impact")
-	check(room.lower_powered and room.get_node("MoonLift").powered,"legacy seal activates from more than 350 units away")
-	check(not room.upper_powered,"distant shot preserves separate upper seal prerequisite")
+	check(seal_hits[0]==1 and is_instance_valid(seal),"distant seal activates from more than 350 units away")
+	check(not room.tide_high,"the room's own gem, out of its line, stays asleep")
+	seal.enabled = false
 	var target := MoonTarget.new()
 	target.position = Vector2(420,830)
 	target.show_marker = false

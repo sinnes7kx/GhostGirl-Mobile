@@ -151,3 +151,4 @@ position = Vector2(820, -150)
 rod_length = 1020.0
 swing_degrees = 13.0
 period = 4.0
+bob_art_path = "res://art/wandering_anchor/rose_pendulum.webp"

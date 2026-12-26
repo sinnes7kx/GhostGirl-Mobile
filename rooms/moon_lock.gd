@@ -1,59 +1,88 @@
 extends Room
-## Two separate moonlight circuits: the lower one powers a lift; the upper one
-## permanently reveals the Rose Hook anchor. Both require projectile contact.
+## A lock, as on a canal. Moonlight on the gem wakes the moon, and the moon draws the tide: the first
+## basin always follows it. The second is only joined to it while the sluice is drawn up, and keeps
+## whatever water it was given. She needs the one full and the other empty.
+const LOW := 962.0
+const HIGH := 628.0
+const TIDE_PACE := 94.0
+const POUR_PACE := 135.0
+const MOVING_SOUND := preload("res://effects/moving_sound.gd")
 @onready var player: Player = $Player
-@onready var lift: MoonLift = $MoonLift
-@onready var ring: HookRing = $Ring
+@onready var float_crate: Crate = $Crate
 @onready var gate: Gate = $Gate
-@onready var lower_sigil: Node2D = $LowerSigil
-@onready var upper_sigil: Node2D = $UpperSigil
+@onready var sluice: SluiceDoor = $Sluice
+@onready var outer: TideBasin = $OuterBasin
+@onready var inner: TideBasin = $InnerBasin
+@onready var raft: TideRaft = $Raft
+@onready var weight_plate: PressurePlate = $GatePlate
 @onready var watch: Node2D = $HiddenWatch
-var lower_powered := false
-var upper_powered := false
-var crossed_with_hook := false
-var _attached := false
+var tide_high := false
+var _return_pending := false
+var _sound: Node
+
 func _ready() -> void:
 	super._ready()
-	ring.hide()
-	add_spell_target(lower_sigil.position,_power_lower,func() -> bool: return not is_solved and not lower_powered)
-	add_spell_target(upper_sigil.position,_power_upper,func() -> bool: return not is_solved and lower_powered and not upper_powered)
+	add_spell_target($MoonGem.position, turn_tide, func() -> bool: return not is_solved)
+	$SluiceChain.z_index = 4
+	$GateChain.z_index = 1
+	_sound = MOVING_SOUND.ride(outer)
 
-func _power_lower() -> void:
-	lower_powered = true
-	lift.powered = true
-	queue_redraw()
+func turn_tide() -> void:
+	tide_high = not tide_high
 
-func _power_upper() -> void:
-	upper_powered = true
-	ring.show()
-	queue_redraw()
+## How full the moon is: it goes with the water.
+func moon_phase() -> float:
+	return clampf(inverse_lerp(LOW, HIGH, outer.level), 0.0, 1.0)
 
-func _physics_process(_delta: float) -> void:
+func try_boarded_spell() -> bool:
+	if not is_solved and raft.has_rider():
+		turn_tide()
+		return true
+	return super.try_boarded_spell()
+
+func _physics_process(delta: float) -> void:
 	if is_solved:
 		return
-	var tether := is_instance_valid(player.hook_target) and player.hook_target == ring and player.hook_state != Player.Hook.IDLE
-	if player.hook_state == Player.Hook.SWINGING and player.hook_target == ring:
-		_attached = true
-	ring.visible = upper_powered or tether
-	if _attached and player.is_on_floor() and player.position.x >= 1480.0 and absf(player.position.y - 430.0) < 8.0:
-		crossed_with_hook = true
-		if not gate.is_open:
-			gate.set_open(true)
-	if player.position.y > 700.0 and not tether:
-		_attached = false
-	watch.update_reveal(player, lower_powered)
-func _on_exit() -> void:
-	if lower_powered and upper_powered and crossed_with_hook and gate.is_open:
-		super._on_exit()
+	outer.move_toward_level(HIGH if tide_high else LOW, TIDE_PACE * delta)
+	if sluice.lets_water_through():
+		inner.move_toward_level(outer.level, POUR_PACE * delta)
+	var goes := absf(outer.pace) > 12.0 or absf(inner.pace) > 12.0
+	_sound.call("moving", goes, 0.5)
+	for basin: TideBasin in [outer, inner]:
+		basin.carry(float_crate, delta)
+		# She cannot swim. On a raft or a ledge the water never gets this far.
+		if basin.over(player.global_position) and player.global_position.y > basin.level + 46.0 and not player._fading:
+			player.respawn()
+	watch.update_reveal(player, player.global_position.distance_to(watch.global_position) < 260.0)
+	if not float_crate.freeze and not float_crate._respawning and float_crate.global_position.x > gate.global_position.x + 8.0 and player.global_position.x < gate.global_position.x and not _return_pending:
+		_return_pending = true
+		_return_crate.call_deferred()
+	# Whoever stands behind the gate may always come back out.
+	var should_open := weight_plate.pressed or player.global_position.x > gate.global_position.x + 8.0
+	if gate.is_open != should_open:
+		gate.set_open(should_open)
+
+func _return_crate() -> void:
+	_return_pending = false
+	if not is_solved and not float_crate.freeze:
+		float_crate.respawn()
+
+func finishes_off_route() -> bool:
+	return not weight_plate.pressed
+
 func puzzle_hint() -> String:
-	if not lower_powered:
-		return "The lift is dormant. Descend to the reservoir and cast toward its moon seal."
-	if player.position.y > 700.0:
-		return "The lift is awake. Hop onto its brass deck to ascend."
-	if not upper_powered:
-		return "Face the upper moon seal and cast to reveal the hidden ring."
-	if not crossed_with_hook:
-		return "The ring remains revealed. Swing across when ready."
-	return "The moon-lock is open."
+	if weight_plate.pressed:
+		return "The weight holds the gate. The way is open."
+	if player.global_position.x > 1640.0:
+		return "The gate wants a weight. What floated up with the water?"
+	var held := inner.level < 700.0 and not sluice.powered
+	if held and outer.level < 700.0:
+		return "The second basin is full and shut. Now the first one is only in the way."
+	if held:
+		return "The water stays behind the sluice. The empty basin is a road."
+	if tide_high:
+		return "Water goes where a door is open, and stays where it is shut."
+	return "Something in the stone answers to moonlight, and the moon to the water."
+
 func watch_count() -> String:
 	return "1/1" if watch.collected else "0/1"
