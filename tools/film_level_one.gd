@@ -29,17 +29,19 @@ func run():
 		await tap("hook",1); Input.action_press("move_right"); var rel=false
 		for i in 300:
 			await go(1)
-			if not rel and p.hook_state==2 and p.global_position.x>960 and p.velocity.x>0: Input.action_press("jump"); await go(1); Input.action_release("jump"); rel=true
+			if not rel and p.hook_state==2 and p.global_position.x>1040 and p.velocity.x>0: Input.action_press("jump"); await go(1); Input.action_release("jump"); rel=true
 			if rel and p.global_position.x>1290: break
 		Input.action_release("move_right"); await go(40); await tap("spell"); await go(50)
 	else:
-		p.global_position=Vector2(1110,619); await go(25); Input.action_press("move_right"); await go(6); Input.action_press("jump")
-		var ring=room.get_node("GateRing"); var hooked=false; var let=false
-		for i in 200:
+		p.global_position=Vector2(560,619); await go(25); Input.action_press("move_right"); await go(24); Input.action_press("jump")
+		var ring=room.get_node("Ring"); var hooked=false; var let=false; var way=1.0; var swings=1
+		for i in 700:
 			await go(1)
 			if i==14: Input.action_release("jump")
 			if i>12 and not hooked and p.candidate==ring: Input.action_press("hook"); await go(1); Input.action_release("hook"); hooked=true
-			if hooked and not let and p.hook_state==2 and p.global_position.x>ring.position.x+125 and p.velocity.x>0: Input.action_press("jump"); await go(1); Input.action_release("jump"); let=true
+			if hooked and not let and p.hook_state==2 and signf(p.velocity.x)==-way:
+				way=-way; swings+=1 if way>0.0 else 0; Input.action_release("move_right"); Input.action_release("move_left"); Input.action_press("move_right" if way>0.0 else "move_left")
+			if hooked and not let and swings>=2 and p.hook_state==2 and p.global_position.x>ring.position.x+222 and p.velocity.x>0: Input.action_press("jump"); await go(1); Input.action_release("jump"); let=true
 			if room.is_solved: break
 		Input.action_release("move_right"); await go(290)
 	quit()

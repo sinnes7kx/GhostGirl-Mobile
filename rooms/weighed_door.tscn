@@ -134,8 +134,8 @@ look = 1
 
 [node name="Ring" parent="." instance=ExtResource("4_ring")]
 self_modulate = Color(1,1,1,0)
-position = Vector2(910, 300)
-chain_length = 300.0
+position = Vector2(990, 256)
+chain_length = 256.0
 
 [node name="Plate" parent="." instance=ExtResource("5_plate")]
 self_modulate = Color(1,1,1,0)
@@ -186,12 +186,8 @@ self_modulate = Color(1,1,1,0)
 position = Vector2(300,120)
 chain_length = 110.0
 
-[node name="GateRing" parent="." instance=ExtResource("4_ring")]
-position = Vector2(1240, 140)
-chain_length = 140.0
-
 [node name="HiddenPetal" type="Node2D" parent="."]
-position = Vector2(1430, 338)
+position = Vector2(1432, 334)
 script = ExtResource("20_petal")
 
 [node name="HiddenWatch" parent="." instance=ExtResource("12_watch")]
@@ -239,11 +235,11 @@ scale = Vector2(0.24,0.24)
 [node name="PaintedChain" type="Sprite2D" parent="Ring"]
 texture = ExtResource("19_chain")
 centered = false
-position = Vector2(-5,-300)
+position = Vector2(-5,-256)
 scale = Vector2(0.125,0.125)
 texture_repeat = 2
 region_enabled = true
-region_rect = Rect2(0,0,80,2240)
+region_rect = Rect2(0,0,80,1888)
 
 [node name="FocusLight" type="Sprite2D" parent="Ring"]
 texture = ExtResource("21_light")

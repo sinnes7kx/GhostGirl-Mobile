@@ -1,13 +1,11 @@
 extends Node
-## Native buttons retain their hitboxes and signals; only their light is animated.
+## Native buttons retain their hitboxes and signals; a click gives one short flash of light.
+## Nothing stays lit: not at rest, not under the pointer and not on the button in focus.
 ## Each scene uses the same very quiet original synthesized glass note.
 var _button: BaseButton
 var _tween: Tween
 var _light := 0.0
-var _held := false
 var _base_color := Color.WHITE
-const HALO := preload("res://ui/moon_halo.gdshader")
-var _halo: ColorRect
 static var _sounds: Dictionary = {}
 static var _original_sounds: Dictionary = {}
 static var _shutting_down := false
@@ -32,8 +30,7 @@ static func attach(button: BaseButton) -> void:
 
 func bind_button(button: BaseButton) -> void:
 	_button = button
-	# Empty focus style prevents duplicate rectangular borders; the shader
-	# still provides visible keyboard focus as well as hover feedback.
+	# No border of any kind around the button in focus.
 	_button.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	_base_color = button.self_modulate
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -42,69 +39,34 @@ func bind_button(button: BaseButton) -> void:
 		light_material.shader = preload("res://ui/portrait_button.gdshader")
 		button.material = light_material
 	if button.material is ShaderMaterial and (button.material as ShaderMaterial).shader==preload("res://ui/portrait_button.gdshader"):
-		(button.material as ShaderMaterial).set_shader_parameter("phase_offset",float(absi(hash(str(button.name)+str(button.get_instance_id())))%1000)/1000.0)
 		button.resized.connect(_resize_light)
 		_resize_light()
-	_halo = ColorRect.new()
-	_halo.name = "MoonHalo"
-	_halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_halo.visible = false
-	var moonlight := ShaderMaterial.new()
-	moonlight.shader = HALO
-	_halo.material = moonlight
-	button.add_child(_halo,false,Node.INTERNAL_MODE_BACK)
-	button.resized.connect(_resize_halo)
-	_resize_halo()
 	button.mouse_entered.connect(_hover_entered)
-	button.mouse_exited.connect(_refresh)
-	button.focus_entered.connect(_refresh)
-	button.focus_exited.connect(_refresh)
 	button.button_down.connect(_down)
-	button.button_up.connect(_up)
-	button.visibility_changed.connect(_refresh)
-	_refresh()
+	button.visibility_changed.connect(_go_dark)
+	_go_dark()
 
 func _hover_entered() -> void:
 	if is_instance_valid(_button) and _button.is_visible_in_tree() and not _button.disabled:
 		play_note(_button,"hover")
-	_refresh()
 
 func _down() -> void:
 	if _button.disabled:
 		return
-	_held = true
 	play_note(_button,"option" if _button is OptionButton or _button.toggle_mode else "confirm")
-	_refresh()
+	_flash()
 
-func _up() -> void:
-	_held = false
-	_refresh()
+## Up at once, gone in a third of a second, however long the finger stays down.
+func _flash() -> void:
+	_go_dark()
+	_tween = _button.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_tween.tween_method(_apply_light,_light,1.0,0.05).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_tween.tween_method(_apply_light,1.0,0.0,0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-func _refresh() -> void:
-	if not is_instance_valid(_button) or not _button.is_inside_tree():
-		return
+func _go_dark() -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
-	if not _button.is_visible_in_tree() or _button.disabled:
-		_held = false
-		_apply_light(0.0)
-		return
-	var target := 0.0
-	if _held:
-		target = 0.90
-	elif _button.is_hovered() or _button.has_focus():
-		target = 0.78
-	_tween = _button.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	var seconds := 0.07 if _held else 0.44
-	_tween.tween_method(_apply_light,_light,target,seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if _held else Tween.EASE_IN_OUT)
-
-func _resize_halo() -> void:
-	var spread := clampf(minf(_button.size.x,_button.size.y)*0.42,12.0,34.0)
-	_halo.position = -Vector2.ONE*spread
-	_halo.size = _button.size+Vector2.ONE*spread*2.0
-	var light := _halo.material as ShaderMaterial
-	light.set_shader_parameter("extent",_halo.size)
-	light.set_shader_parameter("spread",spread)
+	_apply_light(0.0)
 
 func _resize_light() -> void:
 	if is_instance_valid(_button) and _button.material is ShaderMaterial:
@@ -114,9 +76,6 @@ func _apply_light(value: float) -> void:
 	_light = value
 	if not is_instance_valid(_button):
 		return
-	if is_instance_valid(_halo):
-		_halo.visible = value>0.004
-		(_halo.material as ShaderMaterial).set_shader_parameter("highlight",value)
 	if _button.material is ShaderMaterial and (_button.material as ShaderMaterial).shader==preload("res://ui/portrait_button.gdshader"):
 		(_button.material as ShaderMaterial).set_shader_parameter("highlight",value)
 	else:

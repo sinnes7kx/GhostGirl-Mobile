@@ -11,6 +11,7 @@ var item_id := ""
 var note := ""
 var _clock := 0.0
 var _girl: AnimatedSprite2D
+var _piece: TextureRect           ## hooks, halos, wings and the like are shown beside her
 var _light: Control
 var _petals: Control
 var _done := false
@@ -43,7 +44,17 @@ func _ready() -> void:
 	_girl.sprite_frames = ATLASES.build()
 	add_child(_girl)
 	ATLASES.select(_girl, "hook_idle", 1)
-	ATLASES.wear(_girl, {"outfit": str(look.get("outfit", "")), "hair": "", "color": Color.WHITE})
+	ATLASES.wear(_girl, _clothes(look))
+	if not str(look.get("slot", "")) in ["dress", "hairstyle"]:
+		var mine := _instance()
+		_piece = TextureRect.new()
+		_piece.texture = Cosmetics.hook_texture_for(mine) if str(look.get("slot", "")) == "hook" else Cosmetics.wearable_texture(item_id)
+		_piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_piece.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_piece.self_modulate = Cosmetics.look_tint(mine)
+		_piece.modulate.a = 0.0
+		add_child(_piece)
 	_petals = _layer(_draw_petals)
 	_text("New item", 46, Color("ffe3cf"), 0.075, true)
 	_text(str(look.get("name", "")), 34, Color("f3d9ef"), 0.735, true)
@@ -70,12 +81,31 @@ func _ready() -> void:
 	var enter := create_tween().set_parallel()
 	enter.tween_property(self, "modulate:a", 1.0, 0.25)
 	enter.tween_property(_girl, "modulate:a", 1.0, 0.45).set_delay(0.30)
+	if _piece != null:
+		enter.tween_property(_piece, "modulate:a", 1.0, 0.45).set_delay(0.60)
 	enter.tween_property(self, "_float", 0.0, 0.85).set_delay(0.30).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	for i in _words.size():
 		_words[i].modulate.a = 0.0
 		enter.tween_property(_words[i], "modulate:a", 1.0, 0.40).set_delay([0.20, 0.75, 0.95][i])
 	enter.tween_property(row, "modulate:a", 1.0, 0.35).set_delay(1.15)
 	GameplayFeedback.play_over(get_tree(), "record")
+
+## The piece she has just been given: the newest of its kind.
+func _instance() -> Dictionary:
+	for i in range(Cosmetics.owned.size() - 1, -1, -1):
+		if Cosmetics.owned[i].id == item_id:
+			return Cosmetics.owned[i]
+	return {"id": item_id, "tint": 0}
+
+func _clothes(look: Dictionary) -> Dictionary:
+	if look.has("outfit"):
+		return {"outfit": str(look.outfit), "hair": "", "color": Color.WHITE}
+	match str(look.get("slot", "")):
+		"dress":
+			return Cosmetics.clothes_for({"dress": _instance()})
+		"hairstyle":
+			return Cosmetics.clothes_for({"hairstyle": _instance()})
+	return Cosmetics.clothes_for(Cosmetics.equipped_look())
 
 func _layer(paint: Callable) -> Control:
 	var layer := Control.new()
@@ -121,6 +151,10 @@ func _place() -> void:
 	var tall := size.y * 0.50
 	_girl.scale = Vector2.ONE * tall / 250.0
 	_girl.position = Vector2(size.x * 0.5, size.y * (0.71 - 0.10 * _float))
+	if _piece != null:
+		_girl.position.x -= size.y * 0.17
+		_piece.size = Vector2.ONE * size.y * 0.30
+		_piece.position = Vector2(size.x * 0.5 + size.y * 0.17, size.y * (0.47 - 0.10 * _float)) - _piece.size * 0.5
 
 func _choose(wear: bool) -> void:
 	if _done:
@@ -136,6 +170,8 @@ func _choose(wear: bool) -> void:
 	leave.tween_property(self, "_gone", 1.0, 0.60).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	leave.tween_property(self, "_float", 1.1, 0.60).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	leave.tween_property(_girl, "modulate:a", 0.0, 0.35).set_delay(0.12)
+	if _piece != null:
+		leave.tween_property(_piece, "modulate:a", 0.0, 0.35).set_delay(0.12)
 	leave.tween_property(self, "modulate:a", 0.0, 0.30).set_delay(0.38)
 	leave.set_parallel(false)
 	leave.tween_callback(func() -> void:
@@ -144,6 +180,9 @@ func _choose(wear: bool) -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _piece != null:
+		_piece.pivot_offset = _piece.size * 0.5
+		_piece.rotation = sin(_clock * 1.1) * 0.05
 	_light.queue_redraw()
 	_petals.queue_redraw()
 
