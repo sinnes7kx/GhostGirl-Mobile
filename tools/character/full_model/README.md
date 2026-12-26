@@ -20,8 +20,6 @@ The models are the owner's files and are not in the repository. Intermediate fil
 on her own foot with the heel raised; no GLB needed. Colours and trimmings are in `STYLES`. They are not on the
 finished girl or in the animations yet: her planted foot in `motion.py` is still flat.
 
-`own_head.py` and `segment.py` only fit the GLB whose texture scale is 15.98021698, 15.99585247. Check that first.
-
 ## Animation
 
 1. `build.py patch ivory-bare-long none 1 $GG_WORK/girl.npz` exports the finished parts.
