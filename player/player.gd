@@ -45,6 +45,8 @@ var _contact_speed := 0.0
 var _foot_side := false
 var _cast_released := false
 var _cast_facing := 1
+var _moon_arc: MoonArc
+const ARC_CENTER := Vector2(4.0, -58.0)  ## her shoulders: the arcs of her throws turn around them
 
 const SPEED := 260.0
 const ACCEL := 2200.0
@@ -236,7 +238,7 @@ func _ready() -> void:
 	_sprite.frame_changed.connect(_on_spell_frame_changed)
 	_sprite.animation_finished.connect(_on_spell_animation_finished)
 	AnimationAtlases.select(_sprite, "hook_idle", facing)
-
+	GroundShadow.under(self, 76.0, 0.0, _sprite)
 
 	var cam := get_node_or_null("Camera2D") as Camera2D
 	if cam==null:
@@ -248,6 +250,10 @@ func _ready() -> void:
 	cam.position_smoothing_speed = camera_smoothing
 	cam.position = camera_follow_offset  # not offset: Camera2D limits ignore offset
 	cam.make_current()
+
+	_moon_arc = MoonArc.new()
+	add_child(_moon_arc)
+	move_child(_moon_arc, _visuals.get_index())  # behind her, so it never crosses her face
 
 	Cosmetics.equipped_changed.connect(func(_slot: String) -> void: _apply_look())
 	_apply_look()
@@ -681,6 +687,7 @@ func _update_hook(delta: float) -> void:
 				_hook_trail.clear()
 				hook_state = Hook.FLYING
 				_hook_audio.cue("launch", hook_tip)
+				_swing_arc(hook_target.global_position - hook_tip)
 		Hook.FLYING:
 			if not is_instance_valid(hook_target):
 				release_hook(false)
@@ -893,12 +900,18 @@ func throw() -> void:
 	var origin := throw_origin()
 	var launch := throw_velocity()
 	GameplayFeedback.play_at(self,"throw",origin,0.9)
+	_swing_arc(launch)
 	punch_squash(-0.4)
 	kick_camera(Vector2(float(facing), -0.3), 0.45)
 	crate.global_position = origin
 	PhysicsServer2D.body_set_state(crate.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, origin))
 	crate.linear_velocity = launch
 	PhysicsServer2D.body_set_state(crate.get_rid(), PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY, launch)
+
+
+## A crescent of moonlight around a throw or a spell.
+func _swing_arc(aim: Vector2, tint := MoonArc.MOON) -> void:
+	_moon_arc.sweep(ARC_CENTER * Vector2(facing, 1.0), Vector2(absf(aim.x) * facing, aim.y), tint)
 
 
 func set_down() -> void:
@@ -1055,6 +1068,7 @@ func _release_moon_spell() -> void:
 	get_parent().add_child(orb)
 	orb.global_position = origin
 	orb.reset_physics_interpolation()
+	_swing_arc(orb.aim_axis, orb.moon_tint)
 	kick_camera(Vector2(-_cast_facing,-0.2),0.35)
 	GameplayFeedback.play_at(self,"spell_launch",origin,1.0,false)
 	moon_spell_cast.emit(origin, _cast_facing)

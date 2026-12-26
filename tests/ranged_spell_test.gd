@@ -44,6 +44,7 @@ func _run() -> void:
 			orb = child
 			break
 	check(is_instance_valid(orb),"real spell creates redesigned projectile")
+	check(p._moon_arc.active(),"a crescent of moonlight answers the spell")
 	await frames(9)
 	check(is_instance_valid(orb) and orb._trail.size()>=4 and orb._trail.size()<=Orb.MAX_TRAIL_POINTS,"bounded trail records actual flight")
 	if is_instance_valid(orb) and orb._trail.size()>=2:
