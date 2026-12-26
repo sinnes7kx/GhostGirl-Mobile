@@ -44,7 +44,5 @@ func _run() -> void:
 		widest = maxf(widest, absf(eye.x))
 		check(absf(eye.x) <= art.reach.x and absf(eye.y) <= art.reach.y, "The view stays inside the painted edge at %d" % x)
 	check(widest > 60.0, "The room turns as she crosses it")
-	room.queue_free()
-	await get_tree().process_frame
 	print("RESULT %d failures" % failures)
-	get_tree().quit(1 if failures else 0)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)
