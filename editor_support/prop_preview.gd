@@ -149,7 +149,7 @@ func _draw() -> void:
 			for landing_y in [lower,upper]:
 				_box(Rect2(-LIFT_PAINT.WIDTH * 0.5,landing_y-y,LIFT_PAINT.WIDTH,18),ink)
 		"clock_hand":
-			_art("res://art/clockwork_nave/clock_deck.png",Rect2(-75,0,150,28))
+			_art("res://art/clockwork_nave/hand_footplate.png",Rect2(-64,-5,128,83))
 		"moon_catapult":
 			var w: float = _value("width",100.0)
 			_art("res://art/clockwork_nave/clock_deck.png",Rect2(-w*0.5,-4,w,18))

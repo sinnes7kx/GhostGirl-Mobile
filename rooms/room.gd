@@ -113,13 +113,6 @@ func add_lift_receivers(deck: MoonLift) -> void:
 		var y: float = deck.upper_y if top else deck.lower_y
 		add_spell_target(Vector2(deck.position.x,y-66.0),_call_remote_lift.bind(deck,top),_lift_available.bind(deck,top),true)
 
-func _clock_available(hand: ClockHand,right: bool) -> bool:
-	return not is_solved and hand.running and not hand._moving and not hand.has_rider() and (hand.phase<0.01 if right else hand.phase>0.99)
-
-func add_clock_receivers(hand: ClockHand) -> void:
-	for right in [false,true]:
-		add_spell_target(hand.point_at(1.0 if right else 0.0)+Vector2(0,-66),hand.request_bank.bind(right),_clock_available.bind(hand,right),true)
-
 func try_boarded_spell() -> bool:
 	if is_solved:
 		return false
@@ -130,8 +123,8 @@ func try_boarded_spell() -> bool:
 			if child.phase<0.01 or child.phase>0.99:
 				child.call("request_landing",child.phase<0.5)
 				return true
-		elif child is ClockHand and child.running and child.has_rider() and not child._moving:
-			child.request_bank(child.phase<0.5)
+		elif child is ClockHand and child.can_turn() and child.has_rider():
+			child.request_turn()
 			return true
 	return false
 
