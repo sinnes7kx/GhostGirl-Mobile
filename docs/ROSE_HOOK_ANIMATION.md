@@ -1,5 +1,7 @@
 # Rose Hook action animation
 
+> The artwork described here was replaced by the layered 8×8 sheets in [CHARACTER_SHEETS.md](CHARACTER_SHEETS.md). Kept for the rules of play, which did not change.
+
 The new original `game/art/player/hd/hook_use.png` is a transparent 2172 × 724 PNG matching the existing HD atlases: right-facing frames 0–7 in the upper row, per-frame mirrored left-facing frames 0–7 in the lower row. Each cell is 271 × 362, with two outer padding pixels per side. Foot baseline y=335, same art scale 0.30 as the hook idle/walk and spell atlases. The rose head was removed from the extended poses to avoid a second baked-in hook during tethered gameplay.
 
 - Frames 0–2: 150 ms anticipation. The target is retained and validated again at launch. This deliberately adds a short windup to the formerly instantaneous hook; range, flight speed, pull speed and pendulum physics are unchanged.

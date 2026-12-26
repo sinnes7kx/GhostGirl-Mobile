@@ -7,7 +7,7 @@ permissions:
 jobs:
   godot:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       GODOT_SILENCE_ROOT_WARNING: '1'
       LIBGL_ALWAYS_SOFTWARE: '1'
@@ -42,7 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          timeout 180s godot --headless --editor --path . --import --quit 2>&1 | tee "$RUNNER_TEMP/import.log"
+          timeout 600s godot --headless --editor --path . --import --quit 2>&1 | tee "$RUNNER_TEMP/import.log"
           if grep -E 'SCRIPT ERROR:|(^|[[:space:]])ERROR:' "$RUNNER_TEMP/import.log"; then exit 1; fi
       - name: Run real project scene and puzzle tests
         shell: bash

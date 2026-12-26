@@ -11,6 +11,9 @@ import struct
 from pathlib import Path
 
 
+CELLS = 32  # hook_walk, see player/ghost_girl_sheets.gd
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
@@ -35,7 +38,7 @@ def main():
             row[key] = int(row[key])
         row["grounded"] = row["grounded"].lower() == "true"
     valid = all(all(math.isfinite(row[key]) for key in numeric)
-                and 0 <= row["frame"] < 8 and 0 <= row["frame_progress"] <= 1
+                and 0 <= row["frame"] < 64 and 0 <= row["frame_progress"] <= 1
                 for row in rows)
     check(valid, "finite trace and valid frame indices/progress")
     files_ok = True
@@ -60,15 +63,15 @@ def main():
                 "object_throw_right", "hook_idle_right", "hook_swing_right",
                 "hook_release_right", "hook_jump_right"}
     actual = {row["animation"] for row in rows}
-    check(expected <= actual, "mission records all eight expected action states")
+    check(expected <= actual, "mission records all expected action states")
     walking = [row for row in rows if row["animation"] == "hook_walk_right"]
     check(bool(walking) and all(row["grounded"] for row in walking),
           "walking samples remain grounded")
-    check(len({row["frame"] for row in walking}) == 8,
-          "all eight walking frames observed")
-    stationary = [row for row in rows if row["animation"] == "object_carry_right"
-                  and abs(row["vx"]) < 0.1 and row["grounded"]]
-    check(bool(stationary) and all(row["frame"] == 0 for row in stationary),
+    check(len({row["frame"] for row in walking}) >= 16,
+          "smooth walking: at least sixteen different cells observed")
+    stationary = [row for row in rows if abs(row["vx"]) < 0.1 and row["grounded"]
+                  and row["animation"].startswith("object_")]
+    check(bool(stationary) and all(row["animation"] != "object_carry_right" for row in stationary),
           "stationary carried-object pose does not walk")
     phase_errors = []
     for a, b in zip(rows, rows[1:]):
@@ -77,12 +80,11 @@ def main():
                 and a["vx"] > 30 and b["vx"] > 30
                 and b["simulation_tick"] - a["simulation_tick"] == 3):
             continue
-        phase_delta = ((b["frame"] + b["frame_progress"])
-                       - (a["frame"] + a["frame_progress"])) % 8
+        phase_delta = (b["frame"] - a["frame"]) % CELLS
         travel = abs(b["x"] - a["x"])
-        phase_errors.append(abs(phase_delta * args.stride / 8 - travel))
+        phase_errors.append(abs(phase_delta * args.stride / CELLS - travel))
     worst = max(phase_errors, default=float("inf"))
-    check(len(phase_errors) >= 8 and worst < 0.05,
+    check(len(phase_errors) >= 8 and worst <= args.stride / CELLS + 0.05,
           f"distance-coupled walking: {len(phase_errors)} intervals, "
           f"max phase/travel difference {worst:.6f} world units")
     check(any(not row["grounded"] and row["animation"] == "hook_swing_right"

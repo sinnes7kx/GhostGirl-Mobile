@@ -10,6 +10,8 @@ const GLOW := preload("res://art/effects/moon_glow.tres")
 var highlighted := false
 var tape: Array = []
 var frames: SpriteFrames
+var clothes: Dictionary = {}
+const ATLASES := preload("res://player/animation_atlases.gd")
 var tick := 0
 var finished := false
 var _sprite: Sprite2D
@@ -21,8 +23,8 @@ func _ready() -> void:
 	process_physics_priority = -5
 	add_to_group("memory_echo")
 	_sprite = Sprite2D.new()
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_sprite)
+	ATLASES.wear(_sprite, clothes)
 	_weight = _body(WEIGHT_LAYER, Vector2(26, 76), Vector2(0, -39), false)
 	_weight.add_to_group("heavy")
 	_step = _body(STEP_LAYER, Vector2(46, 10), Vector2(0, -75), true)
@@ -56,9 +58,7 @@ func _physics_process(_delta: float) -> void:
 func _show() -> void:
 	var s: Array = tape[tick]
 	position = s[0]
-	var animation := StringName(s[1])
-	if frames.has_animation(animation):
-		_sprite.texture = frames.get_frame_texture(animation, mini(int(s[2]), frames.get_frame_count(animation) - 1))
+	ATLASES.show_cell(_sprite, frames, StringName(s[1]), int(s[2]))
 	_sprite.flip_h = s[3]
 	_sprite.position = s[4]
 	_sprite.offset = s[5]

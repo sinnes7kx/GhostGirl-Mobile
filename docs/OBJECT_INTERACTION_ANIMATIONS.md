@@ -1,5 +1,7 @@
 # Object interaction animations
 
+> The artwork described here was replaced by the layered 8×8 sheets in [CHARACTER_SHEETS.md](CHARACTER_SHEETS.md). Kept for the rules of play, which did not change.
+
 Three new original transparent 2172 × 724 PNG atlases: `object_pickup`, `object_carry`, and `object_throw`. Each has eight chronological 271 × 362 cells per direction, starting at x=2; right is the upper row and left is the exact per-cell mirror below. The common foot baseline is 335 and the original HD display scale is 0.30. The artwork contains no crate or other object.
 
 - Tap Hand (K/F) near a light crate: reach down, grasp and lift in 0.5 seconds; the actual rigid body is reserved and carried separately. Hook-pulled crates go directly into the carry stance.

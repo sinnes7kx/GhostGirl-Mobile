@@ -2,7 +2,8 @@ extends Control
 ## Quiet inter-wing hub. Preview is local; it never grants ownership or mutates gameplay.
 const ROOM_ART := "res://art/parlour/attic.jpg"
 const BACKDROP_FIT := preload("res://effects/backdrop_fit.gd")
-const FRAME := Vector2(128, 110)
+const ATLASES := preload("res://player/animation_atlases.gd")
+const GIRL_FRAMES := preload("res://player/ghost_girl_frames.tres")
 const PLANNED_PRICES := {"gg_dress_moth_wing": "€1.99"}
 const GOLD := Color("c4a27e")
 const BONE := Color("e8dfe8")
@@ -34,8 +35,6 @@ var _browse_looks := false
 var _time := 0.0
 var _x := 0.44
 var _target_x := 0.44
-var _walk_frames: Array[AtlasTexture] = []
-var _idle_frames: Array[AtlasTexture] = []
 var _return_path := "res://rooms/weighed_door.tscn"
 var _records: StopwatchRecords
 var _record_panel: ColorRect
@@ -58,14 +57,10 @@ func _ready() -> void:
 	if ResourceLoader.exists(ROOM_ART):
 		_art = load(ROOM_ART) as Texture2D
 	BACKDROP_FIT.attach($AtticPainting as TextureRect)
-	_idle_frames = _frames("idle")
-	_walk_frames = _frames("walk")
 	_ghost = Sprite2D.new()
-	_ghost.texture = _idle_frames[0]
 	_ghost.flip_h = true
 	add_child(_ghost)
 	_reflection = Sprite2D.new()
-	_reflection.texture = _idle_frames[0]
 	_reflection.modulate = Color(0.8, 0.84, 1.0, 0.28)
 	add_child(_reflection)
 	_records = StopwatchRecords.new()
@@ -85,26 +80,16 @@ func _ready() -> void:
 	elif entry_mode == "records":
 		_open_records()
 
-func _frames(anim: String) -> Array[AtlasTexture]:
-	var out: Array[AtlasTexture] = []
-	var tex: Texture2D = load("res://art/player/%s_right.png" % anim)
-	for i in 8:
-		var a := AtlasTexture.new()
-		a.atlas = tex
-		a.region = Rect2(Vector2(i * FRAME.x, 0), FRAME)
-		out.append(a)
-	return out
-
 func _paint_rect() -> Rect2:
 	return BACKDROP_FIT.contained_rect(size,Vector2(_art.get_size()) if _art!=null else Vector2(1280,720))
 
 func _layout_world() -> void:
 	var art_rect := _paint_rect()
 	var k := maxf(0.25, art_rect.size.y / 720.0)
-	_ghost.scale = Vector2.ONE * k * 1.15
-	_reflection.scale = Vector2.ONE * k * 0.9
-	_ghost.position = art_rect.position + Vector2(art_rect.size.x * _x, art_rect.size.y * 0.775 - 53 * k * 1.15)
-	_reflection.position = art_rect.position + Vector2(art_rect.size.x * 0.087, art_rect.size.y * 0.678 - 53 * k * 0.9)
+	_ghost.scale = Vector2.ONE * k * 1.15 * ATLASES.ART_SCALE
+	_reflection.scale = Vector2.ONE * k * 0.9 * ATLASES.ART_SCALE
+	_ghost.position = art_rect.position + Vector2(art_rect.size.x * _x, art_rect.size.y * 0.775)
+	_reflection.position = art_rect.position + Vector2(art_rect.size.x * 0.087, art_rect.size.y * 0.678)
 	_layout_display(art_rect)
 
 func _process(delta: float) -> void:
@@ -123,12 +108,12 @@ func _process(delta: float) -> void:
 		_x = move_toward(_x, _target_x, delta * 0.20)
 	else:
 		_ghost.flip_h = _x > 0.15
-	var frames := _walk_frames if moving else _idle_frames
-	_ghost.texture = frames[int(_time * (12.0 if moving else 8.0)) % 8]
-	_reflection.texture = _ghost.texture
+	var clip := "stroll" if moving else "hook_idle"
 	_reflection.flip_h = not _ghost.flip_h
-	_ghost.modulate = _preview_color
-	_reflection.modulate = Color(_preview_color.r * 0.8, _preview_color.g * 0.84, _preview_color.b, 0.28)
+	for sprite: Sprite2D in [_ghost, _reflection]:
+		ATLASES.show_cell(sprite, GIRL_FRAMES, clip + "_right", ATLASES.frame_at(clip, _time))
+		sprite.offset = ATLASES.offset(-1 if sprite.flip_h else 1)
+		ATLASES.wear(sprite, _cos.clothes_for(_preview_look))
 	_layout_world()
 
 func _draw() -> void:
@@ -331,7 +316,7 @@ func _collection_surface(accent: Color,opacity: float = 0.60) -> StyleBoxFlat:
 	return surface
 
 func _matches_slot(slot: String) -> bool:
-	return _wardrobe_filter in ["","*"] or slot==_wardrobe_filter or (_wardrobe_filter=="accessories" and slot in ["headpiece","companion","wings","trail"])
+	return _wardrobe_filter in ["","*"] or slot==_wardrobe_filter or (_wardrobe_filter=="dress" and slot=="hairstyle") or (_wardrobe_filter=="accessories" and slot in ["headpiece","companion","wings","trail"])
 
 func _select_collection_filter(slot: String) -> void:
 	if _store_mode:
@@ -430,8 +415,7 @@ func _reset_preview() -> void:
 	_preview_color = _cos.dress_color()
 	if is_instance_valid(_preview):
 		_preview.text = "Current look"
-		_preview_icon.texture = _idle_frames[0]
-		_preview_icon.modulate = _preview_color
+		_show_dress(_preview_icon,_cos.clothes_for(_preview_look))
 		_mirror.set_look(_preview_look)
 		_tint_picker.hide()
 		_sync_crafting()
@@ -466,6 +450,9 @@ func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 		icon.texture = painted_icon
 		icon.modulate = Color.WHITE
 		return
+	if icon.has_meta("girl_layers"):
+		icon.material = null
+		icon.remove_meta("girl_layers")
 	if entry.id == _cos.SECRET_HOOK:
 		icon.texture = _cos.secret_hook_texture()
 		icon.modulate = Color.WHITE
@@ -474,9 +461,20 @@ func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 	if texture!=null:
 		icon.texture = texture
 		icon.modulate = Color.WHITE
+	elif entry.slot in ["dress","hairstyle"]:
+		var clothes: Dictionary = _cos.clothes_for({str(entry.slot): {"id":entry.id}})
+		clothes.color = tint if entry.slot=="dress" else Color.WHITE
+		_show_dress(icon,clothes)
 	else:
-		icon.texture = _idle_frames[0] if entry.slot == "dress" else null
+		icon.texture = null
 		icon.modulate = tint
+
+## Dresses without their own painting are shown on her, in their colour.
+func _show_dress(icon: TextureRect, clothes: Dictionary) -> void:
+	icon.texture = GIRL_FRAMES.get_frame_texture("hook_idle_right",0)
+	icon.modulate = Color.WHITE
+	ATLASES.dress(icon,"hook_idle")
+	ATLASES.wear(icon,clothes)
 
 func _refresh_cards() -> void:
 	_sync_crafting()
@@ -539,9 +537,16 @@ func _add_card(entry: Dictionary, index: int) -> void:
 	_style_authored_button(try_on,func() -> void: _try_on(entry,tint))
 	if index >= 0:
 		var worn: bool = int(_cos.equipped.get(str(entry.slot),-1))==index
-		wear.text = "Equipped" if worn else "Wear"
-		_style_authored_button(wear,func() -> void: _cos.equip(index); _reset_preview())
-		wear.disabled = worn
+		# Dresses and hairstyles come off again: underneath is always her own white dress and long hair.
+		var removable: bool = worn and entry.slot in ["dress","hairstyle"]
+		wear.text = "Take off" if removable else ("Equipped" if worn else "Wear")
+		_style_authored_button(wear,func() -> void:
+			if removable:
+				_cos.unequip(str(entry.slot))
+			else:
+				_cos.equip(index)
+			_reset_preview())
+		wear.disabled = worn and not removable
 		wear.show()
 	elif _fixed_owned(entry):
 		notice.text = "OWNED"

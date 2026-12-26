@@ -41,6 +41,12 @@ func _run() -> void:
 	var invalid := tape.duplicate(true)
 	invalid.samples[0][3] = "res://not_an_animation.gd"
 	check(GhostTape.validate(invalid).is_empty(),"unknown animation rejected")
+	var old := {"version":1,"room":"weighed_door","ticks":3,"samples":[[0,5,6,"hook_walk_left",4,0,false,0,-154,0.3,0.3,1],[3,9,6,"idle",7,0,true,0,-52,0.92,0.92,1]]}
+	var now := GhostTape.validate(old)
+	check(not now.is_empty() and now.samples[0][3]=="hook_walk_left" and int(now.samples[0][4])==16 and now.samples[0][6]==true and now.samples[1][3]=="hook_idle_left" and is_equal_approx(now.samples[1][9],0.43056),"races recorded with the old art still run")
+	check(not GhostTape.validate(now).is_empty(),"a converted recording is a valid one")
+	old.samples[0][4] = 8
+	check(GhostTape.validate(old).is_empty(),"old recordings are still checked")
 	invalid = tape.duplicate(true)
 	invalid.room = "../untrusted"
 	check(GhostTape.validate(invalid).is_empty(),"unknown room rejected")

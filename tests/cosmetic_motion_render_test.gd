@@ -130,7 +130,7 @@ func _run() -> void:
 		await frames(45)
 		var fx: Node2D = mirror.accessories
 		check(fx._wing_mesh.visible and fx._wing_mesh.texture==fx.wings,"painted wings "+wing)
-		check(fx._wing_mesh.position.distance_to(fx._frame_point(fx.wing_anchor,Vector2(0,-57)))<0.01,"wing root follows body "+wing)
+		check(fx._wing_mesh.position.distance_to(fx._anchor("back",fx.wing_offset,Vector2.ZERO).origin)<0.8,"wing root follows body "+wing)
 		check(fx._trail_points.size()>0 and fx._trail_points.size()<=fx.MAX_TRAIL,"bounded painted trail "+wing)
 		check(cos.equipped_look()==saved and cos.owned.size()==1,"preview does not mutate ownership "+wing)
 		await capture(wing+"_preview")

@@ -19,10 +19,10 @@ func _run() -> void:
 		await preload("res://tests/test_shutdown.gd").finish(self,failures)
 		return
 	ProjectSettings.set_setting("daily/leaderboard_url",endpoint)
-	var a := [0,100,620,"hook_idle_right",0,0,false,0,-154,0.3,0.3,1]
+	var a := [0,100,620,"hook_idle_right",0,0,false,24,-122,0.43,0.43,1]
 	var b := a.duplicate()
 	b[0] = 3
-	var tape := {"version":1,"room":"weighed_door","ticks":3,"samples":[a,b]}
+	var tape := {"version":2,"room":"weighed_door","ticks":3,"samples":[a,b]}
 	check(GhostTape.save_best(tape),"local replay saved in disposable profile")
 	var tree := get_tree()
 	var menu = load("res://ui/main_menu.tscn").instantiate()

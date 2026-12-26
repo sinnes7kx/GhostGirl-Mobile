@@ -1,0 +1,42 @@
+# Ghost Girl's sprite sheets
+
+`art/player/girl/` holds nine sheets of 8 × 8 cells (200 × 256 pixels each). Every sheet exists once per layer:
+
+| File | What it is |
+|---|---|
+| `*_body.png` | Her skin and face. Ends shortly under the dress; there is no undressed layer. |
+| `*_dress.png` | The dress. Tinted by the equipped dress colour. |
+| `*_hair.png` | Her hair. |
+| `*_front.png` | Mask of what lies in front of her hook hand. The hook is hidden there, so it sits in her fist. |
+
+All cells face right and share one origin: her feet at (76, 250). Left is the mirror image. `player/animation_atlases.gd`
+draws the layers with one small shader and is the only place that knows about sheets.
+
+| Sheet | Clips (cells) |
+|---|---|
+| idle | hook_idle 64 |
+| nails | idle_nails 64: now and then she checks her nails |
+| walk | hook_walk 32 (run), stroll 32 |
+| air | hook_jump 40, fall 24 |
+| calm | land_tidy 40 (straightens herself after a jump), object_rest 24 |
+| swing | hook_swing 40, hook_release 24 |
+| hook | hook_use 32, hook_air 32 |
+| magic | spell_cast 40, object_pickup 24 |
+| carry | object_carry 32, object_throw 32 |
+
+## Attachment points
+
+`player/ghost_girl_sheets.gd` lists for every cell where her hands, hook grip, head and back are, with their lean. Use
+`Atlases.point(sprite, "head")`. Halos, wings, carried objects and the held hook follow these. The hook is never
+painted in: `player/held_hook.gd` puts the equipped one into her hand.
+
+## Dresses
+
+A dress in the catalog with only `tints` recolours the white dress. One with `outfit` has a shape of its own and brings
+a complete set of sheets in `art/player/girl/<outfit>/`, with the same cells and points. Only the worn set is loaded.
+A hairstyle (`slot: hairstyle`, `hair`) adds one more layer, `art/player/girl/hair/<hair>/*_tie.png`, over any dress.
+
+## Making them
+
+See `tools/character/full_model/README.md`. After new sheets, import the project and run
+`godot --headless --path . -s res://tools/build_girl_frames.gd`.

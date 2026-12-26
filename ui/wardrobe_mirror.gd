@@ -1,7 +1,9 @@
 extends Control
 const ATLASES := preload("res://player/animation_atlases.gd")
 const ACCESSORIES := preload("res://effects/cosmetic_accessories.gd")
+const HELD_HOOK := preload("res://player/held_hook.gd")
 var body: AnimatedSprite2D
+var held_hook: HELD_HOOK
 var accessories: Node2D
 var _stage: Node2D
 var _hook: Texture2D
@@ -23,6 +25,9 @@ func _ready() -> void:
 	_stage = $Stage
 	body = $Stage/Body
 	ATLASES.select(body,"hook_idle",1)
+	held_hook = HELD_HOOK.new()
+	held_hook.name = "HeldHook"
+	body.add_child(held_hook)
 	accessories = $Stage/Accessories
 	accessories.bind_sprite(body)
 	accessories.preview_motion = true
@@ -49,10 +54,11 @@ func set_look(value: Dictionary) -> void:
 	look = value.duplicate(true)
 	if body==null:
 		return
-	body.modulate = Cosmetics.dress_color_for(look.get("dress",{}))
+	ATLASES.wear(body,Cosmetics.clothes_for(look))
 	accessories.set_look(look.get("headpiece",{}),look.get("companion",{}),look.get("wings",{}),look.get("trail",{}))
 	var hook_instance: Dictionary = look.get("hook",{})
 	_hook = Cosmetics.hook_texture_for(hook_instance) if not hook_instance.is_empty() else null
+	held_hook.set_hook(Cosmetics.hook_appearance_for(hook_instance))
 	_hook_tint = Color.WHITE.lerp(Cosmetics.look_tint(hook_instance),0.30) if str(hook_instance.get("id","")) in ["hook_silver_thorn","hook_moonclasp"] else Color.WHITE
 	var spell_instance: Dictionary = look.get("spell_glow",{})
 	_spell = Cosmetics.wearable_texture(str(spell_instance.get("id",""))) if not spell_instance.is_empty() else null

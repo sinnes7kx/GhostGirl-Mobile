@@ -163,10 +163,12 @@ func _draw() -> void:
 			draw_polyline(points,ink,1.5,true)
 			_label_at(Vector2(-w*0.5,35),"Approximate launch arc")
 		"player":
-			var tex := _texture("res://art/player/hd/hook_idle.png")
 			var sprite := get_parent().get_node_or_null("Visuals/AnimatedSprite2D") as AnimatedSprite2D
-			if tex!=null and (sprite==null or sprite.sprite_frames==null):
-				draw_texture_rect_region(tex,Rect2(-40.65,-100.5,81.3,108.6),Rect2(2,0,271,362))
+			if sprite==null or sprite.sprite_frames==null:
+				for layer in ["body","dress","hair"]:
+					var tex := _texture("res://art/player/girl/idle_"+layer+".png")
+					if tex!=null:
+						draw_texture_rect_region(tex,Rect2(-32.7,-107.6,86.1,110.2),Rect2(0,0,200,256))
 			_box(Rect2(-16,-80,32,80),ink)
 			_label_at(Vector2(20,-40),"Ghost Girl / spawn")
 		"optical_grille":

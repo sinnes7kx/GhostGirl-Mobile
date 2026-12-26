@@ -19,11 +19,14 @@ const ObjectAnimation = preload("res://player/object_animation.gd")
 enum ObjectPhase { NONE, PICKUP, DROP, THROW }
 var _object_phase := ObjectPhase.NONE
 var _object_time := 0.0
-var _object_frame := 0
 var _object_facing := 1
 var _object_start := Vector2.ZERO
 var _object_released := false
-var _carry_time := 0.0
+var _throw_tail := -1.0        ## finishing the throw while she stands still
+var _idle_time := 0.0
+var _strolling := false
+const HeldHook = preload("res://player/held_hook.gd")
+var _held_hook: HeldHook
 
 @export var conjuration_enabled := false
 @export_range(0.1,10.0,0.1) var conjuration_hold_seconds := 3.0
@@ -58,7 +61,6 @@ const THROW_VELOCITY := Vector2(460.0, -520.0)
 const HOLD_TO_SET_DOWN := 0.35
 const HAND_OFFSET := Vector2(14, -40)
 const CARRY_OFFSET := Vector2(0, -96)
-const FRAME := Vector2i(128, 110)
 
 enum Hook { IDLE, FLYING, SWINGING, PULLING, WINDUP }
 
@@ -139,8 +141,14 @@ var _visuals: Node2D
 @export_range(0.0,1.0,0.05) var spell_glow_strength := 0.85
 @export_group("Presentation")
 @export var visual_scale := Vector2.ONE
-## Distance travelled during a complete eight-frame walking cycle.
+## Distance travelled during one full running cycle (two steps), matched to her feet.
 @export_range(80.0,240.0,1.0) var walk_cycle_distance := 160.0
+## The same for her princess walk, used while the stick is only tilted.
+@export_range(40.0,160.0,1.0) var stroll_cycle_distance := 82.8
+## Below this speed she walks instead of running.
+@export_range(0.0,260.0,1.0) var stroll_speed := 150.0
+## Standing around for this long makes her check her nails.
+@export_range(2.0,60.0,0.5) var nail_check_after := 7.0
 @export_range(-40.0,12.0,0.5) var effects_gain_db := 0.0
 @export_range(-40.0,12.0,0.5) var hook_gain_db := 0.0
 @export var show_feedback_particles := true
@@ -211,8 +219,11 @@ func _ready() -> void:
 		visuals.add_child(_sprite)
 	if _sprite.sprite_frames==null:
 		_sprite.sprite_frames = _build_frames()
-	_sprite.offset = Vector2(0,-52)
-	_sprite.scale = Vector2(0.92,0.92)
+	_held_hook = _sprite.get_node_or_null("HeldHook") as HeldHook
+	if _held_hook==null:
+		_held_hook = HeldHook.new()
+		_held_hook.name = "HeldHook"
+		_sprite.add_child(_held_hook)
 	_sprite.frame_changed.connect(_on_spell_frame_changed)
 	_sprite.animation_finished.connect(_on_spell_animation_finished)
 	AnimationAtlases.select(_sprite, "hook_idle", facing)
@@ -263,7 +274,11 @@ func _build_frames() -> SpriteFrames:
 
 func _apply_look() -> void:
 	if _sprite:
-		_sprite.modulate = Cosmetics.dress_color()
+		var clothes: Dictionary = Cosmetics.clothes_for(Cosmetics.equipped_look())
+		AnimationAtlases.prepare(clothes)
+		AnimationAtlases.wear(_sprite,clothes)
+	if _held_hook:
+		_held_hook.set_hook(Cosmetics.hook_appearance())
 	var accessories := get_node_or_null("CosmeticAccessories")
 	if accessories==null:
 		accessories = preload("res://effects/cosmetic_accessories.gd").new()
@@ -459,7 +474,9 @@ func _walk(delta: float, axis: float) -> void:
 	if was_grounded and is_on_floor():
 		_ground_travel = absf(global_position.x-before_x)
 	if is_on_floor() and _ground_travel>0.05 and absf(velocity.x)>30.0:
-		var stride := maxf(1.0,walk_cycle_distance)
+		# Only a gently tilted stick is a stroll; she never slows down to start a run.
+		_strolling = absf(axis)*walk_speed<stroll_speed and absf(axis)>0.1
+		var stride := maxf(1.0,stroll_cycle_distance if _strolling else walk_cycle_distance)
 		_gait_phase = fposmod(_gait_phase+_ground_travel/stride,1.0)
 		_foot_distance += _ground_travel
 		if _foot_distance>=stride*0.5:
@@ -567,7 +584,7 @@ func fire_hook() -> bool:
 	hook_state = Hook.WINDUP
 	_hook_windup = 0.0
 	_air.release_time = AirAnimation.RELEASE_DURATION
-	_hook_action.begin(facing)
+	_hook_action.begin(facing,not is_on_floor())
 	_hook_audio.cue("windup", hand_position())
 	return true
 
@@ -710,7 +727,7 @@ func _nearest_crate() -> Crate:
 
 
 func _carry_rest_offset() -> Vector2:
-	return ObjectAnimation.offset_for("object_carry", 0, facing) if ObjectAnimation.has_art(_sprite) else CARRY_OFFSET
+	return ObjectAnimation.offset_for("object_rest", 0.0, facing) if ObjectAnimation.has_art(_sprite) else CARRY_OFFSET
 
 
 func _begin_pickup(crate: Crate) -> void:
@@ -740,7 +757,7 @@ func _begin_object_action(phase: int) -> void:
 	_casting = false
 	_object_phase = phase
 	_object_time = 0.0
-	_object_frame = 7 if phase == ObjectPhase.DROP else 0
+	_throw_tail = -1.0
 	_object_facing = facing
 	_object_released = false
 
@@ -750,6 +767,7 @@ func _cancel_object_action() -> void:
 	_object_time = 0.0
 	_object_released = false
 	_hand_down_time = -1.0
+	_throw_tail = -1.0
 
 
 func _update_object_action(delta: float) -> void:
@@ -760,23 +778,23 @@ func _update_object_action(delta: float) -> void:
 		_cancel_object_action()
 		return
 	_object_time += delta
-	var chronological := clampi(int(_object_time * ObjectAnimation.FPS), 0, 7)
-	_object_frame = 7 - chronological if _object_phase == ObjectPhase.DROP else chronological
-	if not _object_released and chronological >= ObjectAnimation.RELEASE_FRAME:
+	if not _object_released and _object_time >= ObjectAnimation.RELEASE:
 		if _object_phase == ObjectPhase.THROW:
 			_object_released = true
 			throw()
 		elif _object_phase == ObjectPhase.DROP:
 			_object_released = true
 			set_down()
-	if _object_time >= 8.0 / ObjectAnimation.FPS:
+	if _object_time >= ObjectAnimation.DURATION:
+		var thrown := _object_phase == ObjectPhase.THROW
+		var at := _object_time
 		_cancel_object_action()
+		_throw_tail = at if thrown else -1.0
 
 
 func pick_up(crate: Crate) -> void:
 	if not is_instance_valid(crate) or carried != null:
 		return
-	_carry_time = 0.0
 	carried = crate
 	crate.set_carried(true)
 	GameplayFeedback.play_at(self,"pickup",crate.global_position,0.75)
@@ -816,7 +834,7 @@ func set_down() -> void:
 
 func throw_origin() -> Vector2:
 	if ObjectAnimation.has_art(_sprite):
-		return global_position + ObjectAnimation.offset_for("object_throw", ObjectAnimation.RELEASE_FRAME, facing)
+		return global_position + ObjectAnimation.mirrored(ObjectAnimation.THROW_ORIGIN, facing)
 	return global_position + CARRY_OFFSET + Vector2(10 * facing, 0)
 
 
@@ -828,27 +846,31 @@ func throw_velocity() -> Vector2:
 func _update_carried_object() -> void:
 	if carried == null:
 		return
-	var position_offset := _carry_rest_offset()
-	if ObjectAnimation.has_art(_sprite):
-		if _object_phase == ObjectPhase.PICKUP:
-			position_offset = ObjectAnimation.smooth_offset("object_pickup",_object_time*ObjectAnimation.FPS,_object_facing)
-			var blend := smoothstep(0.0,1.0,clampf((_object_time*ObjectAnimation.FPS-2.0)/2.0,0.0,1.0))
-			carried.global_position = _object_start.lerp(global_position + position_offset, blend)
-			return
-		elif _object_phase == ObjectPhase.DROP:
-			# Reverse chronology: interpolate toward the next lower key pose.
-			position_offset = ObjectAnimation.offset_for("object_pickup",_object_frame,_object_facing)
-			var next_offset := ObjectAnimation.offset_for("object_pickup",maxi(0,_object_frame-1),_object_facing)
-			position_offset += ((next_offset-position_offset)*smoothstep(0.0,1.0,fposmod(_object_time*ObjectAnimation.FPS,1.0))).limit_length(4.0)
-			var blend := smoothstep(0.0,1.0,clampf((_object_time*ObjectAnimation.FPS-2.0)/2.0,0.0,1.0))
-			carried.global_position = (global_position + position_offset).lerp(global_position + Vector2(44 * _object_facing, -24), blend)
-			return
-		elif _object_phase == ObjectPhase.THROW:
-			position_offset = ObjectAnimation.smooth_offset("object_throw",_object_time*ObjectAnimation.FPS,_object_facing)
-		else:
-			var phase := _gait_phase*8.0 if _ground_travel>0.05 and absf(velocity.x)>30.0 and is_on_floor() else 0.0
-			position_offset = ObjectAnimation.smooth_offset("object_carry",phase,facing,true)
-	carried.global_position = global_position + position_offset
+	if not ObjectAnimation.has_art(_sprite):
+		carried.global_position = global_position + CARRY_OFFSET
+		return
+	var time := _object_time
+	match _object_phase:
+		ObjectPhase.PICKUP:
+			var held := ObjectAnimation.offset_for("object_pickup", ObjectAnimation.pickup_time(time), _object_facing)
+			var blend := smoothstep(0.0, 1.0, clampf((time - ObjectAnimation.GRAB) / 0.14, 0.0, 1.0))
+			carried.global_position = _object_start.lerp(global_position + held, blend)
+		ObjectPhase.DROP:
+			var held := ObjectAnimation.offset_for("object_pickup", ObjectAnimation.drop_time(time), _object_facing)
+			var blend := smoothstep(0.0, 1.0, clampf(time / ObjectAnimation.RELEASE, 0.0, 1.0))
+			carried.global_position = global_position + held.lerp(ObjectAnimation.mirrored(ObjectAnimation.SET_DOWN, _object_facing), blend)
+		ObjectPhase.THROW:
+			# Leaves her hands exactly where the physics body will start.
+			var held := ObjectAnimation.offset_for("object_throw", ObjectAnimation.throw_time(time), _object_facing)
+			var blend := smoothstep(0.6, 1.0, clampf(time / ObjectAnimation.RELEASE, 0.0, 1.0))
+			carried.global_position = global_position + held.lerp(ObjectAnimation.mirrored(ObjectAnimation.THROW_ORIGIN, _object_facing), blend)
+		_:
+			var walking := _is_walking()
+			carried.global_position = global_position + (ObjectAnimation.offset_for("object_carry", _gait_phase * AnimationAtlases.length("object_carry"), facing) if walking else ObjectAnimation.offset_for("object_rest", _idle_time, facing))
+
+
+func _is_walking() -> bool:
+	return _ground_travel>0.05 and absf(velocity.x)>30.0 and is_on_floor()
 
 
 # ---------------------------------------------------------------------------- visuals
@@ -857,8 +879,17 @@ func has_spell_animation() -> bool:
 	return spell_enabled and is_instance_valid(_sprite) and _sprite.sprite_frames.has_animation("spell_cast_right") and _sprite.sprite_frames.has_animation("spell_cast_left")
 
 
+## Her arms still follow through after this, but the next spell may already interrupt it.
+const SPELL_RECAST := 0.66
+
+func _cast_busy() -> bool:
+	if not _casting:
+		return false
+	return AnimationAtlases.Sheets.CLIPS["spell_cast"].time[_sprite.frame] < SPELL_RECAST
+
+
 func start_spell_cast() -> bool:
-	if not has_spell_animation() or _fading or _casting or carried != null or hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE or not is_on_floor():
+	if not has_spell_animation() or _fading or _cast_busy() or carried != null or hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE or not is_on_floor():
 		return false
 	_hook_action.cancel()
 	_casting = true
@@ -867,7 +898,8 @@ func start_spell_cast() -> bool:
 	_sprite.rotation = 0.0
 	_sprite.position = Vector2.ZERO
 	AnimationAtlases.select(_sprite, "spell_cast", _cast_facing)
-	_sprite.set_frame_and_progress(0, 0.0)
+	# The orb leaves with the button press, so her arms are already on their way.
+	_sprite.set_frame_and_progress(AnimationAtlases.frame_at("spell_cast", 0.08), 0.0)
 	_release_moon_spell()
 	return true
 
@@ -952,25 +984,40 @@ func _on_spell_animation_finished() -> void:
 func _animate(_axis: float, delta: float = 0.0) -> void:
 	if _casting and (carried != null or hook_state != Hook.IDLE):
 		_casting = false
+	if is_instance_valid(_held_hook):
+		# Once thrown, the hook is drawn at the end of its chain instead.
+		_held_hook.set_allowed(hook_state == Hook.IDLE or hook_state == Hook.WINDUP)
 	if _casting:
+		_idle_time = 0.0
 		return
-	if ObjectAnimation.has_art(_sprite) and hook_state == Hook.IDLE:
+	if hook_state == Hook.IDLE:
 		if _object_phase != ObjectPhase.NONE:
-			var base := "object_throw" if _object_phase == ObjectPhase.THROW else "object_pickup"
-			ObjectAnimation.pose(_sprite, base, _object_frame, _object_facing)
+			match _object_phase:
+				ObjectPhase.THROW:
+					ObjectAnimation.pose(_sprite, "object_throw", ObjectAnimation.throw_time(_object_time), _object_facing)
+				ObjectPhase.DROP:
+					ObjectAnimation.pose(_sprite, "object_pickup", ObjectAnimation.drop_time(_object_time), _object_facing)
+				_:
+					ObjectAnimation.pose(_sprite, "object_pickup", ObjectAnimation.pickup_time(_object_time), _object_facing)
+			_idle_time = 0.0
 			return
 		if carried != null:
-			var walking := _ground_travel>0.05 and absf(velocity.x)>30.0 and is_on_floor()
-			_object_frame = clampi(int(_gait_phase*8.0),0,7) if walking else 0
-			ObjectAnimation.pose(_sprite, "object_carry", _object_frame, facing)
+			if _is_walking():
+				_idle_time = 0.0
+				ObjectAnimation.pose(_sprite, "object_carry", _gait_phase * AnimationAtlases.length("object_carry"), facing)
+			else:
+				_idle_time += delta
+				ObjectAnimation.pose(_sprite, "object_rest", _idle_time, facing)
 			return
 	if hook_state == Hook.SWINGING and is_instance_valid(hook_target):
 		if _hook_swing.present(_sprite, to_local(hook_target.global_position), velocity, _hook_action.direction, delta):
 			_hook_action.direction = _hook_swing.direction
+			_idle_time = 0.0
 			return
 	_hook_swing.reset()
 	_sprite.position = Vector2.ZERO
-	if not _fading and hook_state == Hook.IDLE and carried == null and _air.releasing() and _air.present(_sprite, velocity, facing):
+	_sprite.rotation = 0.0
+	if not _fading and hook_state == Hook.IDLE and _air.releasing() and _air.present(_sprite, velocity, facing):
 		return
 	var windup := hook_state == Hook.WINDUP
 	var tethered := hook_state != Hook.IDLE and not windup
@@ -978,20 +1025,35 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 	if is_instance_valid(hook_target) and (windup or tethered):
 		var dx := hook_target.global_position.x - global_position.x
 		pose_direction = _hook_action.direction if absf(dx) < 12.0 else (1 if dx > 0.0 else -1)
-	if _hook_action.update(_sprite, windup, tethered, _hook_windup, pose_direction, delta, carried != null):
-		_sprite.rotation = clampf(velocity.x / 2500.0, -0.3, 0.3) if hook_state == Hook.SWINGING else 0.0
+	var walking := _is_walking()
+	if _hook_action.update(_sprite, windup, tethered, _hook_windup, pose_direction, delta, carried != null, walking or not is_on_floor()):
+		_idle_time = 0.0
 		return
-	if not _fading and hook_state == Hook.IDLE and carried == null and _air.present(_sprite, velocity, facing):
+	# The end of a throw is only for show: anything else she does cuts it short.
+	if _throw_tail >= 0.0:
+		_throw_tail += delta
+		var at := ObjectAnimation.throw_time(_throw_tail)
+		if walking or not is_on_floor() or at >= AnimationAtlases.length("object_throw") or facing != _object_facing:
+			_throw_tail = -1.0
+		else:
+			_idle_time = 0.0
+			ObjectAnimation.pose(_sprite, "object_throw", at, _object_facing)
+			return
+	if not _fading and hook_state == Hook.IDLE and _air.present(_sprite, velocity, facing):
+		_idle_time = 0.0
 		return
-	var walking := _ground_travel>0.05 and absf(velocity.x)>30.0 and is_on_floor()
-	var base := "walk" if walking else "idle"
-	if hook_state == Hook.IDLE and carried == null:
-		base = "hook_walk" if walking else "hook_idle"
 	if walking:
-		AnimationAtlases.gait(_sprite,base,facing,_gait_phase)
-	else:
-		AnimationAtlases.select(_sprite,base,facing)
-	_sprite.rotation = clampf(velocity.x / 2500.0, -0.3, 0.3) if hook_state == Hook.SWINGING else 0.0
+		_idle_time = 0.0
+		AnimationAtlases.gait(_sprite, "stroll" if _strolling else "hook_walk", facing, _gait_phase)
+		return
+	_idle_time += delta
+	var nails := _idle_time - nail_check_after
+	if nails >= AnimationAtlases.length("idle_nails"):
+		_idle_time = 0.0
+	elif nails >= 0.0:
+		AnimationAtlases.pose(_sprite, "idle_nails", facing, nails)
+		return
+	AnimationAtlases.select(_sprite, "hook_idle", facing)
 
 
 func _update_hook_trail() -> void:
@@ -1034,8 +1096,8 @@ func _draw_hook_tether() -> void:
 	var visuals := _sprite.get_parent() as Node2D
 	if hook_state == Hook.SWINGING and _hook_swing.active:
 		from = to_local(visuals.to_global(_hook_swing.grip(_sprite)))
-	elif String(_sprite.animation).begins_with("hook_use_") and _sprite.frame>=3 and _sprite.frame<=5:
-		from = to_local(visuals.to_global(_hook_action.visual_hand(_sprite,Vector2.ZERO)))
+	else:
+		from = to_local(visuals.to_global(_hook_action.visual_hand(_sprite,visuals.to_local(hand_position()))))
 	var to := to_local(hook_tip)
 	var distance := from.distance_to(to)
 	if distance < 1.0:
@@ -1168,7 +1230,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func try_conjure_moonstone() -> bool:
-	if not conjuration_enabled or not spell_enabled or _fading or _casting or carried != null or hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE:
+	if not conjuration_enabled or not spell_enabled or _fading or _cast_busy() or carried != null or hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE:
 		return false
 	if is_instance_valid(_conjured_stone):
 		return false

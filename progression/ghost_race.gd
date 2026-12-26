@@ -16,6 +16,7 @@ var _exit_point := Vector2.INF
 var _player_ahead := true
 var _lead_known := false
 var _clock := 0.0
+const ATLASES := preload("res://player/animation_atlases.gd")
 const ECHO_TINT := Color(0.50, 0.82, 1.0)
 
 func configure(player: Player, room: String, tape: Dictionary = {}) -> void:
@@ -32,7 +33,6 @@ func configure(player: Player, room: String, tape: Dictionary = {}) -> void:
 	if not opponent.is_empty():
 		_ghost = Sprite2D.new()
 		_ghost.name = "Echo"
-		_ghost.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_ghost.z_index = 1
 		add_child(_ghost)
 		_show_tick(0.0)
@@ -89,10 +89,9 @@ func _show_tick(tick: float) -> void:
 	var t := clampf((tick-float(a[0]))/maxf(1.0,float(b[0])-float(a[0])),0.0,1.0)
 	var atlas := _source.sprite_frames
 	var anim := StringName(str(a[3]))
-	if not atlas.has_animation(anim) or int(a[4])>=atlas.get_frame_count(anim):
+	if not ATLASES.show_cell(_ghost,atlas,anim,int(a[4])):
 		_ghost.hide()
 		return
-	_ghost.texture = atlas.get_frame_texture(anim,int(a[4]))
 	var start := Vector2(float(a[1]),float(a[2]))
 	var end := Vector2(float(b[1]),float(b[2]))
 	# Avoid streaking across the screen when a recorded death teleports.

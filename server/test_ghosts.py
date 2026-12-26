@@ -11,10 +11,10 @@ import daily
 import ghosts
 
 def tape():
-    sample=[0,100,620,"hook_idle_right",0,0,False,0,-154,0.3,0.3,1]
+    sample=[0,100,620,"hook_idle_right",0,0,False,24,-122,0.43,0.43,1]
     end=sample.copy()
     end[0]=3
-    return dict(version=1,room="weighed_door",ticks=3,samples=[sample,end])
+    return dict(version=2,room="weighed_door",ticks=3,samples=[sample,end])
 
 class GhostTests(unittest.TestCase):
     def setUp(self):
@@ -29,12 +29,12 @@ class GhostTests(unittest.TestCase):
 
     def test_validation(self):
         self.assertEqual(ghosts.validate(tape()),tape())
-        for key,value in [("room","../other"),("ticks",True),("ticks",8),("version",2)]:
+        for key,value in [("room","../other"),("ticks",True),("ticks",8),("version",1)]:
             bad=tape()
             bad[key]=value
             with self.assertRaises(ValueError):
                 ghosts.validate(bad)
-        for index,value in [(0,0),(1,float("nan")),(3,"invalid"),(6,1),(9,-1)]:
+        for index,value in [(0,0),(1,float("nan")),(3,"invalid"),(4,64),(6,1),(9,-1)]:
             bad=tape()
             bad["samples"][1][index]=value
             with self.assertRaises(ValueError):

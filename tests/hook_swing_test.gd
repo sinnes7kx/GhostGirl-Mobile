@@ -1,6 +1,7 @@
 extends SceneTree
 const Atlases = preload("res://player/animation_atlases.gd")
 const Swing = preload("res://player/hook_swing_animation.gd")
+const ROPE := 220.0
 var failures := 0
 func _initialize() -> void:
 	_run.call_deferred()
@@ -9,38 +10,52 @@ func check(ok: bool, message: String) -> void:
 	if not ok:
 		failures += 1
 func _run() -> void:
-	var frames := Atlases.build()
-	for row in 2:
-		var anim := "hook_swing_right" if row == 0 else "hook_swing_left"
-		var ok := frames.has_animation(anim)
-		if ok:
-			ok = frames.get_frame_count(anim) == 8 and not frames.get_animation_loop(anim)
-			for i in frames.get_frame_count(anim):
-				var tex := frames.get_frame_texture(anim, i) as AtlasTexture
-				ok = ok and tex.region == Rect2(2 + 271*i, 362*row, 271, 362) and tex.filter_clip
-		check(ok, anim + " ordered clipped atlas cells")
 	var sprite := AnimatedSprite2D.new()
-	sprite.sprite_frames = frames
+	sprite.sprite_frames = load("res://player/ghost_girl_frames.tres")
 	root.add_child(sprite)
 	var swing := Swing.new()
-	check(swing.present(sprite, Vector2(0,-280), Vector2.ZERO, 1, 1.0/60.0), "overhead pose selected")
-	check(sprite.animation == "hook_swing_right" and sprite.frame == 0 and not sprite.is_playing(), "starts with hanging pose")
-	var stationary := swing.grip(sprite)
-	check(stationary.y < -90.0, "hands above head")
-	for i in 30:
-		swing.present(sprite, Vector2(0,-280), Vector2(460,0), 1, 1.0/60.0)
-	check(sprite.frame == 3, "fast traverse uses flowing hair pose")
-	check(swing.grip(sprite).is_equal_approx(stationary), "grip stable across frames")
-	for i in 40:
-		swing.present(sprite, Vector2(0,-280), Vector2(10,0), 1, 1.0/60.0)
-	check(sprite.frame >= 6, "slowing settles into trailing poses")
-	for i in 30:
-		swing.present(sprite, Vector2(150,-250), Vector2(-350,0), 1, 1.0/60.0)
-	check(sprite.animation == "hook_swing_left" and not sprite.flip_h, "reversal uses left row without double mirroring")
-	check(sprite.rotation > 0.0 and not sprite.position.is_zero_approx(), "art leans towards ring around torso")
-	var expected := sprite.transform * (Swing.GRIP_LEFT - Vector2(Atlases.CELL)/2.0 + sprite.offset)
-	check(swing.grip(sprite).is_equal_approx(expected), "chain grip includes scale and tilt")
+	# A real pendulum, starting far out on the left.
+	var angle := 0.9
+	var spin := 0.0
+	var dt := 1.0 / 60.0
+	var held := true
+	var last := -1
+	var jump := 0
+	var turned := 0
+	var frames_seen := {}
+	var side := 1
+	for i in 300:
+		spin -= Swing.GRAVITY / ROPE * sin(angle) * dt
+		angle += spin * dt
+		var ring := Swing.BODY_PIVOT + Vector2(sin(angle), -cos(angle)) * ROPE
+		var speed := Vector2(cos(angle), sin(angle)) * -spin * ROPE
+		check_quiet(swing.present(sprite, ring, speed, 1, dt))
+		if i == 0:
+			check(sprite.animation == "hook_swing_right" and not sprite.is_playing(), "first pass goes towards the ring")
+		if i > 20:
+			var along := (ring - Swing.BODY_PIVOT).normalized()
+			var hand := swing.grip(sprite) - Swing.BODY_PIVOT
+			held = held and absf(hand.length() - Swing.HAND_REACH) < 0.1 and hand.normalized().dot(along) > 0.98
+		if swing.direction != side:
+			side = swing.direction
+			turned += 1
+			last = -1
+		elif last >= 0:
+			jump = maxi(jump, absi(sprite.frame - last))
+		last = sprite.frame
+		frames_seen[sprite.frame] = true
+	check(turned >= 3, "every way back shows the mirrored pass")
+	check(held, "both hands stay on the chain, above the body")
+	check(jump <= 3, "passes run without skipping (largest step %d)" % jump)
+	check(frames_seen.size() > 34, "the whole clip is used (%d cells)" % frames_seen.size())
+	check(sprite.flip_h == (swing.direction < 0), "mirroring follows the direction")
+	for i in 90:
+		swing.present(sprite, Vector2(0, -260), Vector2(4, 0), 1, dt)
+	check(absf(sprite.rotation) < 0.02 and absi(sprite.frame - Atlases.frame_at("hook_swing", 0.55)) <= 1, "hanging still, she simply hangs")
 	swing.reset()
 	check(not swing.active, "reset clears swing state")
 	print("RESULT %d failures" % failures)
 	quit(failures)
+func check_quiet(ok: bool) -> void:
+	if not ok:
+		check(false, "swing pose missing")

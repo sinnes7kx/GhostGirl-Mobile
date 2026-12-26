@@ -50,6 +50,13 @@ const CATALOG := [
 		"tints": [["Moon-blue","a8b8eb"],["Silver","e6e2f0"],["Lavender","c2a9df"]], "sku": ""},
 	{"id": "dress_rose_mourning", "name": "Rosemourning Dress", "slot": "dress", "tier": Tier.ROSE,
 		"tints": [["Wine","8e536d"],["Lilac","c5a5d6"],["Ink","656173"]], "sku": ""},
+	# Dresses with a shape of their own: `outfit` names their sheets in art/player/girl/.
+	{"id": "dress_patchwork", "name": "Puppeteer's Patchwork", "slot": "dress", "tier": Tier.ROSE, "outfit": "patchwork",
+		"tints": [["Original","ffffff"],["Moonlit","b9b4f0"],["Faded","d9c8b4"]], "sku": ""},
+	{"id": "dress_gothic", "name": "Black Rose Gown", "slot": "dress", "tier": Tier.MOONLIT, "outfit": "gothic",
+		"tints": [["Black rose","ffffff"],["Nightshade","a48cf0"],["Deep sea","7ab4d8"]], "sku": ""},
+	{"id": "hair_pigtails", "name": "Ribbon Pigtails", "slot": "hairstyle", "tier": Tier.LACE, "hair": "pigtails",
+		"tints": [["Red ribbons","ffffff"]], "sku": ""},
 	{"id": "hook_silver_thorn", "name": "Silver Thorn Hook", "slot": "hook", "tier": Tier.LACE,
 		"tints": [["Silver","d9dfea"],["Moon-blue","b0c6ed"],["Lavender","c6b0ec"]], "sku": ""},
 	{"id": "hook_moonclasp", "name": "Moonclasp Hook", "slot": "hook", "tier": Tier.ROSE,
@@ -99,6 +106,7 @@ const HOOK_HEAD_PATHS := ["res://art/ui/hook_head.png", "res://art/ui/hook_head_
 var _hook_heads: Dictionary = {}
 var _secret_head: Texture2D
 var _variant_art: Dictionary = {}
+const ATLASES := preload("res://player/animation_atlases.gd")
 const PAINTED := preload("res://art/painted_texture_source.gd")
 
 var owned: Array[Dictionary] = []          ## rolled or bought instances
@@ -167,7 +175,7 @@ func roll(rng: RandomNumberGenerator = null) -> Dictionary:
 	var tier := _weighted(rng, current_odds())
 	var pool := items_of_tier(tier)
 	var entry: Dictionary = pool[rng.randi_range(0, pool.size() - 1)]
-	var tint := _weighted(rng, TINT_ODDS)
+	var tint := mini(_weighted(rng, TINT_ODDS), entry.tints.size() - 1)
 	var wear := _weighted(rng, WEAR_ODDS)
 	var shimmer := tier >= Tier.MOONLIT and rng.randf() < SHIMMER_CHANCE
 	var instance := {
@@ -449,23 +457,26 @@ func secret_hook_texture() -> Texture2D:
 ## Both visual components are derived from ONE equipped hook instance.
 ## Old saves and fixed store/crafted items default to polished silver.
 func hook_appearance() -> Dictionary:
-	var index := int(equipped.get("hook", -1))
-	if index < 0 or index >= owned.size():
+	return hook_appearance_for(worn_instance("hook"))
+
+const BLADE_GRIP := {"grip": Vector2(0.17, 0.42), "grip_angle": 0.0}  ## where the plain hooks are held
+
+func hook_appearance_for(instance: Dictionary) -> Dictionary:
+	if instance.is_empty():
 		return {"head": _hook_head(0), "chain": CHAIN_COLORS[0]}
-	var instance: Dictionary = owned[index]
 	if item(str(instance.id)).get("slot", "") != "hook":
 		return {"head": _hook_head(0), "chain": CHAIN_COLORS[0]}
 	if instance.id == SECRET_HOOK:
 		return {"head":secret_hook_texture(),"chain":Color("e5c692")}
 	if instance.id==PRESTIGE_HOOK:
 		if cosmetic_art_available(PRESTIGE_HOOK):
-			return {"head":look_texture(PRESTIGE_HOOK),"head_tint":Color("e6ab9a"),"chain":Color("e6ab9a")}
+			return {"head":look_texture(PRESTIGE_HOOK),"head_tint":Color("e6ab9a"),"chain":Color("e6ab9a")}.merged(BLADE_GRIP)
 		return {"head":_hook_head(0),"chain":CHAIN_COLORS[0]}
 	if instance.id in ["hook_silver_thorn","hook_moonclasp"]:
 		if not cosmetic_art_available(str(instance.id)):
 			return {"head":_hook_head(0),"chain":CHAIN_COLORS[0]}
 		var texture := look_texture(str(instance.id))
-		return {"head":texture,"head_tint":Color.WHITE.lerp(look_tint(instance),0.30),"chain":CHAIN_COLORS[clampi(int(instance.get("chain_variant",0)),0,CHAIN_COLORS.size()-1)]}
+		return {"head":texture,"head_tint":Color.WHITE.lerp(look_tint(instance),0.30),"chain":CHAIN_COLORS[clampi(int(instance.get("chain_variant",0)),0,CHAIN_COLORS.size()-1)]}.merged(BLADE_GRIP)
 	return {
 		"head": _hook_head(int(instance.get("tint", 0))),
 		"chain": CHAIN_COLORS[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_COLORS.size()-1)]
@@ -553,6 +564,9 @@ func icon_texture(id: String) -> Texture2D:
 # Legacy card-only images remain available to the catalog, never as wearables.
 const CARD_ONLY_LOOKS := ["ribbon_bone_lace","companion_midnight_watch","glow_lunar_requiem"]
 func cosmetic_art_available(id: String) -> bool:
+	var entry := item(id)
+	if entry.has("outfit") or entry.has("hair"):
+		return ATLASES.has_set(entry.outfit if entry.has("outfit") else "hair/" + str(entry.hair))
 	id = _art_id(id)
 	return id not in CARD_ONLY_LOOKS and (id not in PAINTED.PAINTED_IDS or PAINTED.available(id))
 
@@ -587,8 +601,19 @@ func hook_texture_for(instance: Dictionary) -> Texture2D:
 
 func equipped_look() -> Dictionary:
 	var result := {}
-	for slot: String in ["dress","hook","spell_glow","headpiece","companion","wings","trail"]:
+	for slot: String in ["dress","hook","spell_glow","headpiece","companion","wings","trail","hairstyle"]:
 		result[slot] = worn_instance(slot).duplicate(true)
+	return result
+
+## What she wears, for AnimationAtlases.wear(). Missing sheets fall back to her own white dress.
+func clothes_for(look: Dictionary) -> Dictionary:
+	var dress: Dictionary = look.get("dress", {})
+	var hair: Dictionary = look.get("hairstyle", {})
+	var result := {"outfit": "", "hair": "", "color": dress_color_for(dress)}
+	if not dress.is_empty() and item(str(dress.id)).has("outfit") and cosmetic_art_available(str(dress.id)):
+		result.outfit = item(str(dress.id)).outfit
+	if not hair.is_empty() and cosmetic_art_available(str(hair.id)):
+		result.hair = "hair/" + str(item(str(hair.id)).hair)
 	return result
 
 func dress_color_for(instance: Dictionary) -> Color:

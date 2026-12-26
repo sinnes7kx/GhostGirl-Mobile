@@ -2,22 +2,23 @@ extends Node2D
 ## Visual-only accessories using the actual animated sprite transform.
 const MOTION := preload("res://effects/cosmetic_motion.gd")
 const PAINTED := preload("res://art/painted_texture_source.gd")
+const ATLASES := preload("res://player/animation_atlases.gd")
 const WING_MESH := preload("res://effects/painted_wing_mesh.gd")
 const MAX_TRAIL := 24
 const TRAIL_LIFE := 1.15
 
 @export_group("Headpiece placement")
-@export var head_anchor := Vector2(0.5,0.17)
-@export var swing_head_anchor := Vector2(0.5,0.29)
+## World pixels from the crown of her head, turning with it.
+@export var headpiece_offset := Vector2(0,6)
 @export_range(10.0,100.0,1.0) var headpiece_size := 38.0
 @export var halo_height := 9.0
 @export_group("Companion placement")
-@export var companion_anchor := Vector2(0.5,0.47)
 @export_range(10.0,100.0,1.0) var companion_size := 26.0
 @export var companion_offset := Vector2(45.0,-8.0)
 @export var companion_bob := 5.0
 @export_group("Wings")
-@export var wing_anchor := Vector2(0.5,0.45)
+## World pixels from between her shoulder blades, turning with her back.
+@export var wing_offset := Vector2.ZERO
 @export_range(20.0,180.0,1.0) var moth_wing_size := 95.0
 @export_range(20.0,180.0,1.0) var nocturne_wing_size := 88.0
 @export_group("Trail")
@@ -128,24 +129,19 @@ func _configure_wings() -> void:
 	var pivot_y := 0.34 if _wing_id=="wings_nocturne" else 0.46
 	_wing_mesh.mesh = WING_MESH.build(pivot_y)
 
-func _frame_point(uv: Vector2, fallback: Vector2) -> Vector2:
+## Position and lean of a sheet attachment point ("head" or "back"), following her every cell.
+func _anchor(kind: String, offset: Vector2, fallback: Vector2) -> Transform2D:
 	if not is_instance_valid(_sprite) or _sprite.sprite_frames==null:
-		return fallback
-	var texture := _sprite.sprite_frames.get_frame_texture(_sprite.animation,_sprite.frame)
-	if texture==null:
-		return fallback
-	var local := (uv-Vector2(0.5,0.5))*texture.get_size()+_sprite.offset
-	if _sprite.flip_h:
-		local.x = -local.x
-	return to_local(_sprite.to_global(local))
+		return Transform2D(0.0,fallback)
+	var side := -1.0 if _sprite.flip_h else 1.0
+	var lean := float(ATLASES.values(_sprite,kind)[2])*side+_sprite.rotation
+	var at := to_local((_sprite.get_parent() as CanvasItem).get_global_transform()*ATLASES.point(_sprite,kind))
+	return Transform2D(lean,at+Vector2(offset.x*side,offset.y).rotated(lean)*_body_scale())
 
 func _body_scale() -> float:
-	if not is_instance_valid(_sprite) or _sprite.sprite_frames==null:
+	if not is_instance_valid(_sprite):
 		return 1.0
-	var texture := _sprite.sprite_frames.get_frame_texture(_sprite.animation,_sprite.frame)
-	if texture==null:
-		return 1.0
-	return clampf(texture.get_height()*_sprite.global_transform.y.length()/maxf(global_transform.y.length(),0.001)/108.6,0.45,3.0)
+	return clampf(_sprite.global_transform.y.length()/maxf(global_transform.y.length(),0.001)/ATLASES.ART_SCALE,0.45,3.0)
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
@@ -183,12 +179,11 @@ func _update_wings(delta: float, alpha: float) -> void:
 	_lean = MOTION.spring(_lean,drag,dt,68.0 if pale else 42.0,13.0)
 	var lift_target := clampf(-speed.y/3000.0-acceleration.y/22000.0,-0.18,0.18) if not grounded else 0.0
 	_lift = MOTION.spring(_lift,lift_target,dt,65.0 if pale else 38.0,11.0)
-	var anchor := _frame_point(wing_anchor,Vector2(0,-57))
-	var body_angle := _sprite.rotation if is_instance_valid(_sprite) else 0.0
+	var anchor := _anchor("back",wing_offset,Vector2(0,-71))
 	var extent := moth_wing_size if pale else nocturne_wing_size
-	_wing_mesh.position = anchor
+	_wing_mesh.position = anchor.origin
 	_wing_material.set_shader_parameter("profile_facing", -1.0 if facing<0 else 1.0)
-	_wing_mesh.rotation = body_angle
+	_wing_mesh.rotation = anchor.get_rotation()
 	_wing_mesh.scale = Vector2(extent,extent*_wing_size.y/maxf(_wing_size.x,1.0))*factor
 	_wing_mesh.modulate = Color(Color.WHITE.lerp(wings_tint,0.32),0.92*alpha)
 	_wing_material.set_shader_parameter("spread",clampf(_flap.x,0.52,1.14))
@@ -253,18 +248,17 @@ func _draw() -> void:
 			draw_texture_rect(_particle_tex,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(trail_tint,0.44),life*shimmer*0.78))
 		draw_set_transform(Vector2.ZERO)
 	if head!=null:
-		var uv := head_anchor
-		if is_instance_valid(_sprite) and String(_sprite.animation).begins_with("hook_swing"):
-			uv = swing_head_anchor
-		var at := _frame_point(uv,Vector2(0,-96))
+		var anchor := _anchor("head",headpiece_offset,Vector2(0,-92))
 		var dims := head.get_size()
 		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*headpiece_size*factor
 		if _head_id.begins_with("halo_"):
-			at.y -= halo_height*factor
+			anchor.origin -= anchor.y.normalized()*(halo_height+headpiece_offset.y)*factor
+		draw_set_transform(anchor.origin,anchor.get_rotation())
 		# Preserve painted values instead of crushing black lace into a flat tint.
-		draw_texture_rect(head,Rect2(at-extent*0.5,extent),false,Color.WHITE.lerp(head_tint,0.28))
+		draw_texture_rect(head,Rect2(-extent*0.5,extent),false,Color.WHITE.lerp(head_tint,0.28))
+		draw_set_transform(Vector2.ZERO)
 	if companion!=null:
-		var at := _frame_point(companion_anchor,Vector2(0,-62))+Vector2(-float(facing)*companion_offset.x,companion_offset.y+sin(_clock*2.0)*companion_bob)*factor
+		var at := Vector2(0,-56)*factor+Vector2(-float(facing)*companion_offset.x,companion_offset.y+sin(_clock*2.0)*companion_bob)*factor
 		var dims := companion.get_size()
 		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*companion_size*factor
 		draw_texture_rect(companion,Rect2(at-extent*0.5,extent),false,Color.WHITE.lerp(companion_tint,0.30))

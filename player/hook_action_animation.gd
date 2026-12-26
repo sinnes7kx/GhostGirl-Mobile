@@ -2,17 +2,22 @@ extends RefCounted
 ## Physics-owned timing: one windup, launch/hold, then recovery. Never loops the throw.
 const Atlases = preload("res://player/animation_atlases.gd")
 const WINDUP := 0.15
-const RECOVERY := 0.14
+## Clip times on the ground and in the air: the hook leaves her hand, and the pose she holds while it is out.
+const LAUNCH := {"hook_use": 0.27, "hook_air": 0.24}
+const HOLD := {"hook_use": 0.86, "hook_air": 0.54}
+const RECOVERY_SPEED := 1.25
+var clip := "hook_use"
 var active_time := 0.0
-var recovery_time := 0.0
 var direction := 1
 var was_active := false
 var recovering := false
+var time := 0.0
 
-func begin(facing: int) -> void:
+func begin(facing: int, airborne: bool = false) -> void:
 	direction = facing
+	clip = "hook_air" if airborne else "hook_use"
 	active_time = 0.0
-	recovery_time = 0.0
+	time = 0.0
 	was_active = true
 	recovering = false
 
@@ -20,9 +25,10 @@ func cancel() -> void:
 	was_active = false
 	recovering = false
 	active_time = 0.0
-	recovery_time = 0.0
+	time = 0.0
 
-func update(sprite: AnimatedSprite2D, windup: bool, tethered: bool, windup_time: float, facing: int, delta: float, carrying: bool) -> bool:
+## `busy` is anything better to do than put the hook away gracefully (walking, falling).
+func update(sprite: AnimatedSprite2D, windup: bool, tethered: bool, windup_time: float, facing: int, delta: float, carrying: bool, busy: bool = false) -> bool:
 	if carrying:
 		cancel()
 		return false
@@ -30,37 +36,32 @@ func update(sprite: AnimatedSprite2D, windup: bool, tethered: bool, windup_time:
 		if not was_active:
 			begin(facing)
 		direction = facing
-		var index := clampi(int(windup_time / WINDUP * 3.0), 0, 2)
 		if tethered:
-			index = 3 + clampi(int(active_time * 16.0), 0, 2)
+			time = minf(HOLD[clip], LAUNCH[clip] + active_time)
 			active_time += delta
-		return _pose(sprite, index)
+		else:
+			time = clampf(windup_time / WINDUP, 0.0, 0.98) * LAUNCH[clip]
+		return _pose(sprite)
 	if was_active:
 		was_active = false
 		recovering = true
-		recovery_time = 0.0
+		time = HOLD[clip]
 	if recovering:
-		if recovery_time >= RECOVERY:
+		if busy or clip == "hook_air" or time >= Atlases.length(clip):
 			cancel()
 			return false
-		var index := 6 + clampi(int(recovery_time / RECOVERY * 2.0), 0, 1)
-		recovery_time += delta
-		return _pose(sprite, index)
+		_pose(sprite)
+		time += delta * RECOVERY_SPEED
+		return true
 	return false
 
-func _pose(sprite: AnimatedSprite2D, index: int) -> bool:
-	if not Atlases.select(sprite,"hook_use",direction,1.0,true):
-		return false
-	sprite.pause()
-	sprite.set_frame_and_progress(index, 0.0)
+func _pose(sprite: AnimatedSprite2D) -> bool:
+	Atlases.pose(sprite, clip, direction, time)
 	return true
 
+## Hand that throws the chain, in the space of the sprite's parent.
 func visual_hand(sprite: AnimatedSprite2D, fallback: Vector2) -> Vector2:
-	if not String(sprite.animation).begins_with("hook_use_") or sprite.frame < 3 or sprite.frame > 5:
+	var base := Atlases.base_of(sprite.animation)
+	if not LAUNCH.has(base) or sprite.frame < Atlases.frame_at(base, LAUNCH[base]):
 		return fallback
-	# The action atlas is normalized to the same foot origin as the other HD art.
-	# These are local presentation anchors only, never physics offsets.
-	var anchors := [Vector2(29, -48), Vector2(32, -52), Vector2(35, -54)]
-	var point: Vector2 = anchors[sprite.frame - 3]
-	point.x *= direction
-	return point.rotated(sprite.rotation)
+	return Atlases.point(sprite, "grip")

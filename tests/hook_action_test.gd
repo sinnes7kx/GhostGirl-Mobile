@@ -12,30 +12,40 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 
 func _run() -> void:
-	for use_art in [false, true]:
+	for airborne in [false, true]:
+		var clip := "hook_air" if airborne else "hook_use"
 		var sprite := AnimatedSprite2D.new()
-		sprite.sprite_frames = Atlases.build(use_art)
+		sprite.sprite_frames = load("res://player/ghost_girl_frames.tres")
 		root.add_child(sprite)
 		var action := Action.new()
-		check(sprite.sprite_frames.get_frame_count("hook_use_right") == 8 and sprite.sprite_frames.get_frame_count("hook_use_left") == 8, "eight frames per direction")
-		check(not sprite.sprite_frames.get_animation_loop("hook_use_right"), "throw never loops")
-		action.begin(-1)
-		check(action.update(sprite, true, false, 0.0, -1, 0.0, false) and sprite.frame == 0 and sprite.animation == "hook_use_left" and not sprite.flip_h, "left windup starts at zero")
+		var launch := Atlases.frame_at(clip, Action.LAUNCH[clip])
+		check(not sprite.sprite_frames.get_animation_loop(clip + "_right"), "throw never loops")
+		action.begin(-1, airborne)
+		check(action.update(sprite, true, false, 0.0, -1, 0.0, false) and sprite.frame == 0 and sprite.animation == clip + "_left" and sprite.flip_h, "left windup starts at zero")
 		action.update(sprite, true, false, 0.11, -1, 0.0, false)
-		check(sprite.frame == 2, "windup advances in order")
+		check(sprite.frame > 3 and sprite.frame < launch, "windup advances in order")
 		action.update(sprite, false, true, 0.15, -1, 0.07, false)
-		check(sprite.frame == 3, "launch starts on fourth frame")
+		check(sprite.frame == launch, "launch shows the hook leaving her hand")
 		action.update(sprite, false, true, 0.15, -1, 0.07, false)
-		check(sprite.frame == 4, "launch advances to fifth frame")
+		check(sprite.frame > launch, "arm follows through")
 		action.update(sprite, false, true, 0.15, -1, 2.0, false)
 		action.update(sprite, false, true, 0.15, -1, 1.0, false)
-		check(sprite.frame == 5 and not sprite.is_playing(), "holds tether pose without replay")
+		var held := sprite.frame
+		check(held == Atlases.frame_at(clip, Action.HOLD[clip]) and not sprite.is_playing(), "holds tether pose without replay")
 		check(action.visual_hand(sprite, Vector2.ZERO).x < 0.0, "left-facing tether starts at hand")
-		action.update(sprite, false, false, 0.0, 1, 0.08, false)
-		check(sprite.frame == 6 and sprite.animation == "hook_use_left", "recovery retains launch direction")
-		action.update(sprite, false, false, 0.0, 1, 0.08, false)
-		check(sprite.frame == 7, "recovery reaches final frame")
-		check(not action.update(sprite, false, false, 0.0, 1, 0.0, false), "returns to locomotion")
+		var recovering := action.update(sprite, false, false, 0.0, 1, 0.08, false)
+		if airborne:
+			check(not recovering, "falling takes over at once in the air")
+		else:
+			action.update(sprite, false, false, 0.0, 1, 0.08, false)
+			check(recovering and sprite.frame > held and sprite.animation == clip + "_left", "recovery retains launch direction")
+			for i in 40:
+				action.update(sprite, false, false, 0.0, 1, 0.02, false)
+			check(not action.update(sprite, false, false, 0.0, 1, 0.0, false), "returns to locomotion")
+			action.begin(1)
+			action.update(sprite, false, true, 0.15, 1, 0.0, false)
+			action.update(sprite, false, false, 0.0, 1, 0.0, false)
+			check(not action.update(sprite, false, false, 0.0, 1, 0.01, false, true), "walking off cuts the recovery short")
 		Atlases.select(sprite, "hook_idle", 1)
 		check(sprite.is_playing(), "idle resumes normally")
 		action.begin(1)

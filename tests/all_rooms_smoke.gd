@@ -2,8 +2,7 @@ extends Node
 ## Run against the actual project and autoloads, not stub services.
 const ROOMS := ["weighed_door", "lantern_bride", "checkerboard_sacristy",
 	"second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage", "borrowed_light", "ancient_reliquary"]
-const ATLASES := ["hook_idle", "hook_walk", "spell_cast", "hook_use", "hook_swing",
-	"object_pickup", "object_carry", "object_throw", "hook_jump", "hook_release"]
+const ATLASES := ["idle", "nails", "walk", "air", "calm", "swing", "hook", "magic", "carry"]
 var failures := 0
 const FIT := preload("res://effects/backdrop_fit.gd")
 
@@ -20,8 +19,9 @@ func _run() -> void:
 		var fitted := FIT.contained_rect(extent,Vector2(1536,1024))
 		check(Rect2(Vector2.ZERO,extent).grow(0.01).encloses(fitted) and is_equal_approx(fitted.size.aspect(),1.5),"uniform backdrop fit "+str(extent))
 	for atlas in ATLASES:
-		var texture := load("res://art/player/hd/" + atlas + ".png") as Texture2D
-		check(texture != null and texture.get_size() == Vector2(2172, 724), "HD atlas " + atlas)
+		for layer in ["body", "dress", "hair"]:
+			var texture := load("res://art/player/girl/%s_%s.png" % [atlas, layer]) as Texture2D
+			check(texture != null and texture.get_size() == Vector2(1600, 2048), "sprite sheet %s %s" % [atlas, layer])
 	for i in ROOMS.size():
 		var name_of_room: String = ROOMS[i]
 		var packed := load("res://rooms/" + name_of_room + ".tscn") as PackedScene

@@ -2,7 +2,7 @@ extends Window
 ## Unranked, opt-in community ghosts. No automatic uploads or account identity.
 signal race_requested(tape: Dictionary)
 signal local_file_requested
-const COMPAT := "campaign-2026-12-09-v1"
+const COMPAT := "campaign-2026-12-26-v2"
 const KEY_PATH := "user://ghost_board_owner.cfg"
 const ART := preload("res://ui/menu_art.gd")
 var _room: OptionButton

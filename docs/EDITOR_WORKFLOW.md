@@ -12,7 +12,7 @@ Open root project.godot. These are live runtime resources, not mockups. All 73 r
 
 The approved menu painting has labels and decoration baked in. Moving a hitbox alone will not move its painted label. Change the artwork or its layout together if needed. Source size 1672×941. Scene-owned hitbox positions are used at runtime; scripts preserve aspect ratio and signals.
 
-The shared SpriteFrames resource contains 22 existing animations, eight frames each, using the original atlas cells. Runtime no longer replaces an assigned SpriteFrames resource. Wardrobe mirror uses the same default resource. Motion logic still owns animation switching, distance-driven gait, frame-triggered actions and foot alignment. Keep eight frames and run tests after edits. No new character art or physics changes.
+The shared SpriteFrames resource contains her 16 clips facing right and left, cut from the 8×8 sheets in art/player/girl/ (see [CHARACTER_SHEETS.md](CHARACTER_SHEETS.md)). Rebuild it with tools/build_girl_frames.gd after changing the sheets. Runtime no longer replaces an assigned SpriteFrames resource. Wardrobe mirror uses the same default resource. Motion logic still owns animation switching, distance-driven gait, frame-triggered actions and foot alignment. Keep the frame counts and run tests after edits.
 
 First scope only. Settings, pause, records and collection widgets are still partly script-built. Later migrate scene-by-scene, along with editable layered props and cosmetic attachment previews. CI tests runtime scene and verifies moved hitbox survives setup. Actual editor/device review remains pending.
 

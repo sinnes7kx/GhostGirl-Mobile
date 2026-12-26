@@ -41,9 +41,9 @@ func _run() -> void:
 	check(player.fire_hook(), "player starts hook action")
 	check(player._hook_audio._serial > 0, "windup sound begins with input")
 	await frames(2)
-	check(player.hook_state == Player.Hook.WINDUP and player._sprite.animation == "hook_use_right" and player._sprite.frame < 3, "windup uses actual right action atlas")
+	check(player.hook_state == Player.Hook.WINDUP and player._sprite.animation == "hook_use_right" and player._sprite.frame < Player.AnimationAtlases.frame_at("hook_use",0.27) and player._held_hook.strength() > 0.0, "windup uses actual right action atlas")
 	await frames(10)
-	check(player.hook_state == Player.Hook.FLYING and player._sprite.frame >= 3, "flight starts after windup")
+	check(player.hook_state == Player.Hook.FLYING and player._sprite.frame >= Player.AnimationAtlases.frame_at("hook_use",0.27) and player._held_hook.strength() == 0.0, "flight starts after windup, and the hook has left her hand")
 	check(player._hook_trail.size() > 0 and player._hook_trail.size() <= Player.HOOK_TRAIL_LIMIT, "flight trail is bounded")
 	for i in 45:
 		if player.hook_state == Player.Hook.SWINGING:
@@ -74,7 +74,7 @@ func _run() -> void:
 	await frames(12)
 	check(player.candidate == crate and player.fire_hook(), "left crate remains targetable")
 	await frames(2)
-	check(player._sprite.animation == "hook_use_left" and not player._sprite.flip_h, "left action uses correct direction row")
+	check(player._sprite.animation == "hook_use_left" and player._sprite.flip_h, "left action faces left")
 	await frames(70)
 	check(player.carried == crate and player.hook_state == Player.Hook.IDLE, "real crate pulled into carry state")
 	check(not String(player._sprite.animation).begins_with("hook_use_"), "carry clears hook animation")

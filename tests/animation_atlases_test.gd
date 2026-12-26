@@ -12,26 +12,71 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 
 func _run() -> void:
-	var frames := Atlases.build()
-	for anim in ["hook_idle", "hook_walk", "spell_cast"]:
-		for row in 2:
-			var name: String = anim + ("_right" if row == 0 else "_left")
-			if not frames.has_animation(name):
-				check(false, name + " missing")
-				continue
-			var ok: bool = frames.get_frame_count(name) == 8 and frames.get_animation_loop(name) == (anim != "spell_cast")
-			for i in frames.get_frame_count(name):
+	var frames: SpriteFrames = load("res://player/ghost_girl_frames.tres")
+	var clips: Dictionary = Atlases.Sheets.CLIPS
+	check(clips.size() == 16 and frames.get_animation_names().size() == 32, "sixteen clips, each facing both ways")
+	var used := {}
+	for base: String in clips:
+		var clip: Dictionary = clips[base]
+		var ok: bool = clip.count > 8
+		for suffix in ["_right", "_left"]:
+			var name: String = base + suffix
+			ok = ok and frames.has_animation(name) and frames.get_frame_count(name) == clip.count and frames.get_animation_loop(name) == clip.loop
+			var total := 0.0
+			for i: int in frames.get_frame_count(name) if ok else 0:
 				var frame := frames.get_frame_texture(name, i) as AtlasTexture
-				ok = ok and frame.region == Rect2(2 + 271 * i, 362 * row, 271, 362) and frame.filter_clip
-			check(ok, name + " regions, order and loop")
+				ok = ok and frame.region == Atlases.region(base, i) and frame.filter_clip and frame.atlas == Atlases.texture(clip.sheet, "body")
+				total += frames.get_frame_duration(name, i) / frames.get_animation_speed(name)
+			ok = ok and absf(total - clip.length) < 0.12
+		check(ok, base + " cells, timing and loop")
+		var steps := true
+		for i: int in clip.count:
+			steps = steps and Atlases.frame_at(base, clip.time[i]) == i
+			var cell := "%s %d" % [clip.sheet, int(clip.start) + i]
+			steps = steps and not used.has(cell)
+			used[cell] = true
+		for kind: String in {"hands": 2, "grip": 4, "head": 3, "back": 3}:
+			steps = steps and (clip[kind] as Array).size() == int(clip.count) * int({"hands": 2, "grip": 4, "head": 3, "back": 3}[kind])
+		check(steps, base + " own cells and attachment points")
+		for layer in ["body", "dress", "hair"]:
+			var tex := Atlases.texture(clip.sheet, layer)
+			if tex == null or tex.get_size() != Atlases.CELL * 8.0:
+				check(false, "%s %s layer is an 8 x 8 sheet" % [clip.sheet, layer])
+	check(used.size() == 9 * 64, "nine sheets without an empty cell")
 	var sprite := AnimatedSprite2D.new()
 	sprite.sprite_frames = frames
 	add_child(sprite)
-	check(Atlases.select(sprite, "hook_idle", -1) and sprite.animation == "hook_idle_left" and not sprite.flip_h, "left row uses authored mirror only")
-	check(is_equal_approx((335.0 - 362.0/2.0 + sprite.offset.y) * sprite.scale.y, 0.0), "foot anchor at origin")
+	for side in [1, -1]:
+		check(Atlases.select(sprite, "hook_idle", side) and sprite.flip_h == (side < 0), "facing %d" % side)
+		var corner := sprite.offset - Atlases.CELL * 0.5
+		var feet := Vector2(Atlases.CELL.x - Atlases.ORIGIN.x if side < 0 else Atlases.ORIGIN.x, Atlases.ORIGIN.y)
+		check((corner + feet).is_zero_approx(), "feet stand on the origin")
+		var head := Atlases.point(sprite, "head")
+		check(head.y < -85.0 and head.y > -110.0 and absf(head.x) < 20.0, "crown of her head is where a halo belongs")
+	var dress := (sprite.material as ShaderMaterial).get_shader_parameter("dress") as Texture2D
+	check(dress == Atlases.texture("idle", "dress"), "dress layer follows the sheet")
+	Atlases.tint_dress(sprite, Color.CORAL)
 	check(Atlases.select(sprite, "spell_cast", 1) and sprite.animation == "spell_cast_right", "cast selected")
-	await get_tree().create_timer(0.9).timeout
-	check(not sprite.is_playing() and sprite.frame == 7, "cast completes once on last frame")
+	check((sprite.material as ShaderMaterial).get_shader_parameter("dress") == Atlases.texture("magic", "dress") and Atlases.dress_tint(sprite) == Color.CORAL and sprite.modulate == Color.WHITE, "a new sheet keeps the dress colour and leaves her skin alone")
+	await get_tree().create_timer(Atlases.length("spell_cast") + 0.2).timeout
+	check(not sprite.is_playing() and sprite.frame == int(clips.spell_cast.count) - 1, "cast completes once on last frame")
+	check(not Atlases.select(sprite, "no_such_clip", 1) and sprite.animation == "hook_idle_right", "unknown action falls back to idle")
+	for entry: Dictionary in Cosmetics.CATALOG:
+		if not (entry.has("outfit") or entry.has("hair")):
+			continue
+		var set_name: String = entry.outfit if entry.has("outfit") else "hair/" + String(entry.hair)
+		check(Atlases.has_set(set_name), String(entry.id) + " has all its sheets")
+		var clothes: Dictionary = Cosmetics.clothes_for({entry.slot: {"id": entry.id, "tint": 0}})
+		Atlases.prepare(clothes)
+		Atlases.wear(sprite, clothes)
+		Atlases.select(sprite, "hook_walk", 1)
+		var layer := "dress" if entry.has("outfit") else "tie"
+		var shown := (sprite.material as ShaderMaterial).get_shader_parameter(layer) as Texture2D
+		check(shown != null and shown == Atlases.texture("walk", layer, set_name) and shown.get_size() == Atlases.CELL * 8.0, String(entry.id) + " is worn in motion")
+		check(Atlases.clothes_of(sprite) == clothes, "an echo can copy " + String(entry.id))
+	Atlases.wear(sprite, {})
+	Atlases.prepare({})
+	check((sprite.material as ShaderMaterial).get_shader_parameter("dress") == Atlases.texture("walk", "dress") and (sprite.material as ShaderMaterial).get_shader_parameter("tie") == null, "her own white dress is underneath")
 	var orb := Orb.new()
 	add_child(orb)
 	await get_tree().create_timer(0.25).timeout

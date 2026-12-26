@@ -74,6 +74,7 @@ func finish() -> void:
 	echo.name = "Echo"
 	echo.tape = _tape.duplicate()
 	echo.frames = player._sprite.sprite_frames
+	echo.clothes = player.AnimationAtlases.clothes_of(player._sprite)
 	get_parent().add_child(echo, true)
 	GameplayFeedback.play_at(self, "collect", global_position + Vector2(0, -50), 0.9)
 

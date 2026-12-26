@@ -7,9 +7,11 @@ import re
 import secrets
 from urllib.parse import urlsplit, parse_qs
 
-COMPAT = "campaign-2026-12-09-v1"
+COMPAT = "campaign-2026-12-26-v2"
 ROOMS = ("weighed_door","lantern_bride","checkerboard_sacristy","second_hand","moon_lock","long_chain","falling_weight","wandering_anchor","hall_of_reflections","moonwoven_passage","borrowed_light","ancient_reliquary","lucid_grove","lucid_beam_room","lucid_catapult_room","lucid_spore_room","spore_glasscap","spore_prism_sluice","spore_velvet_reversal","spore_mycelium_heart")
-ANIMS = {"idle","walk"} | {a+"_"+d for a in ("hook_idle","hook_walk","spell_cast","hook_use","hook_swing","object_pickup","object_carry","object_throw","hook_jump","hook_release") for d in ("right","left")}
+# Animations and how many cells each has (player/ghost_girl_sheets.gd).
+CELLS = {"hook_idle":64, "idle_nails":64, "hook_walk":32, "stroll":32, "hook_jump":40, "fall":24, "land_tidy":40, "object_rest":24, "hook_swing":40, "hook_release":24, "hook_use":32, "hook_air":32, "spell_cast":40, "object_pickup":24, "object_carry":32, "object_throw":32}
+ANIMS = {a+"_"+d: n for a,n in CELLS.items() for d in ("right","left")}
 MAX_BYTES = 4*1024*1024
 MAX_TICKS = 54000
 TTL = 30*86400
@@ -28,7 +30,7 @@ def number(v, lo, hi, integer=False):
     return type(v) in (int,float) and lo<=v<=hi and math.isfinite(v) and (not integer or v==int(v))
 
 def validate(tape):
-    if not isinstance(tape,dict) or not number(tape.get("version"),1,1,True) or tape.get("room") not in ROOMS or not number(tape.get("ticks"),1,MAX_TICKS,True):
+    if not isinstance(tape,dict) or not number(tape.get("version"),2,2,True) or tape.get("room") not in ROOMS or not number(tape.get("ticks"),1,MAX_TICKS,True):
         raise ValueError("Invalid tape")
     samples=tape.get("samples")
     if not isinstance(samples,list) or not 2<=len(samples)<=MAX_TICKS//3+2:
@@ -38,13 +40,13 @@ def validate(tape):
         if not isinstance(s,list) or len(s)!=12 or not number(s[0],0,MAX_TICKS,True) or not prior<int(s[0]) or (prior>=0 and int(s[0])-prior>3):
             raise ValueError("Invalid timeline")
         prior=int(s[0])
-        if not number(s[1],-10000,10000) or not number(s[2],-10000,10000) or not isinstance(s[3],str) or s[3] not in ANIMS or not number(s[4],0,7,True) or not number(s[5],-8,8) or type(s[6]) is not bool:
+        if not number(s[1],-10000,10000) or not number(s[2],-10000,10000) or not isinstance(s[3],str) or s[3] not in ANIMS or not number(s[4],0,ANIMS[s[3]]-1,True) or not number(s[5],-8,8) or type(s[6]) is not bool:
             raise ValueError("Invalid pose")
         if not number(s[7],-500,500) or not number(s[8],-500,500) or not number(s[9],0.01,4) or not number(s[10],0.01,4) or not number(s[11],0,1):
             raise ValueError("Invalid transform")
     if samples[0][0]!=0 or prior!=int(tape["ticks"]):
         raise ValueError("Invalid endpoints")
-    return dict(version=1,room=tape["room"],ticks=prior,samples=samples)
+    return dict(version=2,room=tape["room"],ticks=prior,samples=samples)
 
 def owner_hash(data):
     key=data.get("owner")

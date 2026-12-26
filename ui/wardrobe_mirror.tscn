@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://player/ghost_girl_layers.tres" id="9"]
 [ext_resource type="Script" path="res://ui/wardrobe_mirror.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://player/ghost_girl_frames.tres" id="2"]
 [ext_resource type="Script" path="res://effects/cosmetic_accessories.gd" id="3"]
@@ -20,11 +21,12 @@ position = Vector2(104, 192.7)
 scale = Vector2(1.386667, 1.386667)
 
 [node name="Body" type="AnimatedSprite2D" parent="Stage"]
-texture_filter = 2
-scale = Vector2(0.3, 0.3)
+texture_filter = 4
+material = ExtResource("9")
+scale = Vector2(0.43056, 0.43056)
 sprite_frames = ExtResource("2")
 animation = &"hook_idle_right"
-offset = Vector2(0, -154)
+offset = Vector2(24, -122)
 
 [node name="Accessories" type="Node2D" parent="Stage"]
 script = ExtResource("3")

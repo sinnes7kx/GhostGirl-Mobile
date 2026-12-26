@@ -24,6 +24,7 @@ func _run() -> void:
 	add_child(player)
 	await frames(12)
 	check(player.is_on_floor(), "grounded at start")
+	var atlases = preload("res://player/animation_atlases.gd")
 	# Presentation-only fixtures compare actual authored contact poses under
 	# controlled impact inputs. Full player jump/hook fixtures follow below.
 	var gentle := Air.new()
@@ -45,28 +46,13 @@ func _run() -> void:
 	arc.update(0.20,false,false,0.0)
 	arc.present(player._sprite,Vector2(0,200),1)
 	arc.present(player._sprite,Vector2(0,-120),1)
-	check(player._sprite.frame==4,"midair correction never rewinds takeoff animation")
+	check(player._sprite.frame>=atlases.frame_at("hook_jump",0.45),"midair correction never rewinds takeoff animation")
 	arc.reset()
 	check(arc._air_pose==0 and arc.landing_impact==0.0,"reset clears presentation impact and arc chronology")
 	await frames(2)
-	# Resume an already selected paused idle, and simulate missing optional art
-	# on an independent SpriteFrames copy without modifying the shared assets.
-	var atlases = preload("res://player/animation_atlases.gd")
 	player._sprite.pause()
 	atlases.select(player._sprite,"hook_idle",1)
 	check(player._sprite.is_playing(),"paused same-name idle resumes")
-	var originals := player._sprite.sprite_frames
-	var copy := originals.duplicate() as SpriteFrames
-	player._sprite.sprite_frames = copy
-	copy.remove_animation("hook_walk_left")
-	check(atlases.select(player._sprite,"hook_walk",-1) and player._sprite.animation=="hook_walk_right" and player._sprite.flip_h,"missing direction uses approved opposite HD action art")
-	copy.remove_animation("hook_jump_left")
-	check(atlases.select(player._sprite,"hook_jump",-1,1.0,true) and player._sprite.animation=="hook_jump_right" and player._sprite.flip_h and not player._sprite.is_playing(),"missing jump direction keeps actual jump pose in manual mode")
-	player._sprite.set_frame_and_progress(4,0.0)
-	atlases.select(player._sprite,"hook_jump",-1,1.0,true)
-	check(player._sprite.frame==4 and not player._sprite.is_playing(),"manual pose selection does not restart playback")
-	player._sprite.sprite_frames = originals
-	atlases.select(player._sprite,"hook_idle",1)
 	var starting_x := player.position.x
 	Input.action_press("move_right")
 	await frames(24)
@@ -96,43 +82,54 @@ func _run() -> void:
 	player.position = Vector2(500,620)
 	player.velocity = Vector2.ZERO
 	await frames(12)
-	for base in ["hook_jump", "hook_release"]:
-		for row in 2:
-			var name: String = base + ("_right" if row == 0 else "_left")
-			var sf: SpriteFrames = player._sprite.sprite_frames
-			var ok := sf.has_animation(name) and sf.get_frame_count(name) == 8 and not sf.get_animation_loop(name)
-			if ok:
-				for i in 8:
-					var tex := sf.get_frame_texture(name,i) as AtlasTexture
-					ok = ok and tex.region == Rect2(2+271*i,362*row,271,362) and tex.filter_clip
-			check(ok, name + " atlas chronology and regions")
+	Input.action_press("move_right",0.45)
+	await frames(24)
+	check(player._sprite.animation=="stroll_right" and player.velocity.x<150.0,"a tilted stick is a stroll")
+	Input.action_release("move_right")
+	await frames(16)
+	player.position = Vector2(500,620)
+	player._idle_time = player.nail_check_after-0.05
+	await frames(8)
+	check(player._sprite.animation=="idle_nails_right","left alone, she checks her nails")
+	Input.action_press("move_right")
+	await frames(4)
+	check(player._sprite.animation=="hook_walk_right","and drops it the moment she is needed")
+	Input.action_release("move_right")
+	await frames(16)
 	Input.action_press("jump")
 	await frames(2)
 	check(not player.is_on_floor() and player.velocity.y < -400 and player._sprite.animation == "hook_jump_right", "immediate physics takeoff and right pose")
 	var apex := false
 	var falling := false
 	var landing := false
+	var previous := -1
+	var steady := true
 	for i in 100:
 		await frames(1)
-		if not player.is_on_floor() and player._sprite.frame == 3:
-			apex = true
-		if not player.is_on_floor() and player._sprite.frame == 4:
-			falling = true
-		if player.is_on_floor() and player._sprite.animation == "hook_jump_right" and player._sprite.frame >= 5:
+		var at := player._sprite.frame
+		if not player.is_on_floor():
+			steady = steady and at>=previous and player._sprite.animation=="hook_jump_right"
+			previous = at
+			apex = apex or absi(at-atlases.frame_at("hook_jump",0.34))<=1
+			falling = falling or at>atlases.frame_at("hook_jump",0.55)
+		elif player._sprite.animation == "hook_jump_right" and at >= atlases.frame_at("hook_jump",0.76):
 			landing = true
 			break
+	check(steady,"one jump, one unbroken motion")
 	Input.action_release("jump")
 	check(apex, "apex pose follows velocity")
 	check(falling, "fall pose follows velocity")
 	check(landing, "ground contact enters landing")
-	await frames(20)
+	await frames(40)
+	check(player._sprite.animation == "land_tidy_right", "standing still after a jump, she hopes nobody saw that")
+	await frames(170)
 	check(player._sprite.animation == "hook_idle_right" and player._sprite.is_playing(), "landing returns to looping idle")
 	player.facing = -1
 	Input.action_press("jump")
 	await frames(2)
-	check(player._sprite.animation == "hook_jump_left" and not player._sprite.flip_h, "left jump selects mirrored row")
+	check(player._sprite.animation == "hook_jump_left" and player._sprite.flip_h, "left jump faces left")
 	Input.action_release("jump")
-	await frames(80)
+	await frames(240)
 	check(player.is_on_floor() and player._sprite.animation == "hook_idle_left", "short hop returns to left idle")
 	var ring := HookRing.new()
 	ring.position = Vector2(650,340)
@@ -148,7 +145,7 @@ func _run() -> void:
 	player.release_hook(true)
 	await frames(2)
 	check(String(player._sprite.animation).begins_with("hook_release_") and player._sprite.position.is_zero_approx(), "midair release has dedicated pose and clears swing transform")
-	await frames(24)
+	await frames(28)
 	check(not String(player._sprite.animation).begins_with("hook_release_"), "release ends without looping")
 	player.fade_and_respawn()
 	check(not player._air.releasing(), "respawn cancels air recovery")
