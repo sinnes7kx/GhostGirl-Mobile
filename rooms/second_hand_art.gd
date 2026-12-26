@@ -1,92 +1,111 @@
 extends Node2D
-var room: Node2D
+## Pictures and light for Second Hand; nothing here touches a body or a rule.
+const LIGHT := preload("res://effects/interaction_light.gd")
+const DIAL := preload("res://art/clockwork_nave/midnight_dial.png")
+const WIRE := [Vector2(600, 226), Vector2(690, 250), Vector2(768, 330), Vector2(965, 510)]
+@export var door_dial := Vector2(1525, 196)
 var gate: Gate
 var gear: Crate
+var hand: ClockHand
 var bars: Sprite2D
 var cog: Sprite2D
-var _cog_spinning := false
-var _cog_angle := 0.0
-var _cog_contact_pending := false
-var _cog_contact_cooldown := 0.0
-const GLOW := preload("res://art/effects/moon_glow.tres")
-var _plate_lights: Array[Sprite2D] = []
-var _hub_lights: Array[Sprite2D] = []
-var _gear_mark: Sprite2D
-var _visual_clock := 0.0
 var doorway: Sprite2D
+var _room: Node2D
+var _ghost_cog: Sprite2D
+var _cog_angle := 0.0
+var _clock := 0.0
+var _seated := 0.0
+var _hour_there := 0.0
+var _minute_there := 0.0
+var _struck := -1.0
+
 func _ready() -> void:
-	room = get_parent() as Node2D
-	gate = room.get_node("Gate") as Gate
-	gear = room.get_node("Crate") as Crate
+	_room = get_parent() as Node2D
+	gate = _room.get_node("Gate") as Gate
+	gear = _room.get_node("Crate") as Crate
+	hand = _room.get_node("ClockHand") as ClockHand
 	gate.self_modulate.a = 0.0
+	gear.self_modulate.a = 0.0
 	doorway = $Doorway
 	doorway.modulate.a = 0.0
-	gear.self_modulate.a = 0.0
 	cog = gear.get_node("PaintedCog")
-	# Report actual contacts for cosmetic feedback only; no body or shape changes.
-	gear.max_contacts_reported = maxi(gear.max_contacts_reported,4)
-	gear.contact_monitor = true
-	gear.body_entered.connect(_on_cog_contact)
-	var socket := room.get_node("Socket") as PressurePlate
-	var living := room.get_node("LivingPlate") as PressurePlate
-	_gear_mark = socket.get_node("SocketCog")
-	for plate in [socket,living]:
-		_plate_lights.append(_light(plate,Vector2(0,-7),Vector2(plate.width*1.35,40)))
-	var hub: Vector2 = room.get_node("ClockHand").pivot
-	for side in [-1.0,1.0]:
-		_hub_lights.append(_light(self,hub+Vector2(side*27.0,-11),Vector2(42,42)))
+	_ghost_cog = _room.get_node("Socket/SocketCog")
 	bars = gate.get_node("PaintedBars")
 	bars.region_enabled = true
-	bars.region_rect = Rect2(Vector2.ZERO,bars.texture.get_size())
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_process(0.0)
 
-func _light(parent: Node2D,at: Vector2,extent: Vector2) -> Sprite2D:
-	var light := Sprite2D.new()
-	light.texture = GLOW
-	light.position = at
-	light.scale = extent/GLOW.get_size()
-	light.z_index = 2
-	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	light.material = mat
-	parent.add_child(light)
-	return light
-func _on_cog_contact(_body: Node) -> void:
-	# Do not create audio/particles from the physics contact callback.
-	if _cog_spinning and not gear.freeze and gear.modulate.a>0.95 and bool(room.get("gear_was_thrown")) and _cog_contact_cooldown<=0.0:
-		_cog_contact_pending = true
-
 func _process(delta: float) -> void:
-	_visual_clock += delta
-	_cog_contact_cooldown = maxf(0.0,_cog_contact_cooldown-delta)
+	_clock += delta
 	var tex_size := bars.texture.get_size()
-	var progress := clampf(gate._lift / maxf(gate.height-20.0,1.0),0.0,1.0)
-	var cut := minf(progress*tex_size.y,tex_size.y-1.0)
-	bars.region_rect = Rect2(0,cut,tex_size.x,tex_size.y-cut)
+	var progress := clampf(gate._lift / maxf(gate.height - 20.0, 1.0), 0.0, 1.0)
+	var cut := minf(progress * tex_size.y, tex_size.y - 1.0)
+	bars.region_rect = Rect2(0, cut, tex_size.x, tex_size.y - cut)
 	bars.visible = progress < 0.999
 	doorway.modulate.a = progress
-	var latched := bool(room.get("mechanism_latched"))
-	var charge := float(room.call("charge_fraction"))
-	var contacts := [bool(room.get("cargo_seated")),bool(room.get("living_contact"))]
-	_gear_mark.visible = not contacts[0] and not latched
-	_gear_mark.modulate = Color(0.80,0.72,0.95,0.42+0.12*sin(_visual_clock*2.5))
-	for i in 2:
-		_plate_lights[i].modulate = Color(1.0,0.73,0.32,0.70 if latched else charge*0.55)
-		_hub_lights[i].modulate = Color(1.0,0.74,0.35,0.95 if latched else (0.50+charge*0.35 if contacts[i] else 0.0))
-		if not latched and not contacts[i]:
-			_hub_lights[i].modulate = Color(0.56,0.60,0.95,0.16)
-	cog.modulate = Color(1.25,1.12,1.3) if gear.highlighted else Color.WHITE
-	var flying := not gear.freeze and gear.modulate.a>0.95 and bool(room.get("gear_was_thrown")) and gear.linear_velocity.length()>75.0
-	if flying:
-		_cog_angle = fposmod(_cog_angle+delta*clampf(gear.linear_velocity.x/100.0,-9.0,9.0),TAU)
-	if _cog_contact_pending:
-		_cog_contact_pending = false
-		if not gear.freeze and gear.modulate.a>0.95:
-			# The gear itself answers with its own knock (props/crate.gd).
-			_cog_contact_cooldown = 0.18
-	if gear.freeze or gear._respawning or gear.modulate.a<0.95:
-		_cog_angle = 0.0
-		_cog_contact_pending = false
-		_cog_contact_cooldown = 0.0
+	var seated := bool(_room.get("cargo_seated"))
+	_seated = LIGHT.approach(_seated, 1.0 if seated else 0.0, delta, 0.5)
+	_hour_there = LIGHT.approach(_hour_there, 1.0 if hand.at_hour() == 0 and not hand.hour_turning else 0.0, delta, 0.5)
+	_minute_there = LIGHT.approach(_minute_there, 1.0 if hand.at_minute() == 0 and not hand.turning else 0.0, delta, 0.5)
+	if bool(_room.get("mechanism_latched")):
+		_struck = maxf(_struck, 0.0) + delta
+	# An empty axle, and the shape of what is missing from it.
+	_ghost_cog.visible = not seated
+	_ghost_cog.modulate = Color(0.86, 0.78, 1.15, 0.50 + 0.16 * sin(_clock * 2.5))
+	cog.modulate = Color(1.25, 1.12, 1.3) if gear.highlighted else Color.WHITE
+	# In the air it spins; in its place it turns with the clock.
+	if seated:
+		_cog_angle = -hand.minute_quarters() * PI
+	elif not gear.freeze and gear.linear_velocity.length() > 75.0:
+		_cog_angle += delta * clampf(gear.linear_velocity.x / 100.0, -9.0, 9.0)
 	cog.rotation = _cog_angle
-	_cog_spinning = flying
+	queue_redraw()
+
+func _draw() -> void:
+	LIGHT.halo(self, WIRE[0], Vector2(120, 120), Color("a99bf0").lerp(Color("ffc58f"), _seated), 0.30 + 0.10 * sin(_clock * 2.5))
+	_draw_wire()
+	_draw_midnight()
+	_draw_door_dial()
+
+## From the gallery into the clock: light runs along it while the cog lies there.
+func _draw_wire() -> void:
+	var total := 0.0
+	for i in WIRE.size() - 1:
+		total += (WIRE[i] as Vector2).distance_to(WIRE[i + 1])
+	for i in 16:
+		var u := fposmod(float(i) / 16.0 + _clock * (0.10 if not hand.turning else 0.30) * _seated, 1.0)
+		var left := u * total
+		var at: Vector2 = WIRE[-1]
+		for k in WIRE.size() - 1:
+			var piece := (WIRE[k] as Vector2).distance_to(WIRE[k + 1])
+			if left <= piece:
+				at = (WIRE[k] as Vector2).lerp(WIRE[k + 1], left / piece)
+				break
+			left -= piece
+		LIGHT.halo(self, at, Vector2.ONE * lerpf(12.0, 20.0, _seated), Color("9a8fd6").lerp(Color("ffc58f"), _seated), (0.34 + 0.42 * _seated) * sin(u * PI))
+
+## Each hand lends the twelve half its light.
+func _draw_midnight() -> void:
+	var at := Vector2(965, 358)
+	var there := 0.36 * _hour_there + 0.30 * _minute_there
+	var flash := 0.0
+	if _struck >= 0.0:
+		there = 0.62
+		for toll in 3:
+			var since := _struck - 1.15 * float(toll)
+			if since > 0.0 and since < 1.5:
+				flash = maxf(flash, 1.0 - since / 1.5)
+				draw_arc(hand.pivot, 60.0 + 330.0 * sqrt(since / 1.5), 0.0, TAU, 96, Color(1.0, 0.86, 0.72, 0.34 * (1.0 - since / 1.5)), 2.0, true)
+	LIGHT.halo(self, at, Vector2(150, 120) * (1.0 + flash * 0.9), Color("ffd0a0"), there + flash * 0.4)
+
+## Over the door hangs a small dial that has always said the same thing.
+func _draw_door_dial() -> void:
+	var lit := 1.0 if _struck >= 0.0 else 0.0
+	LIGHT.halo(self, door_dial, Vector2(130, 130), Color("ffcf9c"), 0.30 + 0.10 * sin(_clock * 1.7) + 0.35 * lit)
+	draw_texture_rect(DIAL, Rect2(door_dial - Vector2(31, 31), Vector2(62, 62)), false)
+	draw_arc(door_dial, 31.0, 0.0, TAU, 64, Color("4a2f3a"), 4.0, true)
+	draw_arc(door_dial, 31.5, 0.0, TAU, 64, Color("c79a7c"), 1.6, true)
+	for picture: Texture2D in [ClockHand.SHORT, ClockHand.LONG]:
+		draw_set_transform(door_dial, -PI * 0.5, Vector2.ONE * (0.088 if picture == ClockHand.LONG else 0.086))
+		draw_texture(picture, Vector2(-ClockHand.AXLE, -picture.get_height() * 0.5), Color(0.55, 0.36, 0.40).lerp(Color(1.3, 1.1, 0.9), lit))
+	draw_set_transform(Vector2.ZERO)

@@ -11,5 +11,7 @@ void fragment() {
     float s = sin(angle);
     vec2 q = vec2(c*p.x+s*p.y,-s*p.x+c*p.y)+vec2(0.5);
     vec4 gear = texture(TEXTURE, q);
+    // Past the edge of the picture there is no gear; a repeating texture would show teeth again.
+    gear.a *= step(0.0, min(min(q.x, q.y), min(1.0-q.x, 1.0-q.y)));
     COLOR = vec4(gear.rgb, gear.a * texture(occlusion_mask,UV).r);
 }
