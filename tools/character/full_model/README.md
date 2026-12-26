@@ -89,7 +89,12 @@ Fitted weights are kept in `$GG_WORK/rig/weights.npz`; delete it after changing 
 ## Hairstyles
 
 `hairdo.py make GIRL.glb STYLE OUT.glb` gives her finished figure another hairstyle (`bun`, `braid`, `curls`, `bob`) and
-`hairdo.py look OUT.glb OUT.png [YAW]` renders it. They are models only: the game needs hair sheets of every pose first.
+`hairdo.py look OUT.glb OUT.png [YAW]` renders it.
+
+`hair_on.py prep GIRL.glb RIGGED.glb` once, then `hair_on.py render STYLE SHEET` and `hair_on.py pack STYLE SHEET...` put a
+hairstyle into all her animations: `art/player/girl/hair/STYLE/SHEET_hair.png`, which the game draws instead of her long hair.
+It solves every pose again at the times in `player/ghost_girl_sheets.gd` and stops if her head would not match, so run it
+again when her sheets change. Set `GG_THREADS=1` and run one sheet per core; a sheet takes one to two minutes.
 
 ## Headpieces
 

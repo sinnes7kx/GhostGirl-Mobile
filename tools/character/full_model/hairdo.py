@@ -63,7 +63,7 @@ def wisps(seed=70):
     """The soft pieces that frame her face."""
     out = []
     for s in (-1, 1):
-        for k, (az, x, y, drop, w) in enumerate(((50, .098, -.050, .165, .0125), (62, .104, -.016, .125, .0110), (36, .086, -.066, .085, .0085))):
+        for k, (az, x, y, drop, w) in enumerate(((50, .098, -.050, .165, .0125), (62, .104, -.016, .125, .0110))):
             a = C + way(s * az, line(az) + .16); b = C + way(s * (az + 8), .02) * 1.05; e = np.array([C[0] + s * x, C[1] + y, 1.478 - drop]); mid = (b + e) / 2 + [s * .013, -.010, 0]; out.append(lock([a, b, mid, e + [s * .006, -.002, .020], e + [-s * .010, .004, 0]], w, .0055, np.array([s * .75, -.7, .1]), seed + k + 10 * (s > 0), 60, 20, (.6, .03), 4))
     return out
 
@@ -84,10 +84,10 @@ def plait(P, away, w, turns, seed, taper=(1, 1)):
 
 
 def braid():
-    """One long braid that comes forward over her left shoulder."""
-    d = way(148, -.50); out = swept(d, parted=True) + wisps(); a = C + d * 1.0; P = [a, a + [.034, -.010, -.030], [.146, .085, 1.345], [.158, .015, 1.312], [.140, -.062, 1.255], [.118, -.112, 1.165], [.110, -.132, 1.060], [.106, -.140, .975]]
-    out += plait(P, lambda p: p - np.array([.03, .02, p[2] - .06]), .0235, 15, 400, (1.05, .66)); e = np.array(P[-1])
-    for i in range(7): s = (i - 3) / 3; out.append(lock([e + [0, 0, .012], e + [s * .012, -.002 + .004 * (i % 2), -.020], e + [s * .016, 0, -.050], e + [s * .006, -.004, -.082 + .012 * abs(s)]], .0075, .0048, np.array([.3, -1, 0]), 450 + i, 40, 16, (.7, .04), 3))
+    """One long braid down her back."""
+    d = way(180, -.50); out = swept(d, parted=True) + wisps(); a = C + d * 1.0; P = [a, a + [0, .022, -.018], [.047, .200, 1.350], [.047, .218, 1.270], [.047, .216, 1.180], [.047, .206, 1.080], [.047, .198, .985]]
+    out += plait(P, lambda p: p - np.array([.047, -.10, p[2] - .06]), .0235, 15, 400, (1.05, .66)); e = np.array(P[-1])
+    for i in range(7): s = (i - 3) / 3; out.append(lock([e + [0, 0, .012], e + [s * .012, -.002 + .004 * (i % 2), -.020], e + [s * .016, 0, -.050], e + [s * .006, -.004, -.082 + .012 * abs(s)]], .0075, .0048, np.array([0, 1., 0]), 450 + i, 40, 16, (.7, .04), 3))
     for i in range(3): p = e + [0, 0, .006 - .005 * i]; out.append(lock([p + .0135 * np.array([math.cos(t), math.sin(t), 0]) for t in np.linspace(0, 2 * np.pi, 12)], .0030, .0026, np.array([0, 0, 1.]), 470 + i, 40, 12, (1, 1), 2))
     return out
 
@@ -128,15 +128,20 @@ def pieces_of(me):
     v = np.array([w.co for w in me.vertices]).round(5); iv = np.unique(v, axis=0, return_inverse=True)[1].ravel(); e = iv[np.array([q.vertices[:] for q in me.edges])]; return connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(iv.max() + 1,) * 2), False)[1][iv]
 
 
+def clear(q):
+    """Takes what was left of the long style off her Head mesh."""
+    import bpy, bmesh; a = q.data.color_attributes[0]; c = np.zeros((len(q.data.vertices), 3)); c[[l.vertex_index for l in q.data.loops]] = np.array([x.color[:3] for x in a.data]); x = np.array([w.co[0] for w in q.data.vertices]); hair = (c[:, 2] > 1.75 * c[:, 0]) & (c[:, 2] > .10) & (np.abs(x - C[0]) > .035)      # hair is far bluer than skin
+    loose = pieces_of(q.data)
+    for i in np.unique(loose): m = loose == i; hair |= m & (m.sum() > 500) & (hair[m].mean() > .5)      # a strand goes whole, with its pale edges
+    bm = bmesh.new(); bm.from_mesh(q.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(hair)[0]], context='VERTS'); bm.to_mesh(q.data); bm.free()
+
+
 def make(glb, style, path):
     import scene, bpy
     scene.start(); bpy.ops.import_scene.gltf(filepath=glb)
     for o in [o for o in bpy.data.objects if o.type in ('LIGHT', 'CAMERA')]: bpy.data.objects.remove(o)
     h = bpy.data.objects['Hair']
-    parts = globals()[style](); q = bpy.data.objects['Head']; a = q.data.color_attributes[0]; c = np.zeros((len(q.data.vertices), 3)); c[[l.vertex_index for l in q.data.loops]] = np.array([x.color[:3] for x in a.data]); x = np.array([w.co[0] for w in q.data.vertices]); hair = (c[:, 2] > 1.75 * c[:, 0]) & (c[:, 2] > .10) & (np.abs(x - C[0]) > .035)      # hair is far bluer than skin
-    loose = pieces_of(q.data)
-    for i in np.unique(loose): m = loose == i; hair |= m & (m.sum() > 500) & (hair[m].mean() > .5)      # a strand goes whole, with its pale edges
-    import bmesh; bm = bmesh.new(); bm.from_mesh(q.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(hair)[0]], context='VERTS'); bm.to_mesh(q.data); bm.free()      # what was left of the long style on her face
+    parts = globals()[style](); clear(bpy.data.objects['Head'])
     bpy.data.objects.remove(h); n = np.cumsum([0] + [len(p[0]) for p in parts]); scene.mesh('Hair', np.concatenate([p[0] for p in parts]), np.concatenate([p[1] + k for p, k in zip(parts, n)]), np.clip(np.concatenate([p[2] for p in parts]), 0, 1))
     for m in bpy.data.materials:
         for l in list(m.node_tree.links):

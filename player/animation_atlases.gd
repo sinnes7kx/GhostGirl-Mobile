@@ -42,12 +42,20 @@ static func texture(sheet: String, layer: String, set_name: String = "") -> Text
 
 ## Whether every sheet of an outfit or hairstyle is installed.
 static func has_set(set_name: String) -> bool:
-	var layers := ["tie"] if set_name.begins_with("hair/") else ["body", "dress", "hair"]
+	var styled := set_name.begins_with("hair/")
 	for base: String in Sheets.CLIPS:
-		for layer: String in layers:
-			if not ResourceLoader.exists(DIR + set_name + "/" + String(Sheets.CLIPS[base].sheet) + "_" + layer + ".png"):
-				return false
+		var there := 0
+		for layer: String in ["hair", "tie"] if styled else ["body", "dress", "hair"]:
+			there += int(ResourceLoader.exists(DIR + set_name + "/" + String(Sheets.CLIPS[base].sheet) + "_" + layer + ".png"))
+		if there < (1 if styled else 3):
+			return false
 	return true
+
+## Her hair on one sheet: a hairstyle with a `hair` layer of its own takes the place of her long hair,
+## one with only a `tie` layer is tied into it.
+static func locks(sheet: String, outfit: String, hair: String) -> Texture2D:
+	var own := texture(sheet, "hair", hair) if hair != "" else null
+	return own if own != null else texture(sheet, "hair", outfit)
 
 ## Load everything she wears before she moves and let go of what she took off.
 static func prepare(clothes: Dictionary) -> void:
@@ -58,8 +66,9 @@ static func prepare(clothes: Dictionary) -> void:
 			_textures.erase(path)
 	for base: String in Sheets.CLIPS:
 		var sheet: String = Sheets.CLIPS[base].sheet
-		for layer in ["body", "dress", "hair", "front"]:
+		for layer in ["body", "dress", "front"]:
 			texture(sheet, layer, worn[0])
+		locks(sheet, worn[0], worn[1])
 		if worn[1] != "":
 			texture(sheet, "tie", worn[1])
 
@@ -135,7 +144,7 @@ static func dress(item: CanvasItem, base: String) -> void:
 	var outfit: String = item.get_meta("girl_outfit", "")
 	var hair: String = item.get_meta("girl_hair", "")
 	own.set_shader_parameter("dress", texture(sheet, "dress", outfit))
-	own.set_shader_parameter("hair", texture(sheet, "hair", outfit))
+	own.set_shader_parameter("hair", locks(sheet, outfit, hair))
 	own.set_shader_parameter("use_other_body", outfit != "")
 	own.set_shader_parameter("other_body", texture(sheet, "body", outfit) if outfit != "" else null)
 	own.set_shader_parameter("tie", texture(sheet, "tie", hair) if hair != "" else null)
