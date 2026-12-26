@@ -238,7 +238,7 @@ func _ready() -> void:
 	_sprite.frame_changed.connect(_on_spell_frame_changed)
 	_sprite.animation_finished.connect(_on_spell_animation_finished)
 	AnimationAtlases.select(_sprite, "hook_idle", facing)
-
+	GroundShadow.under(self, 76.0, 0.0, _sprite)
 
 	var cam := get_node_or_null("Camera2D") as Camera2D
 	if cam==null:

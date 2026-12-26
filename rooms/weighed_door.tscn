@@ -53,6 +53,7 @@ script = ExtResource("1_room")
 bounds = Rect2i(0,0,1600,820)
 camera_bounds = Rect2i(0,0,1600,820)
 camera_zoom = 1.0
+wall_catwalks_enabled = false
 pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
 
 [node name="HallPainting" type="TextureRect" parent="."]
@@ -272,21 +273,18 @@ texture = ExtResource("18_ring")
 scale = Vector2(0.65625,0.65625)
 
 [node name="SpikesBack" type="Sprite2D" parent="EnvironmentArt"]
-modulate = Color(0.72,0.66,0.86,1)
 z_index = -1
 texture_filter = 4
-position = Vector2(768,672)
-scale = Vector2(0.298,0.3125)
+position = Vector2(765,670)
+scale = Vector2(0.25,0.25)
 texture = ExtResource("20_spikes")
 centered = false
 
 [node name="SpikesFront" type="Sprite2D" parent="EnvironmentArt"]
 z_index = 9
 texture_filter = 4
-position = Vector2(765,672)
-scale = Vector2(0.3625,0.3825)
-region_enabled = true
-region_rect = Rect2(0,0,800,395)
+position = Vector2(765,676)
+scale = Vector2(0.25,0.25)
 texture = ExtResource("20_front")
 centered = false
 

@@ -19,6 +19,7 @@ func _ready() -> void:
 	rectangle.size = extent
 	shape.shape = rectangle
 	add_child(shape)
+	GroundShadow.under(self,extent.x*1.35,extent.y*0.5)
 
 func _physics_process(delta: float) -> void:
 	age += delta
