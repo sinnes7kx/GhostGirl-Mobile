@@ -29,6 +29,18 @@
 [ext_resource type="Texture2D" path="res://art/weighed_door/spikes.png" id="20_spikes"]
 [ext_resource type="Texture2D" path="res://art/effects/moon_glow.tres" id="21_light"]
 [ext_resource type="Script" path="res://props/animated_scenery.gd" id="22_motion"]
+[ext_resource type="Script" path="res://effects/painted_depth.gd" id="30_depth"]
+[ext_resource type="Material" path="res://effects/weighed_door_relief.tres" id="31_relief"]
+[ext_resource type="Texture2D" path="res://art/weighed_door/depth/outside.webp" id="32_outside"]
+[ext_resource type="ArrayMesh" path="res://art/weighed_door/depth/outside_mesh.res" id="42_outside"]
+[ext_resource type="Texture2D" path="res://art/weighed_door/depth/wall.webp" id="33_wall"]
+[ext_resource type="ArrayMesh" path="res://art/weighed_door/depth/wall_mesh.res" id="43_wall"]
+[ext_resource type="Texture2D" path="res://art/weighed_door/depth/columns.webp" id="34_columns"]
+[ext_resource type="ArrayMesh" path="res://art/weighed_door/depth/columns_mesh.res" id="44_columns"]
+[ext_resource type="Texture2D" path="res://art/weighed_door/depth/front.webp" id="35_front"]
+[ext_resource type="ArrayMesh" path="res://art/weighed_door/depth/front_mesh.res" id="45_front"]
+[ext_resource type="Texture2D" path="res://art/weighed_door/depth/near.webp" id="36_near"]
+[ext_resource type="ArrayMesh" path="res://art/weighed_door/depth/near_mesh.res" id="46_near"]
 
 [sub_resource type="CanvasItemMaterial" id="AdditiveLight"]
 blend_mode = 1
@@ -42,6 +54,7 @@ camera_zoom = 1.0
 pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
 
 [node name="HallPainting" type="TextureRect" parent="."]
+visible = false
 material = ExtResource("world_grade")
 z_index = -10
 texture_filter = 2
@@ -52,6 +65,41 @@ mouse_filter = 2
 texture = ExtResource("11_hall")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="PaintedRoom" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("30_depth")
+relief = ExtResource("31_relief")
+
+[node name="Outside" type="MeshInstance2D" parent="PaintedRoom"]
+texture_filter = 2
+material = ExtResource("31_relief")
+mesh = ExtResource("42_outside")
+texture = ExtResource("32_outside")
+
+[node name="Wall" type="MeshInstance2D" parent="PaintedRoom"]
+texture_filter = 2
+material = ExtResource("31_relief")
+mesh = ExtResource("43_wall")
+texture = ExtResource("33_wall")
+
+[node name="Columns" type="MeshInstance2D" parent="PaintedRoom"]
+texture_filter = 2
+material = ExtResource("31_relief")
+mesh = ExtResource("44_columns")
+texture = ExtResource("34_columns")
+
+[node name="Front" type="MeshInstance2D" parent="PaintedRoom"]
+texture_filter = 2
+material = ExtResource("31_relief")
+mesh = ExtResource("45_front")
+texture = ExtResource("35_front")
+
+[node name="Near" type="MeshInstance2D" parent="PaintedRoom"]
+texture_filter = 2
+material = ExtResource("31_relief")
+mesh = ExtResource("46_near")
+texture = ExtResource("36_near")
 
 [node name="WallLeft" parent="." instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
