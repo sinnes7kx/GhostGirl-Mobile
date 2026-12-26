@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image
 import recipes, snap
 ROOT = os.path.abspath(HERE + '/../../..'); GIRL = ROOT + '/art/player/girl/'; CACHE = WORK + 'studio/'
-KIT = ('lite.npz', 'outfit_*.npz', 'hair/body.npz', 'shoe.npz'); NEED = dict(dress='lite.npz', hair='hair/body.npz', shoes='shoe.npz')
+KIT = ('lite.npz', 'outfit_*.npz', 'hair/body.npz', 'shoe.npz')
 TURNS = (('game', -55), ('front', 0), ('side', 90), ('back', 180))                 # the fixed angles of the turnaround
 
 
@@ -151,7 +151,7 @@ def make(looks, preview=False, install=False, jobs=None, shadow=False, out=None)
     from concurrent.futures import ProcessPoolExecutor, as_completed
     t0 = time.time(); n = jobs or max(1, min(os.cpu_count() or 1, 16)); out = out or CACHE + 'out/'; result = {}; ready = []
     for r in looks:
-        need = NEED['dress' if r.get('style') == 'long' else r['kind']]; more = f'outfit_{r["from"]}.npz' if r.get('from', 'white') != 'white' and r['kind'] == 'dress' else need; gone = [q for q in {need, more} if not os.path.exists(WORK + q)]
+        gone = [q for q in recipes.needs(r) + (['shoe.npz'] if r['kind'] == 'shoes' else []) if not os.path.exists(WORK + q)]
         if gone and r['kind'] == 'shoes': shoes_mesh(); gone = []
         if gone: result[r['id']] = dict(ok=False, errors=[f'{WORK}{q} is missing: load the kit first (cosmetics.py kit load FILE.zip)' for q in gone]); continue
         ready.append(r)

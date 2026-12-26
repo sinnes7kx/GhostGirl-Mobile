@@ -2,6 +2,14 @@
 
 New dresses, hair colours and shoes from small recipe files: sprite sheets for every move, plus snapshots, without Blender.
 
+## The window
+
+Double-click `Ghost Girl Studio.pyw`. Pick a type, a name, colours and a pattern, then **Preview** or **Make the sheets**. On the
+first start it offers to install its helper packages. **Load model kit** takes the `kit.zip` described below; shoes work without it.
+**Several at once** makes a whole batch of saved recipes. It needs a normal Python from python.org, which brings tkinter along.
+
+## The command line
+
     pip install -r tools/character/studio/requirements.txt
     python tools/character/studio/cosmetics.py check my_dress.json
     python tools/character/studio/cosmetics.py make my_dress.json --preview     # snapshots only

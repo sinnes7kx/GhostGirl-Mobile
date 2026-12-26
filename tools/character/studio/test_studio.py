@@ -46,6 +46,10 @@ def test_lessons():
         example = lessons.GUIDE[lessons.GUIDE.index('Example: ') + 9:]; assert not recipes.problems(json.loads(example))
 
 
+def test_needs():
+    n = recipes.needs; assert n(dict(kind='shoes')) == [] and n(dict(kind='dress')) == ['lite.npz'] and n(dict(kind='dress', **{'from': 'gothic'})) == ['lite.npz', 'outfit_gothic.npz'] and n(dict(kind='hair')) == ['lite.npz'] and n(dict(kind='hair', style='bun')) == ['hair/body.npz']
+
+
 if __name__ == '__main__':
     for n, f in list(globals().items()):
         if n.startswith('test_'): f(); print('PASS', n)

@@ -45,6 +45,13 @@ def problems(r):
     return bad
 
 
+def needs(r):
+    """Her working files that a recipe cannot be made without."""
+    if r['kind'] == 'shoes': return []
+    if r['kind'] == 'hair': return ['lite.npz' if r.get('style', 'long') == 'long' else 'hair/body.npz']
+    return ['lite.npz'] + ([f'outfit_{r["from"]}.npz'] if r.get('from', 'white') != 'white' else [])
+
+
 def mark(kind, u, v, soft):
     """How much of a pattern covers each point; u and v count its repeats, v downwards."""
     if kind == 'stripes': return sm((np.abs(np.modf(u + 100)[0] - .5) - .25) / soft + .5)
