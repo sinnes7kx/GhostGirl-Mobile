@@ -16,9 +16,10 @@ The models are the owner's files and are not in the repository. Intermediate fil
 
 ## Shoes and stockings
 
-`feet.py`, then `heels.py make` and `heels.py show ivory|rose|patch OUT.png`. Heeled shoes and opaque stockings built
-on her own foot with the heel raised; no GLB needed. Colours and trimmings are in `STYLES`. They are not on the
-finished girl or in the animations yet: her planted foot in `motion.py` is still flat.
+`feet.py`, then `heels.py make`. `heels.py show STYLE OUT.png` renders a pair alone (`ivory`, `rose`, `patch`).
+`heels.py wear GIRL.glb STYLE OUT.glb` puts them on her finished figure (a GLB with the parts Body, Dress, Hair and
+Head), with stockings up under the hem and all of her raised onto the heel; `heels.py look OUT.glb OUT.png` renders it.
+They are not in the animations yet: the feet in `motion.py` are still flat. Keep her GLBs out of this public repository.
 
 ## Animation
 
