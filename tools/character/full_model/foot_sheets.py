@@ -1,7 +1,7 @@
 """Her feet alone, as templates for shoes: same cells and layout as her own sheets, one sheet per foot.
 
-shoes.py render SHEET PART/OF    renders into GG_WORK/feet
-shoes.py pack SHEET...           writes art/player/girl/feet/SHEET_near.png and SHEET_far.png (game size),
+foot_sheets.py render SHEET PART/OF    renders into GG_WORK/feet
+foot_sheets.py pack SHEET...           writes art/player/girl/feet/SHEET_near.png and SHEET_far.png (game size),
                                  templates/feet/*_2x.png for drawing, and feet.json
 Both sheets go on top of her body: where the near leg or the dress hides a foot, it is already cut away.
 The feet reach a little above the ankle. feet.json: ankle and toe tip of each foot in every cell, in game

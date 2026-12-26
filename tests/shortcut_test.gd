@@ -1,5 +1,5 @@
 extends Node
-## The clever way out of the Weighed Door: over the gate by the high ring, with real input.
+## The clever way out of the Weighed Door: over the gate from its second ring, with real input.
 ## Also the gate that waits for her, the hidden petal, and what each of them gives.
 var failures := 0
 func _ready() -> void:
@@ -42,17 +42,19 @@ func _run() -> void:
 	get_tree().current_scene = room
 	gate = room.get_node("Gate") as Gate
 	p = room.get_node("Player") as Player
-	var ring := room.get_node("GateRing") as HookRing
+	var ring := room.get_node("Ring") as HookRing
 	var petal := room.get_node("HiddenPetal")
 	var prior: int = Cosmetics.thread
-	p.global_position = Vector2(1110,619)
+	p.global_position = Vector2(640,619)
 	await frames(12)
 	Input.action_press("move_right")
 	await frames(6)
 	Input.action_press("jump")
 	var threw := false
 	var let_go := false
-	for i in 300:
+	var swings := 1
+	var way := 1.0
+	for i in 700:
 		await frames(1)
 		if i==14:
 			Input.action_release("jump")
@@ -61,7 +63,14 @@ func _run() -> void:
 			await frames(1)
 			Input.action_release("hook")
 			threw = true
-		if threw and not let_go and p.hook_state==Player.Hook.SWINGING and p.global_position.x>ring.position.x+125.0 and p.velocity.x>0.0:
+		if threw and not let_go and p.hook_state==Player.Hook.SWINGING and signf(p.velocity.x)==-way:
+			# Lean with the swing to make it bigger.
+			way = -way
+			swings += 1 if way>0.0 else 0
+			Input.action_release("move_right")
+			Input.action_release("move_left")
+			Input.action_press("move_right" if way>0.0 else "move_left")
+		if threw and not let_go and swings>=2 and p.hook_state==Player.Hook.SWINGING and p.global_position.x>ring.position.x+222.0 and p.velocity.x>0.0:
 			Input.action_press("jump")
 			await frames(1)
 			Input.action_release("jump")
@@ -70,7 +79,7 @@ func _run() -> void:
 			break
 	Input.action_release("move_right")
 	Input.action_release("jump")
-	check(threw and let_go and room.is_solved,"a real swing on the high ring carries her out over the closed gate")
+	check(threw and let_go and room.is_solved,"a second, bigger swing on the second ring carries her out over the closed gate")
 	check(room.off_route and not gate.is_open,"and the room knows it was not the intended way")
 	check(petal._taken and petal.collected and Cosmetics.thread==prior+10,"the petal on that arc pays its thread once")
 	check(Cosmetics.has_seen("dress_gothic"),"the Black Rose Gown is hers")
