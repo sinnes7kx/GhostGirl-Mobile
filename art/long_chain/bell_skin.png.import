@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://007b3ro5thig"
-path="res://.godot/imported/bell.png-c7c82d30c7c5c52f4c2e7d18418fc042.ctex"
+uid="uid://bq7pnen03t45g"
+path="res://.godot/imported/bell_skin.png-9a875656ac121c9c657f698d4aba8733.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/long_chain/bell.png"
-dest_files=["res://.godot/imported/bell.png-c7c82d30c7c5c52f4c2e7d18418fc042.ctex"]
+source_file="res://art/long_chain/bell_skin.png"
+dest_files=["res://.godot/imported/bell_skin.png-9a875656ac121c9c657f698d4aba8733.ctex"]
 
 [params]
 

@@ -26,6 +26,6 @@ Nothing can be locked: a fall ends unharmed on the lower floor, the steps lead u
 - **Over the gate:** a running leap to the ring, let go high, catch the hub of the last wheel in the air. Past the petal and over the bars. It counts as her own way and gives one surprise.
 
 ## Making of
-`tools/level_art/chain_works.py` makes wheels and claw and cuts the bell from the painting. `effects/distant_bells.gd` lets bells ring far away, at long and uneven intervals (`ambient_bell` in `tools/audio/make_sfx.py`); the ring touches its bell when it is drawn all the way up.
+`tools/level_art/chain_works.py` makes the form and bare colour of wheels and claw, and takes the engraved skin off the painted bell. The light is live: `effects/forged_relief.gdshader` gives a flat drawing its thickness and turns it under a fixed lamp, `effects/round_bell.gdshader` lays the skin round a turned bell that is hollow below. Both show another side as the view moves past. `effects/distant_bells.gd` lets bells ring far away, at long and uneven intervals (`ambient_bell` in `tools/audio/make_sfx.py`); the ring touches its bell when it is drawn all the way up.
 
 `godot --headless --path . --fixed-fps 60 res://tests/long_chain_test.tscn` plays all of this with real input. `GHOST_ONLY_CHAIN=1` plays only the bight and the way over the gate, for filming.
