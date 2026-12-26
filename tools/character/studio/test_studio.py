@@ -25,6 +25,27 @@ def test_layers():
     b = s.shoot(dict(all=(('body', 'dress'), ())), (0, 0, 0), 1., 0, 64, 64, pitch=0.)['all']; assert np.array_equal(a, b), 'the same picture twice is the same picture'
 
 
+def test_lessons():
+    """Every lesson can be passed, and a slip in any one point fails it."""
+    import copy, tempfile, lessons
+    right = dict(first_shoes=dict(id='forest_heels', kind='shoes', style='ivory', colors=dict(upper='1f6b3a', bow='d4af37')), hair_colour=dict(id='violet_braid', kind='hair', style='braid', color='8a3fc0'),
+        pattern_dress=dict(id='sweetheart', kind='dress', colors=dict(bodice='101014', skirt='101014'), pattern=dict(type='hearts', color='cc1122', count=10)),
+        repair=dict(id='blue_stars', kind='dress', colors=dict(bodice='2244cc'), pattern=dict(type='stars', color='ffffff', count=10)),
+        matching_set=[dict(id='winter_dress', kind='dress', colors=dict(skirt='88aaee'), lace='ffffff'), dict(id='winter_hair', kind='hair', color='f8f8ff'), dict(id='winter_shoes', kind='shoes', colors=dict(upper='88AAEE'))])
+    assert set(right) == {L['id'] for L in lessons.LESSONS}
+    with tempfile.TemporaryDirectory() as d:
+        def grade(i, q): p = d + '/a.json'; open(p, 'w').write(q if isinstance(q, str) else json.dumps(q)); return lessons.grade(i, p)
+        for L in lessons.LESSONS:
+            r = grade(L['id'], right[L['id']]); assert r['ok'], r['errors']
+            for place, test, value in L['checks']:
+                q = copy.deepcopy(right[L['id']]); *way, last = place.split('.'); at = q
+                for k in way: at = at[int(k)] if isinstance(at, list) else at[k]
+                at[last] = ['bodice'] if test == 'only' else 'ff00aa' if test in ('shade', 'same') else 23 if last == 'count' else 'other'
+                r = grade(L['id'], q); assert not r['ok'] and r['errors'], (L['id'], place)
+            for junk in ('{oops', '[]', '{}', '5', 'null', '[[]]', '{"id": [], "kind": "dress", "pattern": 3}'): assert not grade(L['id'], junk)['ok'], junk
+        example = lessons.GUIDE[lessons.GUIDE.index('Example: ') + 9:]; assert not recipes.problems(json.loads(example))
+
+
 if __name__ == '__main__':
     for n, f in list(globals().items()):
         if n.startswith('test_'): f(); print('PASS', n)

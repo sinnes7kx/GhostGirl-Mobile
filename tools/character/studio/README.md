@@ -43,6 +43,17 @@ still are a function in `full_model/outfits.py`; `cosmetics.py game-dress NAME` 
 another name first and rename it to `.json` when it is complete. With `--preview` it makes only the snapshots.
 It never touches the game unless it is started with `--install`.
 
+### Practice
+
+`lessons.py` lets a program learn recipes with checks that no model can talk its way past. It draws nothing and needs no model files.
+
+- `lessons.py guide` prints how recipes work, short enough for a prompt.
+- `lessons.py list` prints five lessons as JSON, easiest first: `id`, `title`, `project`, `task`.
+- `lessons.py grade ID answer.json` prints JSON: `ok`, `checks` (each with `name`, `ok`, `say`), `errors`, `path`, `project`, `skill`, `limit`.
+  It exits with 0 when passed, 1 when not, 2 for a wrong command.
+
+A journal should record what `grade` says, failures too. A pass shows a correct recipe, not a pretty one: a person judges the snapshots.
+
 ## How it stays true to the old sheets
 
 `trace.py` has the lights, camera, materials and pixel filter of `full_model/scene.py`, and `sheets.py` still cuts the layers. All
