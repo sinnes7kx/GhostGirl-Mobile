@@ -43,6 +43,7 @@ colors = PackedColorArray(1,1,1,0,1,1,1,0.65,1,1,1,0.44,1,1,1,0)
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
 room_name = "Lantern Bride"
+shortcut_surprise = true
 bounds = Rect2i(0,0,2180,820)
 camera_bounds = Rect2i(0,24,2180,820)
 camera_zoom = 1.0

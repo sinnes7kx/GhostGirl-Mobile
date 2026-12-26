@@ -13,7 +13,7 @@ The tempting mistake is throwing the lantern straight across, as the gate seems 
 
 Nothing is timed. A lantern lost in the chasm comes back on whichever bank she stands on; if she falls while it is beyond the chasm, both begin again together. From the first bank a moon orb at the seal on the column calls it home.
 
-**The clever way out:** the silver ring by the gate needs no light and carries her over the bars, past a hidden petal. **Hidden watch:** carry the light the wrong way first, back to the mirror.
+**The clever way out:** the silver ring by the gate needs no light and carries her over the bars, past a hidden petal. The first time also gives a random piece from the Memory Chest. Solving the room with both candles gives the mannequin's own gown (`dress_bridal`). **Hidden watch:** carry the light the wrong way first, back to the mirror.
 
 ## Construction
 
