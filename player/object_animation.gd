@@ -7,7 +7,7 @@ const RELEASE := 0.25
 const GRAB := 0.14                 ## game time at which her palms meet the object
 const PICKUP_GRAB := 0.36          ## the same moment in the clip
 const THROW_RELEASE := 0.29
-const CENTER_OFFSET := Vector2(5, -13)       ## object centre, seen from between her palms
+const CENTER_OFFSET := Vector2(10.0, 3.0)       ## object centre, seen from between her palms
 const THROW_ORIGIN := Vector2(47.82, -87.15) ## physics: puzzles rely on it, never on the art
 const SET_DOWN := Vector2(44, -24)
 
