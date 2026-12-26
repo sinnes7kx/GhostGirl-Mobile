@@ -24,6 +24,13 @@ draws the layers with one small shader and is the only place that knows about sh
 | magic | spell_cast 40, object_pickup 24 |
 | carry | object_carry 32, object_throw 32 |
 
+## The painted light
+
+The same shader lights her while the game runs; the sheets stay as rendered. Hair gets gloss that runs round her head,
+cloth a satin sheen and deeper folds, skin a hint of warmth, all shadows go violet and the moon draws a thin rim on her
+left side whichever way she faces. It reads slopes from the brightness of each layer, so new outfits need nothing extra.
+`shading` in `player/ghost_girl_layers.gdshader` sets how strong it is: 0 is the plain sheet, 1 the full look.
+
 ## Attachment points
 
 `player/ghost_girl_sheets.gd` lists for every cell where her hands, hook grip, head and back are, with their lean. Use
