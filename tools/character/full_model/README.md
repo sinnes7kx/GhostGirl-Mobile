@@ -20,7 +20,7 @@ Draw a shoe over both feet, keep the sheet size, and lay it over her body.
 
 ## Shoes and stockings
 
-`feet.py`, then `heels.py make`. `heels.py show STYLE OUT.png` renders a pair alone (`ivory`, `rose`, `patch`).
+`feet.py`, then `heels.py make`. `heels.py show STYLE OUT.png` renders a pair alone (`ivory`, `rose`, `patch`, `glass`).
 `heels.py wear GIRL.glb STYLE OUT.glb` puts them on her finished figure (a GLB with the parts Body, Dress, Hair and
 Head), with stockings up under the hem and all of her raised onto the heel; `heels.py look OUT.glb OUT.png` renders it.
 Keep her GLBs out of this public repository.
@@ -85,3 +85,15 @@ throw, start the first pass at 0.24 s, where `airhook` ends.
 Godot's humanoid bone names, hair and skirt as bone chains carrying the simulated cloth, a `Blink` shape key, and
 `LeftGripPoint`, `RightGripPoint`, `HaloPoint` and `WingsPoint` to attach things to. Clips ending in `-loop` loop by themselves in Godot.
 Fitted weights are kept in `$GG_WORK/rig/weights.npz`; delete it after changing the mesh or the bones. Do not commit the GLB.
+
+## Hairstyles
+
+`hairdo.py make GIRL.glb STYLE OUT.glb` gives her finished figure another hairstyle (`bun`, `braid`, `curls`, `bob`) and
+`hairdo.py look OUT.glb OUT.png [YAW]` renders it. They are models only: the game needs hair sheets of every pose first.
+
+## Headpieces
+
+`head_pieces.py game [ID...]` renders the tiara, halo, horns, rose comb and bow into `art/parlour/world` and
+`art/parlour/icons`; `head_pieces.py wear GIRL.glb ID OUT.png [YAW]` shows one on her. In the game
+`effects/cosmetic_accessories.gd` places them on the `head` point of her sheets (`MODELLED`) and
+`effects/headpiece_light.gdshader` adds the gleam, the sparks and the light of the halo.

@@ -1,5 +1,5 @@
 """heels.py make                 heeled shoes and opaque stockings on her own foot: GG_WORK/shoe.npz
-heels.py show STYLE OUT.png   a studio picture of the pair (ivory, rose or patch)
+heels.py show STYLE OUT.png   a studio picture of the pair (ivory, rose, patch or glass)
 heels.py wear GIRL.glb STYLE OUT.glb   her finished, dressed figure standing in them
 heels.py look OUT.glb OUT.png [YAW] [feet]   a studio picture of that, whole or of the shoes
 
@@ -16,7 +16,8 @@ C_, S_ = math.cos(TILT), math.sin(TILT)
 STYLES = dict(
     ivory=dict(upper='ece4ea', edge='d9a595', sole='c9b7c6', sock='d9d6ea', rib=.05, bow='d9a595', pearl=True),
     rose=dict(upper='1b1722', edge='6d1b33', sole='17131d', sock='3b3547', rib=.10, bow=None, rose='7d1f38'),
-    patch=dict(upper='6f2b40', edge='262235', sole='262235', sock='d9d5e8', rib=.0, stripe='3a3352', bow='3d7080', pearl=False))
+    patch=dict(upper='6f2b40', edge='262235', sole='262235', sock='d9d5e8', rib=.0, stripe='3a3352', bow='3d7080', pearl=False),
+    glass=dict(upper='eceefa', edge='c9cbd8', sole='dfe3f6', sock='cfd2ee', rib=.03, bow='e9ecfb', pearl=True, cloth='glass', metal='c9cbd8'))
 
 
 def up(p):                                                       # raise a point of the flat foot onto the heel
@@ -95,23 +96,23 @@ def surface(d, part, at, along):
 
 def pieces(style):
     """Everything on one right foot: (name, vertices, faces, colours, kind)."""
-    d = np.load(S + 'shoe.npz'); q = STYLES[style]; out = []
+    d = np.load(S + 'shoe.npz'); q = STYLES[style]; out = []; cloth = q.get('cloth', 'patent' if style == 'rose' else 'satin'); metal = hx(q.get('metal', 'd9a595'))
     def add(name, v, f, c, kind): c = np.asarray(c, float); out.append((name, np.asarray(v, float), f, np.tile(c, (len(v), 1)) if c.ndim == 1 else c, kind))
     v = d['sock_v']; add('sock', v, d['sock_f'], sock(style, v[:, 0], v[:, 1] - d['ankle'][1], v[:, 2]), 'knit')
     v = d['upper_v']; c = np.tile(hx(q['upper']), (len(v), 1))
     if style == 'patch':                                         # sewn from two cloths with a pale running stitch
         s = v[:, 1] + .35 * np.abs(v[:, 0]) + .096; toe = sm(-s / .0012); c = c * (1 - toe[:, None]) + hx('3d7080') * .9 * toe[:, None]; st = np.exp(-((np.abs(s) - .0028) / .0007) ** 2) * (np.sin((v[:, 0] + v[:, 2]) * 1500) > -.2) * (s > 0); c = c * (1 - st[:, None]) + hx('d9d5e8') * st[:, None]
     e = near_edge(d, v); st = np.exp(-((e - .0040) / .00055) ** 2) * (np.sin((v[:, 1] + v[:, 2]) * 2 * np.pi / .0032) > -.25); c = c * (1 - .55 * st[:, None]) + hx(q['edge']) * .55 * st[:, None]; c = c * (1 - .16 * np.exp(-e / .0025))[:, None] * (1 - .14 * sm((.012 - v[:, 2]) / .012))[:, None]
-    add('upper', v, d['upper_f'], c, 'satin' if style != 'rose' else 'patent'); add('edge', d['edge_v'], d['edge_f'], hx(q['edge']), 'gold' if style == 'ivory' else 'satin')
-    add('sole', d['sole_v'], d['sole_f'], hx(q['sole']), 'satin'); add('heel', d['heel_v'], d['heel_f'], hx(q['upper']) if style != 'patch' else hx('262235'), 'satin' if style != 'rose' else 'patent'); add('tip', d['tip_v'], d['tip_f'], hx('d9a595'), 'gold'); add('strap', d['strap_v'], d['strap_f'], hx(q['edge'] if style != 'ivory' else q['upper']), 'satin' if style != 'rose' else 'patent')
+    add('upper', v, d['upper_f'], c, cloth); add('edge', d['edge_v'], d['edge_f'], hx(q['edge']), 'gold' if style in ('ivory', 'glass') else 'satin')
+    add('sole', d['sole_v'], d['sole_f'], hx(q['sole']), 'glass' if cloth == 'glass' else 'satin'); add('heel', d['heel_v'], d['heel_f'], hx(q['upper']) if style != 'patch' else hx('262235'), cloth); add('tip', d['tip_v'], d['tip_f'], metal, 'gold'); add('strap', d['strap_v'], d['strap_f'], hx(q['edge'] if style != 'ivory' else q['upper']), cloth)
     def put(things, p, R, c, kind, name):
         for i, (v, f) in enumerate(things): add(f'{name}{i}', p + np.asarray(v) @ R.T, f, c, kind)
     p, R = surface(d, 'upper', np.array([.001, -.083, .030]), np.array([0, -.55, .835]))
-    if q.get('bow'): put(bow(1.15), p, R, hx(q['bow']), 'satin', 'bow')
+    if q.get('bow'): put(bow(1.15), p, R, hx(q['bow']), 'glass' if cloth == 'glass' else 'satin', 'bow')
     if q.get('pearl'): put([ball(.0030, (0, -.0058, 0))], p, R, hx('f4eef2'), 'pearl', 'pearl')
     if q.get('rose'): put(rose(1.15), p, R, hx(q['rose']), 'petal', 'rose'); put([leaf(-1, 1.1), leaf(1, 1.1)], p, R, hx('2b2a36'), 'satin', 'leaf')
     a = np.array([-1, -.15, .10]); a /= np.linalg.norm(a); p, R = surface(d, 'strap', np.array([0, -.020, .057]), a); tilt = -.80; Q = np.array([[math.cos(tilt), 0, math.sin(tilt)], [0, 1, 0], [-math.sin(tilt), 0, math.cos(tilt)]])
-    put([buckle(.95)], p, R @ Q, hx('d9a595'), 'gold', 'buckle'); return out
+    put([buckle(.95)], p, R @ Q, metal, 'gold', 'buckle'); return out
 
 
 def near_edge(d, v):
@@ -132,6 +133,9 @@ def dress_up(o, kind):
         n.links.new(q.outputs['Object'], m.inputs['Vector']); n.links.new(m.outputs['Vector'], t.inputs['Vector']); n.links.new(t.outputs['Fac'], k.inputs['Height']); n.links.new(k.outputs['Normal'], b.inputs['Normal'])
     if kind == 'satin': s(Roughness=.50, Sheen_Weight=.55, Sheen_Roughness=.35, Anisotropic=.5); grain(420, .45, .0009, (1, .22, 1))
     if kind == 'patent': s(Roughness=.36, Coat_Weight=.22, Coat_Roughness=.16); grain(230, .30, .0008)
+    if kind == 'glass':                                          # cut crystal: small facets, each with its own glint
+        s(Roughness=.13, Transmission_Weight=.72, IOR=1.5, Coat_Weight=.5, Coat_Roughness=.06); q = n.nodes.new('ShaderNodeTexCoord'); w = n.nodes.new('ShaderNodeTexVoronoi'); w.inputs['Scale'].default_value = 210; k = n.nodes.new('ShaderNodeBump'); k.inputs['Strength'].default_value = .55; k.inputs['Distance'].default_value = .0022
+        n.links.new(q.outputs['Object'], w.inputs['Vector']); n.links.new(w.outputs['Distance'], k.inputs['Height']); n.links.new(k.outputs['Normal'], b.inputs['Normal'])
     if kind == 'gold': s(Metallic=1., Roughness=.33); grain(160, .25, .0006)
     if kind == 'pearl': s(Roughness=.16, Coat_Weight=.6, Sheen_Weight=.3)
     if kind == 'petal': s(Roughness=.66, Sheen_Weight=.6); grain(300, .5, .0008)

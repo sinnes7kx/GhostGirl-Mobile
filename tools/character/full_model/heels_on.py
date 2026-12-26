@@ -10,7 +10,7 @@ from PIL import Image
 import heels as H
 ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../../..'); GIRL = ROOT + '/art/player/girl/'; OUT = H.S + 'heels/'
 W, HH, X0, Y0, PX, WORLD, BOX, SS = 200, 256, 76, 250, 144, 62, 88, 4
-DRESS = dict(ivory='', rose='gothic/', patch='patchwork/'); LIFT = 5; YAW = math.radians(-55); RIGHT = np.array([math.cos(YAW), math.sin(YAW), 0]); LIT = .80; SKIN = np.array([.84, .85, .94])
+DRESS = dict(ivory='', rose='gothic/', patch='patchwork/', glass=''); LIFT = 5; YAW = math.radians(-55); RIGHT = np.array([math.cos(YAW), math.sin(YAW), 0]); LIT = .80; SKIN = np.array([.84, .85, .94])
 FEET = json.load(open(ROOT + '/tools/character/templates/feet/feet.json'))
 rz = lambda a: np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]]); rx = lambda a: np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
 
@@ -31,7 +31,7 @@ def turn(ankle, toe, foot):
 def render(style, sheet):
     """All poses of one foot stand side by side in a single picture, eight by eight; copies share their mesh."""
     import scene, bpy; from mathutils import Matrix
-    os.makedirs(OUT, exist_ok=True); s = scene.start(); s.cycles.samples = 6; s.cycles.use_denoising = False; s.cycles.max_bounces = 2; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('GG_THREADS', 2))      # each pixel of the sheet averages 16 of these
+    os.makedirs(OUT, exist_ok=True); s = scene.start(); s.cycles.samples = 6; s.cycles.use_denoising = False; s.cycles.max_bounces = 6 if style == 'glass' else 2; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('GG_THREADS', 2))      # each pixel of the sheet averages 16 of these
     d = np.load(H.S + 'shoe.npz'); pin = d['ankle'] - [0, 0, .014]; F = frames(sheet); toward = np.array([math.sin(YAW), -math.cos(YAW), .05]); toward /= np.linalg.norm(toward); upward = np.cross(toward, RIGHT)
     parts = [(name, v - pin, f[(v[f][:, :, 2] < d['ankle'][2] - .002).all(1)] if name == 'sock' else f, c, kind) for name, v, f, c, kind in H.pieces(style)]
     for foot in ('near', 'far'):
