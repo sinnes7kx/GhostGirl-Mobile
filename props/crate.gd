@@ -59,11 +59,18 @@ func _ready() -> void:
 	shape.shape = rect
 	set_process(highlighted)
 	_at_before = global_position
+	set_notify_transform(true)
 	_trail = TRAIL.new()
 	_trail.name = "MotionTrail"
 	add_child(_trail)
 	GroundShadow.under(self,SIZE*1.6,SIZE*0.5)
 	_find_painted.call_deferred()
+
+## Put somewhere else (a looking glass, an echo dial), it is there at once and does not slide across the room.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED and global_position.distance_to(_at_before) > 90.0:
+		_at_before = global_position
+		reset_physics_interpolation()
 
 ## Rooms fit their own pictures in a deferred step of the same frame, so wait it out.
 func _find_painted() -> void:
@@ -85,6 +92,7 @@ func _physics_process(delta: float) -> void:
 	_speed_before = Vector2.ZERO if freeze else linear_velocity
 	if moved.length()>4000.0:
 		moved = Vector2.ZERO
+		reset_physics_interpolation()
 	_trail.follow(global_position,moved.length())
 	# Carried, it lags behind her hands; in the air it tips the way it flies.
 	var tip := clampf(-moved.x*0.00030,-0.09,0.09) if freeze else (clampf(linear_velocity.x*0.00055,-0.30,0.30) if absf(linear_velocity.y)>40.0 else 0.0)

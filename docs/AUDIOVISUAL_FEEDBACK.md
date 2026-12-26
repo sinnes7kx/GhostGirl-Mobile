@@ -19,3 +19,9 @@
 `GroundShadow.under(body, width, lower_edge)` (`effects/ground_shadow.gd`) lays a soft shadow on the floor below her,
 crates, moonstones and the sacristy blocks. It shrinks and fades with height, follows a thrown thing along the ground
 and ends where the floor ends. It is only drawn; nothing collides with it.
+
+## Mist from outside
+
+`effects/window_mist.gdshader` lets night mist swell in from a point outside and sink over an edge (`sill`). The Weighed
+Door has two: `MistWindow` comes through the great window, behind the columns, and `MistPit` spills down into the pit.
+Both stay behind her, the rings and the spikes. `density` sets how thick each one is.
