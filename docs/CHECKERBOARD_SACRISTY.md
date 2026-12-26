@@ -17,9 +17,9 @@ Nothing is timed. A stone or crate lost in the chasm returns to where it started
 
 ## Construction
 
-`rooms/checkerboard_sacristy.tscn` holds every part and is editable in Godot. `PuzzleCircuit` nodes connect plate to floors and far plate to gate and draw the visible wiring. The floors are `PhaseBlock` nodes. `rooms/sacristy_art.gd` adds painted art only: the six original floor slices form the bridge.
+`rooms/checkerboard_sacristy.tscn` holds every part and is editable in Godot. `PuzzleCircuit` nodes connect plate to floors and far plate to gate and draw the visible wiring. The floors are `PhaseBlock` nodes. `rooms/sacristy_art.gd` adds painted art only: the six original floor slices form the bridge. The painting had been pressed narrow; `tools/level_art/unsqueeze.py checkerboard_sacristy` gave it its breadth back as `art/clockwork_nave/sacristy_hall.jpg`, 2320 wide, and gave the pit a worn stone rim.
 
-This room has layout number 2 in `progression/stopwatch_records.gd`: old best times restart, earned stopwatches stay.
+This room has layout number 3 in `progression/stopwatch_records.gd`: old best times restart, earned stopwatches stay.
 
 ## Validation
 

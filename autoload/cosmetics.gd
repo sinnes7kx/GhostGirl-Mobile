@@ -55,6 +55,10 @@ const CATALOG := [
 		"tints": [["Original","ffffff"],["Moonlit","b9b4f0"],["Faded","d9c8b4"]], "sku": ""},
 	{"id": "dress_gothic", "name": "Black Rose Gown", "slot": "dress", "tier": Tier.MOONLIT, "outfit": "gothic", "reward_only": true, "shortcut": true, "requirement": "Leave a room without doing what it asks.",
 		"tints": [["Black rose","ffffff"],["Nightshade","a48cf0"],["Deep sea","7ab4d8"]], "sku": ""},
+	{"id": "dress_bridal", "name": "Lantern Bride's Gown", "slot": "dress", "tier": Tier.MOONLIT, "outfit": "bridal", "reward_only": true, "solve_room": "lantern_bride", "requirement": "Light both candles in Lantern Bride.",
+		"tints": [["Ivory lace","ffffff"],["Moonlit","c9c6f5"],["Blush","f6cfd6"]], "sku": ""},
+	{"id": "dress_bloody", "name": "Bloodied Bridal Gown", "slot": "dress", "tier": Tier.MOONLIT, "outfit": "bloody",
+		"tints": [["Ivory and blood","ffffff"],["Moonlit","c9c6f5"],["Dried rose","e3bdb8"]], "sku": ""},
 	{"id": "hair_pigtails", "name": "Ribbon Pigtails", "slot": "hairstyle", "tier": Tier.LACE, "hair": "pigtails",
 		"tints": [["Red ribbons","ffffff"]], "sku": ""},
 	{"id": "hook_silver_thorn", "name": "Silver Thorn Hook", "slot": "hook", "tier": Tier.LACE,
@@ -269,6 +273,50 @@ const SHORTCUT_DRESS := "dress_gothic"
 func check_shortcut_reward() -> Dictionary:
 	return _grant_achievement(SHORTCUT_DRESS,"shortcut")
 
+## A piece that belongs to one room, given for solving it the way it asks.
+func check_room_gift(room_id: String) -> Dictionary:
+	for entry: Dictionary in CATALOG:
+		if str(entry.get("solve_room","")) == room_id:
+			return _grant_achievement(str(entry.id),"solved:" + room_id)
+	return {}
+
+## Some rooms also give a surprise for it, once each: anything from the Memory Chest at its usual
+## odds, but never something she already has while there is something new to find.
+func check_shortcut_surprise(room_id: String, rng: RandomNumberGenerator = null) -> Dictionary:
+	var source := "shortcut:" + room_id
+	for inst: Dictionary in owned:
+		if str(inst.get("source","")) == source:
+			return {}
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var pools: Array = []
+	var odds: Array = []
+	for only_new: bool in [true, false]:
+		pools.clear()
+		odds.clear()
+		var any := false
+		for tier in TIER_ODDS.size():
+			var pool := items_of_tier(tier).filter(func(entry: Dictionary) -> bool:
+				return cosmetic_art_available(str(entry.id)) and not (only_new and has_seen(str(entry.id))))
+			pools.append(pool)
+			odds.append(0.0 if pool.is_empty() else TIER_ODDS[tier])
+			any = any or not pool.is_empty()
+		if any:
+			break
+	var picked := _weighted(rng, odds)
+	if pools[picked].is_empty():
+		return {}
+	var entry: Dictionary = pools[picked][rng.randi_range(0, pools[picked].size() - 1)]
+	var instance := {"id":entry.id,"tier":int(entry.tier),"tint":mini(_weighted(rng, TINT_ODDS), entry.tints.size() - 1),"wear":0,"shimmer":false,"source":source,"roll_seed":rng.randi()}
+	if entry.slot == "hook":
+		instance["chain_variant"] = _weighted(rng, TINT_ODDS)
+	instance["code"] = roll_code(instance)
+	owned.append(instance)
+	save_game()
+	collection_changed.emit()
+	return instance
+
 func unlock_requirement(entry: Dictionary) -> String:
 	if entry.has("requirement"):
 		return str(entry.requirement)
@@ -288,7 +336,7 @@ func craft_status(id: String, tint: int) -> String:
 	var entry := item(id)
 	if entry.is_empty() or entry.get("secret",false) or not has_seen(id) or not cosmetic_art_available(id):
 		return "Not craftable"
-	if entry.get("reward_only",false) and not entry.has("clear_room") and not entry.has("watch") and not entry.has("shortcut"):
+	if entry.get("reward_only",false) and not entry.has("clear_room") and not entry.has("watch") and not entry.has("shortcut") and not entry.has("solve_room"):
 		return "Not craftable"
 	if tint < 0 or tint >= entry.tints.size():
 		return "Invalid colour"

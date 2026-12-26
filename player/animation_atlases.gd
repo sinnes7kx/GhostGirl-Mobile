@@ -120,6 +120,7 @@ static func _material(item: CanvasItem) -> ShaderMaterial:
 	if not item.has_meta("girl_layers"):
 		var own := ShaderMaterial.new()
 		own.shader = LAYERS
+		own.set_shader_parameter("cell", CELL)
 		item.material = own
 		item.set_meta("girl_layers", "")
 	return item.material as ShaderMaterial

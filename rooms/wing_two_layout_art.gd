@@ -34,8 +34,8 @@ func _ready() -> void:
 	var door := Sprite2D.new()
 	door.texture = DOOR
 	door.centered = false
-	door.position = gate.position + Vector2(-48,-gate.height)
-	door.scale = Vector2(96,gate.height)/DOOR.get_size()
+	door.position = gate.position + Vector2(-48,-272)
+	door.scale = Vector2.ONE*96.0/DOOR.get_width()
 	add_child(door)
 	bars = Sprite2D.new()
 	bars.texture = BARS
@@ -50,7 +50,7 @@ func _ready() -> void:
 	header.texture = HEADER
 	header.centered = false
 	header.position = Vector2(-48,-gate.height-8)
-	header.scale = Vector2(96,15)/HEADER.get_size()
+	header.scale = Vector2.ONE*96.0/HEADER.get_width()
 	gate.add_child(header)
 	if gravity_room:
 		room.get_node("Crate").self_modulate.a = 0.0
@@ -86,6 +86,23 @@ func _seal(pos: Vector2, lit: bool) -> void:
 	draw_circle(pos,23,Color("32283f"))
 	draw_arc(pos,23,0,TAU,48,Color("ba9b71"),2,true)
 	draw_arc(pos,13,PI*0.4,PI*1.7,32,ink,3,true)
+## The painted gallery at its own proportions: shallow floors crop its arches,
+## deep ones repeat them in shadow.
+func _gallery(at: Vector2, dimensions: Vector2) -> void:
+	const PX := 0.575
+	var y := 0.0
+	var row := 0
+	while y < dimensions.y-0.5:
+		var top := 0.0 if row == 0 else 86.0
+		var tall := minf((STONE.get_height()-top)*PX,dimensions.y-y)
+		var tint := Color.WHITE if row == 0 else Color(0.57,0.54,0.65).darkened(minf(0.16*float(row-1),0.64))
+		var x := 0.0
+		while x < dimensions.x-0.5:
+			var w := minf(STONE.get_width()*PX,dimensions.x-x)
+			draw_texture_rect_region(STONE,Rect2(at+Vector2(x,y),Vector2(w,tall)),Rect2(0,top,w/PX,tall/PX),tint)
+			x += STONE.get_width()*PX
+		y += (STONE.get_height()-top)*PX
+		row += 1
 func _draw() -> void:
 	if not is_instance_valid(room):
 		return
@@ -105,14 +122,8 @@ func _draw() -> void:
 			draw_line(p,p+Vector2(dimensions.x,0),Color("c9b9c9"),2.0,true)
 			continue
 		draw_rect(Rect2(p,dimensions),Color("37303f"))
-		for x in range(0,int(dimensions.x),115):
-			var w := minf(115.0,dimensions.x-x)
-			draw_texture_rect_region(STONE,Rect2(p+Vector2(x,0),Vector2(w,minf(dimensions.y,150.0))),Rect2(0,0,STONE.get_width()*w/115.0,STONE.get_height()))
+		_gallery(p,dimensions)
 		draw_line(p,p+Vector2(dimensions.x,0),Color("c3b5bc"),2,true)
-		if dimensions.y > 150.0:
-			for x in range(0,int(dimensions.x),115):
-				var w := minf(115.0,dimensions.x-x)
-				draw_texture_rect_region(STONE,Rect2(p+Vector2(x,150),Vector2(w,dimensions.y-150)),Rect2(0,86,STONE.get_width()*w/115.0,94),Color(0.57,0.54,0.65))
 	if Engine.is_editor_hint():
 		return
 	if gravity_room:

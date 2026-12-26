@@ -30,6 +30,8 @@ var is_solved := false
 var route_qualified := false
 ## Finished without doing what the room asked, such as swinging over its closed gate.
 var off_route := false
+## The first time she gets out off the route, a random Memory Chest piece comes with it.
+@export var shortcut_surprise := false
 
 func finishes_off_route() -> bool:
 	var gate := get_node_or_null("Gate") as Gate

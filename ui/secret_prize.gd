@@ -7,6 +7,7 @@ const STAY := 3.5
 const DROP := 0.17
 var prize: Texture2D = preload("res://art/trophies/stopwatch_gold.png")
 var tint := Color("ffd9a0")
+var large := 1.0
 var clock := 0.0
 
 func _ready() -> void:
@@ -29,7 +30,7 @@ func height() -> float:
 	return 1.0 - exp(-clock * 11.0) * cos(clock * 17.0)
 
 func _draw() -> void:
-	var tall := clampf(size.y * 0.135, 70.0, 150.0)
+	var tall := clampf(size.y * 0.135, 70.0, 150.0) * large
 	var rest := size.y - tall * 0.85
 	var up := height()
 	var at := Vector2(size.x * 0.5, lerpf(size.y + tall, rest, up) + sin(clock * 2.4) * 3.0)
