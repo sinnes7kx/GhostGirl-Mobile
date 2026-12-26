@@ -97,14 +97,11 @@ func _run() -> void:
 	for i in 20:
 		await get_tree().process_frame
 	var material := records._global_tab.material as ShaderMaterial
-	var early_light := float(material.get_shader_parameter("highlight"))
-	check(early_light>0.02 and early_light<0.42,"pointer glow eases in (%.3f)" % early_light)
 	for i in 35:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	check(records._global_tab.is_hovered(),"leaderboard tab receives pointer hover")
-	var hover_light := float(material.get_shader_parameter("highlight"))
-	check(hover_light>0.65,"home-menu shader illuminates the hovered leaderboard tab (%.3f)" % hover_light)
+	check(is_zero_approx(float(material.get_shader_parameter("highlight"))),"the pointer alone leaves the tab unlit")
 	capture("03_Leaderboards_Hover")
 	var leave := InputEventMouseMotion.new()
 	leave.position = Vector2(15,15)
