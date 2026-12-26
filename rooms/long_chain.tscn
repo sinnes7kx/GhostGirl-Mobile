@@ -4,8 +4,6 @@
 [ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://props/crate.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://props/moon_lift.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="9"]
@@ -13,194 +11,207 @@
 [ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="11"]
 [ext_resource type="Texture2D" uid="uid://c8l1jrvtr05se" path="res://art/clockwork_nave/long_chain.jpg" id="12"]
 [ext_resource type="Script" uid="uid://u45lcn1x5inw" path="res://rooms/long_chain_art.gd" id="13"]
+[ext_resource type="Script" path="res://props/scale_pan.gd" id="14"]
+[ext_resource type="Script" path="res://props/chain_link.gd" id="15"]
+[ext_resource type="Script" path="res://props/hidden_petal.gd" id="16"]
+[ext_resource type="Script" path="res://effects/distant_bells.gd" id="17"]
+[ext_resource type="Texture2D" path="res://art/moon_lock/raft.png" id="18"]
 [ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
 [ext_resource type="Material" uid="uid://brfd4hud61a8u" path="res://effects/world_palette.tres" id="world_grade"]
-
 [ext_resource type="Texture2D" path="res://art/clockwork_nave/moon_gallery.png" id="99_surface"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/chain.png" id="chain_art"]
 
-[node name="TheLongChain" type="Node2D" unique_id=189534263]
+[sub_resource type="RectangleShape2D" id="StepShape"]
+size = Vector2(92, 14)
+
+[sub_resource type="RectangleShape2D" id="NicheShape"]
+size = Vector2(190, 14)
+
+[node name="TheLongChain" type="Node2D"]
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1")
 room_name = "The Long Chain"
-bounds = Rect2i(0, -100, 1600, 1180)
+shortcut_surprise = true
+bounds = Rect2i(0, -150, 1600, 1230)
 
-[node name="BellTowerPainting" type="TextureRect" parent="." unique_id=523918774]
+[node name="BellTowerPainting" type="TextureRect" parent="."]
 modulate = Color(0.74, 0.72, 0.8, 1)
 z_index = -10
 texture_filter = 2
 material = ExtResource("world_grade")
-offset_top = -100.0
-offset_right = 1600.0
+offset_left = -122.5
+offset_top = -150.0
+offset_right = 1722.5
 offset_bottom = 1080.0
 mouse_filter = 2
 texture = ExtResource("12")
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 5
 
-[node name="WallLeft" parent="." unique_id=1251750429 instance=ExtResource("2")]
-self_modulate = Color(1, 1, 1, 0)
-texture_filter = 2
-texture_repeat = 2
-position = Vector2(-40, -100)
-size = Vector2(40, 1300)
-look = 1
-
-[node name="WallRight" parent="." unique_id=667285980 instance=ExtResource("2")]
-self_modulate = Color(1, 1, 1, 0)
-texture_filter = 2
-texture_repeat = 2
-position = Vector2(1600, -100)
-size = Vector2(40, 1300)
-look = 1
-
-[node name="LowerWest" parent="." unique_id=54221685 instance=ExtResource("2")]
-self_modulate = Color(1, 1, 1, 0)
-texture_filter = 2
-texture_repeat = 2
-position = Vector2(0, 850)
-size = Vector2(760, 230)
-look = 1
-
-[node name="LowerEast" parent="." unique_id=1869372114 instance=ExtResource("2")]
-self_modulate = Color(1, 1, 1, 0)
-texture_filter = 2
-texture_repeat = 2
-position = Vector2(1060,850)
-size = Vector2(240,230)
-look = 1
-
-[node name="LowerEastDockCatch" parent="." instance=ExtResource("2")]
-self_modulate = Color(1, 1, 1, 0)
-texture_filter = 2
-texture_repeat = 2
-position = Vector2(1300,920)
-size = Vector2(300,160)
-look = 1
-
-[node name="UpperWest" parent="." unique_id=919038689 instance=ExtResource("2")]
-self_modulate = Color(1, 1, 1, 0)
-texture_filter = 2
-texture_repeat = 2
-position = Vector2(0, 390)
-size = Vector2(670, 75)
-look = 1
-
-[node name="BrokenLedge" parent="." groups=["no_wall_catwalk"] instance=ExtResource("2")]
-self_modulate = Color(1, 1, 1, 0)
-position = Vector2(670, 512)
-size = Vector2(58, 26)
-one_way = true
-look = 1
-
-[node name="UpperEast" parent="." unique_id=343020804 instance=ExtResource("2")]
-self_modulate = Color(1, 1, 1, 0)
-texture_filter = 2
-texture_repeat = 2
-position = Vector2(1060,390)
-size = Vector2(240,75)
-look = 1
-
-[node name="Crate" parent="." unique_id=543523183 instance=ExtResource("3")]
-position = Vector2(300, 828)
-
-[node name="LowerRing" parent="." unique_id=222676301 instance=ExtResource("4")]
-position = Vector2(910, 530)
-chain_length = 140.0
-
-[node name="UpperRing" parent="." unique_id=1454685515 instance=ExtResource("4")]
-position = Vector2(840, 70)
-chain_length = 70.0
-
-[node name="Plate" parent="." unique_id=1705637632 instance=ExtResource("5")]
-player_can_activate = false
-position = Vector2(1240, 850)
-width = 180.0
-
-[node name="MoonLift" parent="." unique_id=2129979858 instance=ExtResource("6")]
-position = Vector2(1450,850)
-lower_y = 850.0
-upper_y = 390.0
-
-[node name="Gate" parent="." unique_id=1928212503 instance=ExtResource("7")]
-position = Vector2(190, 390)
-
-[node name="Exit" parent="." unique_id=1367165510 instance=ExtResource("8")]
-position = Vector2(0, 180)
-kind = 1
-size = Vector2(110, 210)
-
-[node name="Pit" parent="." unique_id=747873852 instance=ExtResource("8")]
-position = Vector2(0, 1080)
-size = Vector2(1600, 160)
-
-[node name="Player" parent="." unique_id=1560531922 instance=ExtResource("9")]
-position = Vector2(120, 850)
-
-[node name="HiddenWatch" parent="." unique_id=1881876324 instance=ExtResource("10")]
-z_index = 2
-position = Vector2(1270, 810)
-watch_id = "the_long_chain"
-
-[node name="MoonSeal" type="Node2D" parent="." unique_id=121812015]
-position = Vector2(1140, 324)
-
-[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=1972425866]
-script = ExtResource("99_atmos")
-light_world_positions = PackedVector2Array(460, 120, 980, 130, 1490, 115)
-ray_intensity = 0.34
-ray_spread = 0.17
-smoke_opacity = 0.18
-fog_floor = 850.0
-smoke_tint = Color(0.52, 0.61, 0.75, 1)
-ambient_profile = "tower_wind"
-
-[node name="HUD" parent="." unique_id=455672886 instance=ExtResource("11")]
-layer = 2
-next_room = "res://rooms/falling_weight.tscn"
-
-[node name="EnvironmentArt" type="Node2D" parent="." unique_id=2054728509]
+[node name="EnvironmentArt" type="Node2D" parent="."]
 z_index = -1
 script = ExtResource("13")
 
-[node name="Chain" type="Sprite2D" parent="BrokenLedge"]
-z_index = -1
-modulate = Color(0.78, 0.74, 0.88, 1)
-texture_repeat = 2
-position = Vector2(4, 6)
-rotation = -0.06
-scale = Vector2(0.11, 0.11)
-texture = ExtResource("chain_art")
-centered = false
-offset = Vector2(-40, -540)
-region_enabled = true
-region_rect = Rect2(0, 0, 80, 540)
+[node name="WallLeft" parent="." instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(-40, -150)
+size = Vector2(40, 1400)
+look = 1
 
-[node name="Chain2" type="Sprite2D" parent="BrokenLedge"]
-z_index = -1
-modulate = Color(0.78, 0.74, 0.88, 1)
-texture_repeat = 2
-position = Vector2(38, 6)
-rotation = -0.62
-scale = Vector2(0.11, 0.11)
-texture = ExtResource("chain_art")
-centered = false
-offset = Vector2(-40, -640)
-region_enabled = true
-region_rect = Rect2(0, 0, 80, 640)
+[node name="WallRight" parent="." instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1600, -150)
+size = Vector2(40, 1400)
+look = 1
 
-[node name="BrokenStone" type="Polygon2D" parent="BrokenLedge"]
+[node name="PanPit" parent="." instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(0, 1010)
+size = Vector2(215, 70)
+look = 1
+
+[node name="LowerFloor" parent="." instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(215, 960)
+size = Vector2(785, 120)
+look = 1
+
+[node name="UpperWest" parent="." instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(215, 560)
+size = Vector2(425, 75)
+look = 1
+
+[node name="UpperEast" parent="." instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1000, 560)
+size = Vector2(600, 520)
+look = 1
+
+[node name="Ledges" type="Node2D" parent="."]
+
+[node name="Step0" type="StaticBody2D" parent="Ledges"]
+position = Vector2(686, 855)
+collision_layer = 64
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ledges/Step0"]
+position = Vector2(0, 7)
+shape = SubResource("StepShape")
+one_way_collision = true
+
+[node name="Step1" type="StaticBody2D" parent="Ledges"]
+position = Vector2(686, 750)
+collision_layer = 64
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ledges/Step1"]
+position = Vector2(0, 7)
+shape = SubResource("StepShape")
+one_way_collision = true
+
+[node name="Step2" type="StaticBody2D" parent="Ledges"]
+position = Vector2(686, 645)
+collision_layer = 64
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ledges/Step2"]
+position = Vector2(0, 7)
+shape = SubResource("StepShape")
+one_way_collision = true
+
+[node name="Niche" type="StaticBody2D" parent="Ledges"]
+position = Vector2(310, 740)
+collision_layer = 64
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ledges/Niche"]
+position = Vector2(0, 7)
+shape = SubResource("NicheShape")
+one_way_collision = true
+
+[node name="Claw" type="Marker2D" parent="."]
+position = Vector2(330, 850)
+
+[node name="Pan" type="AnimatableBody2D" parent="."]
+position = Vector2(118, 560)
+script = ExtResource("14")
+picture = ExtResource("18")
+
+[node name="Ring" parent="." instance=ExtResource("4")]
+position = Vector2(820, 238)
+chain_length = 0.0
+
+[node name="ChainLink" type="Node2D" parent="."]
+position = Vector2(118, 370)
+script = ExtResource("15")
+chain_length = 0.0
+
+[node name="WheelRing" parent="." instance=ExtResource("4")]
+position = Vector2(1193, -62)
+chain_length = 0.0
+
+[node name="Gate" parent="." instance=ExtResource("7")]
+position = Vector2(1232, 560)
+height = 220.0
+
+[node name="Exit" parent="." instance=ExtResource("8")]
+position = Vector2(1430, 240)
+kind = 1
+size = Vector2(94, 320)
+
+[node name="Pit" parent="." instance=ExtResource("8")]
+position = Vector2(0, 1110)
+size = Vector2(1600, 160)
+
+[node name="Crate" parent="." instance=ExtResource("3")]
+position = Vector2(480, 937)
+
+[node name="Player" parent="." instance=ExtResource("9")]
+position = Vector2(330, 560)
+
+[node name="HiddenWatch" parent="." instance=ExtResource("10")]
+position = Vector2(370, 700)
+watch_id = "the_long_chain"
+
+[node name="HiddenPetal" type="Node2D" parent="."]
+position = Vector2(1290, 170)
+script = ExtResource("16")
+petal_id = "long_chain"
+
+[node name="DistantBells" type="Node2D" parent="."]
+script = ExtResource("17")
+
+[node name="Atmosphere" type="CanvasLayer" parent="."]
+script = ExtResource("99_atmos")
+light_world_positions = PackedVector2Array(460, 60, 806, 60, 1490, 60)
+ray_intensity = 0.34
+ray_spread = 0.17
+smoke_opacity = 0.18
+fog_floor = 960.0
+smoke_tint = Color(0.52, 0.61, 0.75, 1)
+ambient_profile = "tower_wind"
+
+[node name="HUD" parent="." instance=ExtResource("11")]
+layer = 2
+next_room = "res://rooms/falling_weight.tscn"
+
+[node name="GalleryTile0_0" type="Sprite2D" parent="PanPit"]
+centered = false
+position = Vector2(0,0)
 texture = ExtResource("99_surface")
-polygon = PackedVector2Array(-3, 0, 12, -1, 31, 0, 47, -1, 60, 0, 61, 5, 57, 11, 52, 13, 46, 22, 39, 20, 33, 29, 26, 26, 20, 35, 13, 28, 7, 30, -1, 19, -3, 8)
-uv = PackedVector2Array(60, 2.38095, 86.087, 0, 119.13, 2.38095, 146.957, 0, 169.565, 2.38095, 171.304, 14.2857, 164.348, 28.5714, 155.652, 33.3333, 145.217, 54.7619, 133.043, 50, 122.609, 71.4286, 110.435, 64.2857, 100, 85.7143, 87.8261, 69.0476, 77.3913, 73.8095, 63.4783, 47.619, 60, 21.4286)
+region_enabled = true
+region_rect = Rect2(0,0,200,121.739)
+scale = Vector2(0.575,0.575)
 
-[node name="BrokenEdge" type="Line2D" parent="BrokenLedge"]
-points = PackedVector2Array(60, 0, 61, 5, 57, 11, 52, 13, 46, 22, 39, 20, 33, 29, 26, 26, 20, 35, 13, 28, 7, 30, -1, 19, -3, 8)
-width = 2.0
-default_color = Color(0.13, 0.1, 0.17, 0.85)
-antialiased = true
+[node name="GalleryTile0_115" type="Sprite2D" parent="PanPit"]
+centered = false
+position = Vector2(115,0)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,0,173.913,121.739)
+scale = Vector2(0.575,0.575)
 
-[node name="GalleryTile0_0" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile0_0" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(0,0)
 texture = ExtResource("99_surface")
@@ -208,7 +219,7 @@ region_enabled = true
 region_rect = Rect2(0,0,200,180)
 scale = Vector2(0.575,0.575)
 
-[node name="GalleryTile0_115" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile0_115" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(115,0)
 texture = ExtResource("99_surface")
@@ -216,7 +227,7 @@ region_enabled = true
 region_rect = Rect2(0,0,200,180)
 scale = Vector2(0.575,0.575)
 
-[node name="GalleryTile0_230" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile0_230" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(230,0)
 texture = ExtResource("99_surface")
@@ -224,7 +235,7 @@ region_enabled = true
 region_rect = Rect2(0,0,200,180)
 scale = Vector2(0.575,0.575)
 
-[node name="GalleryTile0_345" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile0_345" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(345,0)
 texture = ExtResource("99_surface")
@@ -232,7 +243,7 @@ region_enabled = true
 region_rect = Rect2(0,0,200,180)
 scale = Vector2(0.575,0.575)
 
-[node name="GalleryTile0_460" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile0_460" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(460,0)
 texture = ExtResource("99_surface")
@@ -240,7 +251,7 @@ region_enabled = true
 region_rect = Rect2(0,0,200,180)
 scale = Vector2(0.575,0.575)
 
-[node name="GalleryTile0_575" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile0_575" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(575,0)
 texture = ExtResource("99_surface")
@@ -248,385 +259,76 @@ region_enabled = true
 region_rect = Rect2(0,0,200,180)
 scale = Vector2(0.575,0.575)
 
-[node name="GalleryTile0_690" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile0_690" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(690,0)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,0,121.739,180)
+region_rect = Rect2(0,0,165.217,180)
 scale = Vector2(0.575,0.575)
 
-[node name="GalleryTile1_0" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile1_0" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(0,103.5)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,86,200,94)
+region_rect = Rect2(0,86,200,28.6957)
 scale = Vector2(0.575,0.575)
 modulate = Color(0.57,0.539,0.651,1)
 
-[node name="GalleryTile1_115" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile1_115" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(115,103.5)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,86,200,94)
+region_rect = Rect2(0,86,200,28.6957)
 scale = Vector2(0.575,0.575)
 modulate = Color(0.57,0.539,0.651,1)
 
-[node name="GalleryTile1_230" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile1_230" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(230,103.5)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,86,200,94)
+region_rect = Rect2(0,86,200,28.6957)
 scale = Vector2(0.575,0.575)
 modulate = Color(0.57,0.539,0.651,1)
 
-[node name="GalleryTile1_345" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile1_345" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(345,103.5)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,86,200,94)
+region_rect = Rect2(0,86,200,28.6957)
 scale = Vector2(0.575,0.575)
 modulate = Color(0.57,0.539,0.651,1)
 
-[node name="GalleryTile1_460" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile1_460" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(460,103.5)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,86,200,94)
+region_rect = Rect2(0,86,200,28.6957)
 scale = Vector2(0.575,0.575)
 modulate = Color(0.57,0.539,0.651,1)
 
-[node name="GalleryTile1_575" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile1_575" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(575,103.5)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,86,200,94)
+region_rect = Rect2(0,86,200,28.6957)
 scale = Vector2(0.575,0.575)
 modulate = Color(0.57,0.539,0.651,1)
 
-[node name="GalleryTile1_690" type="Sprite2D" parent="LowerWest"]
+[node name="GalleryTile1_690" type="Sprite2D" parent="LowerFloor"]
 centered = false
 position = Vector2(690,103.5)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,86,121.739,94)
+region_rect = Rect2(0,86,165.217,28.6957)
 scale = Vector2(0.575,0.575)
 modulate = Color(0.57,0.539,0.651,1)
-
-[node name="GalleryTile2_0" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(0,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile2_115" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(115,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile2_230" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(230,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile2_345" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(345,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile2_460" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(460,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile2_575" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(575,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile2_690" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(690,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,121.739,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile3_0" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(0,211.6)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,32)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.296,0.28,0.337,1)
-
-[node name="GalleryTile3_115" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(115,211.6)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,32)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.296,0.28,0.337,1)
-
-[node name="GalleryTile3_230" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(230,211.6)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,32)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.296,0.28,0.337,1)
-
-[node name="GalleryTile3_345" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(345,211.6)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,32)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.296,0.28,0.337,1)
-
-[node name="GalleryTile3_460" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(460,211.6)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,32)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.296,0.28,0.337,1)
-
-[node name="GalleryTile3_575" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(575,211.6)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,32)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.296,0.28,0.337,1)
-
-[node name="GalleryTile3_690" type="Sprite2D" parent="LowerWest"]
-centered = false
-position = Vector2(690,211.6)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,121.739,32)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.296,0.28,0.337,1)
-
-[node name="GalleryTile0_0" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(0,0)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,0,200,180)
-scale = Vector2(0.575,0.575)
-
-[node name="GalleryTile0_115" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(115,0)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,0,200,180)
-scale = Vector2(0.575,0.575)
-
-[node name="GalleryTile0_230" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(230,0)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,0,17.3913,180)
-scale = Vector2(0.575,0.575)
-
-[node name="GalleryTile1_0" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(0,103.5)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.57,0.539,0.651,1)
-
-[node name="GalleryTile1_115" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(115,103.5)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.57,0.539,0.651,1)
-
-[node name="GalleryTile1_230" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(230,103.5)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,17.3913,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.57,0.539,0.651,1)
-
-[node name="GalleryTile2_0" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(0,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile2_115" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(115,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile2_230" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(230,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,17.3913,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile3_0" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(0,211.6)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,32)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.296,0.28,0.337,1)
-
-[node name="GalleryTile3_115" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(115,211.6)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,32)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.296,0.28,0.337,1)
-
-[node name="GalleryTile3_230" type="Sprite2D" parent="LowerEast"]
-centered = false
-position = Vector2(230,211.6)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,17.3913,32)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.296,0.28,0.337,1)
-
-[node name="GalleryTile0_0" type="Sprite2D" parent="LowerEastDockCatch"]
-centered = false
-position = Vector2(0,0)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,0,200,180)
-scale = Vector2(0.575,0.575)
-
-[node name="GalleryTile0_115" type="Sprite2D" parent="LowerEastDockCatch"]
-centered = false
-position = Vector2(115,0)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,0,200,180)
-scale = Vector2(0.575,0.575)
-
-[node name="GalleryTile0_230" type="Sprite2D" parent="LowerEastDockCatch"]
-centered = false
-position = Vector2(230,0)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,0,121.739,180)
-scale = Vector2(0.575,0.575)
-
-[node name="GalleryTile1_0" type="Sprite2D" parent="LowerEastDockCatch"]
-centered = false
-position = Vector2(0,103.5)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.57,0.539,0.651,1)
-
-[node name="GalleryTile1_115" type="Sprite2D" parent="LowerEastDockCatch"]
-centered = false
-position = Vector2(115,103.5)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.57,0.539,0.651,1)
-
-[node name="GalleryTile1_230" type="Sprite2D" parent="LowerEastDockCatch"]
-centered = false
-position = Vector2(230,103.5)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,121.739,94)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.57,0.539,0.651,1)
-
-[node name="GalleryTile2_0" type="Sprite2D" parent="LowerEastDockCatch"]
-centered = false
-position = Vector2(0,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,4.26087)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile2_115" type="Sprite2D" parent="LowerEastDockCatch"]
-centered = false
-position = Vector2(115,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,200,4.26087)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
-
-[node name="GalleryTile2_230" type="Sprite2D" parent="LowerEastDockCatch"]
-centered = false
-position = Vector2(230,157.55)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,86,121.739,4.26087)
-scale = Vector2(0.575,0.575)
-modulate = Color(0.411,0.388,0.469,1)
 
 [node name="GalleryTile0_0" type="Sprite2D" parent="UpperWest"]
 centered = false
@@ -657,23 +359,7 @@ centered = false
 position = Vector2(345,0)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,0,200,130.435)
-scale = Vector2(0.575,0.575)
-
-[node name="GalleryTile0_460" type="Sprite2D" parent="UpperWest"]
-centered = false
-position = Vector2(460,0)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,0,200,130.435)
-scale = Vector2(0.575,0.575)
-
-[node name="GalleryTile0_575" type="Sprite2D" parent="UpperWest"]
-centered = false
-position = Vector2(575,0)
-texture = ExtResource("99_surface")
-region_enabled = true
-region_rect = Rect2(0,0,165.217,130.435)
+region_rect = Rect2(0,0,139.13,130.435)
 scale = Vector2(0.575,0.575)
 
 [node name="GalleryTile0_0" type="Sprite2D" parent="UpperEast"]
@@ -681,7 +367,7 @@ centered = false
 position = Vector2(0,0)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,0,200,130.435)
+region_rect = Rect2(0,0,200,180)
 scale = Vector2(0.575,0.575)
 
 [node name="GalleryTile0_115" type="Sprite2D" parent="UpperEast"]
@@ -689,7 +375,7 @@ centered = false
 position = Vector2(115,0)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,0,200,130.435)
+region_rect = Rect2(0,0,200,180)
 scale = Vector2(0.575,0.575)
 
 [node name="GalleryTile0_230" type="Sprite2D" parent="UpperEast"]
@@ -697,5 +383,461 @@ centered = false
 position = Vector2(230,0)
 texture = ExtResource("99_surface")
 region_enabled = true
-region_rect = Rect2(0,0,17.3913,130.435)
+region_rect = Rect2(0,0,200,180)
 scale = Vector2(0.575,0.575)
+
+[node name="GalleryTile0_345" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(345,0)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,0,200,180)
+scale = Vector2(0.575,0.575)
+
+[node name="GalleryTile0_460" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(460,0)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,0,200,180)
+scale = Vector2(0.575,0.575)
+
+[node name="GalleryTile0_575" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(575,0)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,0,43.4783,180)
+scale = Vector2(0.575,0.575)
+
+[node name="GalleryTile1_0" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(0,103.5)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.57,0.539,0.651,1)
+
+[node name="GalleryTile1_115" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(115,103.5)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.57,0.539,0.651,1)
+
+[node name="GalleryTile1_230" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(230,103.5)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.57,0.539,0.651,1)
+
+[node name="GalleryTile1_345" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(345,103.5)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.57,0.539,0.651,1)
+
+[node name="GalleryTile1_460" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(460,103.5)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.57,0.539,0.651,1)
+
+[node name="GalleryTile1_575" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(575,103.5)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,43.4783,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.57,0.539,0.651,1)
+
+[node name="GalleryTile2_0" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(0,157.55)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.411,0.388,0.469,1)
+
+[node name="GalleryTile2_115" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(115,157.55)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.411,0.388,0.469,1)
+
+[node name="GalleryTile2_230" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(230,157.55)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.411,0.388,0.469,1)
+
+[node name="GalleryTile2_345" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(345,157.55)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.411,0.388,0.469,1)
+
+[node name="GalleryTile2_460" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(460,157.55)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.411,0.388,0.469,1)
+
+[node name="GalleryTile2_575" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(575,157.55)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,43.4783,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.411,0.388,0.469,1)
+
+[node name="GalleryTile3_0" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(0,211.6)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.296,0.28,0.337,1)
+
+[node name="GalleryTile3_115" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(115,211.6)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.296,0.28,0.337,1)
+
+[node name="GalleryTile3_230" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(230,211.6)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.296,0.28,0.337,1)
+
+[node name="GalleryTile3_345" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(345,211.6)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.296,0.28,0.337,1)
+
+[node name="GalleryTile3_460" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(460,211.6)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.296,0.28,0.337,1)
+
+[node name="GalleryTile3_575" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(575,211.6)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,43.4783,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.296,0.28,0.337,1)
+
+[node name="GalleryTile4_0" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(0,265.65)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.213,0.201,0.243,1)
+
+[node name="GalleryTile4_115" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(115,265.65)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.213,0.201,0.243,1)
+
+[node name="GalleryTile4_230" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(230,265.65)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.213,0.201,0.243,1)
+
+[node name="GalleryTile4_345" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(345,265.65)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.213,0.201,0.243,1)
+
+[node name="GalleryTile4_460" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(460,265.65)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.213,0.201,0.243,1)
+
+[node name="GalleryTile4_575" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(575,265.65)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,43.4783,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.213,0.201,0.243,1)
+
+[node name="GalleryTile5_0" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(0,319.7)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile5_115" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(115,319.7)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile5_230" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(230,319.7)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile5_345" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(345,319.7)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile5_460" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(460,319.7)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile5_575" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(575,319.7)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,43.4783,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile6_0" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(0,373.75)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile6_115" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(115,373.75)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile6_230" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(230,373.75)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile6_345" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(345,373.75)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile6_460" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(460,373.75)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile6_575" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(575,373.75)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,43.4783,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile7_0" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(0,427.8)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile7_115" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(115,427.8)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile7_230" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(230,427.8)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile7_345" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(345,427.8)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile7_460" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(460,427.8)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile7_575" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(575,427.8)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,43.4783,94)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile8_0" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(0,481.85)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,66.3478)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile8_115" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(115,481.85)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,66.3478)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile8_230" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(230,481.85)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,66.3478)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile8_345" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(345,481.85)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,66.3478)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile8_460" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(460,481.85)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,200,66.3478)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)
+
+[node name="GalleryTile8_575" type="Sprite2D" parent="UpperEast"]
+centered = false
+position = Vector2(575,481.85)
+texture = ExtResource("99_surface")
+region_enabled = true
+region_rect = Rect2(0,86,43.4783,66.3478)
+scale = Vector2(0.575,0.575)
+modulate = Color(0.184,0.174,0.21,1)

@@ -1,105 +1,123 @@
 extends Node2D
+## The chain itself, wheels, bell, claw and gate. Pictures and light only; all lengths come from the room.
+const LIGHT := preload("res://effects/interaction_light.gd")
 const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
-## Presentation only: floors, rings, gate and receiver follow the existing puzzle bodies.
+const LEDGE := preload("res://art/clockwork_nave/moon_gallery.png")
+const LINKS := preload("res://art/weighed_door/chain.png")
+const SHEAVE := preload("res://art/long_chain/sheave.png")
+const CLAW := preload("res://art/long_chain/claw.png")
+const BELL := preload("res://art/long_chain/bell.png")
+const MOUTH := preload("res://art/long_chain/bell_mouth.png")
 const ART := "res://art/weighed_door/"
-const WING := "res://art/clockwork_nave/"
-var room: Node2D
+const BEAM := -62.0                ## the axles of the four wheels
+const RADIUS := 39.0
+const APART := 11.0                ## the two strands the ring hangs in
+const BELL_SCALE := 0.62
+const THICK := 12.0
 var gate: Gate
 var bars: Sprite2D
-var plate_art: Sprite2D
-var cargo_art: Sprite2D
-var lower_art: Sprite2D
-var upper_art: Sprite2D
-var age := 0.0
+var _room: Node2D
+var _clock := 0.0
+var _front: Node2D
 
 func _ready() -> void:
-	room = get_parent() as Node2D
-	gate = room.get_node("Gate") as Gate
-	var lower := room.get_node("LowerRing") as HookRing
-	var upper := room.get_node("UpperRing") as HookRing
-	var plate := room.get_node("Plate") as Node2D
-	var cargo := room.get_node("Crate") as Crate
-	for item in [gate,lower,upper,plate,cargo]:
-		item.self_modulate.a = 0.0
-	lower_art = _ring(lower)
-	upper_art = _ring(upper)
-	cargo_art = _sprite(cargo,ART+"crate.png",Vector2(-22,-22),Vector2(44,44),1)
-	plate_art = _sprite(plate,ART+"plate.png",Vector2(-90,-12),Vector2(180,18))
-	# The doorway is scenery, the narrow gate collision stays unchanged.
-	_sprite(self,WING+"clock_doorway.png",Vector2(130,50),Vector2(120,340),-1)
-	bars = _sprite(gate,ART+"gate_bars.png",Vector2(-39,-gate.height),Vector2(78,gate.height),1)
-	PROP_PAINT.apply_sprite(cargo_art,"weight",cargo.prop_biome,44.0)
-	PROP_PAINT.apply_sprite(plate_art,"plate",str(plate.get("prop_biome")),float(plate.get("width")))
-	PROP_PAINT.apply_sprite(bars,"gate",gate.prop_biome,gate.height)
+	_room = get_parent()
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	gate = _room.get_node("Gate") as Gate
+	gate.self_modulate.a = 0.0
+	bars = _sprite(gate, ART + "gate_bars.png", Vector2(-56, -gate.height), 112.0)
+	PROP_PAINT.apply_sprite(bars, "gate", gate.prop_biome, gate.height)
 	bars.region_enabled = true
-	bars.region_rect = Rect2(Vector2.ZERO,bars.texture.get_size())
-	_sprite(gate,ART+"gate_header.png",Vector2(-48,-gate.height-8),Vector2(96,10.2),2)
-	_process(0.0)
+	bars.region_rect = Rect2(Vector2.ZERO, bars.texture.get_size())
+	_sprite(gate, ART + "gate_header.png", Vector2(-64, -gate.height - 5), 128.0)
+	# The metal of the bell hangs in front of the ring, its dark mouth behind.
+	_front = Node2D.new()
+	_front.z_index = 3
+	_front.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_front.draw.connect(_draw_bell)
+	add_child(_front)
 
-func _sprite(parent: Node2D,path: String,p: Vector2,dimensions: Vector2,layer: int = 0) -> Sprite2D:
+func _sprite(parent: Node2D, path: String, at: Vector2, breadth: float) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = load(path) as Texture2D
 	s.centered = false
-	s.position = p
-	s.scale = dimensions / s.texture.get_size()
-	s.z_index = layer
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	s.position = at
+	s.scale = Vector2.ONE * breadth / s.texture.get_width()
 	parent.add_child(s)
 	return s
 
-func _ring(ring: HookRing) -> Sprite2D:
-	var face := _sprite(ring,HookRing.art_path("ring"),Vector2(-21,-22),Vector2(42,44),1)
-	ring.turn_sprite(face)
-	return face
-
 func _process(delta: float) -> void:
-	age += delta
+	_clock += delta
 	var tex_size := bars.texture.get_size()
-	var progress := clampf(gate._lift / maxf(gate.height-20.0,1.0),0.0,1.0)
-	var cut := minf(progress*tex_size.y,tex_size.y-1.0)
-	bars.region_rect = Rect2(0,cut,tex_size.x,tex_size.y-cut)
-	bars.visible = progress < 0.999
-	var low: HookRing = room.get_node("LowerRing")
-	var high: HookRing = room.get_node("UpperRing")
-	lower_art.modulate = Color(1.45,1.26,1.40) if low.highlighted else Color.WHITE
-	upper_art.modulate = Color(1.4,1.25,1.75) if high.highlighted else Color(0.92,0.82,1.25)
-	cargo_art.modulate = Color(1.25,1.12,1.36) if room.get_node("Crate").highlighted else Color.WHITE
-	plate_art.modulate = Color(1.40,1.2,0.82) if room.get("counterweight_ready") else Color.WHITE
+	var cut := minf(clampf(float(_room.call("gate_raised")) / gate.height, 0.0, 1.0) * tex_size.y, tex_size.y - 1.0)
+	bars.region_rect = Rect2(0, cut, tex_size.x, tex_size.y - cut)
+	bars.visible = cut < tex_size.y - 3.0
 	queue_redraw()
 
-func _draw() -> void:
-	if not is_instance_valid(room):
+func _bell_rect() -> Rect2:
+	var ring: Node2D = _room.get_node("Ring")
+	return Rect2(ring.position.x - 90.0 * BELL_SCALE, -6.0, 180.0 * BELL_SCALE, 166.0 * BELL_SCALE)
+
+func _draw_bell() -> void:
+	_front.draw_texture_rect(BELL, _bell_rect(), false)
+
+## A run of chain from a to b; `run` is how far it has slipped along that way.
+func _chain(a: Vector2, b: Vector2, run: float) -> void:
+	var along := b - a
+	if along.length() < 1.0:
 		return
-	var powered := bool(room.get_node("MoonLift").powered)
-	var lit := bool(room.get("upper_revealed"))
-	for x in [1300.0,1600.0]:
-		draw_line(Vector2(x,345),Vector2(x,850),Color("3a3038"),8,true)
-		draw_line(Vector2(x,345),Vector2(x,850),Color("9b7e5d"),3,true)
-		for y in range(350,850,33):
-			draw_circle(Vector2(x,y),2.1,Color("c7a87c"))
-	if powered:
-		draw_polyline(PackedVector2Array([Vector2(1240,839),Vector2(1300,839),Vector2(1300,350)]),Color(0.84,0.70,0.46,0.50),2,true)
-	var seal: Vector2 = room.get_node("MoonSeal").position
-	var ink := Color("e4d7ff") if lit else Color("aa9bbb")
-	if lit:
-		for i in range(4,0,-1):
-			draw_circle(seal,26+i*10,Color(0.65,0.50,1.0,0.045))
-	draw_circle(seal,24,Color("30283d"))
-	draw_arc(seal,24,0,TAU,48,Color("c3a880"),2,true)
-	draw_arc(seal,19,0,TAU,48,ink,1.3,true)
-	draw_arc(seal,12,PI*0.42,PI*1.72,32,ink,3,true)
-	for i in 4:
-		var a := TAU*float(i)/4 + PI/4
-		draw_circle(seal+Vector2(cos(a),sin(a))*29,2.1,ink)
-	for key in ["LowerRing","UpperRing"]:
-		var ring: HookRing = room.get_node(key)
-		if not ring.visible or not ring.highlighted:
-			continue
-		var pulse := sin(age*4.0)*3.0
-		draw_arc(ring.position,29+pulse,0,TAU,48,Color(0.91,0.77,1.0,0.68),1.6,true)
-	# Small drifting motes, kept behind the actors and controls.
-	for i in 34:
-		var x := fposmod(float(i)*137.3+age*7.0,1600.0)
-		var y := fposmod(float(i)*239.7-age*5.0,1080.0)
-		var alpha := 0.11+0.07*sin(age*1.4+i)
-		draw_circle(Vector2(x,y),1.1+float(i%3)*0.45,Color(0.86,0.81,0.99,alpha))
+	var k := LINKS.get_width() / THICK
+	draw_set_transform(a, along.angle() - PI * 0.5)
+	draw_texture_rect_region(LINKS, Rect2(-THICK * 0.5, 0, THICK, along.length()), Rect2(0, fposmod(-run * k, LINKS.get_height()), LINKS.get_width(), along.length() * k), Color(0.88, 0.84, 0.94))
+	draw_set_transform(Vector2.ZERO)
+
+func _wheel(at: Vector2, turned: float) -> void:
+	draw_set_transform(at, turned)
+	draw_texture_rect(SHEAVE, Rect2(-41, -41, 82, 82), false, Color(0.90, 0.86, 0.94))
+	draw_set_transform(Vector2.ZERO)
+
+func _draw() -> void:
+	var paid: Dictionary = _room.get("paid")
+	var pan: Node2D = _room.get_node("Pan")
+	var ring: Node2D = _room.get_node("Ring")
+	var link: Node2D = _room.get_node("ChainLink")
+	var claw: Vector2 = _room.get_node("Claw").position
+	var bight: float = _room.get("bight")
+	var down: float = paid["pan"]
+	var up: float = paid["gate"]
+	var pan_run := down + bight
+	var x_pan := pan.position.x
+	var x_ring := ring.position.x
+	var x_gate := gate.position.x
+	# Claw and everything of the pan's own end.
+	draw_texture_rect(CLAW, Rect2(claw + Vector2(-30, -31), Vector2(60, 95)), false)
+	LIGHT.halo(self, claw, Vector2(90, 90), Color("d9b8ff"), 0.16 + 0.10 * sin(_clock * 1.7))
+	var yoke := pan.position + Vector2(0, -122)
+	for side: float in [-1.0, 1.0]:
+		_chain(yoke, pan.position + Vector2(side * 68, 2), 0.0)
+	_chain(link.position, yoke, 0.0)
+	_chain(Vector2(x_pan, BEAM), link.position, pan_run)
+	# Along the beam, over the wheels, through the bell and down to the gate.
+	var top := BEAM - RADIUS
+	_chain(Vector2(x_pan + RADIUS, top), Vector2(x_ring - APART - RADIUS, top), -pan_run)
+	_chain(Vector2(x_ring - APART, BEAM), Vector2(x_ring - APART, ring.position.y - 24), -pan_run)
+	_chain(Vector2(x_ring + APART, BEAM), Vector2(x_ring + APART, ring.position.y - 24), up)
+	_chain(Vector2(x_ring + APART + RADIUS, top), Vector2(x_gate - RADIUS, top), up)
+	_chain(Vector2(x_gate, BEAM), gate.position + Vector2(0, -gate.height), up)
+	_wheel(Vector2(x_pan + RADIUS, BEAM), -pan_run / RADIUS)
+	_wheel(Vector2(x_ring - APART - RADIUS, BEAM), -pan_run / RADIUS)
+	_wheel(Vector2(x_ring + APART + RADIUS, BEAM), up / RADIUS)
+	_wheel(Vector2(x_gate - RADIUS, BEAM), up / RADIUS)
+	draw_texture_rect(MOUTH, _bell_rect(), false)
+	if ring.position.y > 100.0:
+		for side: float in [-1.0, 1.0]:              # seen again below the mouth
+			_chain(Vector2(x_ring + side * APART, 62), Vector2(x_ring + side * 5.0, ring.position.y - 21), up if side > 0 else -pan_run)
+	for ledge in _room.get_node("Ledges").get_children():
+		var shape := ledge.get_node("CollisionShape2D") as CollisionShape2D
+		var wide := (shape.shape as RectangleShape2D).size.x
+		var x := 0.0
+		while x < wide - 0.5:                        # always the same size of stone
+			var part := minf(92.0, wide - x)
+			draw_texture_rect_region(LEDGE, Rect2(ledge.position + Vector2(x - wide * 0.5, -4), Vector2(part, 31)), Rect2(0, 18, part / 0.46, 31.0 / 0.46), Color(0.92, 0.88, 1.0))
+			x += part

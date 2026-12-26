@@ -9,7 +9,7 @@ This page contains spoilers. A room-specific action reveals its watch for the re
 | Checkerboard Sacristy | Push the heavy stone to the far bank, then jump from it to the watch overhead. |
 | Second Hand | Charge the gear and living contacts to latch the mechanism. Take the route toward the watch on the right landing. |
 | Moon-lock Conservatory | At low tide, walk into the cave under the first bank. |
-| The Long Chain | Complete the lower crossing, then approach the watch by the lower east gallery. |
+| The Long Chain | Ride the pan while the claw holds a bight: it stops half way, beside the ledge. |
 | The Falling Weight | Latch the lower receiver, then backtrack toward the return lift on the left. |
 | The Wandering Anchor | Swing to the east gallery after moving the anchor. The watch can reveal along that gallery as soon as the crossing is complete. |
 | Hall of Reflections | Power the sanctuary exit with the filtered beam. Go back upstairs east, past the elevator, to the far end of the upper gallery. |
