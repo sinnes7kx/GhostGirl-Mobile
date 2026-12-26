@@ -24,11 +24,11 @@ Everything is placed in `rooms/lantern_bride.tscn` and editable in Godot. New pi
 - `puzzle/lantern_ring.gd` – a hook ring that exists only in that light, and lets go of her without it.
 - `puzzle/candle_sconce.gd` – burns while a steady lantern is near; works as a `PuzzleCircuit` input.
 
-`tools/level_art/lantern_bride_props.py` cuts the lace, candles and flame out of the room's own painting.
+`tools/level_art/lantern_bride_props.py` cuts the lace, candles and flame out of the room's own painting. That painting had been pressed narrow; `tools/level_art/unsqueeze.py lantern_bride` gave it its breadth back as `art/lantern_bride/hall.jpg`, which is why the hall is 2180 wide.
 
 Distances are tuned together. Moving a lace, ring or candle, or changing `radius`, can open a shortcut; `tests/lantern_art_test.tscn` tries them all.
 
-This room has layout number 2 in `progression/stopwatch_records.gd`.
+This room has layout number 3 in `progression/stopwatch_records.gd`.
 
 ## Validation
 

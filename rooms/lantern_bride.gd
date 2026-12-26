@@ -2,15 +2,15 @@ extends Room
 ## What the lantern lights is real; what it leaves is a memory. Lace, and the ring
 ## above the chasm, exist only in its circle, and it takes both her hands to carry.
 ## So the light must be left behind to cross, and brought over from the other side.
-const BANK := 760.0
-const FAR_BANK := 1060.0
+const BANK := 1085.0
+const FAR_BANK := 1416.0
 @onready var lantern: Crate = $Crate
 @onready var gate: Gate = $Gate
 @onready var player: Player = $Player
 @onready var watch: Node2D = $HiddenWatch
 @onready var candles: Array[CandleSconce] = [$HighCandles, $LowCandles]
 ## Where a lantern lost on the far side comes back.
-@export var far_home := Vector2(1130, 598)
+@export var far_home := Vector2(1486, 598)
 @export var loss_y := 940.0
 var _first_home := Vector2.ZERO
 var _return_pending := false

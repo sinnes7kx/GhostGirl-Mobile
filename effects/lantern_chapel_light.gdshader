@@ -9,8 +9,8 @@ uniform vec2 candle_energy = vec2(0.0);
 uniform float lamp_energy : hint_range(0.0,1.0) = 1.0;
 uniform float darkness : hint_range(0.0,0.8) = 0.62;
 uniform float lamp_radius : hint_range(60.0,600.0) = 250.0;
-uniform float dusk_from = 520.0;
-uniform float dusk_full = 980.0;
+uniform float dusk_from = 800.0;
+uniform float dusk_full = 1310.0;
 void fragment() {
 	vec2 p = UV*room_size;
 	float shadow = mix(0.30,1.0,smoothstep(dusk_from,dusk_full,p.x))*darkness;

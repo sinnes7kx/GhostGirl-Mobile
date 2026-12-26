@@ -21,7 +21,7 @@ func _run() -> void:
 	await settle(20)
 	var player := room.get_node("Player") as Player
 	var cargo := room.get_node("Crate") as Crate
-	player.global_position = Vector2(1400,620)
+	player.global_position = Vector2(1756,620)
 	player.velocity = Vector2.ZERO
 	# Isolate world presentation from unrelated UI and moving fog.
 	room.get_node("HUD").hide()
@@ -30,11 +30,11 @@ func _run() -> void:
 	var vp := get_viewport()
 	var dark := vp.get_texture().get_image()
 	var canvas := vp.get_canvas_transform()
-	var probe := canvas*Vector2(1150,340)
+	var probe := canvas*Vector2(1506,340)
 	var size := Vector2(dark.get_size())
 	var px := Vector2i(clampf(probe.x,0,size.x-1),clampf(probe.y,0,size.y-1))
 	check(probe.x>=0 and probe.x<size.x and probe.y>=0 and probe.y<size.y,"far lighting probe visible")
-	place(cargo,Vector2(1160,433))
+	place(cargo,Vector2(1516,433))
 	await settle(100)
 	var lit := vp.get_texture().get_image()
 	var brighter := 0

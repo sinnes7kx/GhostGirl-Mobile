@@ -5,8 +5,9 @@ extends Node2D
 const STAND := preload("res://art/lantern_bride/sconce.png")
 const FLAME := preload("res://art/lantern_bride/flame.png")
 const GLOW := preload("res://art/clockwork_nave/lantern_glow.png")
-const PX := 1.0 / 4.5             ## the painting's own scale
-const WICKS := [Vector2.ZERO, Vector2(-18.2, 35.7), Vector2(17.8, 35.7)]
+## World size of a texture pixel; the altar was painted a third too narrow, and this undoes it.
+const PX := Vector2(0.30, 0.2222)
+const WICKS := [Vector2.ZERO, Vector2(-24.6, 35.7), Vector2(24.0, 35.7)]
 ## Moments of steady light before the wicks take.
 @export_range(0.0, 1.0, 0.05) var catch_seconds := 0.3
 var lit := false
@@ -38,7 +39,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var tone := Color(0.56, 0.52, 0.72).lerp(Color(1.08, 1.02, 0.98), energy)
-	draw_texture_rect(STAND, Rect2(Vector2(-39.1, 2.0), Vector2(STAND.get_size()) * PX), false, tone)
+	draw_texture_rect(STAND, Rect2(Vector2(-52.8, 2.0), Vector2(STAND.get_size()) * PX), false, tone)
 	if energy <= 0.0:
 		return
 	var glow := 150.0 + 6.0 * sin(_clock * 3.7)

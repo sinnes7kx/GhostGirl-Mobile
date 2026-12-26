@@ -6,6 +6,8 @@ extends StaticBody2D
 const LACE := preload("res://art/lantern_bride/lace.png")
 const GLOW := preload("res://art/effects/moon_glow.tres")
 const LAYER := 64
+## World size of a texture pixel. The veil was painted a third too narrow; this undoes it.
+const WEAVE := Vector2(0.27, 0.185)
 @export var size := Vector2(110, 14)
 ## Length of the silk threads it hangs from.
 @export var threads := 70.0
@@ -78,9 +80,11 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	# One scale for every length: a shorter shelf shows less of the pattern, never a squeezed one.
 	var w := size.x + 8.0
-	var scale_by := w / float(LACE.get_width())
-	var drop := float(LACE.get_height()) * scale_by
+	var span := minf(float(LACE.get_width()), w / WEAVE.x)
+	var from := (float(LACE.get_width()) - span) * 0.5
+	var drop := float(LACE.get_height()) * WEAVE.y
 	var here := smoothstep(0.0, 1.0, _here)
 	var ink := Color(0.62, 0.57, 0.95, 0.27 + 0.06 * sin(_clock * 1.3 + position.x)).lerp(Color(1.0, 0.95, 0.93, 1.0), here)
 	for x: float in [2.0, size.x - 2.0]:
@@ -96,7 +100,7 @@ func _draw() -> void:
 		var u := (float(i) + 0.5) / float(slices)
 		var give := sin(u * PI) * 7.0 * sin(_sag * PI)
 		var sway := sin(_clock * 1.5 + u * 5.0) * 1.2
-		var source := Rect2(float(LACE.get_width()) * float(i) / float(slices), 0, float(LACE.get_width()) / float(slices), LACE.get_height())
+		var source := Rect2(from + span * float(i) / float(slices), 0, span / float(slices), LACE.get_height())
 		draw_texture_rect_region(LACE, Rect2(-4.0 + step * float(i), -1.0 + give, step + 0.3, drop + sway), source, ink)
 	if here > 0.0:
 		draw_line(Vector2(-3, 0.5), Vector2(size.x + 3, 0.5), Color(1.0, 0.93, 0.86, 0.85 * here), 2.2, true)
