@@ -12,7 +12,7 @@ from embreex.mesh_construction import TriangleMesh
 SUNS = ((2.0, (-.5, -1, .9), (1, .97, .95)), (1.1, (.9, .7, .6), (.7, .78, 1)))      # strength, where it comes from, colour: scene.start()
 SKY = np.array([.62, .66, .85]) * .5; SPREAD = .15                                     # half the angle of a sun, in radians
 KINDS = dict(plain=dict(rough=.62), satin=dict(rough=.50, sheen=.55), patent=dict(rough=.36, coat=.22, coat_rough=.16), knit=dict(rough=.88, sheen=.45), petal=dict(rough=.66, sheen=.6),
-             pearl=dict(rough=.16, coat=.6, coat_rough=.03, sheen=.3), gold=dict(rough=.33, metal=1.), glass=dict(rough=.13, coat=.5, coat_rough=.06, clear=.72))
+             horn=dict(rough=.42), pearl=dict(rough=.16, coat=.6, coat_rough=.03, sheen=.3), gold=dict(rough=.33, metal=1.), glass=dict(rough=.13, coat=.5, coat_rough=.06, clear=.72))
 TINY = 2e-4
 unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-12)
 dot = lambda a, b: np.einsum('ij,ij->i', a, b)

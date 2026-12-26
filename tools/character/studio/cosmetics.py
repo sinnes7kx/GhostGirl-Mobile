@@ -151,6 +151,11 @@ def make(looks, preview=False, install=False, jobs=None, shadow=False, out=None)
     from concurrent.futures import ProcessPoolExecutor, as_completed
     t0 = time.time(); n = jobs or max(1, min(os.cpu_count() or 1, 16)); out = out or CACHE + 'out/'; result = {}; ready = []
     for r in looks:
+        if r['kind'] == 'horns':
+            import horns
+            try: result[r['id']] = {**horns.make(r, out + r['id'] + '/', ROOT + '/art/parlour/', GIRL, CLIPS, TURNS, preview, install), 'catalog': horns.catalog(r)}; result[r['id']]['seconds'] = round(time.time() - t0, 1); say(f'{r["id"]}: horns after {time.time() - t0:.0f} s, {out}{r["id"]}/')
+            except AssertionError as e: result[r['id']] = dict(ok=False, errors=[str(e)])
+            continue
         need = NEED['dress' if r.get('style') == 'long' else r['kind']]; more = f'outfit_{r["from"]}.npz' if r.get('from', 'white') != 'white' and r['kind'] == 'dress' else need; gone = [q for q in {need, more} if not os.path.exists(WORK + q)]
         if gone and r['kind'] == 'shoes': shoes_mesh(); gone = []
         if gone: result[r['id']] = dict(ok=False, errors=[f'{WORK}{q} is missing: load the kit first (cosmetics.py kit load FILE.zip)' for q in gone]); continue
@@ -181,7 +186,8 @@ def make(looks, preview=False, install=False, jobs=None, shadow=False, out=None)
             (kind, look, name, i, opt), pics = f.result(); r = owner[json.dumps(look, sort_keys=True)]; key = ('turn', i[2] if kind == 'shoes' else opt['yaw']) if 'all' in pics else (name, i); got[r['id']][key] = pics; left[r['id']] -= 1
             if time.time() - beat > 15: beat = time.time(); say(f'  {k + 1}/{len(work)}, about {(time.time() - t0) / (k + 1) * (len(work) - k - 1):.0f} s left')
             if not left[r['id']]: result[r['id']] = finish(r, got.pop(r['id']), out + r['id'] + '/', preview, install, t0)
-    if len(ready) > 1: rows = [Image.open(result[r['id']]['snapshots'][0]) for r in ready]; path = out + 'gallery.png'; snap.strip(rows, columns=1).save(path); say('gallery:', path)
+    fine = [q for q in (result[r['id']] for r in looks) if q['ok']]
+    if len(fine) > 1: rows = [Image.open(q['snapshots'][0]) for q in fine]; path = out + 'gallery.png'; snap.strip(rows, columns=1).save(path); say('gallery:', path)
     return result
 
 
@@ -269,7 +275,7 @@ def read(path):
     q = q if isinstance(q, list) else [q]; bad = [f'{path}{f" #{i + 1}" if len(q) > 1 else ""}: {e}' for i, r in enumerate(q) for e in recipes.problems(r)]; return ([], bad) if bad else (q, [])
 
 
-def whole(r): return {**dict(dress={'from': 'white'}, hair={'style': 'long'}, shoes={'style': 'ivory'})[r['kind']], **r}
+def whole(r): return {**dict(dress={'from': 'white'}, hair={'style': 'long'}, shoes={'style': 'ivory'}, horns={'style': 'imp'})[r['kind']], **r}
 
 
 def gather(paths):

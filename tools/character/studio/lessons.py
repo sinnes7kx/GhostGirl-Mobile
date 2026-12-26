@@ -35,7 +35,7 @@ LESSONS = [
 
 GUIDE = 'Answer with JSON only: one recipe object, or a list of them. "id" (2-31 small letters, digits or _, starting with a letter) and "kind" are required.\n' + '\n'.join(
     f'{k}: fields {", ".join(recipes.FIELDS[k])}; "{"from" if k == "dress" else "style"}" is one of {", ".join(recipes.BASES[k])}' + (f'; "colors" may have {", ".join(recipes.COLORS[k])}.' if k in recipes.COLORS else '.') for k in recipes.FIELDS) + \
-    f'\nEvery colour is a string of six hex digits without #, never a word. "lace" is a colour. "puff" is 0 to 1.\n"pattern" is an object: "type" ({", ".join(recipes.PATTERNS)}), "color", "on" (a list of {", ".join(recipes.PLACES)}) and "count", a whole number from 4 to 24.\n' \
+    f'\nEvery colour is a string of six hex digits without #, never a word. "lace" is a colour. "puff" is 0 to 1. "size" is 0.7 to 1.4.\n"pattern" is an object: "type" ({", ".join(recipes.PATTERNS)}), "color", "on" (a list of {", ".join(recipes.PLACES)}) and "count", a whole number from 4 to 24.\n' \
     'Example: {"id": "mint_dots", "kind": "dress", "colors": {"skirt": "9fe0c4"}, "pattern": {"type": "dots", "color": "ffffff", "on": ["skirt"], "count": 12}}'
 
 

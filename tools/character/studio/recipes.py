@@ -6,10 +6,10 @@ HEX = re.compile(r'^#?[0-9a-fA-F]{6}$'); ID = re.compile(r'^[a-z][a-z0-9_]{1,30}
 hx = lambda h: np.array([int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]) / 255
 sm = lambda t: (lambda t: t * t * (3 - 2 * t))(np.clip(t, 0, 1))
 PATTERNS = ('stars', 'dots', 'stripes', 'checks', 'hearts'); PLACES = ('skirt', 'bodice', 'sleeves')
-COLORS = dict(dress=('bodice', 'sleeves', 'belt', 'skirt', 'skirt_low', 'trim'), shoes=('upper', 'edge', 'sole', 'sock', 'stripe', 'bow', 'rose', 'metal'))
-FIELDS = dict(dress=('id', 'kind', 'name', 'from', 'colors', 'pattern', 'lace', 'puff'), hair=('id', 'kind', 'name', 'style', 'color'), shoes=('id', 'kind', 'name', 'style', 'colors', 'pearl', 'material'))
-BASES = dict(dress=('white', 'patchwork', 'gothic'), hair=('long', 'bun', 'braid', 'curls', 'bob'), shoes=('ivory', 'rose', 'patch', 'glass'))
-TAKEN = {'patchwork', 'gothic', 'bridal', 'bloody', 'bun', 'braid', 'curls', 'bob', 'pigtails', 'ivory', 'rose', 'patch', 'glass', 'hair', 'shoes', 'feet'}
+COLORS = dict(dress=('bodice', 'sleeves', 'belt', 'skirt', 'skirt_low', 'trim'), shoes=('upper', 'edge', 'sole', 'sock', 'stripe', 'bow', 'rose', 'metal'), horns=('foot', 'tip', 'ring', 'gem'))
+FIELDS = dict(dress=('id', 'kind', 'name', 'from', 'colors', 'pattern', 'lace', 'puff'), hair=('id', 'kind', 'name', 'style', 'color'), shoes=('id', 'kind', 'name', 'style', 'colors', 'pearl', 'material'), horns=('id', 'kind', 'name', 'style', 'colors', 'size'))
+BASES = dict(dress=('white', 'patchwork', 'gothic'), hair=('long', 'bun', 'braid', 'curls', 'bob'), shoes=('ivory', 'rose', 'patch', 'glass'), horns=('imp', 'tall', 'ram'))
+TAKEN = {'patchwork', 'gothic', 'bridal', 'bloody', 'bun', 'braid', 'curls', 'bob', 'pigtails', 'ivory', 'rose', 'patch', 'glass', 'hair', 'shoes', 'feet', 'silver_imp'}
 
 
 def problems(r):
@@ -31,6 +31,7 @@ def problems(r):
     else:
         for k, v in cs.items(): bad.append(f'unknown colour "{k}"; use {", ".join(COLORS[kind])}') if k not in COLORS.get(kind, ()) else color(f'"colors.{k}"', v)
     if 'puff' in r and not (isinstance(r['puff'], (int, float)) and 0 <= r['puff'] <= 1): bad.append('"puff" is a number from 0 to 1')
+    if 'size' in r and not (type(r['size']) in (int, float) and .7 <= r['size'] <= 1.4): bad.append('"size" is a number from 0.7 to 1.4')
     if 'pearl' in r and not isinstance(r['pearl'], bool): bad.append('"pearl" is true or false')
     if r.get('material', 'satin') not in ('satin', 'patent', 'glass'): bad.append('"material" must be satin, patent or glass')
     p = r.get('pattern')
