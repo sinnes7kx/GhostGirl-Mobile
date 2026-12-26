@@ -11,3 +11,9 @@
 **Secrets.** `props/hidden_petal.gd` marks a high route with a glint and a falling petal and pays 10 thread once. A found secret leaps into the screen by `ui/secret_prize.gd`; a record flashes by `ui/record_flash.gd`. Neither stops play.
 
 **Metal and iron.** `tools/level_art/ring3d.py` renders the hook ring (24 angles) and chain, `spikes.py` the spikes. `clean_props.py` made the earlier painted ring, kept in `art/weighed_door/painted_ring`.
+
+## Shadows on the floor
+
+`GroundShadow.under(body, width, lower_edge)` (`effects/ground_shadow.gd`) lays a soft shadow on the floor below her,
+crates, moonstones and the sacristy blocks. It shrinks and fades with height, follows a thrown thing along the ground
+and ends where the floor ends. It is only drawn; nothing collides with it.

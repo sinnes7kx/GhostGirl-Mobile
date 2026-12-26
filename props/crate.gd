@@ -62,6 +62,7 @@ func _ready() -> void:
 	_trail = TRAIL.new()
 	_trail.name = "MotionTrail"
 	add_child(_trail)
+	GroundShadow.under(self,SIZE*1.6,SIZE*0.5)
 	_find_painted.call_deferred()
 
 ## Rooms fit their own pictures in a deferred step of the same frame, so wait it out.

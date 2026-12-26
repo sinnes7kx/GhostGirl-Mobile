@@ -16,6 +16,7 @@ func _ready() -> void:
 	shape.shape = rect
 	shape.position = Vector2(0, -size.y / 2.0)
 	add_child(shape)
+	GroundShadow.under(self,size.x*1.3,0.0)
 	player = get_parent().get_node_or_null("Player") as CharacterBody2D
 func _physics_process(delta: float) -> void:
 	velocity.x = 0.0
