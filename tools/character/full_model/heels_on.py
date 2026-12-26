@@ -1,16 +1,18 @@
 """heels_on.py render STYLE SHEET   the shoes in the foot pose of every frame, into GG_WORK/heels
-heels_on.py pack STYLE SHEET...          her body sheets with stockings and those shoes: art/player/girl/shoes/STYLE
+heels_on.py pack STYLE SHEET...          her legs in stockings and those shoes: art/player/girl/shoes/STYLE/SHEET_shoes.png
+heels_on.py legs SHEET...                art/player/girl/shoes/SHEET_legs.png, the bare legs they take the place of
 
 Needs `heels.py make` and templates/feet/feet.json (foot_sheets.py). No model of her is needed: the shoes follow the
 ankle and toe of each frame, and the bare legs in her sheets turn into stockings with their own light and shadow.
-Each style goes with one dress (DRESS). She stands LIFT pixels higher in them, which the game adds."""
+Any pair goes with any dress: the legs are as long as the shortest dress shows them, and lie under it.
+She stands LIFT pixels higher in them, which the game adds."""
 import os, sys, json, math
 import numpy as np
 from PIL import Image
 import heels as H
 ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../../..'); GIRL = ROOT + '/art/player/girl/'; OUT = H.S + 'heels/'
 W, HH, X0, Y0, PX, WORLD, BOX, SS = 200, 256, 76, 250, 144, 62, 88, 4
-DRESS = dict(ivory='', rose='gothic/', patch='patchwork/', glass=''); LIFT = 5; YAW = math.radians(-55); RIGHT = np.array([math.cos(YAW), math.sin(YAW), 0]); LIT = .80; SKIN = np.array([.84, .85, .94])
+DRESSES = ('', 'gothic/', 'patchwork/', 'bridal/', 'bloody/'); LIFT = 5; YAW = math.radians(-55); RIGHT = np.array([math.cos(YAW), math.sin(YAW), 0]); LIT = .80; SKIN = np.array([.84, .85, .94])
 FEET = json.load(open(ROOT + '/tools/character/templates/feet/feet.json'))
 rz = lambda a: np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]]); rx = lambda a: np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
 
@@ -59,13 +61,29 @@ pre = lambda a: np.concatenate([a[..., :3] * a[..., 3:], a[..., 3:]], -1); load 
 def straight(a): q = a.copy(); q[..., :3] = a[..., :3] / np.maximum(a[..., 3:], 1e-4); return (np.clip(q, 0, 1) * 255 + .5).astype('uint8')
 
 
+def legs_of(body, bare):
+    """Which part of her body layer is legs: what hangs together with a foot, or lies low."""
+    from scipy.ndimage import label
+    y = np.mgrid[:HH, :W][0] + .5; a = body[..., 3]; lab, n = label(a > .02, np.ones((3, 3))); foot = bare['near'][..., 3] + bare['far'][..., 3]; leg = np.zeros(a.shape, bool)
+    for k in range(1, n + 1): m = lab == k; leg |= m & ((foot[m] > .3).any() or y[m].min() > 160)
+    return leg
+
+
+def bare_legs(sheet, F, feet):
+    """cell -> her bare legs alone, as far up as any dress shows them, and where they are."""
+    B = [pre(load(GIRL + d + sheet + '_body.png')) for d in DRESSES]; out = {}
+    for j in F:
+        s = np.s_[j // 8 * HH:(j // 8 + 1) * HH, j % 8 * W:(j % 8 + 1) * W]; f = {k: v[s] for k, v in feet.items()}; best = np.zeros((HH, W, 4))
+        for b in B: q = b[s] * legs_of(b[s], f)[..., None]; best = np.where(q[..., 3:] > best[..., 3:], q, best)
+        out[j] = best
+    return out
+
+
 def cell(style, body, bare, marks, shoe):
-    """One frame: her body layer with the legs in stockings, bare feet taken out and the shoes put on. All premultiplied."""
-    from scipy.ndimage import label, gaussian_filter
+    """One frame: her legs in stockings, bare feet taken out and the shoes put on. All premultiplied."""
+    from scipy.ndimage import gaussian_filter
     y, x = np.mgrid[:HH, :W] + .5; q = H.STYLES[style]; a = body[..., 3]; skin = body[..., :3] / np.maximum(a, 1e-3)[..., None]
-    lab, n = label(a > .02, np.ones((3, 3))); foot = bare['near'][..., 3] + bare['far'][..., 3]; leg = np.zeros(a.shape, bool)
-    for k in range(1, n + 1):
-        m = lab == k; leg |= m & ((foot[m] > .3).any() or y[m].min() > 160)
+    leg = a > .02
     up = {}; near = {}; gone = np.zeros_like(a); dist = {}
     for k, (an, toe) in marks.items():
         R = turn(an, toe, k); u = R @ [0, 0, 1]; u = np.array([u @ RIGHT, -u[2]]); u /= np.linalg.norm(u); s = (x - an[0]) * u[0] + (y - an[1]) * u[1]; w = bare[k][..., 3] * (s > 6)
@@ -86,10 +104,17 @@ def cell(style, body, bare, marks, shoe):
 def pack(style, *sheets):
     dest = GIRL + 'shoes/' + style + '/'; os.makedirs(dest, exist_ok=True)
     for sheet in sheets:
-        big = pre(load(GIRL + DRESS[style] + sheet + '_body.png')); feet = {k: pre(load(GIRL + f'feet/{sheet}_{k}.png')) for k in ('near', 'far')}
-        F = frames(sheet); on = shoes(style, sheet, F)
-        for j, marks in F.items(): s = np.s_[j // 8 * HH:(j // 8 + 1) * HH, j % 8 * W:(j % 8 + 1) * W]; big[s] = cell(style, big[s], {k: v[s] for k, v in feet.items()}, marks, on[j])
-        Image.fromarray(straight(big)).save(dest + sheet + '_body.png', optimize=True); print(style, sheet, flush=True)
+        feet = {k: pre(load(GIRL + f'feet/{sheet}_{k}.png')) for k in ('near', 'far')}; F = frames(sheet); on = shoes(style, sheet, F); big = np.zeros((HH * 8, W * 8, 4)); bare = bare_legs(sheet, F, feet)
+        for j, marks in F.items(): s = np.s_[j // 8 * HH:(j // 8 + 1) * HH, j % 8 * W:(j % 8 + 1) * W]; big[s] = cell(style, bare[j], {k: v[s] for k, v in feet.items()}, marks, on[j])
+        Image.fromarray(straight(big)).save(dest + sheet + '_shoes.png', optimize=True); print(style, sheet, flush=True)
 
 
-if __name__ == '__main__': dict(render=render, pack=pack)[sys.argv[1]](*sys.argv[2:])
+def legs(*sheets):
+    from scipy.ndimage import binary_dilation
+    for sheet in sheets:
+        feet = {k: pre(load(GIRL + f'feet/{sheet}_{k}.png')) for k in ('near', 'far')}; F = frames(sheet); big = np.zeros((HH * 8, W * 8), 'uint8')
+        for j, b in bare_legs(sheet, F, feet).items(): big[j // 8 * HH:(j // 8 + 1) * HH, j % 8 * W:(j % 8 + 1) * W] = binary_dilation(b[..., 3] > .02, np.ones((3, 3))) * 255
+        Image.fromarray(big).save(GIRL + f'shoes/{sheet}_legs.png', optimize=True); print('legs', sheet, flush=True)
+
+
+if __name__ == '__main__': dict(render=render, pack=pack, legs=legs)[sys.argv[1]](*sys.argv[2:])

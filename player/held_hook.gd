@@ -57,6 +57,7 @@ func _draw() -> void:
 	var shown := strength()
 	if shown <= 0.0:
 		return
+	position.y = -Atlases.heel_of(_sprite)
 	var base := Atlases.base_of(_sprite.animation)
 	var sheet: String = Atlases.Sheets.CLIPS[base].sheet
 	var own := material as ShaderMaterial
