@@ -53,3 +53,12 @@ Lids, lid edge, lashes and blush are made by `Lids` in `animate.py`.
 At both ends of the swing she turns past the camera (`turn`, 0 side view to 1
 facing us), so its last frame, mirrored, runs into its first. After a hook
 throw, start the first pass at 0.24 s, where `airhook` ends.
+
+## Sprite sheets
+
+- `sheets.py render SHEET PART/OF` renders one sheet's cells into `$GG_WORK/cells`; run four parts side by side.
+  `sheets.py pack` writes the sheets and `player/ghost_girl_sheets.gd` (timing and attachment points).
+- `outfits.py patchwork`, then `outfits.py gothic` and `outfits.py pigtails` make other dresses and hair from the full model
+  on the same body and the same moving skirt. `GG_OUTFIT=patchwork sheets.py ...` renders and packs a full set for a dress,
+  `GG_HAIR=pigtails sheets.py ...` the extra hair layer. A new dress is one function in `outfits.py`.
+- `export_glb.py` writes the finished character as a GLB file.

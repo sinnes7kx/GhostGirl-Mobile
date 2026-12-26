@@ -97,7 +97,8 @@ func _run() -> void:
 	check(room.state==int(spec.initial),"waiting never changes daily puzzle")
 	for index in solve(spec):
 		var station: Vector2 = room.stations[index]
-		p.global_position = station+Vector2(-100,80)
+		# Beside the first lift, not on its deck: from there a spell calls the lift instead.
+		p.global_position = Vector2(maxf(station.x-100.0,575.0),station.y+80.0)
 		p.velocity = Vector2.ZERO
 		p.facing = 1
 		await frames(12)

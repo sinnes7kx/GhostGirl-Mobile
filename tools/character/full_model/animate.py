@@ -10,7 +10,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import motion as M, acting
 from motion import sm
 W = os.environ['GG_WORK'].rstrip('/') + '/'
-D = dict(np.load(W + 'lite.npz')); SUB = 1 / 240
+D = dict(np.load(W + 'lite.npz')); OUTFIT = os.environ.get('GG_OUTFIT', '')          # another dress, see outfits.py
+if OUTFIT: D.update(np.load(W + f'outfit_{OUTFIT}.npz'))
+if os.environ.get('GG_HAIR'): D.update(np.load(W + f'hair_{os.environ["GG_HAIR"]}.npz'))
+SUB = 1 / 240
 
 
 def rot(rv, w, p):                     # rotate each point by its own share of a rotation: joints keep their volume
@@ -121,6 +124,16 @@ class Cloth:
         F = s.frames(p); return sum(w * (p[a, b] + np.einsum('nij,nj->ni', F[a, b], q)) for a, b, w, q in s.B)
 
 
+class Tiers:
+    """Loose layers over the skirt: carried by it, always a little outside it."""
+    def __init__(s, cloth, v, r, c, free):
+        keep = cloth.B; cloth.bind(v, r, c); s.B = cloth.B; cloth.B = keep; s.cloth = cloth; s.free = free
+        s.B = [(a, b, w, np.c_[q[:, :2], q[:, 2]]) for a, b, w, q in s.B]
+
+    def carry(s, p):
+        F = s.cloth.frames(p); return sum(w * (p[a, b] + np.einsum('nij,nj->ni', F[a, b], q)) for a, b, w, q in s.B)
+
+
 class Lids:
     """Eyelids that sink along the shape of her eyes, with a dark edge and short lashes that show once she lowers them, and a little blush."""
     def __init__(s, d):
@@ -156,6 +169,11 @@ class Girl:
         R, C = s.G.shape[:2]; rows = np.linspace(0, R - 1, 17).round().astype(int); X = s.G[rows][:, ::6].astype(float); q = np.linspace(0, 1, 17)
         s.skirt = Cloth(X, 1, 'pelvis', 260 * (1 - q) ** 2 + 52, .7 + 1.2 * q, .35 + .45 * q, 1., hem=np.maximum(0, .42 * M.LEG * q - .02)[:, None])
         s.skirt.bind(s.G.reshape(-1, 3), np.repeat(np.interp(np.arange(R), rows, np.arange(17)), C), np.tile(np.arange(C) / 6, R))
+        if 'tier_v' in d:                                    # more layers hung on the same moving skirt
+            tv = M.fit(d['tier_v'].astype(float)); g = s.G; mid = g.mean(1); row = np.interp(-tv[:, 2], -mid[:, 2], np.arange(R)); q = tv - np.stack([np.interp(row, np.arange(R), mid[:, k]) for k in range(3)], 1); an = np.arctan2(q[:, 0], -q[:, 1])
+            own = np.arctan2(g[..., 0] - mid[:, None, 0], -(g[..., 1] - mid[:, None, 1])); i = row.round().astype(int); col = np.empty(len(tv))
+            for k in np.unique(i): m = i == k; e = np.angle(np.exp(1j * (own[k][None] - an[m][:, None]))); col[m] = np.abs(e).argmin(1)
+            s.tiers = Tiers(s.skirt, tv, np.interp(row, rows, np.arange(17)), col / 6, sm(row / 14))
         # hair: a curtain of strands around her head
         hv = M.fit(d['hair_v']); s.hv = hv; zt, zb, n, m = .74, float(M.fit_z(.235)), 15, 28; ang = lambda v: np.arctan2(v[:, 0], v[:, 1] - .03); a = ang(hv); z = np.linspace(zt, zb, n); H = np.zeros((n, m, 3))
         for j in range(m):
@@ -166,6 +184,8 @@ class Girl:
             rad = np.array(rad); ok = ~np.isnan(rad); rad = np.interp(np.arange(n), np.flatnonzero(ok), rad[ok]) if ok.any() else np.full(n, .13); rad = np.convolve(np.r_[rad[0], rad, rad[-1]], [.25, .5, .25], 'valid'); H[:, j] = np.c_[rad * np.sin(t), .03 + rad * np.cos(t), z]
         q = np.linspace(0, 1, n); s.hair = Cloth(H, 2, 'head', 160 * (1 - q) ** 2.4 + 4, .8 + 3.6 * q, .25 + .7 * q, .08); s.hair.r_ref = lambda p: np.broadcast_to(np.array([1., 0, 0]), p.shape); s.hair.F0 = s.hair.frames(H)
         s.hair.bind(hv, (zt - hv[:, 2]) / (zt - zb) * (n - 1), (a + np.pi) / M.TAU * m); s.hw = sm((.775 - hv[:, 2]) / .07)[:, None]
+        if 'tail_v' in d:                                    # ribbons and tails tied into it: they mostly keep to her head
+            s.tv = tv = M.fit(d['tail_v'].astype(float)); keep = s.hair.B; s.hair.bind(tv, (zt - tv[:, 2]) / (zt - zb) * (n - 1) + 2, (ang(tv) + np.pi) / M.TAU * m); s.tail = s.hair.B; s.hair.B = keep; s.tw = (.45 * sm((float(M.fit_z(.86)) - tv[:, 2]) / .26) + .05)[:, None]
         rest = M.solve(dict(pos=np.zeros(3), pelvis=M.rx(0), spine=M.rx(0), head=M.rx(0), feet=[M.foot_rest(-1), M.foot_rest(1)], arms=[dict(swing=0, out=0, turn=0, flex=0, wrist=0)] * 2, wind=0))
         for c in (s.skirt, s.hair): c.gap = c.rest_gap(rest['caps'])
         s.parts = {}; s.lids = Lids(d)
@@ -200,7 +220,9 @@ class Girl:
         nj, hr = o['head']; hd = lambda v: nj + hr.apply(v - M.NECK); c, (lv, lf, lc) = s.lids.shape(o['blink'])
         out['face'] = (hd(s.fv['face']), d['face_f'], c); out['lash'] = (hd(lv), lf, lc)
         sk, hp = st; v = s.hair.carry(hp); out['hair'] = (v * s.hw + hd(s.hv.astype(float)) * (1 - s.hw), d['hair_f'], d['hair_c'])
+        if 'tail_v' in d: keep = s.hair.B; s.hair.B = s.tail; q = s.hair.carry(hp); s.hair.B = keep; out['tail'] = (q * s.tw + hd(s.tv) * (1 - s.tw), d['tail_f'], d['tail_c'])
         G = s.skirt.carry(sk).reshape(s.G.shape); n, m = G.shape[:2]; i, j = np.meshgrid(np.arange(n - 1), np.arange(m), indexing='ij'); a = (i * m + j).ravel(); b = (i * m + (j + 1) % m).ravel(); out['skirt'] = (G.reshape(-1, 3), np.r_[np.c_[a, a + m, b], np.c_[b, a + m, b + m]], d['skirtc'].reshape(-1, 3))
+        if hasattr(s, 'tiers'): out['tier'] = (s.tiers.carry(sk), d['tier_f'], d['tier_c'])
         E = G[-1]; t = np.roll(E, -1, 0) - np.roll(E, 1, 0); t /= np.linalg.norm(t, axis=1)[:, None]; dn = E - G[-4]; dn -= t * (dn * t).sum(1)[:, None]; dn /= np.linalg.norm(dn, axis=1)[:, None]; sd = np.cross(t, dn); u = np.linspace(0, M.TAU, 10, endpoint=False)[:, None, None]; T = E + .0052 * (np.cos(u) * dn + np.sin(u) * sd)
         i, j = np.meshgrid(np.arange(10), np.arange(m), indexing='ij'); g = lambda a, b: ((a % 10) * m + b % m).ravel(); out['hem'] = (T.reshape(-1, 3), np.r_[np.c_[g(i, j), g(i, j + 1), g(i + 1, j)], np.c_[g(i, j + 1), g(i + 1, j + 1), g(i + 1, j)]], np.tile(d['hemc'], (10 * m, 1)))
         return out
