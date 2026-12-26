@@ -1,4 +1,13 @@
-# Audiovisual feedback pass
-Thirteen original, synthesized mono 22.05 kHz PCM sound effects: spell charge, launch, confirmed rune hit, miss, plate, gate, bridge, mechanical support, landing, throw, pickup, success and collectible. These are layered tonal/noise synthesis, not recorded foley, and have not yet been auditioned on a phone. Existing metallic hook cues are unchanged.
+# Sound, impact and light
 
-Each player owns eight reusable positional voices with explicit stop/stream release on teardown and up to twelve transient cosmetic bursts. Distinct gold mechanical dust and silver-violet magic sparks/rings accompany confirmed events. No screen-wide flashes, camera shake, collision, delays, damage, puzzle deadlines, or gameplay RNG changes. Earlier room spell activation remains compatible. Added fixture checks actual imported clips, cast release/hit/bridge cues, gate transition deduplication and bounded cleanup. Clean-checkout CI plus manual headphone/phone listening and visual checks are required.
+**Sound.** `tools/audio/make_sfx.py` synthesizes every effect (44.1 kHz mono, original, no recordings). `effects/gameplay_feedback.gd` plays them through eight positional voices owned by the player; `TAKES` lists the cues with several takes, played in turn, and `LEVELS` their volume. `GameplayFeedback.play_over` is for moments that outlive a room (finishing it, a record). Things that travel use `effects/moving_sound.gd`: a jolt, a loop, a knock. `player/hook_audio.gd` holds the hook's own cues and the rustle of the chain, which follows its speed. Landing is deliberately soft. The effects have been measured, not yet judged on a phone speaker.
+
+**Impact.** The hook's bite is the strongest hit: four ticks held still, sparks (`effects/spark_burst.gd`), a ring of light and a small camera kick, all on the contact frame; a press during the hold is never lost. Crates lean, squash and knock by how hard they land. Physics interpolation is on, so movement is drawn between ticks on fast screens; call `reset_physics_interpolation()` after a teleport.
+
+**Gates.** `is_open` means the condition is met; the bars glow and rise once she is within `approach_distance`. Set it to 0 for inner gates that light or props pass through.
+
+**The clever way out.** Leaving a room whose `Gate` is still shut sets `Room.off_route`: its own sound and title, and the first time the Black Rose Gown (`Cosmetics.check_shortcut_reward`), introduced by `ui/new_item.gd`. The Weighed Door has a high ring for it. Rooms without that route keep their own exit rule.
+
+**Secrets.** `props/hidden_petal.gd` marks a high route with a glint and a falling petal and pays 10 thread once. A found secret leaps into the screen by `ui/secret_prize.gd`; a record flashes by `ui/record_flash.gd`. Neither stops play.
+
+**Metal and iron.** `tools/level_art/ring3d.py` renders the hook ring (24 angles) and chain, `spikes.py` the spikes. `clean_props.py` made the earlier painted ring, kept in `art/weighed_door/painted_ring`.

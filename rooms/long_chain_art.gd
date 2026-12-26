@@ -48,7 +48,9 @@ func _sprite(parent: Node2D,path: String,p: Vector2,dimensions: Vector2,layer: i
 	return s
 
 func _ring(ring: HookRing) -> Sprite2D:
-	return _sprite(ring,HookRing.art_path("ring"),Vector2(-21,-22),Vector2(42,44),1)
+	var face := _sprite(ring,HookRing.art_path("ring"),Vector2(-21,-22),Vector2(42,44),1)
+	ring.turn_sprite(face)
+	return face
 
 func _process(delta: float) -> void:
 	age += delta

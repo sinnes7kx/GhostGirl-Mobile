@@ -87,6 +87,7 @@ position = Vector2(115,490)
 height = 220.0
 
 [node name="PrismGate" parent="." instance=ExtResource("4")]
+approach_distance = 0.0
 position = Vector2(365,490)
 height = 220.0
 

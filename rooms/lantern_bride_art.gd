@@ -41,6 +41,7 @@ func _initialize() -> void:
 	if ring_art.texture!=null:
 		var dim := ring_art.texture.get_size()
 		ring_art.scale = Vector2.ONE*minf(42.0/dim.x,44.0/dim.y)
+	ring.turn_sprite(ring_art)
 	_process(0.0)
 	set_process(true)
 

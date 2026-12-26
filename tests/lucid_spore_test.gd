@@ -58,6 +58,9 @@ func _run() -> void:
 	await frames(650)
 	var gate := room.get_node("Gate") as Gate
 	check(gate.is_open,"gate stays open after block expires")
+	check(not gate.raised,"unlocked gate waits for her")
+	p.global_position = gate.global_position+Vector2(-140,-1)
+	await frames(60)
 	check(gate.retract_into_floor and is_equal_approx(gate._lift,gate.height) and gate._shape.disabled and room.get_node("GateFrame").position == gate.position,"gate retracts fully between floor-mounted tracks")
 	Input.action_press("move_right")
 	for i in 480:

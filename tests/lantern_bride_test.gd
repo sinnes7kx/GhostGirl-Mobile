@@ -48,7 +48,13 @@ func _run() -> void:
 	Input.action_release("hand")
 	await frames(150)
 	check(first.get_node("Gate").is_open, "Level 1 crate still opens gate")
+	var bank_spot := first_player.global_position
+	first_player.global_position = first.get_node("Gate").global_position+Vector2(-60,-1)
+	await frames(60)
 	check(not painted_bars.visible and first.get_node("Plate/ContactLight").self_modulate.a>0.1,"actual plate contact animates textured gate and receiver light")
+	first_player.global_position = bank_spot
+	first_player.velocity = Vector2.ZERO
+	await frames(20)
 	await frames(5)
 	Input.action_press("hook")
 	await frames(1)

@@ -17,6 +17,7 @@ func _ready() -> void:
 	gate.self_modulate.a = 0.0
 	ring.self_modulate.a = 0.0
 	ring_art = _sprite(ring, HookRing.art_path("ring"), Vector2(-21,-22), Vector2(42,44))
+	ring.turn_sprite(ring_art)
 	bars = _sprite(gate, ART + "gate_bars.png", Vector2(-56,-gate.height), Vector2(112,gate.height))
 	PROP_PAINT.apply_sprite(bars,"gate",gate.prop_biome,gate.height)
 	bars.region_enabled = true

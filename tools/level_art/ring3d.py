@@ -10,7 +10,16 @@ OUT = sys.argv[1]; WHAT = sys.argv[2] if len(sys.argv) > 2 else 'all'; TURNS, AC
 
 def fresh(w, h, res):                                            # one unit is 100 px of the painting
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; m = bpy.data.materials.new('metal'); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']; b.inputs['Base Color'].default_value = (.70, .72, .80, 1); b.inputs['Metallic'].default_value = 1; b.inputs['Roughness'].default_value = .20
-    t = n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 5; k = n.new('ShaderNodeBump'); k.inputs['Strength'].default_value = .10; k.inputs['Distance'].default_value = .04; l.new(t.outputs['Fac'], k.inputs['Height']); l.new(k.outputs['Normal'], b.inputs['Normal'])
+    # Old silver: dark where links rub shoulders and polish never reaches, worn bright on the outside, never mirror smooth.
+    def node(kind, **v):
+        q = n.new(kind)
+        for key, value in v.items(): q.inputs[key].default_value = value
+        return q
+    spot = node('ShaderNodeTexNoise', Scale=7, Detail=8, Roughness=.62); fine = node('ShaderNodeTexNoise', Scale=60, Detail=4); ao = node('ShaderNodeAmbientOcclusion', Distance=.14); ao.samples = 8
+    tarnish = n.new('ShaderNodeMath'); tarnish.operation = 'MULTIPLY'; l.new(ao.outputs['AO'], tarnish.inputs[0]); wear = n.new('ShaderNodeMapRange'); wear.inputs['From Min'].default_value = .34; wear.inputs['From Max'].default_value = .62; wear.inputs['To Min'].default_value = .55; l.new(spot.outputs['Fac'], wear.inputs['Value']); l.new(wear.outputs['Result'], tarnish.inputs[1])
+    tone = n.new('ShaderNodeValToRGB'); e = tone.color_ramp.elements; e[0].position = .28; e[0].color = (.035, .03, .05, 1); e[1].position = .95; e[1].color = (.50, .51, .57, 1); k = e.new(.62); k.color = (.21, .20, .26, 1); l.new(tarnish.outputs[0], tone.inputs['Fac']); l.new(tone.outputs['Color'], b.inputs['Base Color'])
+    rough = n.new('ShaderNodeMapRange'); rough.inputs['To Min'].default_value = .52; rough.inputs['To Max'].default_value = .30; l.new(tarnish.outputs[0], rough.inputs['Value']); l.new(rough.outputs['Result'], b.inputs['Roughness'])
+    k = node('ShaderNodeBump', Strength=.28, Distance=.012); l.new(fine.outputs['Fac'], k.inputs['Height']); l.new(k.outputs['Normal'], b.inputs['Normal'])
     w0 = bpy.data.worlds.new('w'); sc.world = w0; w0.use_nodes = True; n, l = w0.node_tree.nodes, w0.node_tree.links; g = n.new('ShaderNodeTexGradient'); q = n.new('ShaderNodeTexCoord'); mp = n.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, math.radians(90), 0); r = n.new('ShaderNodeValToRGB'); mp.inputs['Location'].default_value = (.5, 0, 0); mp.inputs['Scale'].default_value = (.5, .5, .5)
     l.new(q.outputs['Generated'], mp.inputs['Vector']); l.new(mp.outputs['Vector'], g.inputs['Vector']); l.new(g.outputs['Fac'], r.inputs['Fac']); l.new(r.outputs['Color'], n['Background'].inputs['Color']); e = r.color_ramp.elements; e[0].position = .30; e[0].color = (.045, .03, .07, 1); e[1].position = .85; e[1].color = (.50, .46, .62, 1)
     def area(at, sx, sy, power, color):
@@ -48,14 +57,15 @@ def ring():
     save(at, 'ring_turn.png'); save(cells[0], 'ring.png')
 
 
-def chain(links=5):
-    W, H = 80, 368; sc, m = fresh(W, H, 3); P = H / 100 / links
+def chain(links=6):
+    W, H = 80, 368; sc, m = fresh(W, H, 4); P = H / 100 / links
     def link(z, turn, half, bend, r):
         c, s = math.cos(turn), math.sin(turn); pts = []
         for a in np.linspace(0, math.tau, 48, endpoint=False): x = bend * math.cos(a); q = bend * math.sin(a) + (half if math.sin(a) >= 0 else -half); pts.append((x * c, x * s, z + q))
         tube(pts, r, m, True)
-    for i in range(-2, links + 2): z = H / 200 - (i + .5) * P; link(z, math.radians(16), .135, .165, .058); link(z + P / 2, math.radians(74), .135, .165, .058)
-    save(small(shot(sc, 'chain'), 3), 'chain.png')
+    lean = [3, -4, 5, -2, 2, -5]                                 # no two hang quite alike, yet the picture repeats
+    for i in range(-2, links + 2): z = H / 200 - (i + .5) * P; q = lean[i % links]; link(z, math.radians(20 + 2 * q), .150, .118, .034); link(z + P / 2, math.radians(76 + 2 * q), .150, .118, .034)
+    save(small(shot(sc, 'chain'), 4), 'chain.png')
 
 
 if WHAT != 'ring': chain()

@@ -25,6 +25,35 @@ var _chain_texture: Texture2D
 
 ## Prefer the user's silver anchor artwork, with the original painted assets
 ## as a clean-checkout fallback until the new PNGs have been committed.
+const TURNING := "res://art/weighed_door/ring_turn.png"
+const TURNS := 24                ## angles over half a turn; from behind it looks the same
+const ACROSS := 6
+var _turning: Texture2D
+var _faces: Array[Sprite2D] = []
+
+## Which part of `ring_turn.png` shows the ring as far round as it is now.
+func turn_region() -> Rect2:
+	var cell := _turning.get_size()/Vector2(ACROSS,TURNS/float(ACROSS))
+	var frame := posmod(roundi(_turn.x/PI*TURNS),TURNS)
+	return Rect2(Vector2(frame%ACROSS,frame/ACROSS)*cell,cell)
+
+## A room that shows the ring with a sprite of its own hands it over here, so it turns as well.
+func turn_sprite(face: Sprite2D) -> void:
+	if _turning==null or face==null:
+		return
+	face.texture = _turning
+	face.region_enabled = true
+	face.centered = true
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_faces.append(face)
+	_show_turn()
+
+func _show_turn() -> void:
+	for face in _faces:
+		if is_instance_valid(face):
+			face.region_rect = turn_region()
+			face.transform = ring_transform()*Transform2D(0.0,Vector2(42,44)/face.region_rect.size,0.0,Vector2.ZERO)
+
 static func art_path(kind: String) -> String:
 	var root := "res://art/weighed_door/"
 	var silver := root+kind+"2.png"
@@ -35,6 +64,8 @@ func _ready() -> void:
 	add_to_group("hook_target")
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_ring_texture = ring_texture if ring_texture!=null else load(art_path("ring")) as Texture2D
+	if ring_texture==null and ResourceLoader.exists(TURNING):
+		_turning = load(TURNING) as Texture2D
 	_chain_texture = chain_texture if chain_texture!=null else load(art_path("chain")) as Texture2D
 	_build_chain_art()
 	set_process(highlighted)
@@ -76,7 +107,8 @@ func struck(along: Vector2) -> void:
 func ring_transform() -> Transform2D:
 	# Seen in perspective, a ring turning about its chain only gets narrower.
 	var pivot := Transform2D(0.0,Vector2(0,-22))
-	return pivot*Transform2D(_swing.x,Vector2(cos(clampf(_turn.x,-1.2,1.2)),1.0),0.0,Vector2.ZERO)*pivot.affine_inverse()
+	# With pictures of the turned ring at hand, they show it truly turning instead.
+	return pivot*Transform2D(_swing.x,Vector2(1.0 if _turning!=null else cos(clampf(_turn.x,-1.2,1.2)),1.0),0.0,Vector2.ZERO)*pivot.affine_inverse()
 
 func _settling() -> bool:
 	return absf(_turn.x)+absf(_turn.y)*0.05+absf(_swing.x)+absf(_swing.y)*0.05>0.002
@@ -108,4 +140,8 @@ func _draw() -> void:
 			LIGHT.diamond(self,Vector2.from_angle(angle)*34.0,1.9,Color("f9e9ff",light*pulse*0.8))
 	if _ring_texture!=null:
 		draw_set_transform_matrix(ring_transform())
-		draw_texture_rect(_ring_texture,Rect2(-21,-22,42,44),false,Color.WHITE.lerp(Color(1.22,1.12,1.25),light))
+		var ink := Color.WHITE.lerp(Color(1.22,1.12,1.25),light)
+		if _turning!=null:
+			draw_texture_rect_region(_turning,Rect2(-21,-22,42,44),turn_region(),ink)
+		else:
+			draw_texture_rect(_ring_texture,Rect2(-21,-22,42,44),false,ink)

@@ -165,6 +165,7 @@ texture = ExtResource("14")
 expand_mode = 1
 
 [node name="InnerGate" instance=ExtResource("5") parent="."]
+approach_distance = 0.0
 position = Vector2(680,610)
 height = 282.0
 retract_into_floor = true

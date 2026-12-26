@@ -22,6 +22,7 @@ func _ready() -> void:
 	for n in [_gate, _ring, _cargo]:
 		n.self_modulate.a = 0.0
 	_ring_sprite = _sprite(_ring, HookRing.art_path("ring"), Vector2(-21,-22), Vector2(42,44))
+	_ring.turn_sprite(_ring_sprite)
 	var height := _gate.height
 	_bars = _sprite(_gate, ART + "gate_bars.png", Vector2(-56,-height), Vector2(112,height))
 	_bars.region_enabled = true

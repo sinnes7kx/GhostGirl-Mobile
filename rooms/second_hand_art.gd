@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
 	if _cog_contact_pending:
 		_cog_contact_pending = false
 		if not gear.freeze and gear.modulate.a>0.95:
-			GameplayFeedback.play_at(gear,"land",gear.global_position,0.85)
+			# The gear itself answers with its own knock (props/crate.gd).
 			_cog_contact_cooldown = 0.18
 	if gear.freeze or gear._respawning or gear.modulate.a<0.95:
 		_cog_angle = 0.0

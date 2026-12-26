@@ -38,7 +38,8 @@ func _initialize() -> void:
 		face.texture = ring._ring_texture
 		if face.texture!=null:
 			var size := face.texture.get_size()
-			face.set_meta("fit",minf(42.0/size.x,44.0/size.y))
+			face.scale = Vector2.ONE*minf(42.0/size.x,44.0/size.y)
+		ring.turn_sprite(face)
 	_process(0.0)
 	set_process(true)
 
@@ -64,6 +65,5 @@ func _process(delta: float) -> void:
 	for ring in _rings:
 		var face := ring.get_node("PaintedRing") as Sprite2D
 		var glow := ring.get_node("FocusLight") as Sprite2D
-		face.transform = ring.ring_transform()*Transform2D(0.0,Vector2.ONE*face.get_meta("fit",0.15),0.0,Vector2.ZERO)
 		face.modulate = face.modulate.lerp(Color(1.18,1.12,1.22) if ring.highlighted else Color.WHITE,blend)
 		glow.self_modulate.a = lerpf(glow.self_modulate.a,anchor_highlight if ring.highlighted else 0.0,blend)
