@@ -34,4 +34,4 @@ func _ready() -> void:
 	for i in 3:
 		await get_tree().physics_frame
 	check(its.visible and its.position.x + its._span.y + crate.global_position.x < 763.0, "it ends at the edge of the floor")
-	get_tree().quit(1 if failures > 0 else 0)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)
