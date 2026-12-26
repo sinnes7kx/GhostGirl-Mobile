@@ -45,5 +45,8 @@ func _draw() -> void:
 		return
 	var bob := sin(_clock * 1.6 + position.x) * 0.006 if afloat() else 0.0
 	draw_set_transform(Vector2.ZERO, bob, Vector2.ONE)
-	draw_texture_rect(picture, Rect2(-width * 0.5, -4, width, width * picture.get_height() / picture.get_width()), false)
+	# On the ground its keel lies in a hollow of the bed: only what is above the floor shows.
+	var all := picture.get_size()
+	var seen := minf(1.0, (_water.global_position.y + _water.size.y - global_position.y + 4.0) / (width * all.y / all.x))
+	draw_texture_rect_region(picture, Rect2(-width * 0.5, -4, width, width * all.y / all.x * seen), Rect2(0, 0, all.x, all.y * seen))
 	draw_set_transform(Vector2.ZERO)

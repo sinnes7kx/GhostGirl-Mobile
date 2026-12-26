@@ -38,7 +38,7 @@ func _run() -> void:
 		await get_tree().process_frame
 	check(seen>0,"painted cargo found")
 	print("RESULT %d" % failures)
-	get_tree().quit(1 if failures else 0)
+	await preload("res://tests/test_shutdown.gd").finish(self, failures)
 
 func _rooms(folder: String) -> Array[String]:
 	var out: Array[String] = []

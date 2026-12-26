@@ -227,26 +227,39 @@ def gem(deck):
     return part
 
 
-def door():
-    """The sluice: one forged leaf with a quatrefoil, 112 x 132 world units at 2 px."""
-    w, h = 224, 264
+def door(deck):
+    """The sluice: one forged leaf, 104 x 122 world units at 2 px, with the rose and moon gem."""
+    w, h = 208, 244
     im, poly, ring, curl = forge.sheet(w, h)
-    poly([(4, 4), (w - 4, 4), (w - 4, h - 4), (4, h - 4)])
+    poly([(2, 2), (w - 2, 2), (w - 2, h - 2), (2, h - 2)])
     base = metal(im, 12 * forge.OVER / 2, 0.5)
     im2, poly, ring, curl = forge.sheet(w, h)
-    for x0, y0, x1, y1 in ((4, 4, 20, h - 4), (w - 20, 4, w - 4, h - 4), (4, 4, w - 4, 20), (4, h - 20, w - 4, h - 4), (4, h / 2 - 6, w - 4, h / 2 + 6)):
+    for x0, y0, x1, y1 in ((2, 2, 15, h - 2), (w - 15, 2, w - 2, h - 2), (2, 2, w - 2, 15), (2, h - 15, w - 2, h - 2)):
         poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
-    for cy in (h * 0.27, h * 0.73):
+    for cx in (15, w / 2, w - 15):                       # crossing arches, like the arcade behind it
+        for cy in (15, h - 15):
+            ring(cx, cy, 93, 87)
+    for cx, cy in ((w / 2, 33), (w / 2, h - 33), (33, h / 2), (w - 33, h / 2)):
         for i in range(4):
             a = i * np.pi / 2 + np.pi / 4
-            ring(w / 2 + np.cos(a) * 21, cy + np.sin(a) * 21, 21, 14)
-        ring(w / 2, cy, 9)
+            ring(cx + np.cos(a) * 8, cy + np.sin(a) * 8, 9.5, 6)
+    for x in (9, w - 9):
+        for i in range(7):
+            ring(x, 9 + i * (h - 18) / 6, 4.5)
     top = metal(im2, 6 * forge.OVER / 2, 0.9)
     a = np.asarray(base).astype(float)
-    a[..., :3] *= 0.42
+    a[..., :3] = a[..., :3] * np.array([0.24, 0.22, 0.34])
     base = Image.fromarray(a.astype("uint8"), "RGBA")
     base.alpha_composite(outlined(top))
-    return forge.reduce(base)
+    leaf = forge.reduce(base)
+    rose = boss(deck)
+    rose = rose.resize((round(rose.width * 0.62), round(rose.height * 0.62)), Image.LANCZOS)
+    leaf.alpha_composite(rose, ((leaf.width - rose.width) // 2, (leaf.height - rose.height) // 2))
+    a = np.asarray(leaf).astype(float)
+    inside = np.zeros(a.shape[:2])
+    inside[2:-2, 2:-2] = 1
+    a[..., 3] *= inside
+    return Image.fromarray(a.clip(0, 255).astype("uint8"), "RGBA")
 
 
 if __name__ == "__main__":
@@ -255,6 +268,6 @@ if __name__ == "__main__":
     clock = Image.open(ART / "clockwork_nave/second_hand.jpg").convert("RGB")
     deck = Image.open(ART / "clockwork_nave/elevator_deck_gothic.png").convert("RGBA")
     hall(night, clock, deck).save(OUT / "conservatory.jpg", quality=90)
-    for name, im in {"moon": moon(night), "raft": raft(deck, 146), "raft_wide": raft(deck, 306), "moon_gem": gem(deck), "sluice": door()}.items():
+    for name, im in {"moon": moon(night), "raft": raft(deck, 146), "raft_wide": raft(deck, 306), "moon_gem": gem(deck), "sluice": door(deck)}.items():
         im.save(OUT / f"{name}.png", optimize=True)
         print(name, im.size)
