@@ -42,10 +42,11 @@ static func texture(sheet: String, layer: String, set_name: String = "") -> Text
 
 ## Whether every sheet of an outfit or hairstyle is installed.
 static func has_set(set_name: String) -> bool:
-	var layer := "tie" if set_name.begins_with("hair/") else "dress"
+	var layers := ["tie"] if set_name.begins_with("hair/") else ["body", "dress", "hair"]
 	for base: String in Sheets.CLIPS:
-		if not ResourceLoader.exists(DIR + set_name + "/" + String(Sheets.CLIPS[base].sheet) + "_" + layer + ".png"):
-			return false
+		for layer: String in layers:
+			if not ResourceLoader.exists(DIR + set_name + "/" + String(Sheets.CLIPS[base].sheet) + "_" + layer + ".png"):
+				return false
 	return true
 
 ## Load everything she wears before she moves and let go of what she took off.
