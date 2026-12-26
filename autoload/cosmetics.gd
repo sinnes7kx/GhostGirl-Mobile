@@ -53,7 +53,7 @@ const CATALOG := [
 	# Dresses with a shape of their own: `outfit` names their sheets in art/player/girl/.
 	{"id": "dress_patchwork", "name": "Puppeteer's Patchwork", "slot": "dress", "tier": Tier.ROSE, "outfit": "patchwork",
 		"tints": [["Original","ffffff"],["Moonlit","b9b4f0"],["Faded","d9c8b4"]], "sku": ""},
-	{"id": "dress_gothic", "name": "Black Rose Gown", "slot": "dress", "tier": Tier.MOONLIT, "outfit": "gothic",
+	{"id": "dress_gothic", "name": "Black Rose Gown", "slot": "dress", "tier": Tier.MOONLIT, "outfit": "gothic", "reward_only": true, "shortcut": true, "requirement": "Leave a room without doing what it asks.",
 		"tints": [["Black rose","ffffff"],["Nightshade","a48cf0"],["Deep sea","7ab4d8"]], "sku": ""},
 	{"id": "hair_pigtails", "name": "Ribbon Pigtails", "slot": "hairstyle", "tier": Tier.LACE, "hair": "pigtails",
 		"tints": [["Red ribbons","ffffff"]], "sku": ""},
@@ -264,6 +264,11 @@ func check_spore_rewards(record_path: String = StopwatchRecords.SAVE_PATH, watch
 				result.append(reward)
 	return result
 
+## The black gown is only ever earned: by getting out some way the room never meant.
+const SHORTCUT_DRESS := "dress_gothic"
+func check_shortcut_reward() -> Dictionary:
+	return _grant_achievement(SHORTCUT_DRESS,"shortcut")
+
 func unlock_requirement(entry: Dictionary) -> String:
 	if entry.has("requirement"):
 		return str(entry.requirement)
@@ -283,7 +288,7 @@ func craft_status(id: String, tint: int) -> String:
 	var entry := item(id)
 	if entry.is_empty() or entry.get("secret",false) or not has_seen(id) or not cosmetic_art_available(id):
 		return "Not craftable"
-	if entry.get("reward_only",false) and not entry.has("clear_room") and not entry.has("watch"):
+	if entry.get("reward_only",false) and not entry.has("clear_room") and not entry.has("watch") and not entry.has("shortcut"):
 		return "Not craftable"
 	if tint < 0 or tint >= entry.tints.size():
 		return "Invalid colour"

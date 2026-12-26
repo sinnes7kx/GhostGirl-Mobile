@@ -26,21 +26,24 @@ def holds(name):                                                 # how closed th
                 nails=lambda t: HOLD * (1 - sm(t / .25) + sm((t - T + .3) / .25)), spell=lambda t: HOLD * sm((t - T + .3) / .25), throw=lambda t: HOLD * sm((t - T + .3) / .25)).get(name)
 
 
-# animation in the game: clip, first and last moment, cells, loop, hook in hand
+# animation in the game: clip, first and last moment, cells placed by movement, loop, hook in hand; then cells in all and the last moment the game shows
 SHEETS = dict(
     idle=[('hook_idle', 'idle', 0, None, 64, True, True)],
     nails=[('idle_nails', 'nails', 0, None, 64, False, False)],
     walk=[('hook_walk', 'run', 0, None, 32, True, True), ('stroll', 'walk', 0, None, 32, True, True)],
-    air=[('hook_jump', 'jump', .13, 1.2, 40, False, True), ('fall', 'fall', 0, None, 24, True, True)],
+    air=[('hook_jump', 'jump', .13, 1.2, 40, False, True, 64)], fall=[('fall', 'fall', 0, None, 54, True, True)],
     calm=[('land_tidy', 'jump', 1.2, None, 40, False, False), ('object_rest', 'carry_idle', 0, None, 24, True, False)],
-    swing=[('hook_swing', 'swing', 0, None, 40, False, True), ('hook_release', 'release', 0, None, 24, False, True)],
-    hook=[('hook_use', 'hook', 0, None, 32, False, True), ('hook_air', 'airhook', 0, None, 32, False, True)],
-    magic=[('spell_cast', 'spell', .30, None, 40, False, False), ('object_pickup', 'pickup', .20, None, 24, False, False)],
-    carry=[('object_carry', 'carry', 0, None, 32, True, False), ('object_throw', 'throw', 0, None, 32, False, False)])
+    swing=[('hook_swing', 'swing', 0, None, 40, False, True, 64)], hook=[('hook_use', 'hook', 0, None, 32, False, True, 64)],
+    aerial=[('hook_air', 'airhook', 0, None, 32, False, True, 36, .56), ('hook_release', 'release', 0, None, 24, False, True, 28, .65)],
+    magic=[('spell_cast', 'spell', .30, None, 40, False, False, 64)], throw=[('object_throw', 'throw', 0, None, 32, False, False, 64)],
+    carry=[('object_carry', 'carry', 0, None, 32, True, False), ('object_pickup', 'pickup', .20, None, 24, False, False, 32)])
+# How much slower (above 1) or faster than the clip the game shows it, up to each moment; the in-between cells go where she would hold still on screen.
+PACE = dict(hook_use=[(.27, .55), (.86, 1), (9, .8)], hook_air=[(.24, .62), (9, 1)], hook_release=[(9, .67)], hook_jump=[(.34, 1.37), (.72, .92), (9, .75)], object_pickup=[(9, .45)])
 
 
-def act(name, clip, a, b, n, loop):
-    """Simulates a clip and picks n moments: evenly in a loop, else closer together where she moves fast."""
+def act(name, clip, a, b, n, loop, full=0, cut=None):
+    """Simulates a clip and picks n moments: evenly in a loop, else closer together where she moves fast.
+    With `full`, the longest waits on screen are then halved, down to 1/120 s, until there are that many."""
     fn, T, k = A.CLIPS[clip]; g = holds(clip)
     if g:
         old = fn
@@ -48,14 +51,19 @@ def act(name, clip, a, b, n, loop):
             p = old(t); p['arms'] = [p['arms'][0], {**p['arms'][1], 'grip': max(p['arms'][1].get('grip', 0.), g(t % T if loop else t))}]; return p
         for q in ('T', 'loop', 'prop', 'hop'):
             if hasattr(old, q): setattr(fn, q, getattr(old, q))
-    A.CLIPS[clip] = (fn, T, n if loop else k); girl, P, st = A.loop(clip); A.CLIPS[clip] = (old if g else fn, T, k)
+    A.CLIPS[clip] = (fn, T, n if loop else k); girl, P, st = A.loop(clip) if loop else A.once(clip, 120); A.CLIPS[clip] = (old if g else fn, T, k)
     if loop: return girl, P, st, [i * T / n for i in range(n)], T
-    b = T if b is None else b; lo, hi = round(a * 60), min(len(P), round(b * 60)) - 1
+    fine = P, st; P, st = P[1::2], st[1::2]; b = T if b is None else b; lo, hi = round(a * 60), min(len(P), round(b * 60)) - 1
     pt = np.array([np.r_[np.ravel(P[i]['hands']), P[i]['head'][0], P[i]['head'][1].apply([0, -.2, 0]), P[i]['blink'] * .3, *(np.ravel(c[-1][::4]) * .15 for c in st[i])] for i in range(lo, hi + 1)]); d = np.linalg.norm(np.diff(pt, axis=0), axis=1)
     w = np.r_[0, np.cumsum(np.sqrt(d / d.mean()) + .30)]; ix = np.interp(np.linspace(0, w[-1], n), w, np.arange(len(w))).round().astype(int) + lo
     for i in range(1, n): ix[i] = max(ix[i], ix[i - 1] + 1)
     for i in range(n - 1, 0, -1): ix[i] = min(ix[i], hi - (n - 1 - i)); ix[i - 1] = min(ix[i - 1], ix[i] - 1)
-    return girl, [P[i] for i in ix], [st[i] for i in ix], [float(i / 60 - a) for i in ix], b - a
+    ix = [2 * int(i) + 1 for i in ix]; at = lambda i: (i - 1) / 120 - a; slow = lambda t: next(p for e, p in PACE.get(name, [(99, 1)]) if t < e); end = cut or b - a; ix = [i for i in ix if at(i) < end - .001]
+    while len(ix) < full:
+        wait = [(y - x) * slow((at(x) + at(y)) / 2) * (y - x > 1) for x, y in zip(ix, ix[1:] + [round((end + a) * 120)])]; w = int(np.argmax(wait))
+        if wait[w] <= 0: break
+        y = ix[w + 1] if w + 1 < len(ix) else round((end + a) * 120); ix.insert(w + 1, (ix[w] + y) // 2)
+    P, st = fine; return girl, [P[i] for i in ix], [st[i] for i in ix], [float(at(i)) for i in ix], end
 
 
 KIND = dict(top='dress', tier='dress', belt='dress', skirt='dress', hem='dress', hair='hair', tail='tie')
@@ -106,14 +114,17 @@ def layers(path):
     f = r('front')[..., 3] if os.path.exists(path + 'front.png') else np.zeros((H, W)); out['front'] = f.reshape(H // 2, 2, W // 2, 2).mean((1, 3)); return out, float(np.abs(got - al).mean((0, 1)).max()), float(np.abs(got - al).max())
 
 
+def cells(name): return sum(len(q['points']) for q in json.load(open(A.W + 'cells/' + name + '.json')))
+
+
 def sheet(name):
     """Puts the cells of one sheet together, one picture per layer."""
     if HAIR:
         big = np.zeros((H * 8, W * 8, 4))
-        for j in range(64): y, x = j // 8, j % 8; big[y * H:(y + 1) * H, x * W:(x + 1) * W] = half(pre(np.asarray(Image.open(OUT + f'{name}_{j:02d}_tie.png').convert('RGBA')).astype(float) / 255))
+        for j in range(cells(name)): y, x = j // 8, j % 8; big[y * H:(y + 1) * H, x * W:(x + 1) * W] = half(pre(np.asarray(Image.open(OUT + f'{name}_{j:02d}_tie.png').convert('RGBA')).astype(float) / 255))
         Image.fromarray(straight(big)).save(ROOT + ART + name + '_tie.png', optimize=True); return name, 0
     big = {k: np.zeros((H * 8, W * 8, 4)) for k in ('body', 'dress', 'hair')}; front = np.zeros((H * 4, W * 4)); worst = 0
-    for j in range(64):
+    for j in range(cells(name)):
         L, e, m = layers(OUT + f'{name}_{j:02d}_'); worst = max(worst, e); y, x = j // 8, j % 8; front[y * H // 2:(y + 1) * H // 2, x * W // 2:(x + 1) * W // 2] = L['front']
         for k in big: big[k][y * H:(y + 1) * H, x * W:(x + 1) * W] = L[k]
     art = ROOT + ART + name
@@ -124,13 +135,14 @@ def sheet(name):
 
 if __name__ == '__main__':
     if sys.argv[1] == 'render':
-        name = sys.argv[2]; i, n = map(int, sys.argv[3].split('/')); only = [int(x) for x in sys.argv[4].split(',') if x] if len(sys.argv) > 4 else range(64); os.makedirs(OUT, exist_ok=True)
+        name = sys.argv[2]; i, n = map(int, sys.argv[3].split('/')); only = [int(x) for x in sys.argv[4].split(',') if x] if len(sys.argv) > 4 else None; os.makedirs(OUT, exist_ok=True)
         jobs = []; info = []
-        for anim, clip, a, b, k, loop, hook in SHEETS[name]:
-            g, P, st, t, T = act(anim, clip, a, b, k, loop); pts = [A.anchors(o, *A.view(o, -55)[2:]) for o in P]; info.append(dict(name=anim, start=len(jobs), time=t, length=T, loop=loop, hook=hook, points=pts)); jobs += [(g, o, s) for o, s in zip(P, st)]
+        for anim, clip, a, b, k, loop, hook, *more in SHEETS[name]:
+            g, P, st, t, T = act(anim, clip, a, b, k, loop, *more); pts = [A.anchors(o, *A.view(o, -55)[2:]) for o in P]; info.append(dict(name=anim, start=len(jobs), time=t, length=T, loop=loop, hook=hook, points=pts)); jobs += [(g, o, s) for o, s in zip(P, st)]
         if i == 0: json.dump(info, open(OUT + name + '.json', 'w'))
+        if only == []: sys.exit()
         import bpy; s = scene.start(); s.render.use_persistent_data = True; s.render.threads_mode = 'FIXED'; s.render.threads = max(1, os.cpu_count() // n)
-        for j in list(only)[i::n]: cell(*jobs[j], OUT + f'{name}_{j:02d}_')
+        for j in list(range(len(jobs)) if only is None else only)[i::n]: cell(*jobs[j], OUT + f'{name}_{j:02d}_')
     else:
         from multiprocessing import Pool
         art = ROOT + ART; os.makedirs(art, exist_ok=True); clips = {}; todo = sys.argv[2:] or list(SHEETS)

@@ -6,6 +6,8 @@ var _tween: Tween
 var _light := 0.0
 var _held := false
 var _base_color := Color.WHITE
+const HALO := preload("res://ui/moon_halo.gdshader")
+var _halo: ColorRect
 static var _sounds: Dictionary = {}
 static var _original_sounds: Dictionary = {}
 static var _shutting_down := false
@@ -43,6 +45,16 @@ func bind_button(button: BaseButton) -> void:
 		(button.material as ShaderMaterial).set_shader_parameter("phase_offset",float(absi(hash(str(button.name)+str(button.get_instance_id())))%1000)/1000.0)
 		button.resized.connect(_resize_light)
 		_resize_light()
+	_halo = ColorRect.new()
+	_halo.name = "MoonHalo"
+	_halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_halo.visible = false
+	var moonlight := ShaderMaterial.new()
+	moonlight.shader = HALO
+	_halo.material = moonlight
+	button.add_child(_halo,false,Node.INTERNAL_MODE_BACK)
+	button.resized.connect(_resize_halo)
+	_resize_halo()
 	button.mouse_entered.connect(_hover_entered)
 	button.mouse_exited.connect(_refresh)
 	button.focus_entered.connect(_refresh)
@@ -83,9 +95,16 @@ func _refresh() -> void:
 	elif _button.is_hovered() or _button.has_focus():
 		target = 0.78
 	_tween = _button.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	var seconds := 0.09 if _held else (0.66 if target > _light else 0.30)
-	var easing := Tween.EASE_IN if target > _light and not _held else Tween.EASE_OUT
-	_tween.tween_method(_apply_light,_light,target,seconds).set_trans(Tween.TRANS_SINE).set_ease(easing)
+	var seconds := 0.07 if _held else 0.44
+	_tween.tween_method(_apply_light,_light,target,seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if _held else Tween.EASE_IN_OUT)
+
+func _resize_halo() -> void:
+	var spread := clampf(minf(_button.size.x,_button.size.y)*0.42,12.0,34.0)
+	_halo.position = -Vector2.ONE*spread
+	_halo.size = _button.size+Vector2.ONE*spread*2.0
+	var light := _halo.material as ShaderMaterial
+	light.set_shader_parameter("extent",_halo.size)
+	light.set_shader_parameter("spread",spread)
 
 func _resize_light() -> void:
 	if is_instance_valid(_button) and _button.material is ShaderMaterial:
@@ -95,6 +114,9 @@ func _apply_light(value: float) -> void:
 	_light = value
 	if not is_instance_valid(_button):
 		return
+	if is_instance_valid(_halo):
+		_halo.visible = value>0.004
+		(_halo.material as ShaderMaterial).set_shader_parameter("highlight",value)
 	if _button.material is ShaderMaterial and (_button.material as ShaderMaterial).shader==preload("res://ui/portrait_button.gdshader"):
 		(_button.material as ShaderMaterial).set_shader_parameter("highlight",value)
 	else:

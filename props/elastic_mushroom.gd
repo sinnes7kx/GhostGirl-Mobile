@@ -89,7 +89,7 @@ func _physics_process(delta: float) -> void:
 func _bounce(body: Node2D) -> void:
 	bounces += 1
 	_compression = 1.0
-	GameplayFeedback.play_at(self,"support",global_position,0.7)
+	GameplayFeedback.play_at(self,"bounce",global_position,0.9)
 	bounced.emit(body)
 
 func _draw() -> void:

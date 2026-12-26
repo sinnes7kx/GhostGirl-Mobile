@@ -27,6 +27,7 @@ var _bob_art: Texture2D
 var _clock := 0.0
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	if not bob_art_path.is_empty() and ResourceLoader.exists(bob_art_path,"Texture2D"):
 		_bob_art = load(bob_art_path) as Texture2D

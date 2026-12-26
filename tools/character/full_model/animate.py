@@ -248,11 +248,11 @@ CLIPS.update({k: (c, c.T, round(c.T * (24 if k == 'idle' or k == 'carry_idle' el
 ONCE = {'dash'} | {k for k, c in acting.CLIPS.items() if not c.loop}
 
 
-def once(name):
-    fn, T, n = CLIPS[name]; g = Girl(); P = []; st = []; k = 4; o = M.solve(fn(0))
+def once(name, fps=60):
+    fn, T, n = CLIPS[name]; n = n * fps // 60; g = Girl(); P = []; st = []; k = 240 // fps; o = M.solve(fn(0))
     for i in range(360): g.step(o)
     for i in range(n):
-        for j in range(k): o = M.solve(fn((i + (j + 1) / k) / 60)); g.step(o)
+        for j in range(k): o = M.solve(fn((i + (j + 1) / k) / fps)); g.step(o)
         P.append(o); st.append(g.state())
     print(name, n, 'frames, max leg reach %.3f' % max(max(o['stretch']) for o in P), flush=True); return g, P, st
 

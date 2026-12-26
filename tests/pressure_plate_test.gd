@@ -73,8 +73,8 @@ func _run() -> void:
 	add_child(weight)
 	await frames(30)
 	check(socket.pressed,"dedicated socket still accepts real cargo")
-	var down := bank._streams.get("plate") as AudioStreamWAV
-	var up := bank._streams.get("plate_release") as AudioStreamWAV
+	var down := (bank._streams["plate"] as Array)[0] as AudioStreamWAV
+	var up := (bank._streams["plate_release"] as Array)[0] as AudioStreamWAV
 	check(down!=null and up!=null and down.get_length()>up.get_length() and down.data!=up.data,"distinct mechanical activation and release cues cached in existing spatial bank")
 	check(plate.get_node("ActivationGlow").material.blend_mode==CanvasItemMaterial.BLEND_MODE_ADD,"additive glow layer independent of painted surface")
 	print("RESULT %d failures" % failures)

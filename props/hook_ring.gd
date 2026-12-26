@@ -16,7 +16,10 @@ var highlighted := false:
 		highlighted = v
 		set_process(true)
 		queue_redraw()
+const MOTION := preload("res://effects/cosmetic_motion.gd")
 var _t := 0.0
+var _turn := Vector2.ZERO        ## it hangs free: angle about its chain, and that speed
+var _swing := Vector2.ZERO       ## tilt after a blow
 var _ring_texture: Texture2D
 var _chain_texture: Texture2D
 
@@ -30,6 +33,7 @@ static func art_path(kind: String) -> String:
 
 func _ready() -> void:
 	add_to_group("hook_target")
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_ring_texture = ring_texture if ring_texture!=null else load(art_path("ring")) as Texture2D
 	_chain_texture = chain_texture if chain_texture!=null else load(art_path("chain")) as Texture2D
 	_build_chain_art()
@@ -63,11 +67,31 @@ func _build_chain_art() -> void:
 	motion.set_shader_parameter("phase",fposmod(global_position.x * 0.041,TAU))
 	chain.material = motion
 
+## The hook has just bitten: the ring jerks, tilts and settles.
+func struck(along: Vector2) -> void:
+	_turn.y += 15.0 if along.x>=0.0 else -15.0
+	_swing.y += 5.0 if along.x>=0.0 else -5.0
+	set_process(true)
+
+func ring_transform() -> Transform2D:
+	# Seen in perspective, a ring turning about its chain only gets narrower.
+	var pivot := Transform2D(0.0,Vector2(0,-22))
+	return pivot*Transform2D(_swing.x,Vector2(cos(clampf(_turn.x,-1.2,1.2)),1.0),0.0,Vector2.ZERO)*pivot.affine_inverse()
+
+func _settling() -> bool:
+	return absf(_turn.x)+absf(_turn.y)*0.05+absf(_swing.x)+absf(_swing.y)*0.05>0.002
+
 func _process(delta: float) -> void:
 	_t += delta
+	if _settling():
+		_turn = MOTION.spring(_turn,0.0,delta,60.0,3.2)
+		_swing = MOTION.spring(_swing,0.0,delta,130.0,6.0)
+	else:
+		_turn = Vector2.ZERO
+		_swing = Vector2.ZERO
 	_selection_light = LIGHT.approach(_selection_light,1.0 if highlighted else 0.0,delta,0.20 if highlighted else 0.32)
 	queue_redraw()
-	if not highlighted and _selection_light<=0.0:
+	if not highlighted and _selection_light<=0.0 and not _settling():
 		set_process(false)
 
 
@@ -83,4 +107,5 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO,29.0,angle-0.20,angle+0.20,12,Color(rose,light*0.7),1.25,true)
 			LIGHT.diamond(self,Vector2.from_angle(angle)*34.0,1.9,Color("f9e9ff",light*pulse*0.8))
 	if _ring_texture!=null:
+		draw_set_transform_matrix(ring_transform())
 		draw_texture_rect(_ring_texture,Rect2(-21,-22,42,44),false,Color.WHITE.lerp(Color(1.22,1.12,1.25),light))

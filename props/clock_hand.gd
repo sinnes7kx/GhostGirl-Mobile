@@ -10,6 +10,8 @@ const FINISH := TAU + 0.32
 const DWELL := 5.0
 const CROSS := 4.2
 const PERIOD := 2.0 * (DWELL + CROSS)
+const MOVING_SOUND := preload("res://effects/moving_sound.gd")
+var _noise: Node
 var running := false
 var elapsed := 0.0
 var phase := 0.0
@@ -61,6 +63,10 @@ func _physics_process(delta: float) -> void:
 			_destination = -1
 			_moving = false
 	position = point_at(phase)
+	if _moving and _noise==null:
+		_noise = MOVING_SOUND.ride(self)
+	if _noise!=null:
+		_noise.call("moving",_moving,4.0*phase*(1.0-phase))
 	queue_redraw()
 
 func _draw() -> void:

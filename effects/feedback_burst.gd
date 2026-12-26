@@ -4,7 +4,7 @@ extends Node2D
 ## no physics, bounded by GameplayFeedback.MAX_BURSTS.
 const PAINTED := preload("res://art/painted_texture_source.gd")
 const GLOW := preload("res://art/clockwork_nave/lantern_glow.png")
-const MECHANICAL := ["gate","plate","support","land","throw","pickup","step_a","step_b","jump"]
+const MECHANICAL := ["crate","crumble","bounce","gate","plate","support","land","throw","pickup","step_a","step_b","jump"]
 const REWARD := ["success","collect","bridge"]
 var kind := "spell_hit"
 var strength := 1.0
@@ -14,10 +14,13 @@ var _petal: Texture2D
 var _star: Texture2D
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	if kind in REWARD:
 		_duration = 1.05
 	elif kind in ["land","plate","throw"]:
 		_duration = 0.42
+	elif kind in ["crate","crumble"]:
+		_duration = 0.62
 	elif kind in ["pickup","gate","support"]:
 		_duration = 0.36
 	elif kind == "jump":
@@ -60,14 +63,23 @@ func _draw() -> void:
 ## Low, wide puffs hugging the floor, plus a few grit flecks.
 func _dust(t: float, e: float, life: float, s: float) -> void:
 	var tint := Color(0.80,0.72,0.84)
-	var count := 6 if kind!="pickup" else 4
-	var reach := (46.0 if kind in ["land","plate"] else 30.0)*s
+	var heavy := kind in ["crate","crumble"]
+	var count := 10 if heavy else (6 if kind!="pickup" else 4)
+	var reach := (74.0 if heavy else (46.0 if kind in ["land","plate"] else 30.0))*s
 	for i in count:
 		var side := -1.0 if i%2==0 else 1.0
 		var spread := (0.35+0.65*_h(i,3))*reach
 		var p := Vector2(side*spread*e,-4.0-10.0*e*_h(i,7))
 		var extent := (18.0+20.0*_h(i,5))*s*(0.6+0.8*e)
 		draw_texture_rect(GLOW,Rect2(p-Vector2(extent,extent*0.55),Vector2(extent*2.0,extent*1.1)),false,Color(tint,0.42*life))
+	if heavy:
+		# Chips of stone thrown up from under the corners, tumbling as they fall.
+		for i in roundi(9.0*s):
+			var side := -1.0 if i%2==0 else 1.0
+			var out := Vector2(side*(40.0+120.0*_h(i,21)),-(90.0+190.0*_h(i,22)))*s
+			var p := Vector2(side*16.0,0)+out*_age+Vector2(0,520.0*_age*_age)
+			var turn := Vector2.from_angle(_age*(7.0+9.0*_h(i,23))*side)*(1.5+2.2*_h(i,24))
+			draw_colored_polygon(PackedVector2Array([p+turn*1.3,p+turn.orthogonal(),p-turn,p-turn.orthogonal()*0.8]),Color(0.78,0.70,0.82,minf(1.0,life*2.2)))
 	for i in 5:
 		var side := -1.0 if i%2==0 else 1.0
 		var p := Vector2(side*(10.0+reach*0.9*_h(i,11))*e,-18.0*s*sin(t*PI)*(0.5+_h(i,13)))

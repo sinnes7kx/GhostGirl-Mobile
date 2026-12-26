@@ -175,7 +175,7 @@ position = Vector2(185,875)
 
 [node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/FirstLantern"]
 position = Vector2(0,32)
-scale = Vector2(0.45,0.782608695652174)
+scale = Vector2(0.1125,0.195652173913044)
 texture = ExtResource("96_chain")
 texture_filter = 2
 
@@ -196,7 +196,7 @@ position = Vector2(870,855)
 
 [node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/WestLantern"]
 position = Vector2(0,32)
-scale = Vector2(0.45,0.782608695652174)
+scale = Vector2(0.1125,0.195652173913044)
 texture = ExtResource("96_chain")
 texture_filter = 2
 
@@ -217,7 +217,7 @@ position = Vector2(1410,930)
 
 [node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/EastLantern"]
 position = Vector2(0,32)
-scale = Vector2(0.45,0.782608695652174)
+scale = Vector2(0.1125,0.195652173913044)
 texture = ExtResource("96_chain")
 texture_filter = 2
 
@@ -238,7 +238,7 @@ position = Vector2(200,265)
 
 [node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/UpperLantern"]
 position = Vector2(0,32)
-scale = Vector2(0.45,0.782608695652174)
+scale = Vector2(0.1125,0.195652173913044)
 texture = ExtResource("96_chain")
 texture_filter = 2
 
@@ -259,7 +259,7 @@ position = Vector2(1060,185)
 
 [node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/CrownLantern"]
 position = Vector2(0,32)
-scale = Vector2(0.45,0.782608695652174)
+scale = Vector2(0.1125,0.195652173913044)
 texture = ExtResource("96_chain")
 texture_filter = 2
 

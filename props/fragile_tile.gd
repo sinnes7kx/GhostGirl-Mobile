@@ -32,6 +32,7 @@ func collapse(delay: float) -> void:
 	fallen = true
 	var t := create_tween()
 	t.tween_interval(delay)
+	t.tween_callback(func() -> void: GameplayFeedback.play_at(self,"crumble",global_position,1.0))
 	t.tween_callback(func() -> void: _shape.set_deferred("disabled", true))
 	t.tween_property(_sprite, "position:y", 240.0, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(_sprite, "modulate:a", 0.0, 0.7)

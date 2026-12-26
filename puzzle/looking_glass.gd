@@ -190,7 +190,7 @@ func _emit(body: Node2D, speed: float, slide: float, along: float) -> void:
 		out.y = -maxf(speed, 380.0)
 	_leaving[body.get_instance_id()] = true
 	_flash = 1.0
-	GameplayFeedback.play_at(self, "bridge", global_position, 0.7)
+	GameplayFeedback.play_at(self, "portal", global_position, 0.9)
 	if body is Player:
 		var player := body as Player
 		if facing == Facing.UP:

@@ -22,6 +22,16 @@ var highlighted := false:
 		highlighted = v
 		set_process(true)
 		queue_redraw()
+const MOTION := preload("res://effects/cosmetic_motion.gd")
+const TRAIL := preload("res://effects/motion_trail.gd")
+const HARD_KNOCK := 130.0          ## change of speed in one tick that is heard and seen
+var _trail: Node2D
+var _speed_before := Vector2.ZERO
+var _at_before := Vector2.ZERO
+var _lean := Vector2.ZERO          ## angle and its speed: it tips into its flight
+var _give := Vector2.ZERO          ## how much it is pressed flat, and that speed
+var _quiet := 0.0                  ## no second knock from the same landing
+var _painted: Dictionary = {}      ## child pictures and where they belong
 var _home := Vector2.ZERO
 var _respawning := false
 
@@ -48,6 +58,62 @@ func _ready() -> void:
 	rect.size = Vector2(SIZE, SIZE)
 	shape.shape = rect
 	set_process(highlighted)
+	_at_before = global_position
+	_trail = TRAIL.new()
+	_trail.name = "MotionTrail"
+	add_child(_trail)
+	_find_painted.call_deferred()
+
+func _find_painted() -> void:
+	for child in get_children():
+		if child is Sprite2D and String(child.name).begins_with("Painted"):
+			_painted[child] = child.transform
+
+## Weight, for the eye and ear only: nothing here touches the body or its collision.
+func _physics_process(delta: float) -> void:
+	var moved := (global_position-_at_before)/maxf(delta,0.0001)
+	_at_before = global_position
+	_quiet = maxf(0.0,_quiet-delta)
+	if not freeze and not _respawning:
+		var along := _speed_before.normalized()
+		var knock := (_speed_before-linear_velocity).dot(along)
+		if knock>HARD_KNOCK and _quiet<=0.0:
+			_knocked(along,clampf((knock-60.0)/620.0,0.25,1.0))
+	_speed_before = Vector2.ZERO if freeze else linear_velocity
+	if moved.length()>4000.0:
+		moved = Vector2.ZERO
+	_trail.follow(global_position,moved.length())
+	# Carried, it lags behind her hands; in the air it tips the way it flies.
+	var tip := clampf(-moved.x*0.00030,-0.09,0.09) if freeze else (clampf(linear_velocity.x*0.00055,-0.30,0.30) if absf(linear_velocity.y)>40.0 else 0.0)
+	_lean = MOTION.spring(_lean,tip,delta,260.0,17.0)
+	_give = MOTION.spring(_give,0.0,delta,520.0,19.0)
+	_show_weight()
+
+func _knocked(along: Vector2, strength: float) -> void:
+	_quiet = 0.12
+	_give.y += 5.2*strength*(1.0 if absf(along.y)>=absf(along.x) else -1.0)
+	_lean.y += (3.0 if along.x>=0.0 else -3.0)*strength
+	GameplayFeedback.play_at(self,"crate",global_position+along*SIZE*0.5,strength)
+	var player := get_parent().get_node_or_null("Player") if get_parent()!=null else null
+	if player is Player and strength>0.45:
+		(player as Player).kick_camera(along,strength*0.8)
+
+## It turns about its lower edge, so tipping never pushes a corner into the floor.
+func weight_transform() -> Transform2D:
+	var press := clampf(_give.x,-0.22,0.22)
+	var foot := Transform2D(0.0,Vector2(0,SIZE*0.5))
+	return foot*Transform2D(_lean.x,Vector2(1.0+press*0.7,1.0-press),0.0,Vector2.ZERO)*foot.affine_inverse()
+
+func _show_weight() -> void:
+	if absf(_lean.x)+absf(_give.x)+(absf(_lean.y)+absf(_give.y))*0.02<0.0005 and _shown_still:
+		return
+	_shown_still = absf(_lean.x)+absf(_give.x)<0.0005
+	var pose := weight_transform()
+	for child: Sprite2D in _painted:
+		if is_instance_valid(child):
+			child.transform = pose*(_painted[child] as Transform2D)
+	queue_redraw()
+var _shown_still := false
 
 func _process(delta: float) -> void:
 	_selection_clock += delta
@@ -92,6 +158,8 @@ func respawn() -> void:
 	tw.tween_callback(func() -> void:
 		PhysicsServer2D.body_set_state(get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, _home))
 		global_position = _home
+		_trail.clear()
+		reset_physics_interpolation()
 		linear_velocity = Vector2.ZERO)
 	tw.tween_property(self, "modulate:a", 1.0, 0.3)
 	tw.tween_callback(func() -> void: _respawning = false)
@@ -109,4 +177,6 @@ func _draw() -> void:
 	var rect := Rect2(-h,-h,SIZE,SIZE)
 	if surface_texture==null and PAINT.installed("weight",prop_biome)==image:
 		rect = PAINT.weight_rect(image,SIZE)
+	draw_set_transform_matrix(weight_transform())
 	draw_texture_rect(image,rect,false,Color.WHITE.lerp(Color(1.12,1.06,1.16),light))
+	draw_set_transform_matrix(Transform2D.IDENTITY)

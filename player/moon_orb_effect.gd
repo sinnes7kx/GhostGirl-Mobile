@@ -5,6 +5,7 @@ const MAX_RANGE := 720.0
 const TARGET_RADIUS := 25.0
 const IMPACT_TIME := 0.64
 const GLOW := preload("res://art/effects/moon_glow.tres")
+const SPARKS := preload("res://effects/spark_burst.gd")
 const MAX_TRAIL_POINTS := 36
 @export var moon_tint := Color("c6afff")
 @export_range(0.1,0.6,0.01) var trail_seconds := 0.26
@@ -97,6 +98,11 @@ func _physics_process(delta: float) -> void:
 		_accepted = bool(target.call("receive_moonlight"))
 		GameplayFeedback.play_at(self,"spell_hit" if _accepted else "spell_miss",global_position,1.0,false)
 		_impact = true
+		if _accepted:
+			SPARKS.strike(get_parent(),global_position,axis,moon_tint.lerp(Color.WHITE,0.25),0.55)
+			var player := get_parent().get_node_or_null("Player")
+			if player is Player:
+				(player as Player).kick_camera(axis,0.7)
 	elif not wall.is_empty() and _pass_glass(axis):
 		pass
 	elif not wall.is_empty() or _distance >= travel_range - 0.01:
@@ -117,6 +123,7 @@ func _pass_glass(axis: Vector2) -> bool:
 	var out := pane.carry_point(global_position)
 	aim_axis = pane.carry_direction(axis).normalized()
 	global_position = out
+	reset_physics_interpolation()
 	_trail.clear()
 	_trail_age.clear()
 	return true

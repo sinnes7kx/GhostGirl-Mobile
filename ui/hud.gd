@@ -6,9 +6,9 @@ extends CanvasLayer
 @export_enum("spell","conjure") var touch_spell_action := "spell"
 @export_group("Level Title")
 @export var title_width := 520.0
-@export var title_height := 46.0
+@export var title_height := 60.0
 @export var title_font: Font
-@export_range(16,44,1) var title_font_size := 28
+@export_range(16,44,1) var title_font_size := 24
 @export_range(0.0,1.0,0.05) var title_flash_strength := 0.65
 @export_range(0.2,3.0,0.05) var title_flash_seconds := 1.15
 @export_range(2.0,3.0,0.1) var title_hold_seconds := 2.5
@@ -18,7 +18,6 @@ extends CanvasLayer
 @export_range(0.05,3.0,0.01) var fade_out_seconds := 0.68
 @export var fade_color := Color("17121e")
 var _watch_toast: Control
-var _watch_tween: Tween
 var _restart: Button
 var _fade: ColorRect
 var _fade_tween: Tween
@@ -71,7 +70,11 @@ var _settings := ConfigFile.new()
 const GOTHIC := preload("res://ui/gothic_theme.gd")
 const HUD_BAR := preload("res://ui/room_hud_bar.tscn")
 const HUD_SIDE_WIDTH := 154.0
-const TITLE_INSET := 56.0
+const TITLE_INSET := 60.0
+const TITLE_ROOM := 30.0         ## height of the dark field inside the painted frame
+const RECORD_FLASH := preload("res://ui/record_flash.gd")
+const SECRET_PRIZE := preload("res://ui/secret_prize.gd")
+const NEW_ITEM := preload("res://ui/new_item.gd")
 const SETTINGS_PATH := "user://mobile_controls.cfg"
 
 func _ready() -> void:
@@ -136,7 +139,12 @@ func _ready() -> void:
 	_layout()
 	_build_fade()
 	_play_title_intro()
+	if _room and is_instance_valid(_player):
+		_greet.call_deferred()
 	_setup_ghost.call_deferred()
+
+func _greet() -> void:
+	GameplayFeedback.play_at(_player,"start",_player.global_position+Vector2(0,-45),1.0,false)
 
 func _show_personal_best(ms: int) -> void:
 	_personal_best.text = "Best  " + StopwatchRecords.format_time(ms)
@@ -229,7 +237,7 @@ func _layout() -> void:
 	var plate_width := clampf(natural_width,minf(318.0,max_width),max_width)
 	var fitted_size := title_font_size
 	var text_width := plate_width - 2.0 * TITLE_INSET - 12.0
-	while fitted_size > 14 and title_font_face.get_string_size(_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted_size).x > text_width:
+	while fitted_size > 14 and title_font_face.get_string_size(_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted_size).x > text_width or fitted_size > 12 and title_font_face.get_height(fitted_size) > TITLE_ROOM:
 		fitted_size -= 1
 	_title_plate.custom_minimum_size.x = plate_width
 	_title_slot.custom_minimum_size.x = plate_width
@@ -238,8 +246,6 @@ func _layout() -> void:
 	_bar.size = Vector2(maxf(100, r.size.x - 24), 64)
 	_hint.position = r.position + Vector2(22, 82)
 	_hint.size = Vector2(maxf(100, r.size.x - 44), 44)
-	if is_instance_valid(_watch_toast):
-		_watch_toast.position = r.position + r.size * Vector2(0.62,0.86) - Vector2(80,60)
 
 func _build_pause() -> void:
 	_menu = ColorRect.new()
@@ -590,6 +596,8 @@ func _on_solved() -> void:
 			var prior_best := int(_records.entry(_timed_room).best)
 			var result := _records.record_clear(_timed_room,finished_ms,_room.route_qualified)
 			_show_personal_best(int(result.best))
+			if prior_best > 0 and finished_ms < prior_best:
+				RECORD_FLASH.celebrate(get_tree(),finished_ms,prior_best)
 			if prior_best == 0 or finished_ms < prior_best:
 				_speed_timer.add_theme_color_override("font_color",Color("f6ce8e"))
 	if StopwatchRecords.SPORE_ROOMS.has(_timed_room):
@@ -620,10 +628,32 @@ func _on_solved() -> void:
 		race_ms = _race.finish()
 		racing = not _race.opponent.is_empty()
 	var prestige := Cosmetics.check_prestige_reward(_records.path)
+	var onward := _finish_campaign_clear.bind(racing,race_ms)
 	if not prestige.is_empty():
-		_show_achievement_reward(prestige,_finish_campaign_clear.bind(racing,race_ms))
-		return
-	_finish_campaign_clear(racing,race_ms)
+		onward = _show_achievement_reward.bind(prestige,onward)
+	if _room.off_route:
+		_celebrate_shortcut(onward)
+	else:
+		onward.call()
+
+## She got out without doing what the room asked: it noticed, and it is impressed.
+func _celebrate_shortcut(onward: Callable) -> void:
+	show_banner("Her own way out!",Color("3b1330"),Color("ffb7c9"))
+	if is_instance_valid(_player):
+		GameplayFeedback.play_at(_room,"success",_player.global_position+Vector2(0,-45),1.0)
+	var gown := Cosmetics.check_shortcut_reward()
+	var pause := create_tween()
+	pause.tween_interval(1.5)
+	if gown.is_empty():
+		pause.tween_callback(onward)
+	else:
+		pause.tween_callback(show_new_item.bind(str(gown.id),"For leaving a room without doing what it asked",onward))
+
+func show_new_item(id: String,how: String,onward: Callable = Callable()) -> void:
+	var overlay := NEW_ITEM.new(id,how)
+	add_child(overlay)
+	if onward.is_valid():
+		overlay.closed.connect(onward)
 
 func _show_spore_finish() -> void:
 	var destination := completion_destination()
@@ -653,68 +683,35 @@ func _finish_campaign_clear(racing: bool, race_ms: int) -> void:
 	_go_to_room(completion_destination())
 
 
-## First-time secret pickup only; screen-space, not affected by camera movement.
+## First-time secret pickup only; screen-space, so it stays while she plays on.
 func show_secret_watch() -> void:
 	if is_instance_valid(_watch_toast):
 		_watch_toast.queue_free()
-	if _watch_tween != null and _watch_tween.is_valid():
-		_watch_tween.kill()
-	var toast := Control.new()
-	toast.name = "SecretWatchToast"
-	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toast.size = Vector2(160,120)
-	toast.pivot_offset = Vector2(80,60)
-	add_child(toast)
-	_watch_toast = toast
-	var r := touch._safe_rect()
-	toast.position = r.position + r.size * Vector2(0.62,0.86) - Vector2(80,60)
-	var glow := TextureRect.new()
-	glow.texture = preload("res://art/effects/moon_glow.tres")
-	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	glow.position = Vector2(8,-18)
-	glow.size = Vector2(144,144)
-	glow.modulate = Color(1.0,0.76,0.40,0.65)
-	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toast.add_child(glow)
-	var icon := TextureRect.new()
-	icon.texture = preload("res://art/trophies/stopwatch_gold.png")
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.position = Vector2(32,0)
-	icon.size = Vector2(96,96)
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toast.add_child(icon)
-	var caption := _label("Secret discovered",16)
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.position = Vector2(0,98)
-	caption.size = Vector2(160,22)
-	caption.add_theme_color_override("font_color",Color("f8dfaf"))
-	caption.add_theme_color_override("font_shadow_color",Color("241a29"))
-	caption.add_theme_constant_override("shadow_offset_y",2)
-	toast.add_child(caption)
-	toast.scale = Vector2.ONE * 0.72
-	toast.modulate.a = 0.0
-	_watch_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
-	_watch_tween.tween_property(toast,"modulate:a",1.0,0.22)
-	_watch_tween.parallel().tween_property(toast,"scale",Vector2.ONE,0.38).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_watch_tween.tween_interval(2.2)
-	_watch_tween.tween_property(toast,"modulate:a",0.0,0.45)
-	_watch_tween.parallel().tween_property(toast,"scale",Vector2.ONE*0.94,0.45)
-	_watch_tween.tween_callback(toast.queue_free)
+	_watch_toast = SECRET_PRIZE.new()
+	add_child(_watch_toast)
 
+
+func show_secret_petal(petal: Texture2D) -> void:
+	show_secret_watch()
+	if petal!=null:
+		_watch_toast.set("prize",petal)
+		_watch_toast.set("tint",Color("ffb0cb"))
+
+func show_secret_revealed() -> void:
+	show_banner("Secret revealed!",Color("462432"),Color("f4b998"))
 
 ## Reuse the engraved title, its reserved layout slot and departure motion.
-func show_secret_revealed() -> void:
+func show_banner(text: String,shadow: Color,metal: Color) -> void:
 	if not is_instance_valid(_title_plate):
 		return
 	if _title_intro != null and _title_intro.is_valid():
 		_title_intro.kill()
 	if _title_departure != null and _title_departure.is_valid():
 		_title_departure.kill()
-	_title.text = "Secret revealed!"
+	_title.text = text
 	_title.add_theme_color_override("font_color",Color("fff0d9"))
-	_title_material.set_shader_parameter("plaque_shadow",Color("462432"))
-	_title_material.set_shader_parameter("plaque_metal",Color("f4b998"))
+	_title_material.set_shader_parameter("plaque_shadow",shadow)
+	_title_material.set_shader_parameter("plaque_metal",metal)
 	_title_material.set_shader_parameter("gleam",0.0)
 	_title_plate.position.y = 0.0
 	_title_plate.modulate.a = 1.0

@@ -28,6 +28,12 @@ const WALL_CATWALK := preload("res://art/wall_catwalk.gd")
 var is_solved := false
 ## Reset on every scene attempt; previous collections cannot qualify a run.
 var route_qualified := false
+## Finished without doing what the room asked, such as swinging over its closed gate.
+var off_route := false
+
+func finishes_off_route() -> bool:
+	var gate := get_node_or_null("Gate") as Gate
+	return gate != null and not gate.is_open
 
 func qualify_route() -> void:
 	route_qualified = true
@@ -131,8 +137,11 @@ func _on_exit() -> void:
 	if is_solved:
 		return
 	is_solved = true
+	off_route = finishes_off_route()
 	var player := get_node_or_null("Player") as Node2D
-	if player != null:
+	if get_tree().current_scene==self:
+		GameplayFeedback.play_over(get_tree(),"shortcut" if off_route else "success")
+	elif player != null:
 		GameplayFeedback.play_at(self,"success",player.global_position+Vector2(0,-45))
 	solved.emit()
 

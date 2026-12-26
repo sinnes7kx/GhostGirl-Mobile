@@ -49,6 +49,7 @@ func update_reveal(player: Player, lit: bool) -> void:
 		show()
 		set_process(true)
 		queue_redraw()
+		GameplayFeedback.play_at(self,"secret",global_position,1.0,false)
 		var hud := get_parent().get_node_or_null("HUD")
 		if hud != null and hud.has_method("show_secret_revealed"):
 			hud.call_deferred("show_secret_revealed")

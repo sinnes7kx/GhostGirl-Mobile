@@ -14,7 +14,8 @@ const CHAIN := preload("res://art/weighed_door/chain.png")
 var _painted_deck: Texture2D
 const GLOW := preload("res://art/effects/moon_glow.tres")
 var _visual_clock := 0.0
-var _last_visual_state := 0
+const MOVING_SOUND := preload("res://effects/moving_sound.gd")
+var _noise: Node
 var _last_powered := false
 const TRAVEL := 3.6
 const DWELL := 5.0
@@ -28,6 +29,7 @@ var _state := 0 # bottom, ascending, top, descending
 var _time := 0.0
 @onready var player: Player = get_parent().get_node("Player")
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	powered = initially_powered
 	_painted_deck = PAINT.deck(deck_biome,deck_texture)
 	collision_layer = 1
@@ -100,12 +102,14 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if powered and not _last_powered:
 		GameplayFeedback.play_at(self,"spell_charge",global_position,0.42,false)
-	if powered and _state!=_last_visual_state and _state in [0,2]:
-		GameplayFeedback.play_at(self,"spell_hit",global_position,0.40,false)
+	var travelling := powered and _state in [1,3]
+	if travelling and _noise==null:
+		_noise = MOVING_SOUND.ride(self)
+	if _noise!=null:
+		_noise.call("moving",travelling,4.0*phase*(1.0-phase))
 	if powered!=_last_powered:
 		queue_redraw()
 	_last_powered = powered
-	_last_visual_state = _state
 
 func _draw() -> void:
 	# Optional chain artwork extends from a fixed shaft anchor. It has no body

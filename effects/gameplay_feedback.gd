@@ -2,9 +2,10 @@ class_name GameplayFeedback
 extends Node2D
 ## Player-owned spatial voice pool: bounded, no persistent autoload resources.
 const Burst = preload("res://effects/feedback_burst.gd")
-const LEVELS := {"spell_charge":-23.0,"spell_launch":-18.0,"spell_hit":-16.5,"spell_miss":-29.0,"plate":-18.0,"plate_release":-22.0,"gate":-21.0,"bridge":-21.0,"support":-20.0,"land":-29.0,"throw":-23.0,"pickup":-24.0,"success":-18.0,"collect":-20.0,"step_a":-32.0,"step_b":-33.0,"jump":-27.0}
-# Kinds with no feedback_<kind>.wav of their own borrow an existing sample.
-const STREAM_ALIAS := {"jump":"pickup"}
+const LEVELS := {"spell_charge":-23.0,"spell_launch":-18.0,"spell_hit":-16.5,"spell_miss":-24.0,"plate":-17.0,"plate_release":-20.0,"gate":-16.0,"gate_ready":-18.0,"bridge":-21.0,"support":-19.0,"land":-22.0,"crate":-15.0,"throw":-18.0,"pickup":-19.0,"success":-15.0,"collect":-16.0,"secret":-17.0,"record":-14.0,"shortcut":-14.0,"start":-20.0,"death":-17.0,"reform":-22.0,"swing":-19.0,"creak":-27.0,"chain":-21.0,"lift_start":-18.0,"lift_stop":-18.0,"bounce":-17.0,"crumble":-17.0,"portal":-18.0,"step_a":-36.0,"step_b":-36.5,"jump":-24.0}
+const STREAM_ALIAS := {}   ## kinds that borrow the sample of another
+## More takes of what is heard most (feedback_<kind>_2.wav, ...), played in turn.
+const TAKES := {"step_a":3,"step_b":3,"land":3,"crate":3,"throw":3,"pickup":2,"jump":2,"swing":3,"creak":2,"chain":3}
 const VOICES := 8
 const MAX_BURSTS := 12
 @export var gain_db := 0.0
@@ -24,6 +25,25 @@ func _ready() -> void:
 		voice.tree_exiting.connect(voice.stop)
 		add_child(voice)
 		_voices.append(voice)
+
+## For the moments that outlive a room (finishing it, a record): not placed in the world,
+## and still ringing while the next room is being loaded.
+static func play_over(tree: SceneTree,kind: String,delay: float = 0.0) -> void:
+	if tree==null or not LEVELS.has(kind):
+		return
+	var voice := AudioStreamPlayer.new()
+	voice.bus = &"SFX"
+	voice.process_mode = Node.PROCESS_MODE_ALWAYS
+	voice.stream = cue_stream(kind)
+	voice.volume_db = float(LEVELS[kind])
+	voice.finished.connect(voice.queue_free)
+	tree.root.add_child(voice)
+	if delay>0.0:
+		tree.create_timer(delay).timeout.connect(func() -> void:
+			if is_instance_valid(voice):
+				voice.play())
+	else:
+		voice.play()
 
 static func play_at(source: Node,kind: String,origin: Vector2,strength: float = 1.0,visual: bool = true) -> void:
 	# Player, room, and direct room children share one bank. Fixture players
@@ -52,8 +72,13 @@ func trigger(kind: String,origin: Vector2,strength: float = 1.0,visual: bool = t
 	if not LEVELS.has(kind) or _voices.is_empty():
 		return
 	if not _streams.has(kind):
-		_streams[kind] = cue_stream(kind)
-	var stream := _streams[kind] as AudioStream
+		var takes: Array[AudioStream] = [cue_stream(kind)]
+		for i in range(2,int(TAKES.get(kind,1))+1):
+			var path := "res://audio/feedback_%s_%d.wav" % [kind,i]
+			if ResourceLoader.exists(path):
+				takes.append(load(path) as AudioStream)
+		_streams[kind] = takes
+	var stream := (_streams[kind] as Array)[_serial % (_streams[kind] as Array).size()] as AudioStream
 	if stream == null:
 		return
 	var slot := _serial % VOICES
@@ -81,18 +106,18 @@ func trigger(kind: String,origin: Vector2,strength: float = 1.0,visual: bool = t
 		burst.strength = strength
 		burst.top_level = true
 		burst.z_index = 5
+		burst.position = origin  # top-level, so this is where it is in the world
 		add_child(burst)
-		burst.global_position = origin
 		_bursts.append(burst)
 
 ## Deterministic per-kind variation: footsteps and contacts never sound like
 ## the same sample twice in a row, heavier impacts sit lower.
-const PITCH_SPREAD := {"step_a":0.07,"step_b":0.07,"land":0.05,"pickup":0.05,"throw":0.05,"plate":0.03,"spell_launch":0.03,"spell_hit":0.04,"collect":0.02}
+const PITCH_SPREAD := {"step_a":0.07,"step_b":0.07,"land":0.05,"pickup":0.05,"throw":0.05,"crate":0.06,"jump":0.05,"plate":0.03,"spell_launch":0.03,"spell_hit":0.04,"collect":0.02}
 static func pitch_for(kind: String,strength: float,serial: int) -> float:
 	var spread := float(PITCH_SPREAD.get(kind,0.02))
 	var wobble := fposmod(float(serial)*0.618034,1.0)*2.0-1.0
 	var weight := 0.0
-	if kind in ["land","plate","throw"]:
+	if kind in ["land","plate","throw","crate"]:
 		weight = -0.06*(clampf(strength,0.0,1.0)-0.5)
 	return clampf(1.0+wobble*spread+weight,0.85,1.15)
 

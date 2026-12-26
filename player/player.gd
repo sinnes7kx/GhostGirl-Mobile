@@ -89,6 +89,15 @@ var _hook_impact_origin := Vector2.ZERO
 var _hook_impact_direction := Vector2.RIGHT
 var _hook_impact_left := 0.0
 var _hook_fx_clock := 0.0
+const SparkBurst = preload("res://effects/spark_burst.gd")
+## Physics ticks everything about her stands still when the hook bites: the moment the
+## clash is read. A press during it is never lost; it simply ends the hold.
+const LATCH_HOLD := 4
+const PULL_HOLD := 2
+var _hold := 0
+var _hold_length := 1
+var _zoom_punch := 0.0
+var _zoom_base := Vector2.ONE
 const HookAudio = preload("res://player/hook_audio.gd")
 var _hook_audio: HookAudio
 var _chain_tick := 0.0
@@ -234,6 +243,7 @@ func _ready() -> void:
 		cam = Camera2D.new()
 		add_child(cam)
 	_cam = cam
+	cam.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS  # drawn in between ticks like everything else
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = camera_smoothing
 	cam.position = camera_follow_offset  # not offset: Camera2D limits ignore offset
@@ -251,7 +261,8 @@ func _fit_camera_to_art() -> void:
 		return
 	var viewport_size := get_viewport_rect().size
 	var minimum := maxf(viewport_size.x/float(_camera_art_bounds.size.x),viewport_size.y/float(_camera_art_bounds.size.y))
-	_cam.zoom = Vector2.ONE * maxf(_camera_requested_zoom,minimum)
+	_zoom_base = Vector2.ONE * maxf(_camera_requested_zoom,minimum)
+	_cam.zoom = _zoom_base
 	_cam.reset_smoothing()
 
 func set_camera_limits(rect: Rect2i, zoom_factor: float = 1.0) -> void:
@@ -297,6 +308,8 @@ func _physics_process(delta: float) -> void:
 		accessories.set_motion(velocity,is_on_floor())
 	if _fading:
 		return
+	if _hold > 0 and _hold_still(delta):
+		return
 	_ground_travel = 0.0
 	_contact_speed = 0.0
 	_hook_cooldown = maxf(0.0,_hook_cooldown-delta)
@@ -321,9 +334,10 @@ func _physics_process(delta: float) -> void:
 	_hook_impact_left = maxf(0.0, _hook_impact_left - delta)
 	_hook_fx_clock = fmod(_hook_fx_clock + delta, 8.0)
 	_update_hook(delta)
+	_hook_audio.rustle(_chain_stir(),(hook_tip+hand_position())*0.5,delta)
 	_update_hook_trail()
 	_chain_tick = maxf(0.0, _chain_tick - delta)
-	if (hook_state == Hook.SWINGING or hook_state == Hook.PULLING) and _chain_tick <= 0.0 and (velocity.length() > 90.0 or hook_state == Hook.PULLING):
+	if hook_state == Hook.PULLING and _chain_tick <= 0.0:
 		_hook_audio.cue("tension", hook_tip)
 		_chain_tick = 0.38
 	_update_object_action(delta)
@@ -339,6 +353,30 @@ func _physics_process(delta: float) -> void:
 	_update_carried_object()
 	_update_juice(delta)
 	queue_redraw()
+
+
+## True while the hold lasts. Sparks, sound and camera go on; she trembles and stays.
+func _hold_still(delta: float) -> bool:
+	_hold -= 1
+	var pressed := Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("hook") or Input.is_action_just_pressed("hand")
+	if _hold <= 0 or pressed or hook_state not in [Hook.SWINGING, Hook.PULLING]:
+		_hold = 0
+		_visuals.position = Vector2.ZERO
+		return false
+	var shake := float(_hold) / float(_hold_length)
+	_visuals.position = _hook_impact_direction.orthogonal() * (2.6 if _hold % 2 == 0 else -2.6) * shake
+	_hook_impact_left = maxf(0.0, _hook_impact_left - delta)
+	_update_juice(delta)
+	queue_redraw()
+	return true
+
+
+func _clash(ticks: int, strength: float) -> void:
+	_hold = ticks
+	_hold_length = maxi(1, ticks)
+	_zoom_punch = 0.028 * strength
+	if show_feedback_particles:
+		SparkBurst.strike(self, hook_tip, _hook_impact_direction, (Cosmetics.hook_appearance().chain as Color).lerp(Color("ffc27a"), 0.6), strength)
 
 
 ## Remember early presses briefly so a tap made a few frames before it becomes
@@ -370,6 +408,8 @@ func _update_juice(delta: float) -> void:
 		_cam_lead = lerpf(_cam_lead,lead_target,1.0-exp(-2.2*delta))
 		_cam.position = camera_follow_offset+Vector2(_cam_lead,0.0)
 		_cam.offset = _cam_kick_offset
+		_zoom_punch = lerpf(_zoom_punch,0.0,1.0-exp(-11.0*delta))
+		_cam.zoom = _zoom_base*(1.0+(_zoom_punch if _zoom_punch>0.0004 else 0.0))
 
 
 ## Stretch along +y for >1, squash for <1; width compensates to keep volume.
@@ -409,6 +449,7 @@ func pass_through_glass(at: Vector2, out: Vector2, steering: float) -> void:
 		release_hook(false)
 	_casting = false
 	global_position = at
+	reset_physics_interpolation()
 	velocity = out
 	_contact_speed = 0.0
 	_coyote_left = 0.0
@@ -494,6 +535,20 @@ func _walk(delta: float, axis: float) -> void:
 			kick_camera(Vector2.DOWN,impact)
 
 
+## The chain creaks where she turns and the air sings where she is fastest.
+var _swing_side := 0.0
+var _swing_way := 0.0
+func _hear_swing(from_anchor: Vector2) -> void:
+	var side := signf(from_anchor.x)
+	if side != _swing_side and _swing_side != 0.0 and velocity.length() > 170.0:
+		GameplayFeedback.play_at(self,"swing",global_position+Vector2(0,-45),clampf(velocity.length()/620.0,0.25,1.0),false)
+	_swing_side = side
+	var way := signf(velocity.x) if absf(velocity.x) > 12.0 else _swing_way
+	if way != _swing_way and _swing_way != 0.0 and absf(from_anchor.x) > 40.0:
+		GameplayFeedback.play_at(self,"creak",hook_tip,1.0,false)
+	_swing_way = way
+
+
 ## Pendulum: gravity plus a rope constraint that removes outward velocity.
 func _swing(delta: float, axis: float) -> void:
 	var anchor := hook_target.global_position
@@ -501,6 +556,7 @@ func _swing(delta: float, axis: float) -> void:
 	velocity.y += fall_gravity * 0.8 * delta
 	var to_player := global_position + Vector2(0, -40) - anchor
 	_swing_time += delta
+	_hear_swing(to_player)
 	velocity.x += axis * swing_strength * 0.5 * delta
 	move_and_slide()
 	to_player = global_position + Vector2(0, -40) - anchor
@@ -589,6 +645,16 @@ func fire_hook() -> bool:
 	return true
 
 
+## How hard the chain is moving, 0..1.
+func _chain_stir() -> float:
+	match hook_state:
+		Hook.SWINGING:
+			return 0.0 if _hold > 0 else clampf((velocity.length() - 40.0) / 560.0, 0.0, 1.0)
+		Hook.PULLING, Hook.FLYING:
+			return 0.75
+	return 0.0
+
+
 func _update_hook(delta: float) -> void:
 	match hook_state:
 		Hook.WINDUP:
@@ -618,16 +684,22 @@ func _update_hook(delta: float) -> void:
 					_hook_impact_direction = Vector2(float(facing), 0.0)
 				_hook_impact_left = HOOK_IMPACT_DURATION
 				_hook_audio.cue("pull" if hook_target is Crate else "latch", hook_tip)
+				GameplayFeedback.play_at(self,"chain",(hook_tip+hand_position())*0.5,1.0,false)
 				_chain_tick = 0.32
 				# Latch reads as a physical catch: small tug toward the anchor.
 				punch_squash(0.45)
-				kick_camera(hook_tip - hand_position(), 0.55)
+				kick_camera(hook_tip - hand_position(), 1.2)
+				_clash(PULL_HOLD if hook_target is Crate else LATCH_HOLD, 0.6 if hook_target is Crate else 1.0)
+				if hook_target.has_method("struck"):
+					hook_target.call("struck", _hook_impact_direction)
 				if hook_target is Crate:
 					hook_state = Hook.PULLING
 					(hook_target as Crate).start_pull()
 				else:
 					hook_state = Hook.SWINGING
 					_swing_time = 0.0
+					_swing_side = 0.0
+					_swing_way = 0.0
 					rope_length = (global_position + Vector2(0, -40)).distance_to(hook_target.global_position)
 					rope_target_length = clampf(rope_length * 0.85, 160.0, 260.0)
 		Hook.PULLING:
@@ -651,6 +723,7 @@ func release_hook(boost: bool) -> void:
 		_hook_cooldown = hook_cooldown
 	if hook_state != Hook.IDLE and not _fading and is_instance_valid(_hook_audio):
 		_hook_audio.cue("release", hand_position())
+		GameplayFeedback.play_at(self,"chain",hand_position(),1.0,false)
 	if hook_state == Hook.PULLING and is_instance_valid(hook_target):
 		(hook_target as Crate).stop_pull()
 	if hook_state == Hook.SWINGING and boost:
@@ -971,6 +1044,8 @@ func _release_moon_spell() -> void:
 	orb.z_index = 2
 	get_parent().add_child(orb)
 	orb.global_position = origin
+	orb.reset_physics_interpolation()
+	kick_camera(Vector2(-_cast_facing,-0.2),0.35)
 	GameplayFeedback.play_at(self,"spell_launch",origin,1.0,false)
 	moon_spell_cast.emit(origin, _cast_facing)
 
@@ -1117,10 +1192,14 @@ func _draw_hook_tether() -> void:
 		slack = 0.18
 	var bend := COSMETIC_MOTION.chain_bend(from,to,velocity,slack,_hook_fx_clock)
 	var segments := clampi(ceili(distance/29.0),1,64)
+	# Struck, it rings: a wave that dies out while it runs along the links.
+	var hum := pow(_hook_impact_left/HOOK_IMPACT_DURATION,1.5)*minf(9.0,distance*0.05)
+	var across := (to-from).normalized().orthogonal()
+	var beat := (1.0-_hook_impact_left/HOOK_IMPACT_DURATION)*TAU*4.0
 	var previous := from
 	for k in segments:
 		var fraction := float(k+1)/float(segments)
-		var next := COSMETIC_MOTION.chain_point(from,to,bend,fraction)
+		var next := COSMETIC_MOTION.chain_point(from,to,bend,fraction)+across*hum*sin(fraction*PI*3.0-beat)*sin(fraction*PI)
 		var length := previous.distance_to(next)
 		var link_angle := (next-previous).angle()
 		var glint := pow(maxf(0.0,cos(float(k)*1.17-_hook_fx_clock*TAU)),6.0)
@@ -1177,6 +1256,9 @@ func fade_and_respawn() -> void:
 	if _fading:
 		return
 	_fading = true
+	GameplayFeedback.play_at(self,"death",global_position+Vector2(0,-45),1.0)
+	_hold = 0
+	_visuals.position = Vector2.ZERO
 	_air.reset()
 	_gait_phase = 0.0
 	_foot_distance = 0.0
@@ -1201,6 +1283,7 @@ func fade_and_respawn() -> void:
 	tw.tween_property(_sprite, "modulate:a", 0.0, respawn_fade_out)
 	tw.tween_callback(func() -> void:
 		global_position = spawn_point
+		reset_physics_interpolation()
 		velocity = Vector2.ZERO
 		_coyote_left = 0.0
 		_jump_buffer_left = 0.0
@@ -1208,6 +1291,7 @@ func fade_and_respawn() -> void:
 		_hand_buffer_left = 0.0
 		if is_instance_valid(_cam):
 			_cam.reset_smoothing()
+		GameplayFeedback.play_at(self,"reform",spawn_point+Vector2(0,-45),1.0)
 		punch_squash(0.6))
 	tw.tween_property(_sprite, "modulate:a", 1.0, respawn_fade_in)
 	tw.tween_callback(func() -> void: _fading = false)
