@@ -2,7 +2,7 @@ extends Node
 ## Run against the actual project and autoloads, not stub services.
 const ROOMS := ["weighed_door", "lantern_bride", "checkerboard_sacristy",
 	"second_hand", "moon_lock", "long_chain", "falling_weight", "wandering_anchor", "hall_of_reflections", "moonwoven_passage", "borrowed_light", "ancient_reliquary"]
-const ATLASES := ["idle", "nails", "walk", "air", "calm", "swing", "hook", "magic", "carry"]
+const ATLASES := ["idle", "nails", "walk", "air", "fall", "calm", "swing", "hook", "aerial", "magic", "throw", "carry"]
 var failures := 0
 const FIT := preload("res://effects/backdrop_fit.gd")
 

@@ -1,6 +1,6 @@
 # Ghost Girl's sprite sheets
 
-`art/player/girl/` holds nine sheets of 8 × 8 cells (200 × 256 pixels each). Every sheet exists once per layer:
+`art/player/girl/` holds twelve sheets of 8 × 8 cells (200 × 256 pixels each). Every sheet exists once per layer:
 
 | File | What it is |
 |---|---|
@@ -17,12 +17,17 @@ draws the layers with one small shader and is the only place that knows about sh
 | idle | hook_idle 64 |
 | nails | idle_nails 64: now and then she checks her nails |
 | walk | hook_walk 32 (run), stroll 32 |
-| air | hook_jump 40, fall 24 |
+| air | hook_jump 64 |
+| fall | fall 54 |
 | calm | land_tidy 40 (straightens herself after a jump), object_rest 24 |
-| swing | hook_swing 40, hook_release 24 |
-| hook | hook_use 32, hook_air 32 |
-| magic | spell_cast 40, object_pickup 24 |
-| carry | object_carry 32, object_throw 32 |
+| swing | hook_swing 64 |
+| hook | hook_use 64 |
+| aerial | hook_air 36, hook_release 28 |
+| magic | spell_cast 64 |
+| throw | object_throw 64 |
+| carry | object_carry 32, object_pickup 32 |
+
+Everything she does with her body in motion changes picture up to 60 times a second; cells are spent where she moves fastest.
 
 ## The painted light
 

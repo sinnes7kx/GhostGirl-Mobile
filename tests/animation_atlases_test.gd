@@ -43,7 +43,13 @@ func _run() -> void:
 			var tex := Atlases.texture(clip.sheet, layer)
 			if tex == null or tex.get_size() != Atlases.CELL * 8.0:
 				check(false, "%s %s layer is an 8 x 8 sheet" % [clip.sheet, layer])
-	check(used.size() == 9 * 64, "nine sheets without an empty cell")
+	check(used.size() == 11 * 64 + 54, "twelve sheets, only the fall's a little shorter")
+	for base: String in ["hook_walk", "hook_jump", "fall", "hook_swing", "hook_use", "hook_air", "hook_release", "spell_cast", "object_throw", "object_carry"]:
+		var times: Array = clips[base].time
+		var longest: float = clips[base].length - times[-1]
+		for i in range(1, times.size()):
+			longest = maxf(longest, times[i] - times[i - 1])
+		check(longest < 0.043, "%s never holds a picture for long (%.3f s)" % [base, longest])
 	var sprite := AnimatedSprite2D.new()
 	sprite.sprite_frames = frames
 	add_child(sprite)
