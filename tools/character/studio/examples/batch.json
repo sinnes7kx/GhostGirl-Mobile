@@ -1,0 +1,5 @@
+[
+ {"id": "strawberry", "kind": "dress", "name": "Strawberry Tea", "colors": {"bodice": "c2405a", "skirt": "f0b8c4", "skirt_low": "d9607a"}, "pattern": {"type": "hearts", "color": "fff2f4", "on": ["skirt", "sleeves"], "count": 18}, "lace": "fff2f4", "puff": 1},
+ {"id": "lilac_long", "kind": "hair", "name": "Lilac Moon", "style": "long", "color": "c4a8e8"},
+ {"id": "ruby_heels", "kind": "shoes", "name": "Ruby Heels", "style": "ivory", "colors": {"upper": "a01c34", "edge": "e3c47e", "sock": "f4eef2", "bow": "e3c47e"}, "material": "patent"}
+]

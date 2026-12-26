@@ -1,0 +1,6 @@
+{
+ "id": "midnight_stars", "kind": "dress", "name": "Midnight Stars",
+ "colors": {"bodice": "2b2f5e", "sleeves": "3a3f7a", "belt": "c9cbe8", "skirt": "2b2f5e", "skirt_low": "5a4f9a", "trim": "c9cbe8"},
+ "pattern": {"type": "stars", "color": "e6e2f0", "on": ["skirt"], "count": 14},
+ "puff": 0.6
+}
