@@ -95,7 +95,11 @@ func _show_tick(tick: float) -> void:
 	var start := Vector2(float(a[1]),float(a[2]))
 	var end := Vector2(float(b[1]),float(b[2]))
 	# Avoid streaking across the screen when a recorded death teleports.
-	_ghost.global_position = start.lerp(end,t) if start.distance_to(end)<180.0 else start
+	var here := start.lerp(end,t) if start.distance_to(end)<180.0 else start
+	var jumped := _ghost.global_position.distance_to(here)>90.0
+	_ghost.global_position = here
+	if jumped:
+		_ghost.reset_physics_interpolation()
 	_ghost.rotation = lerp_angle(float(a[5]),float(b[5]),t)
 	_ghost.flip_h = bool(a[6])
 	_ghost.offset = Vector2(float(a[7]),float(a[8]))

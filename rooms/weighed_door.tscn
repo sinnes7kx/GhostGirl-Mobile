@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Shader" path="res://effects/window_mist.gdshader" id="50_mist"]
 [ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
 [ext_resource type="Script" path="res://rooms/room.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://props/block.tscn" id="2_block"]
@@ -47,6 +48,35 @@
 [sub_resource type="CanvasItemMaterial" id="AdditiveLight"]
 blend_mode = 1
 
+[sub_resource type="FastNoiseLite" id="MistWisps"]
+noise_type = 1
+frequency = 0.012
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="MistNoise"]
+width = 256
+height = 256
+seamless = true
+noise = SubResource("MistWisps")
+
+[sub_resource type="ShaderMaterial" id="MistWindow"]
+shader = ExtResource("50_mist")
+shader_parameter/noise_tex = SubResource("MistNoise")
+shader_parameter/area = Vector4(420, 340, 1000, 350)
+shader_parameter/density = 0.62
+
+[sub_resource type="ShaderMaterial" id="MistPit"]
+shader = ExtResource("50_mist")
+shader_parameter/noise_tex = SubResource("MistNoise")
+shader_parameter/area = Vector4(560, 575, 700, 245)
+shader_parameter/source = Vector2(910, 610)
+shader_parameter/sides = Vector2(640, 1180)
+shader_parameter/side_soft = 130.0
+shader_parameter/rise = Vector4(585, 640, 730, 815)
+shader_parameter/sill = 640.0
+shader_parameter/density = 0.42
+shader_parameter/pace = 0.11
+
 [node name="WeighedDoor" type="Node2D"]
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
@@ -87,22 +117,43 @@ mesh = ExtResource("43_wall")
 texture = ExtResource("33_wall")
 
 [node name="Columns" type="MeshInstance2D" parent="PaintedRoom"]
+z_index = 1
 texture_filter = 2
 material = ExtResource("31_relief")
 mesh = ExtResource("44_columns")
 texture = ExtResource("34_columns")
 
 [node name="Front" type="MeshInstance2D" parent="PaintedRoom"]
+z_index = 2
 texture_filter = 2
 material = ExtResource("31_relief")
 mesh = ExtResource("45_front")
 texture = ExtResource("35_front")
 
 [node name="Near" type="MeshInstance2D" parent="PaintedRoom"]
+z_index = 4
 texture_filter = 2
 material = ExtResource("31_relief")
 mesh = ExtResource("46_near")
 texture = ExtResource("36_near")
+
+[node name="MistWindow" type="ColorRect" parent="."]
+z_index = -10
+material = SubResource("MistWindow")
+offset_left = 420.0
+offset_top = 340.0
+offset_right = 1420.0
+offset_bottom = 690.0
+mouse_filter = 2
+
+[node name="MistPit" type="ColorRect" parent="."]
+z_index = -7
+material = SubResource("MistPit")
+offset_left = 560.0
+offset_top = 575.0
+offset_right = 1260.0
+offset_bottom = 820.0
+mouse_filter = 2
 
 [node name="WallLeft" parent="." instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
