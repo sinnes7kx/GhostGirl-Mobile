@@ -1,5 +1,7 @@
 """heels.py make                 heeled shoes and opaque stockings on her own foot: GG_WORK/shoe.npz
 heels.py show STYLE OUT.png   a studio picture of the pair (ivory, rose or patch)
+heels.py wear GIRL.glb STYLE OUT.glb   her finished, dressed figure standing in them
+heels.py look OUT.glb OUT.png [YAW] [feet]   a studio picture of that, whole or of the shoes
 
 The foot is the one from feet.py with its heel raised: everything behind the ball of the foot
 turns up by TILT, the leg stays upright. Units and axes are those of feet.py: toes to -y, floor at 0."""
@@ -156,6 +158,77 @@ def show(style, path):
     sc.render.film_transparent = False; sc.cycles.samples = int(os.environ.get('GG_SAMPLES', 48)); sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('GG_THREADS', 4)); scene.shot(path, (.008, 0, .083), .345, 0, 1300, 1064, pitch=.34)
 
 
+def on_foot(v, foot):
+    """Where the foot of feet.py lies on hers: mirror, x, y, turn, height."""
+    from scipy.spatial import cKDTree; from scipy.optimize import least_squares
+    t = cKDTree(v); low = v[v[:, 2] < .05].mean(0); best = None; foot = foot[foot[:, 2] < .085][::7]
+    for m in (1, -1):
+        P = foot * [m, 1, 1]
+        for a in np.radians([-45, 0, 45]):
+            X = lambda p: np.c_[P[:, 0] * np.cos(p[2]) - P[:, 1] * np.sin(p[2]) + p[0], P[:, 0] * np.sin(p[2]) + P[:, 1] * np.cos(p[2]) + p[1], P[:, 2] + p[3]]
+            r = least_squares(lambda p: t.query(X(p))[0], [*(low - P.mean(0))[:2], a, 0], loss='soft_l1', f_scale=.004); d = np.sqrt((t.query(X(r.x))[0] ** 2).mean())
+            if best is None or d < best[0]: best = d, m, r.x
+    print('foot fits to', round(best[0], 4), flush=True); assert best[0] < .006; return best[1], best[2]
+
+
+def wear(glb, style, path):
+    import scene, bpy; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; from scipy.spatial import cKDTree
+    scene.start(); bpy.ops.import_scene.gltf(filepath=glb); d = np.load(S + 'shoe.npz'); own = np.load(S + 'foot.npz')['v']; STAND = .0042; HEM = .62
+    for o in [o for o in bpy.data.objects if o.type in ('LIGHT', 'CAMERA')]: bpy.data.objects.remove(o)
+    b = bpy.data.objects['Body']; v = np.array([b.matrix_world @ q.co for q in b.data.vertices]); f = np.array([list(p.vertices) for p in b.data.polygons]); col = np.array([q.color for q in b.data.color_attributes[0].data])[:, :3]
+    _, first, iv = np.unique(v.round(5), axis=0, return_index=True, return_inverse=True); f = iv.ravel()[f]; v = v[first]; col = col[first]; f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+    l = connected_components(coo_matrix((np.ones(len(f) * 2), (np.r_[f[:, 0], f[:, 1]], np.r_[f[:, 1], f[:, 2]])), shape=(len(v),) * 2), False)[1]
+    feet = [i for i in np.unique(l) if (l == i).sum() > 2000 and v[l == i][:, 2].min() < .02 and v[l == i][:, 2].max() < .2]; assert len(feet) == 2
+    lift = d['ankle'][2] + STAND - .080; keep = f[~np.isin(l[f[:, 0]], feet)]; v = v + [0, 0, lift]; leg = (v[keep][:, :, 2] < HEM + .02).all(1)
+    def fine(v, f):                                              # each triangle into four, for the ribs
+        e = np.sort(np.r_[f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]], 1); u, i = np.unique(e, axis=0, return_inverse=True); i = i.ravel().reshape(3, -1) + len(v); a, b_, c = f.T; return np.r_[v, v[u].mean(1)], np.r_[np.c_[a, i[0], i[2]], np.c_[i[0], b_, i[1]], np.c_[i[2], i[1], c], np.c_[i[0], i[1], i[2]]]
+    use, g = np.unique(keep[leg], return_inverse=True); lv, lf = v[use], g.reshape(-1, 3)
+    for _ in range(2): lv, lf = fine(lv, lf)
+    n = np.zeros_like(lv); q = np.cross(lv[lf[:, 1]] - lv[lf[:, 0]], lv[lf[:, 2]] - lv[lf[:, 0]])
+    for k in range(3): np.add.at(n, lf[:, k], q)
+    lv = lv + n / np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None] * .0012; rim = cKDTree(lv[edge_of(lf)]).query(lv)[0]; lv = lv - n / np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None] * (.0022 * (1 - sm(rim / .022)))[:, None]; shade = np.zeros((len(lv), 3)); above = np.full(len(lv), 9.); put = []; spot = {i: v[l == i][v[l == i][:, 2] > v[l == i][:, 2].max() - .02][:, :2].mean(0) for i in feet}
+    for i in feet:
+        m, (x, y, a, _) = on_foot(v[l == i] - [0, 0, lift], own); R = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]]); ank = np.array([0, .030, .080]) * [m, 1, 1] @ R.T + [x, y, 0]; at = ank - d['ankle'] * [m, 1, 1] @ R.T; at[2] = STAND
+        mine = np.linalg.norm(lv[:, :2] - spot[i], axis=1) <= np.min([np.linalg.norm(lv[:, :2] - s, axis=1) for s in spot.values()], 0)
+        p = (lv[mine] - at) @ R * [m, 1, 1]; z = p[:, 2]; above[mine] = z - d['ankle'][2]; bins = np.linspace(z.min(), z.max(), 40); mid = lambda s: np.array([(p[np.abs(z - h) < .012, s].min() + p[np.abs(z - h) < .012, s].max()) / 2 for h in bins]); cx, cy = mid(0), mid(1); shade[mine] = sock(style, p[:, 0] - np.interp(z, bins, cx), p[:, 1] - np.interp(z, bins, cy), z)
+        skin = cKDTree(p); top = d['ankle'][2] + .058; parts = pieces(style)
+        for name, w, g, c, kind in parts:
+            if name == 'sock':                                   # flows into her own shin
+                k = sm((w[:, 2] - d['ankle'][2] - .012) / .034)[:, None]; dist, j = skin.query(np.c_[w[:, :2], np.maximum(w[:, 2], d['ankle'][2] + .030)], k=12); near = (p[j] / (dist + 1e-4)[..., None]).sum(1) / (1 / (dist + 1e-4)).sum(1)[:, None]; near[:, :2] -= (near[:, :2] - np.c_[np.interp(near[:, 2], bins, cx), np.interp(near[:, 2], bins, cy)]) * .03 * sm((w[:, 2] - d['ankle'][2] - .046) / .010)[:, None]; w = w * (1 - k) + np.c_[near[:, :2], w[:, 2]] * k; g = g[(w[g][:, :, 2] < top).all(1)]; c = sock(style, w[:, 0] - np.interp(w[:, 2], bins, cx) * k[:, 0], w[:, 1] - d['ankle'][1] * (1 - k[:, 0]) - np.interp(w[:, 2], bins, cy) * k[:, 0], w[:, 2])
+            put.append((f'{name}_{"R" if m > 0 else "L"}', (w * [m, 1, 1]) @ R.T + at, g[:, ::-1] if m < 0 else g, c, kind))
+    for o in list(bpy.data.objects):
+        if o.name in ('Dress', 'Hair', 'Head'): o.location.z += lift
+    bpy.data.objects.remove(b); use, g = np.unique(keep[~leg], return_inverse=True); scene.mesh('Body', v[use], g.reshape(-1, 3), np.clip(col[use], 0, 1) ** (1 / 2.2)); put.append(('Stockings', lv, lf[(above[lf] > .048).all(1)], shade, 'knit'))
+    for name, w, g, c, kind in put: o = scene.mesh(name, w, g, np.clip(c, 0, 1)); o['kind'] = kind
+    for m in bpy.data.materials:                                 # the inside glow of scene.mesh would light her up in other programs
+        for l in list(m.node_tree.links):
+            if l.to_socket.name.startswith('Emission'): m.node_tree.links.remove(l)
+        m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0
+    bpy.ops.export_scene.gltf(filepath=path, export_extras=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_yup=True)
+
+
+def edge_of(f):
+    e = np.sort(np.r_[f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]], 1); u, c = np.unique(e, axis=0, return_counts=True); return np.unique(u[c == 1])
+
+
+def look(glb, path, yaw=20, part='all'):
+    import scene, bpy
+    sc = scene.start(); bpy.ops.import_scene.gltf(filepath=glb)
+    for o in [o for o in bpy.data.objects if o.type == 'MESH']:
+        n = o.data.materials[0].node_tree; b = n.nodes['Principled BSDF']; q = n.nodes.new('ShaderNodeVertexColor'); q.layer_name = o.data.color_attributes[0].name; n.links.new(q.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .62
+        if o.get('kind'): dress_up(o, o['kind'])
+        if o.name.startswith(('bow', 'rose', 'leaf')): m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .0005
+    yaw = float(yaw); scene.lights(math.radians(yaw)); studio(sc, yaw); sc.cycles.samples = int(os.environ.get('GG_SAMPLES', 32)); sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('GG_THREADS', 2))
+    if part == 'feet': scene.shot(path, (-.01, 0, .15), .44, yaw, 1000, 800, pitch=.28)
+    else: scene.shot(path, (.03, 0, .82), 1.86, yaw, 800, 1200, pitch=.08)
+
+
+def studio(sc, yaw):
+    import bpy
+    bpy.ops.mesh.primitive_plane_add(size=30); g = bpy.context.object; m = bpy.data.materials.new('g'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.060, .040, .105, 1); b.inputs['Roughness'].default_value = .42; g.data.materials.append(m); sc.render.film_transparent = False; a = math.radians(yaw)
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(-2.6 * math.sin(a), 2.6 * math.cos(a), 0), rotation=(math.pi / 2, 0, a)); bpy.context.object.data.materials.append(m)
+
+
 if __name__ == '__main__':
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); a = sys.argv[2:]
-    dict(make=make, show=show)[sys.argv[1]](*a)
+    dict(make=make, show=show, wear=wear, look=look)[sys.argv[1]](*a)
