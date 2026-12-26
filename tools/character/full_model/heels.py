@@ -1,5 +1,5 @@
-"""shoes.py make                 heeled shoes and opaque stockings on her own foot: GG_WORK/shoe.npz
-shoes.py show STYLE OUT.png   a studio picture of the pair (ivory, rose or patch)
+"""heels.py make                 heeled shoes and opaque stockings on her own foot: GG_WORK/shoe.npz
+heels.py show STYLE OUT.png   a studio picture of the pair (ivory, rose or patch)
 
 The foot is the one from feet.py with its heel raised: everything behind the ball of the foot
 turns up by TILT, the leg stays upright. Units and axes are those of feet.py: toes to -y, floor at 0."""
