@@ -71,7 +71,7 @@ func _run() -> void:
 		Atlases.prepare(clothes)
 		Atlases.wear(sprite, clothes)
 		Atlases.select(sprite, "hook_walk", 1)
-		var layer := "dress" if entry.has("outfit") else "tie"
+		var layer := "dress" if entry.has("outfit") else ("tie" if entry.hair == "pigtails" else "hair")
 		var shown := (sprite.material as ShaderMaterial).get_shader_parameter(layer) as Texture2D
 		check(shown != null and shown == Atlases.texture("walk", layer, set_name) and shown.get_size() == Atlases.CELL * 8.0, String(entry.id) + " is worn in motion")
 		check(Atlases.clothes_of(sprite) == clothes, "an echo can copy " + String(entry.id))
@@ -103,6 +103,7 @@ func _run() -> void:
 	stage.queue_free()
 	Atlases.wear(sprite, {})
 	Atlases.prepare({})
+	check((sprite.material as ShaderMaterial).get_shader_parameter("hair") == Atlases.texture("walk", "hair"), "her own long hair is back")
 	check((sprite.material as ShaderMaterial).get_shader_parameter("dress") == Atlases.texture("walk", "dress") and (sprite.material as ShaderMaterial).get_shader_parameter("tie") == null, "her own white dress is underneath")
 	var orb := Orb.new()
 	add_child(orb)
