@@ -26,14 +26,14 @@ func _ready() -> void:
 	cargo_art = _sprite(cargo,ART+"crate.png",Vector2(-22,-22),Vector2(44,44),1)
 	plate_art = _sprite(plate,ART+"plate.png",Vector2(-90,-12),Vector2(180,18))
 	# The doorway is scenery, the narrow gate collision stays unchanged.
-	_sprite(self,WING+"clock_doorway.png",Vector2(130,160),Vector2(120,230),-1)
+	_sprite(self,WING+"clock_doorway.png",Vector2(130,50),Vector2(120,340),-1)
 	bars = _sprite(gate,ART+"gate_bars.png",Vector2(-39,-gate.height),Vector2(78,gate.height),1)
 	PROP_PAINT.apply_sprite(cargo_art,"weight",cargo.prop_biome,44.0)
 	PROP_PAINT.apply_sprite(plate_art,"plate",str(plate.get("prop_biome")),float(plate.get("width")))
 	PROP_PAINT.apply_sprite(bars,"gate",gate.prop_biome,gate.height)
 	bars.region_enabled = true
 	bars.region_rect = Rect2(Vector2.ZERO,bars.texture.get_size())
-	_sprite(gate,ART+"gate_header.png",Vector2(-48,-gate.height-8),Vector2(96,15),2)
+	_sprite(gate,ART+"gate_header.png",Vector2(-48,-gate.height-8),Vector2(96,10.2),2)
 	_process(0.0)
 
 func _sprite(parent: Node2D,path: String,p: Vector2,dimensions: Vector2,layer: int = 0) -> Sprite2D:

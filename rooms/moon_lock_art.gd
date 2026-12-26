@@ -22,7 +22,7 @@ func _ready() -> void:
 	PROP_PAINT.apply_sprite(bars,"gate",gate.prop_biome,gate.height)
 	bars.region_enabled = true
 	bars.region_rect = Rect2(Vector2.ZERO, bars.texture.get_size())
-	_sprite(gate, ART + "gate_header.png", Vector2(-64,-gate.height-5), Vector2(128,12))
+	_sprite(gate, ART + "gate_header.png", Vector2(-64,-gate.height-5), Vector2(128,13.6))
 func _sprite(parent: Node2D, path: String, p: Vector2, dimensions: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = load(path) as Texture2D

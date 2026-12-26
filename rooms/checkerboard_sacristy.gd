@@ -2,8 +2,8 @@ extends Room
 ## One plate, two floors that are never both real. Weight on the plate wakes the
 ## dark bridge and dissolves the pale shelf holding the heavy stone. Whatever
 ## frees the stone must also stay behind to catch it; then the two weights swap.
-const BANK := 760.0
-const FAR_BANK := 1060.0
+const BANK := 1102.0
+const FAR_BANK := 1537.0
 @onready var stone: CharacterBody2D = $HeavyBlock
 @onready var crate: Crate = $Crate
 @onready var plate: PressurePlate = $Plate

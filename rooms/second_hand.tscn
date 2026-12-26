@@ -215,7 +215,7 @@ texture_filter = 2
 
 [node name="PaintedHeader" type="Sprite2D" parent="Gate"]
 position = Vector2(-64,-335)
-scale = Vector2(0.32323232323232326,0.2857142857142857)
+scale = Vector2(0.32323232323232326,0.32323232323232326)
 texture = ExtResource("native_header")
 centered = false
 z_index = 1

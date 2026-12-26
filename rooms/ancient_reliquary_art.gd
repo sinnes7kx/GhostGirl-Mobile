@@ -43,16 +43,16 @@ func _ready() -> void:
 	for plate_name in ["SocketA","SocketB"]:
 		var plate := _room.get_node(plate_name) as PressurePlate
 		plate.self_modulate.a = 0.0
-		var art := _sprite(plate,load(PROP+"plate.png") as Texture2D,Vector2(0,-5),Vector2(plate.width,21))
+		var art := _sprite(plate,load(PROP+"plate.png") as Texture2D,Vector2(0,plate.width*0.0744),Vector2(plate.width,plate.width*42.0/117.0))
 		_plate_art.append(art)
 	var gate := _room.get_node("Gate") as Gate
 	gate.self_modulate.a = 0.0
-	_bars = _sprite(gate,load(PROP+"gate_bars.png") as Texture2D,Vector2(0,-gate.height*0.5),Vector2(48,gate.height))
+	_bars = _sprite(gate,load(PROP+"gate_bars.png") as Texture2D,Vector2(0,-gate.height*0.5),Vector2(gate.height/3.0,gate.height))
 	_bars.centered = false
-	_bars.position = Vector2(-24,-gate.height)
+	_bars.position = Vector2(-gate.height/6.0,-gate.height)
 	_bars.region_enabled = true
 	_bars.region_rect = Rect2(Vector2.ZERO,_bars.texture.get_size())
-	_sprite(gate,load(PROP+"gate_header.png") as Texture2D,Vector2(0,-gate.height-4),Vector2(75,16))
+	_sprite(gate,load(PROP+"gate_header.png") as Texture2D,Vector2(0,-gate.height-4),Vector2(gate.height/3.0+14.0,(gate.height/3.0+14.0)*42.0/396.0))
 	queue_redraw()
 
 func _sprite(parent: Node2D,tex: Texture2D,at: Vector2,dimensions: Vector2) -> Sprite2D:

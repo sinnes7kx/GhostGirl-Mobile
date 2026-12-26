@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="9_hud"]
 [ext_resource type="Script" path="res://rooms/sacristy_art.gd" id="10_art"]
 
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/checkerboard_sacristy.jpg" id="11_hall"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/sacristy_hall.jpg" id="11_hall"]
 
 [ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="13_watch"]
 
@@ -24,17 +24,17 @@
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
 room_name = "Checkerboard Sacristy"
-bounds = Rect2i(0,0,1600,820)
-camera_bounds = Rect2i(0,0,1600,820)
+bounds = Rect2i(0,0,2320,820)
+camera_bounds = Rect2i(0,0,2320,820)
 camera_zoom = 1.0
-pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
+pits = Array[Rect2]([Rect2(1102, 630, 435, 90)])
 
 [node name="HallPainting" type="TextureRect" parent="."]
 material = ExtResource("world_grade")
 z_index = -10
 texture_filter = 2
 offset_top = 0.0
-offset_right = 1600.0
+offset_right = 2320.0
 offset_bottom = 820.0
 mouse_filter = 2
 texture = ExtResource("11_hall")
@@ -49,54 +49,54 @@ look = 2
 
 [node name="WallRight" parent="." instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
-position = Vector2(1600, -200)
+position = Vector2(2320, -200)
 size = Vector2(40, 1020)
 look = 2
 
 [node name="FloorLeft" parent="." instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(0, 620)
-size = Vector2(760, 200)
+size = Vector2(1102, 200)
 
 [node name="FloorRight" parent="." instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
-position = Vector2(1060, 620)
-size = Vector2(540, 200)
+position = Vector2(1537, 620)
+size = Vector2(783, 200)
 
 [node name="WallOverGate" parent="." instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
-position = Vector2(1495, -200)
+position = Vector2(2189, -200)
 size = Vector2(30, 600)
 look = 2
 
 [node name="Counter" parent="." groups=["no_wall_catwalk"] instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
-position = Vector2(195, 413)
-size = Vector2(90, 12)
+position = Vector2(283, 413)
+size = Vector2(130, 12)
 collision_layer = 64
 
 [node name="FarStep" parent="." groups=["no_wall_catwalk"] instance=ExtResource("2_block")]
-position = Vector2(1275, 576)
+position = Vector2(1780, 576)
 size = Vector2(120, 44)
 look = 1
 
 [node name="Plate" parent="." instance=ExtResource("5_plate")]
-position = Vector2(330, 620)
+position = Vector2(560, 620)
 width = 84.0
 
 [node name="FarPlate" parent="." instance=ExtResource("5_plate")]
 player_can_activate = false
-position = Vector2(1335, 576)
+position = Vector2(1840, 576)
 width = 84.0
 
 [node name="DarkBridge" type="StaticBody2D" parent="."]
-position = Vector2(760, 620)
+position = Vector2(1102, 620)
 script = ExtResource("12_phase")
-size = Vector2(300, 26)
+size = Vector2(435, 26)
 tint = Color(0.6, 0.5, 1, 1)
 
 [node name="PaleShelf" type="StaticBody2D" parent="."]
-position = Vector2(840, 340)
+position = Vector2(1132, 340)
 script = ExtResource("12_phase")
 size = Vector2(140, 26)
 solid_when_powered = false
@@ -106,47 +106,47 @@ tint = Color(1, 0.9, 0.72, 1)
 script = ExtResource("14_circuit")
 inputs = Array[NodePath]([NodePath("../Plate")])
 outputs = Array[NodePath]([NodePath("../DarkBridge"), NodePath("../PaleShelf")])
-path = PackedVector2Array(330, 632, 760, 632)
+path = PackedVector2Array(560, 632, 1102, 632)
 
 [node name="GateCircuit" type="Node2D" parent="."]
 script = ExtResource("14_circuit")
 inputs = Array[NodePath]([NodePath("../FarPlate")])
 outputs = Array[NodePath]([NodePath("../Gate")])
-path = PackedVector2Array(1335, 632, 1510, 632)
+path = PackedVector2Array(1840, 632, 2204, 632)
 
 [node name="RecallSeal" type="Marker2D" parent="."]
-position = Vector2(985, 440)
+position = Vector2(1421, 440)
 
 [node name="Gate" parent="." instance=ExtResource("6_gate")]
-position = Vector2(1510, 620)
+position = Vector2(2204, 620)
 height = 220.0
 
 [node name="Pit" parent="." instance=ExtResource("7_zone")]
 position = Vector2(0, 760)
-size = Vector2(1600, 160)
+size = Vector2(2320, 160)
 
 [node name="Exit" parent="." instance=ExtResource("7_zone")]
-position = Vector2(1540, 420)
+position = Vector2(2244, 420)
 kind = 1
-size = Vector2(60, 200)
+size = Vector2(76, 200)
 
 [node name="HeavyBlock" parent="." instance=ExtResource("3_crate")]
-position = Vector2(910, 340)
+position = Vector2(1202, 340)
 
 [node name="Crate" parent="." instance=ExtResource("4_crate")]
-position = Vector2(240, 391)
+position = Vector2(348, 391)
 
 [node name="Player" parent="." instance=ExtResource("8_player")]
-position = Vector2(120, 620)
+position = Vector2(200, 620)
 
 [node name="Atmosphere" type="CanvasLayer" parent="."]
 script = ExtResource("99_atmos")
-light_world_positions = PackedVector2Array(280,115,810,105,1280,125)
+light_world_positions = PackedVector2Array(406,115,1165,105,1856,125)
 ray_intensity = 0.27
 ray_spread = 0.14
 smoke_opacity = 0.15
 fog_floor = 620.0
-mist_sources = Array[Vector3]([Vector3(0,550,1), Vector3(760,590,1), Vector3(1600,540,-1)])
+mist_sources = Array[Vector3]([Vector3(0,550,1), Vector3(1102,590,1), Vector3(2320,540,-1)])
 seep_opacity = 0.18
 ambient_profile = "sacristy_dust"
 smoke_tint = Color(0.62,0.58,0.72,1)
@@ -160,6 +160,6 @@ script = ExtResource("10_art")
 
 
 [node name="HiddenWatch" parent="." instance=ExtResource("13_watch")]
-position = Vector2(1165, 348)
+position = Vector2(1625, 348)
 z_index = 2
 watch_id = "checkerboard_sacristy"

@@ -45,5 +45,7 @@ A hairstyle (`slot: hairstyle`, `hair`) adds one more layer, `art/player/girl/ha
 
 ## Making them
 
+`tools/character/bridal_dress.py` makes the lace gown (`bridal/`) and its bloodied twin (`bloody/`) from the finished sheets of the black gown; no 3D model needed.
+
 See `tools/character/full_model/README.md`. After new sheets, import the project and run
 `godot --headless --path . -s res://tools/build_girl_frames.gd`.

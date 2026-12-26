@@ -6,7 +6,7 @@
 
 **Gates.** `is_open` means the condition is met; the bars glow and rise once she is within `approach_distance`. Set it to 0 for inner gates that light or props pass through.
 
-**The clever way out.** Leaving a room whose `Gate` is still shut sets `Room.off_route`: its own sound and title, and the first time the Black Rose Gown (`Cosmetics.check_shortcut_reward`), introduced by `ui/new_item.gd`. In The Weighed Door it is the ordinary second ring: one swing falls short of the gate, a second, bigger one let go high clears it. Rooms without that route keep their own exit rule.
+**The clever way out.** Leaving a room whose `Gate` is still shut sets `Room.off_route`: its own sound and title, and the first time the Black Rose Gown (`Cosmetics.check_shortcut_reward`), introduced by `ui/new_item.gd`. In The Weighed Door it is the ordinary second ring: one swing falls short of the gate, a second, bigger one let go high clears it. A room with `shortcut_surprise` on (Lantern Bride, Velvet Reversal) also gives one random Memory Chest piece she does not have yet, once (`Cosmetics.check_shortcut_surprise`). Rooms without that route keep their own exit rule.
 
 **Secrets.** `props/hidden_petal.gd` marks a high route with a glint and a falling petal and pays 10 thread once. A found secret leaps into the screen by `ui/secret_prize.gd`; a record flashes by `ui/record_flash.gd`. Neither stops play.
 

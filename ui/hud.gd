@@ -613,7 +613,10 @@ func _on_solved() -> void:
 				if not spore_trophy_reward.is_empty():
 					_show_achievement_reward(spore_trophy_reward)
 		if not racing_spore:
-			_show_spore_finish()
+			if _room.off_route and get_tree().current_scene == _room:
+				_celebrate_shortcut(_show_spore_finish)
+			else:
+				_show_spore_finish()
 			return
 	# Daily mode is not campaign progression: retain its time/result screen.
 	if _room and _room.has_method("daily_result"):
@@ -632,6 +635,9 @@ func _on_solved() -> void:
 	var onward := _finish_campaign_clear.bind(racing,race_ms)
 	if not prestige.is_empty():
 		onward = _show_achievement_reward.bind(prestige,onward)
+	var solved_gift := {} if _room.off_route else Cosmetics.check_room_gift(_timed_room)
+	if not solved_gift.is_empty():
+		onward = show_new_item.bind(str(solved_gift.id),"From the mannequin, for lighting every candle",onward)
 	if _room.off_route:
 		_celebrate_shortcut(onward)
 	else:
@@ -643,6 +649,10 @@ func _celebrate_shortcut(onward: Callable) -> void:
 	if is_instance_valid(_player):
 		GameplayFeedback.play_at(_room,"success",_player.global_position+Vector2(0,-45),1.0)
 	var gown := Cosmetics.check_shortcut_reward()
+	if _room.shortcut_surprise:
+		var surprise := Cosmetics.check_shortcut_surprise(_timed_room)
+		if not surprise.is_empty():
+			onward = show_new_item.bind(str(surprise.id),"A surprise, for going over the gate",onward)
 	var pause := create_tween()
 	pause.tween_interval(1.5)
 	if gown.is_empty():

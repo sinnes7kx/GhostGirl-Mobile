@@ -21,23 +21,23 @@ func _run() -> void:
 	var left := room.get_node("FloorLeft") as Block
 	var right := room.get_node("FloorRight") as Block
 	var player := room.get_node("Player") as Player
-	var receiver := room.get_node("Receiver") as Node2D
-	# Measured on 2400x1230 source: both checkerboard surfaces have a
+	var ledge := room.get_node("FarLaceLow") as Node2D
+	# Measured on the 1230 high source: both checkerboard surfaces have a
 	# usable central tread at source y=894 (596 world units at 2/3 scale).
 	var tread_y := painting.position.y + painting.size.y * (894.0/1230.0)
-	print("ALIGNMENT painted tread=",tread_y," left=",left.position.y," right=",right.position.y," receiver=",receiver.position.y," player=",player.position.y)
-	check(painting.texture.get_size()==Vector2(2400,1230) and painting.size==Vector2(1600,820),"original painting and proportions retained")
+	print("ALIGNMENT painted tread=",tread_y," left=",left.position.y," right=",right.position.y," player=",player.position.y)
+	check(painting.texture.get_size()==Vector2(3270,1230) and painting.size==Vector2(2180,820),"widened painting and its proportions retained")
 	check(absf(left.position.y-tread_y)<=3.0 and absf(right.position.y-tread_y)<=3.0,"painted tread matches both physical floors")
 	check(player.is_on_floor() and absf(player.position.y-tread_y)<=3.0,"grounded player is on visible tread")
-	check(absf(receiver.position.y-tread_y)<=3.0,"receiver base rests on visible tread")
-	check(absf(painting.position.x+painting.size.x*(1140.0/2400.0)-left.position.x-left.size.x)<=6.0 and absf(painting.position.x+painting.size.x*(1590.0/2400.0)-right.position.x)<=6.0,"painted gap remains horizontally registered")
+	check(absf(ledge.position.y-(right.position.y-75.0))<=3.0,"first lace step is one easy jump above the tread")
+	check(absf(painting.position.x+painting.size.x*(1627.0/3270.0)-left.position.x-left.size.x)<=6.0 and absf(painting.position.x+painting.size.x*(2124.5/3270.0)-right.position.x)<=6.0,"painted gap remains horizontally registered")
 	check(Rect2(room.camera_bounds).encloses(Rect2(painting.position,painting.size)) and Rect2(painting.position,painting.size).encloses(Rect2(room.camera_bounds)),"camera bounds match painting extent")
 	if not capture.is_empty() and DisplayServer.get_name()!="headless":
 		# Leave the real HUD, atmosphere and room layers visible. Walk to
 		# the near bank in ordinary input, then show the opposite shore.
 		Input.action_press("move_right")
-		for i in 180:
-			if player.position.x>=665.0:
+		for i in 260:
+			if player.position.x>=990.0:
 				break
 			await frames(1)
 		Input.action_release("move_right")
@@ -50,7 +50,7 @@ func _run() -> void:
 		# Reposition only for the far-bank visual inspection. Full input-only
 		# solutions are exercised by lantern_art_test and lantern_bride_test.
 		RenderingServer.render_loop_enabled = false
-		player.global_position = Vector2(1370,620)
+		player.global_position = Vector2(1726,620)
 		player.velocity = Vector2.ZERO
 		await frames(40)
 		check(player.is_on_floor(),"far bank also supports player")

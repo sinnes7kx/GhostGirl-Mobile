@@ -121,6 +121,7 @@ func _draw() -> void:
 		draw_polyline(PackedVector2Array([site + Vector2(-9,0),site + Vector2(0,-6),site + Vector2(9,0),site + Vector2(0,4),site + Vector2(-9,0)]),ink,1.5,true)
 
 
+## Behind a gate that never opened she can only have come over it, and that counts.
 func _on_exit() -> void:
-	if latched:
+	if latched or (not _gate.is_open and _hero.global_position.x > _gate.global_position.x + 24.0):
 		super._on_exit()
