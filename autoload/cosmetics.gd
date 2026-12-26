@@ -69,6 +69,14 @@ const CATALOG := [
 		"tints": [["Moon silver","ffffff"]], "sku": ""},
 	{"id": "hair_bun", "name": "Princess Bun", "slot": "hairstyle", "tier": Tier.MOONLIT, "hair": "bun",
 		"tints": [["Moon silver","ffffff"]], "sku": ""},
+	{"id": "shoes_ivory", "name": "Ivory Ribbon Shoes", "slot": "shoes", "tier": Tier.LACE, "shoes": "ivory",
+		"tints": [["Ivory","ffffff"]], "sku": ""},
+	{"id": "shoes_patch", "name": "Patchwork Shoes", "slot": "shoes", "tier": Tier.LACE, "shoes": "patch",
+		"tints": [["Wine and blue","ffffff"]], "sku": ""},
+	{"id": "shoes_rose", "name": "Black Rose Shoes", "slot": "shoes", "tier": Tier.ROSE, "shoes": "rose",
+		"tints": [["Black and rose","ffffff"]], "sku": ""},
+	{"id": "shoes_glass", "name": "Glass Slippers", "slot": "shoes", "tier": Tier.MOONLIT, "shoes": "glass",
+		"tints": [["Moon glass","ffffff"]], "sku": ""},
 	{"id": "hook_silver_thorn", "name": "Silver Thorn Hook", "slot": "hook", "tier": Tier.LACE,
 		"tints": [["Silver","d9dfea"],["Moon-blue","b0c6ed"],["Lavender","c6b0ec"]], "sku": ""},
 	{"id": "hook_moonclasp", "name": "Moonclasp Hook", "slot": "hook", "tier": Tier.ROSE,
@@ -636,6 +644,8 @@ func icon_texture(id: String) -> Texture2D:
 const CARD_ONLY_LOOKS := ["ribbon_bone_lace","companion_midnight_watch","glow_lunar_requiem"]
 func cosmetic_art_available(id: String) -> bool:
 	var entry := item(id)
+	if entry.has("shoes"):
+		return ATLASES.has_set("shoes/" + str(entry.shoes))
 	if entry.has("outfit") or entry.has("hair"):
 		return ATLASES.has_set(entry.outfit if entry.has("outfit") else "hair/" + str(entry.hair))
 	id = _art_id(id)
@@ -672,7 +682,7 @@ func hook_texture_for(instance: Dictionary) -> Texture2D:
 
 func equipped_look() -> Dictionary:
 	var result := {}
-	for slot: String in ["dress","hook","spell_glow","headpiece","companion","wings","trail","hairstyle"]:
+	for slot: String in ["dress","hook","spell_glow","headpiece","companion","wings","trail","hairstyle","shoes"]:
 		result[slot] = worn_instance(slot).duplicate(true)
 	return result
 
@@ -680,11 +690,14 @@ func equipped_look() -> Dictionary:
 func clothes_for(look: Dictionary) -> Dictionary:
 	var dress: Dictionary = look.get("dress", {})
 	var hair: Dictionary = look.get("hairstyle", {})
-	var result := {"outfit": "", "hair": "", "color": dress_color_for(dress)}
+	var shoes: Dictionary = look.get("shoes", {})
+	var result := {"outfit": "", "hair": "", "shoes": "", "color": dress_color_for(dress)}
 	if not dress.is_empty() and item(str(dress.id)).has("outfit") and cosmetic_art_available(str(dress.id)):
 		result.outfit = item(str(dress.id)).outfit
 	if not hair.is_empty() and cosmetic_art_available(str(hair.id)):
 		result.hair = "hair/" + str(item(str(hair.id)).hair)
+	if not shoes.is_empty() and cosmetic_art_available(str(shoes.id)):
+		result.shoes = "shoes/" + str(item(str(shoes.id)).shoes)
 	return result
 
 func dress_color_for(instance: Dictionary) -> Color:

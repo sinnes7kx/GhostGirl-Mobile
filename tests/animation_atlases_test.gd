@@ -69,15 +69,15 @@ func _run() -> void:
 	check(not sprite.is_playing() and sprite.frame == int(clips.spell_cast.count) - 1, "cast completes once on last frame")
 	check(not Atlases.select(sprite, "no_such_clip", 1) and sprite.animation == "hook_idle_right", "unknown action falls back to idle")
 	for entry: Dictionary in Cosmetics.CATALOG:
-		if not (entry.has("outfit") or entry.has("hair")):
+		if not (entry.has("outfit") or entry.has("hair") or entry.has("shoes")):
 			continue
-		var set_name: String = entry.outfit if entry.has("outfit") else "hair/" + String(entry.hair)
+		var set_name: String = entry.outfit if entry.has("outfit") else ("hair/" + String(entry.hair) if entry.has("hair") else "shoes/" + String(entry.shoes))
 		check(Atlases.has_set(set_name), String(entry.id) + " has all its sheets")
 		var clothes: Dictionary = Cosmetics.clothes_for({entry.slot: {"id": entry.id, "tint": 0}})
 		Atlases.prepare(clothes)
 		Atlases.wear(sprite, clothes)
 		Atlases.select(sprite, "hook_walk", 1)
-		var layer := "dress" if entry.has("outfit") else ("tie" if entry.hair == "pigtails" else "hair")
+		var layer := "dress" if entry.has("outfit") else "shoes" if entry.has("shoes") else ("tie" if entry.hair == "pigtails" else "hair")
 		var shown := (sprite.material as ShaderMaterial).get_shader_parameter(layer) as Texture2D
 		check(shown != null and shown == Atlases.texture("walk", layer, set_name) and shown.get_size() == Atlases.CELL * 8.0, String(entry.id) + " is worn in motion")
 		check(Atlases.clothes_of(sprite) == clothes, "an echo can copy " + String(entry.id))
@@ -108,6 +108,11 @@ func _run() -> void:
 	check(not (accessories.get_node("Headpiece") as Sprite2D).visible, "a bare head stays bare")
 	stage.queue_free()
 	Atlases.wear(sprite, {})
+	var barefoot := Atlases.point(sprite, "grip")
+	Atlases.wear(sprite, {"shoes": "shoes/glass"})
+	check(is_equal_approx(barefoot.y - Atlases.point(sprite, "grip").y, Atlases.HEEL * Atlases.ART_SCALE), "her hands rise with the heel")
+	Atlases.wear(sprite, {})
+	check((sprite.material as ShaderMaterial).get_shader_parameter("shoes") == null and Atlases.heel_of(sprite) == 0.0, "barefoot again")
 	Atlases.prepare({})
 	check((sprite.material as ShaderMaterial).get_shader_parameter("hair") == Atlases.texture("walk", "hair"), "her own long hair is back")
 	check((sprite.material as ShaderMaterial).get_shader_parameter("dress") == Atlases.texture("walk", "dress") and (sprite.material as ShaderMaterial).get_shader_parameter("tie") == null, "her own white dress is underneath")

@@ -43,7 +43,7 @@ func _reveal() -> void:
 	_line("Roll code  %s" % _result.code, Color("b8a9c9"))
 	if _result.duplicate:
 		_line("Already in your wardrobe: +%d Thread (now %d)." % [Cosmetics.THREAD_PER_DUPLICATE[tier], Cosmetics.thread], Color("cfc3dc"))
-	elif Cosmetics.item(_result.id).slot in ["dress", "hook", "hairstyle"]:
+	elif Cosmetics.item(_result.id).slot in ["dress", "hook", "hairstyle", "shoes"]:
 		_button("Wear now", _wear)
 	_button("Visit the Parlour", func() -> void: Controls.scene_to("res://rooms/seamstress.tscn"))
 	_button("Play the room again", func() -> void: closed.emit())

@@ -316,7 +316,7 @@ func _collection_surface(accent: Color,opacity: float = 0.60) -> StyleBoxFlat:
 	return surface
 
 func _matches_slot(slot: String) -> bool:
-	return _wardrobe_filter in ["","*"] or slot==_wardrobe_filter or (_wardrobe_filter=="dress" and slot=="hairstyle") or (_wardrobe_filter=="accessories" and slot in ["headpiece","companion","wings","trail"])
+	return _wardrobe_filter in ["","*"] or slot==_wardrobe_filter or (_wardrobe_filter=="dress" and slot in ["hairstyle","shoes"]) or (_wardrobe_filter=="accessories" and slot in ["headpiece","companion","wings","trail"])
 
 func _select_collection_filter(slot: String) -> void:
 	if _store_mode:
@@ -461,7 +461,7 @@ func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 	if texture!=null:
 		icon.texture = texture
 		icon.modulate = Color.WHITE
-	elif entry.slot in ["dress","hairstyle"]:
+	elif entry.slot in ["dress","hairstyle","shoes"]:
 		var clothes: Dictionary = _cos.clothes_for({str(entry.slot): {"id":entry.id}})
 		clothes.color = tint if entry.slot=="dress" else Color.WHITE
 		_show_dress(icon,clothes)
@@ -537,8 +537,8 @@ func _add_card(entry: Dictionary, index: int) -> void:
 	_style_authored_button(try_on,func() -> void: _try_on(entry,tint))
 	if index >= 0:
 		var worn: bool = int(_cos.equipped.get(str(entry.slot),-1))==index
-		# Dresses and hairstyles come off again: underneath is always her own white dress and long hair.
-		var removable: bool = worn and entry.slot in ["dress","hairstyle"]
+		# Dresses, hairstyles and shoes come off again: underneath is always her own white dress, long hair and bare feet.
+		var removable: bool = worn and entry.slot in ["dress","hairstyle","shoes"]
 		wear.text = "Take off" if removable else ("Equipped" if worn else "Wear")
 		_style_authored_button(wear,func() -> void:
 			if removable:

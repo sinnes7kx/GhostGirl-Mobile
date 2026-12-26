@@ -45,7 +45,7 @@ func _ready() -> void:
 	add_child(_girl)
 	ATLASES.select(_girl, "hook_idle", 1)
 	ATLASES.wear(_girl, _clothes(look))
-	if not str(look.get("slot", "")) in ["dress", "hairstyle"]:
+	if not str(look.get("slot", "")) in ["dress", "hairstyle", "shoes"]:
 		var mine := _instance()
 		_piece = TextureRect.new()
 		_piece.texture = Cosmetics.hook_texture_for(mine) if str(look.get("slot", "")) == "hook" else Cosmetics.wearable_texture(item_id)
@@ -99,12 +99,14 @@ func _instance() -> Dictionary:
 
 func _clothes(look: Dictionary) -> Dictionary:
 	if look.has("outfit"):
-		return {"outfit": str(look.outfit), "hair": "", "color": Color.WHITE}
+		return {"outfit": str(look.outfit), "hair": "", "shoes": "", "color": Color.WHITE}
 	match str(look.get("slot", "")):
 		"dress":
 			return Cosmetics.clothes_for({"dress": _instance()})
 		"hairstyle":
 			return Cosmetics.clothes_for({"hairstyle": _instance()})
+		"shoes":
+			return Cosmetics.clothes_for({"shoes": _instance()})
 	return Cosmetics.clothes_for(Cosmetics.equipped_look())
 
 func _layer(paint: Callable) -> Control:
