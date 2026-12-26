@@ -64,7 +64,9 @@ func _ready() -> void:
 	add_child(_trail)
 	_find_painted.call_deferred()
 
+## Rooms fit their own pictures in a deferred step of the same frame, so wait it out.
 func _find_painted() -> void:
+	await get_tree().process_frame
 	for child in get_children():
 		if child is Sprite2D and String(child.name).begins_with("Painted"):
 			_painted[child] = child.transform
