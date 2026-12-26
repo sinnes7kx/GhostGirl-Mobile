@@ -301,6 +301,9 @@ func _apply_look() -> void:
 
 # ---------------------------------------------------------------------------- per frame
 
+## The room is over but she is still in the air: she finishes her leap, listening to nothing.
+var coasting := false
+
 func _physics_process(delta: float) -> void:
 	var accessories := get_node_or_null("CosmeticAccessories")
 	if accessories!=null:
@@ -309,6 +312,13 @@ func _physics_process(delta: float) -> void:
 	if _fading:
 		return
 	if _hold > 0 and _hold_still(delta):
+		return
+	if coasting:
+		_jump_buffer_left = 0.0
+		_walk(delta,0.0)
+		_squash = _squash.lerp(Vector2.ONE,1.0-exp(-squash_recovery*delta))
+		if is_instance_valid(_visuals):
+			_visuals.scale = visual_scale*_squash
 		return
 	_ground_travel = 0.0
 	_contact_speed = 0.0

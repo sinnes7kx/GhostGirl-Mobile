@@ -588,7 +588,8 @@ func _on_solved() -> void:
 	touch.hide()
 	touch.set_process_input(false)
 	if is_instance_valid(_player):
-		_player.set_physics_process(false)
+		_player.coasting = _room.off_route and _player.hook_state==Player.Hook.IDLE
+		_player.set_physics_process(_player.coasting)
 	if is_instance_valid(_speed_timer):
 		var finished_ms := maxi(1,_run_time_ms())
 		_show_run_time(finished_ms)
@@ -696,6 +697,7 @@ func show_secret_petal(petal: Texture2D) -> void:
 	if petal!=null:
 		_watch_toast.set("prize",petal)
 		_watch_toast.set("tint",Color("ffb0cb"))
+		_watch_toast.set("large",0.72)
 
 func show_secret_revealed() -> void:
 	show_banner("Secret revealed!",Color("462432"),Color("f4b998"))
