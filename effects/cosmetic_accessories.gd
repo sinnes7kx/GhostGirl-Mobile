@@ -4,6 +4,18 @@ const MOTION := preload("res://effects/cosmetic_motion.gd")
 const PAINTED := preload("res://art/painted_texture_source.gd")
 const ATLASES := preload("res://player/animation_atlases.gd")
 const WING_MESH := preload("res://effects/painted_wing_mesh.gd")
+const HEAD_LIGHT := preload("res://effects/headpiece_light.gdshader")
+## Modelled on her own head by tools/character/full_model/head_pieces.py: the crown of her head is the
+## middle of the picture and `MODELLED_SIZE` its width in world pixels, so they need no offset.
+const MODELLED_SIZE := 37.2
+## behind: drawn behind her. halo: light around it. sweep: the gleam that runs over it. twinkle: sparks on its bright spots.
+const MODELLED := {
+	"tiara_moon_pearl": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
+	"halo_crescent_stars": {"behind": true, "halo": 1.0, "sweep": 0.45, "twinkle": 0.9},
+	"horns_silver_imp": {"halo": 0.0, "sweep": 0.45, "twinkle": 0.25},
+	"comb_black_rose": {"halo": 0.0, "sweep": 0.25, "twinkle": 0.7},
+	"bow_moon_satin": {"halo": 0.0, "sweep": 0.55, "twinkle": 0.0},
+}
 const MAX_TRAIL := 24
 const TRAIL_LIFE := 1.15
 
@@ -65,6 +77,7 @@ var _particle_tex: Texture2D
 var _last_sample := Vector2.ZERO
 var _has_sample := false
 var _head_id := ""
+var _head_piece: Sprite2D
 var preview_motion := false
 var _sample_time := 0.0
 
@@ -96,6 +109,7 @@ func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_in
 	wings = Cosmetics.wearable_texture(_wing_id)
 	trail = Cosmetics.wearable_texture(_trail_id)
 	head_tint = Cosmetics.look_tint(head_instance)
+	_configure_head()
 	companion_tint = Cosmetics.look_tint(companion_instance)
 	wings_tint = Cosmetics.look_tint(wing_instance)
 	trail_tint = Cosmetics.look_tint(trail_instance)
@@ -114,6 +128,34 @@ func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_in
 	_configure_wings()
 	set_process(head!=null or companion!=null or wings!=null or trail!=null)
 	queue_redraw()
+
+func _configure_head() -> void:
+	if head==null or not MODELLED.has(_head_id):
+		if _head_piece!=null:
+			_head_piece.hide()
+		return
+	if _head_piece==null:
+		_head_piece = Sprite2D.new()
+		_head_piece.name = "Headpiece"
+		_head_piece.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		var own := ShaderMaterial.new()
+		own.shader = HEAD_LIGHT
+		_head_piece.material = own
+		add_child(_head_piece)
+	var look: Dictionary = MODELLED[_head_id]
+	_head_piece.texture = head
+	_head_piece.z_index = -1 if look.get("behind",false) else 0
+	for part in ["halo","sweep","twinkle"]:
+		(_head_piece.material as ShaderMaterial).set_shader_parameter(part,look[part])
+	_head_piece.show()
+	_place_head()
+
+func _place_head() -> void:
+	var anchor := _anchor("head",Vector2.ZERO,Vector2(0,-92))
+	var side := -1.0 if is_instance_valid(_sprite) and _sprite.flip_h else 1.0
+	var size := MODELLED_SIZE*_body_scale()/maxf(1.0,float(head.get_width()))
+	_head_piece.transform = Transform2D(anchor.get_rotation(),Vector2(size*side,size),0.0,anchor.origin)
+	_head_piece.self_modulate = Color(Color.WHITE.lerp(head_tint,0.55),self_modulate.a)
 
 func _configure_wings() -> void:
 	if _wing_mesh==null:
@@ -156,6 +198,8 @@ func _process(delta: float) -> void:
 		_update_wings(delta,alpha)
 	if trail!=null:
 		_update_trail(delta,alpha)
+	if head!=null and MODELLED.has(_head_id):
+		_place_head()
 	queue_redraw()
 
 func _update_wings(delta: float, alpha: float) -> void:
@@ -247,7 +291,7 @@ func _draw() -> void:
 			draw_set_transform(to_local(mote.at),mote.angle)
 			draw_texture_rect(_particle_tex,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(trail_tint,0.44),life*shimmer*0.78))
 		draw_set_transform(Vector2.ZERO)
-	if head!=null:
+	if head!=null and not MODELLED.has(_head_id):
 		var anchor := _anchor("head",headpiece_offset,Vector2(0,-92))
 		var dims := head.get_size()
 		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*headpiece_size*factor

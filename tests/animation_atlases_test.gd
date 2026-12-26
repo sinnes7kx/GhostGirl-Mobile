@@ -1,5 +1,6 @@
 extends Node
 const Atlases = preload("res://player/animation_atlases.gd")
+const Accessories = preload("res://effects/cosmetic_accessories.gd")
 const Orb = preload("res://player/moon_orb_effect.gd")
 var failures := 0
 
@@ -70,12 +71,39 @@ func _run() -> void:
 		Atlases.prepare(clothes)
 		Atlases.wear(sprite, clothes)
 		Atlases.select(sprite, "hook_walk", 1)
-		var layer := "dress" if entry.has("outfit") else "tie"
+		var layer := "dress" if entry.has("outfit") else ("tie" if entry.hair == "pigtails" else "hair")
 		var shown := (sprite.material as ShaderMaterial).get_shader_parameter(layer) as Texture2D
 		check(shown != null and shown == Atlases.texture("walk", layer, set_name) and shown.get_size() == Atlases.CELL * 8.0, String(entry.id) + " is worn in motion")
 		check(Atlases.clothes_of(sprite) == clothes, "an echo can copy " + String(entry.id))
+	var stage := Node2D.new()
+	add_child(stage)
+	var worn := AnimatedSprite2D.new()
+	worn.sprite_frames = frames
+	stage.add_child(worn)
+	var accessories := Accessories.new()
+	stage.add_child(accessories)
+	accessories.bind_sprite(worn)
+	for id: String in Accessories.MODELLED:
+		var known := false
+		for entry: Dictionary in Cosmetics.CATALOG:
+			known = known or (entry.id == id and entry.slot == "headpiece")
+		accessories.set_look({"id": id, "tint": 0}, {})
+		var piece := accessories.get_node_or_null("Headpiece") as Sprite2D
+		check(known and piece != null and piece.visible and piece.texture == Cosmetics.wearable_texture(id) and piece.texture != null, id + " is worn on her head")
+		Atlases.select(worn, "hook_walk", 1)
+		accessories._place_head()
+		var right := piece.transform.x.x
+		var at := stage.get_global_transform() * Atlases.point(worn, "head")
+		var follows := piece.global_position.distance_to(at) < 0.5
+		Atlases.select(worn, "hook_walk", -1)
+		accessories._place_head()
+		check(follows and right * piece.transform.x.x < 0.0, id + " follows her head and turns with her")
+	accessories.set_look({}, {})
+	check(not (accessories.get_node("Headpiece") as Sprite2D).visible, "a bare head stays bare")
+	stage.queue_free()
 	Atlases.wear(sprite, {})
 	Atlases.prepare({})
+	check((sprite.material as ShaderMaterial).get_shader_parameter("hair") == Atlases.texture("walk", "hair"), "her own long hair is back")
 	check((sprite.material as ShaderMaterial).get_shader_parameter("dress") == Atlases.texture("walk", "dress") and (sprite.material as ShaderMaterial).get_shader_parameter("tie") == null, "her own white dress is underneath")
 	var orb := Orb.new()
 	add_child(orb)
