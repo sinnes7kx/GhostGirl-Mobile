@@ -14,6 +14,9 @@ const TEXTURES := ["bronze","silver","gold","rose_gold"]
 # Provisional per-room targets in seconds: Silver, Gold, Rose Gold.
 # These are tuning data, never deadlines and never gate progression.
 const TARGETS := [[85,55,35],[100,65,43],[120,78,52],[130,85,56],[150,100,65],[165,110,73],[150,95,60],[175,115,75],[280,180,120],[145,95,60],[300,195,130],[140,90,60],[60,40,25],[60,40,25],[75,50,30],[90,60,40],[88,58,39],[95,65,42],[100,70,44],[110,74,47]]
+# A rebuilt room gets a new layout number: old times no longer compare, so its
+# best restarts, while the stopwatch already earned there is kept.
+const LAYOUTS := {"checkerboard_sacristy":2}
 const DISPLAY_SLOTS := 6
 const DECORATIONS := ["None","Lantern","Clockwork gear","Carved stone"]
 const DECOR_PATHS := ["","res://art/clockwork_nave/lantern.png","res://art/clockwork_nave/background_cog.png","res://art/clockwork_nave/sacristy_stone.png"]
@@ -52,7 +55,12 @@ func entry(room: String) -> Dictionary:
 		return {"best":0,"route_best":0,"tier":-1,"clears":0}
 	var best := maxi(0,int(_config.get_value(room,"best",0)))
 	var route_best := maxi(0,int(_config.get_value(room,"route_best",0)))
-	return {"best":best,"route_best":route_best,"tier":tier_for(room,route_best),"clears":maxi(0,int(_config.get_value(room,"clears",0)))}
+	var kept := clampi(int(_config.get_value(room,"kept_tier",-1)),-1,TIERS.size()-1)
+	if int(_config.get_value(room,"layout",1))!=int(LAYOUTS.get(room,1)):
+		kept = maxi(kept,tier_for(room,route_best))
+		best = 0
+		route_best = 0
+	return {"best":best,"route_best":route_best,"tier":maxi(kept,tier_for(room,route_best)),"clears":maxi(0,int(_config.get_value(room,"clears",0)))}
 
 func record_clear(room: String,ms: int,qualified: bool) -> Dictionary:
 	if not tracks(room) or ms<=0:
@@ -65,7 +73,9 @@ func record_clear(room: String,ms: int,qualified: bool) -> Dictionary:
 	_config.set_value(room,"best",best)
 	_config.set_value(room,"route_best",route_best)
 	_config.set_value(room,"clears",int(prior.clears)+1)
-	var tier := tier_for(room,route_best)
+	_config.set_value(room,"layout",int(LAYOUTS.get(room,1)))
+	_config.set_value(room,"kept_tier",int(prior.tier))
+	var tier := maxi(int(prior.tier),tier_for(room,route_best))
 	# Newly earned stopwatches automatically occupy the first empty display
 	# slot if that room has not been placed already.
 	if tier>=0 and int(prior.tier)<0 and not displayed_rooms().has(room):

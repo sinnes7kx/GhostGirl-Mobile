@@ -5,7 +5,7 @@ The first wing should teach a mechanic in a safe situation, then require a secon
 ## Proposed room-by-room changes (design, not yet implemented)
 1. The Weighed Door — keep the first crate tutorial but add an overhead service gallery and second plate that holds a gate while a different object is moved below; require using the same crate twice.
 2. Lantern Bride — split the chapel into an upper bridal gallery and dark crypt. Carry light to reveal a route, send lantern down a chute, then retrieve and use it to light a different receiver. No blind mandatory jumping.
-3. Checkerboard Sacristy — heavy stone can select which floor section collapses. Use a removable counterweight to set the lower route before releasing the upper bridge. Add an accessible reset lever.
+3. Checkerboard Sacristy — **built**: one plate swaps two floors, and two weights trade places. See CHECKERBOARD_SACRISTY.md.
 4. Second Hand — movable gear powers the clock. Ride to an upper gallery, retrieve the gear through a hook opening, stop the hand at a useful position, and use the stationary hand as part of a return route.
 5. Moon-lock Conservatory — three floors with an interconnected moonlight circuit. Rotate or carry a prism to route light to the lift, then redirect the same beam to expose an anchor and a gate.
 6. The Long Chain — finale of first wing. Route across lower, middle and upper floors; use a weight circuit and adjustable anchor to cross back through a transformed chamber. A small optional watch route rewards comprehension.

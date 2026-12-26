@@ -29,6 +29,19 @@ func _run() -> void:
 	check(practice.best==16000 and practice.tier==-1,"Spore Sea tracks a best time without a campaign trophy")
 	reloaded.record_clear("lucid_spore_room",17000,false)
 	check(StopwatchRecords.new(path).entry("lucid_spore_room").best==16000,"Spore Sea best survives a slower attempt and reload")
+	# A room rebuilt since the record was set: medal kept, times restart.
+	var old := ConfigFile.new()
+	old.load(path)
+	for pair in [["best",40000],["route_best",51000],["clears",4]]:
+		old.set_value("checkerboard_sacristy",pair[0],pair[1])
+	old.save(path)
+	var rebuilt := StopwatchRecords.new(path)
+	var before := rebuilt.entry("checkerboard_sacristy")
+	check(before.tier==3 and before.best==0 and before.route_best==0 and before.clears==4,"rebuilt room keeps its stopwatch and restarts its times")
+	rebuilt.record_clear("checkerboard_sacristy",110000,true)
+	var after := StopwatchRecords.new(path).entry("checkerboard_sacristy")
+	check(after.tier==3 and after.best==110000 and after.route_best==110000 and after.clears==5,"first new clear sets a new best without demoting the stopwatch")
+	reloaded = rebuilt
 	for tier in 4:
 		var texture := StopwatchRecords.texture_for(tier)
 		check(texture!=null and texture.get_width()>0,"imported "+StopwatchRecords.TIERS[tier]+" stopwatch artwork")

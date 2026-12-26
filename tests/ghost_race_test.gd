@@ -38,6 +38,16 @@ func _run() -> void:
 		await preload("res://tests/test_shutdown.gd").finish(self,failures)
 		return
 	check(not GhostTape.save_best(tape,directory),"equal run cannot overwrite best tape")
+	# A recording from before a room was rebuilt steps aside for a new run.
+	var moved := tape.duplicate(true)
+	moved.room = "checkerboard_sacristy"
+	var moved_path := directory.path_join("checkerboard_sacristy.ghost.json")
+	var before := FileAccess.open(moved_path,FileAccess.WRITE)
+	before.store_string(JSON.stringify(moved))
+	before.close()
+	check(GhostTape.read(moved_path).is_empty(),"a ghost of the old layout does not race in the rebuilt room")
+	check(GhostTape.save_best(moved,directory) and not GhostTape.read(moved_path).is_empty(),"a new run replaces it")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(moved_path))
 	var invalid := tape.duplicate(true)
 	invalid.samples[0][3] = "res://not_an_animation.gd"
 	check(GhostTape.validate(invalid).is_empty(),"unknown animation rejected")

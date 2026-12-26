@@ -65,7 +65,15 @@ static func read(path: String) -> Dictionary:
 	var file := FileAccess.open(path,FileAccess.READ)
 	if file==null or file.get_length()<=0 or file.get_length()>MAX_BYTES:
 		return {}
-	return validate(JSON.parse_string(file.get_as_text()))
+	var value: Variant = JSON.parse_string(file.get_as_text())
+	var tape := validate(value)
+	# A run through a room that has since been rebuilt no longer fits it.
+	if tape.is_empty() or not number(value.get("layout",1),1,1000,true) or float(value.get("layout",1))!=_layout(tape.room):
+		return {}
+	return tape
+
+static func _layout(room: String) -> float:
+	return float(StopwatchRecords.LAYOUTS.get(room,1))
 
 static func save_best(value: Dictionary, directory: String = DIRECTORY) -> bool:
 	var tape := validate(value)
@@ -81,7 +89,9 @@ static func save_best(value: Dictionary, directory: String = DIRECTORY) -> bool:
 	var file := FileAccess.open(temp,FileAccess.WRITE)
 	if file==null:
 		return false
-	file.store_string(JSON.stringify(tape))
+	var saved := tape.duplicate()
+	saved["layout"] = _layout(tape.room)
+	file.store_string(JSON.stringify(saved))
 	var error := file.get_error()
 	file.close()
 	if error!=OK:

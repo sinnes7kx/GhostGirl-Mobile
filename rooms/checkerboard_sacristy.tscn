@@ -4,8 +4,9 @@
 [ext_resource type="Script" path="res://rooms/checkerboard_sacristy.gd" id="1_room"]
 [ext_resource type="PackedScene" path="res://props/block.tscn" id="2_block"]
 [ext_resource type="PackedScene" path="res://props/sacristy_block.tscn" id="3_crate"]
-[ext_resource type="PackedScene" path="res://props/fragile_tile.tscn" id="12_tile"]
-[ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="4_ring"]
+[ext_resource type="Script" path="res://puzzle/phase_block.gd" id="12_phase"]
+[ext_resource type="Script" path="res://puzzle/circuit.gd" id="14_circuit"]
+[ext_resource type="PackedScene" path="res://props/crate.tscn" id="4_crate"]
 [ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="5_plate"]
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="6_gate"]
 [ext_resource type="PackedScene" path="res://props/zone.tscn" id="7_zone"]
@@ -62,14 +63,59 @@ self_modulate = Color(1, 1, 1, 0)
 position = Vector2(1060, 620)
 size = Vector2(540, 200)
 
-[node name="Ring" parent="." instance=ExtResource("4_ring")]
-position = Vector2(910, 300)
-chain_length = 300.0
+[node name="WallOverGate" parent="." instance=ExtResource("2_block")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1495, -200)
+size = Vector2(30, 600)
+look = 2
+
+[node name="Counter" parent="." groups=["no_wall_catwalk"] instance=ExtResource("2_block")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(195, 413)
+size = Vector2(90, 12)
+collision_layer = 64
+
+[node name="FarStep" parent="." groups=["no_wall_catwalk"] instance=ExtResource("2_block")]
+position = Vector2(1275, 576)
+size = Vector2(120, 44)
+look = 1
 
 [node name="Plate" parent="." instance=ExtResource("5_plate")]
-player_can_activate = false
-position = Vector2(640, 620)
+position = Vector2(330, 620)
 width = 84.0
+
+[node name="FarPlate" parent="." instance=ExtResource("5_plate")]
+player_can_activate = false
+position = Vector2(1335, 576)
+width = 84.0
+
+[node name="DarkBridge" type="StaticBody2D" parent="."]
+position = Vector2(760, 620)
+script = ExtResource("12_phase")
+size = Vector2(300, 26)
+tint = Color(0.6, 0.5, 1, 1)
+
+[node name="PaleShelf" type="StaticBody2D" parent="."]
+position = Vector2(840, 340)
+script = ExtResource("12_phase")
+size = Vector2(140, 26)
+solid_when_powered = false
+tint = Color(1, 0.9, 0.72, 1)
+
+[node name="FloorCircuit" type="Node2D" parent="."]
+script = ExtResource("14_circuit")
+inputs = Array[NodePath]([NodePath("../Plate")])
+outputs = Array[NodePath]([NodePath("../DarkBridge"), NodePath("../PaleShelf")])
+path = PackedVector2Array(330, 632, 760, 632)
+
+[node name="GateCircuit" type="Node2D" parent="."]
+script = ExtResource("14_circuit")
+inputs = Array[NodePath]([NodePath("../FarPlate")])
+outputs = Array[NodePath]([NodePath("../Gate")])
+path = PackedVector2Array(1335, 632, 1510, 632)
+
+[node name="RecallSeal" type="Marker2D" parent="."]
+position = Vector2(985, 440)
 
 [node name="Gate" parent="." instance=ExtResource("6_gate")]
 position = Vector2(1510, 620)
@@ -85,7 +131,10 @@ kind = 1
 size = Vector2(60, 200)
 
 [node name="HeavyBlock" parent="." instance=ExtResource("3_crate")]
-position = Vector2(360, 620)
+position = Vector2(910, 340)
+
+[node name="Crate" parent="." instance=ExtResource("4_crate")]
+position = Vector2(240, 391)
 
 [node name="Player" parent="." instance=ExtResource("8_player")]
 position = Vector2(120, 620)
@@ -110,31 +159,7 @@ next_room = "res://rooms/second_hand.tscn"
 script = ExtResource("10_art")
 
 
-[node name="Tile0" parent="." instance=ExtResource("12_tile")]
-position = Vector2(760, 620)
-tile_index = 0
-
-[node name="Tile1" parent="." instance=ExtResource("12_tile")]
-position = Vector2(810, 620)
-tile_index = 1
-
-[node name="Tile2" parent="." instance=ExtResource("12_tile")]
-position = Vector2(860, 620)
-tile_index = 2
-
-[node name="Tile3" parent="." instance=ExtResource("12_tile")]
-position = Vector2(910, 620)
-tile_index = 3
-
-[node name="Tile4" parent="." instance=ExtResource("12_tile")]
-position = Vector2(960, 620)
-tile_index = 4
-
-[node name="Tile5" parent="." instance=ExtResource("12_tile")]
-position = Vector2(1010, 620)
-tile_index = 5
-
 [node name="HiddenWatch" parent="." instance=ExtResource("13_watch")]
-position = Vector2(1175, 580)
+position = Vector2(1165, 348)
 z_index = 2
 watch_id = "checkerboard_sacristy"

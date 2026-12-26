@@ -12,6 +12,7 @@ var _here := 0.0
 var _clock := 0.0
 
 func _ready() -> void:
+	PAINTED.prepare(self)
 	add_to_group("no_wall_catwalk")
 	collision_layer = 1
 	collision_mask = 0
