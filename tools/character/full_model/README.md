@@ -23,7 +23,12 @@ Draw a shoe over both feet, keep the sheet size, and lay it over her body.
 `feet.py`, then `heels.py make`. `heels.py show STYLE OUT.png` renders a pair alone (`ivory`, `rose`, `patch`).
 `heels.py wear GIRL.glb STYLE OUT.glb` puts them on her finished figure (a GLB with the parts Body, Dress, Hair and
 Head), with stockings up under the hem and all of her raised onto the heel; `heels.py look OUT.glb OUT.png` renders it.
-They are not in the animations yet: the feet in `motion.py` are still flat. Keep her GLBs out of this public repository.
+Keep her GLBs out of this public repository.
+
+`heels_on.py render STYLE SHEET`, then `heels_on.py pack STYLE SHEET...`, puts them into her animations without any model
+of her: body sheets with stockings and shoes in `art/player/girl/shoes/STYLE/`, one style per dress. A sheet can only be
+packed when `art/player/girl/feet` and her body sheet show the same frames. So far: walk, idle, calm, nails. The game does
+not use them yet; when it does, she must be drawn 5 sheet pixels (about 2 game pixels) higher, because of the heel.
 
 ## Animation
 
