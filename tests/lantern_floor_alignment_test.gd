@@ -21,15 +21,15 @@ func _run() -> void:
 	var left := room.get_node("FloorLeft") as Block
 	var right := room.get_node("FloorRight") as Block
 	var player := room.get_node("Player") as Player
-	var receiver := room.get_node("Receiver") as Node2D
+	var ledge := room.get_node("FarLaceLow") as Node2D
 	# Measured on 2400x1230 source: both checkerboard surfaces have a
 	# usable central tread at source y=894 (596 world units at 2/3 scale).
 	var tread_y := painting.position.y + painting.size.y * (894.0/1230.0)
-	print("ALIGNMENT painted tread=",tread_y," left=",left.position.y," right=",right.position.y," receiver=",receiver.position.y," player=",player.position.y)
+	print("ALIGNMENT painted tread=",tread_y," left=",left.position.y," right=",right.position.y," player=",player.position.y)
 	check(painting.texture.get_size()==Vector2(2400,1230) and painting.size==Vector2(1600,820),"original painting and proportions retained")
 	check(absf(left.position.y-tread_y)<=3.0 and absf(right.position.y-tread_y)<=3.0,"painted tread matches both physical floors")
 	check(player.is_on_floor() and absf(player.position.y-tread_y)<=3.0,"grounded player is on visible tread")
-	check(absf(receiver.position.y-tread_y)<=3.0,"receiver base rests on visible tread")
+	check(absf(ledge.position.y-(right.position.y-75.0))<=3.0,"first lace step is one easy jump above the tread")
 	check(absf(painting.position.x+painting.size.x*(1140.0/2400.0)-left.position.x-left.size.x)<=6.0 and absf(painting.position.x+painting.size.x*(1590.0/2400.0)-right.position.x)<=6.0,"painted gap remains horizontally registered")
 	check(Rect2(room.camera_bounds).encloses(Rect2(painting.position,painting.size)) and Rect2(painting.position,painting.size).encloses(Rect2(room.camera_bounds)),"camera bounds match painting extent")
 	if not capture.is_empty() and DisplayServer.get_name()!="headless":

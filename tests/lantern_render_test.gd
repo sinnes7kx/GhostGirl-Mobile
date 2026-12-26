@@ -30,11 +30,11 @@ func _run() -> void:
 	var vp := get_viewport()
 	var dark := vp.get_texture().get_image()
 	var canvas := vp.get_canvas_transform()
-	var probe := canvas*Vector2(1290,475)
+	var probe := canvas*Vector2(1150,340)
 	var size := Vector2(dark.get_size())
 	var px := Vector2i(clampf(probe.x,0,size.x-1),clampf(probe.y,0,size.y-1))
-	check(probe.x>=0 and probe.x<size.x and probe.y>=0 and probe.y<size.y,"shrine lighting probe visible")
-	place(cargo,Vector2(1240,598))
+	check(probe.x>=0 and probe.x<size.x and probe.y>=0 and probe.y<size.y,"far lighting probe visible")
+	place(cargo,Vector2(1160,433))
 	await settle(100)
 	var lit := vp.get_texture().get_image()
 	var brighter := 0
@@ -42,7 +42,7 @@ func _run() -> void:
 		for x in range(maxi(0,px.x-36),mini(lit.get_width(),px.x+36),3):
 			if lit.get_pixel(x,y).get_luminance()>dark.get_pixel(x,y).get_luminance()+0.025:
 				brighter += 1
-	check(brighter>50,"actual shrine pixels brighten: %d samples" % brighter)
+	check(brighter>50,"actual far wall pixels brighten: %d samples" % brighter)
 	var capture := OS.get_environment("GHOST_GIRL_CAPTURE_DIR")
 	if not capture.is_empty():
 		dark.save_png(capture.path_join("Lantern_Bride_Dark.png"))

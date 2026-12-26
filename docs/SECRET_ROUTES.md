@@ -5,7 +5,7 @@ This page contains spoilers. A room-specific action reveals its watch for the re
 | Room | Reveal and route |
 |---|---|
 | The Weighed Door | Take the extra upper hook route near the start. Land on the high ledge and approach the watch above it. |
-| Lantern Bride | Bring the lit lantern back to the left of the starting area. Its light reveals the watch nearby. |
+| Lantern Bride | Before crossing, carry the lantern back to the mirror on the far left. Its light reveals the watch. |
 | Checkerboard Sacristy | Push the heavy stone to the far bank, then jump from it to the watch overhead. |
 | Second Hand | Charge the gear and living contacts to latch the mechanism. Take the route toward the watch on the right landing. |
 | Moon-lock Conservatory | Power the lower sigil, then return to the far-left end of the lower reservoir. |

@@ -1,7 +1,35 @@
-# Clockwork Nave — Lantern Bride
+# Wing I — Lantern Bride (Room 2)
 
-The Weighed Door now uses its original painted hall and separate interactive prop textures. Completing it opens the Continue panel and enters Lantern Bride, a second original chapel painting, rather than issuing a Memory Chest roll in every room. Both rooms use the existing shared player and HUD.
+What the lantern lights is real; what it leaves is a memory. Bridal lace bears weight, and the ring over the chasm can be hooked, only inside the lantern's circle. Carrying it takes both her hands, and a hook needs one.
 
-Lantern Bride: collect the lantern with Hand (or Rose Hook), carry it to the edge, throw it across, then latch the ring and swing across. A settled lantern near the brass receiver opens the gate; a player alone cannot activate it. The right-bank darkness is a lightweight world-space shader that follows the lantern. The lantern reuses Crate physics/animations; its sprite and glow are separate from collision. An optional pocket watch in the starting alcove appears only near the lantern and persists in `user://clockwork_watches.cfg`; the HUD count is room-local. No watch rewards or new chest rolls are awarded yet. The preview ends with a replay or optional Parlour visit until Level 3 is added.
+## The puzzle
 
-Validation: Godot 4.5.1 headless `--path game --fixed-fps 60 res://tests/lantern_bride_test.tscn` passed 18 checks, including the actual hook, carry, throw, swing and exit of both authored scenes, light gate and hidden watch save. Local fixture uses the main branch Player, Crate, HookRing, PressurePlate, Gate and touch scripts, with simplified Room/Block/Zone and stub cosmetics/reward autoloads; full checkout and phone testing remain outstanding. OpenGL rendered the chapel and its darkness shader. No player or animation assets changed; PR #8 is independent.
+1. **See it.** The lace beside the lantern is solid from the start. Carried to the very edge, the light still does not reach the ring.
+2. **Let go of it.** From the near lace she throws the lantern into the dark. Its own light wakes the lace that catches it, and the lace she stood on is gone. The ring is now real and her hands are free.
+3. **Send for it.** On the far bank the light is behind her. The Rose Hook reaches back across the chasm and brings it over; the way back fades.
+4. **One light, two candles.** The gate opens while both altar candles burn. No place on the floor reaches both, and neither does the low lace. Left on the high lace, the lantern holds up its own floor and lights the two.
+
+The tempting mistake is throwing the lantern straight across, as the gate seems to ask: then nothing lights the ring.
+
+Nothing is timed. A lantern lost in the chasm comes back on whichever bank she stands on; if she falls while it is beyond the chasm, both begin again together. From the first bank a moon orb at the seal on the column calls it home.
+
+**The clever way out:** the silver ring by the gate needs no light and carries her over the bars, past a hidden petal. **Hidden watch:** carry the light the wrong way first, back to the mirror.
+
+## Construction
+
+Everything is placed in `rooms/lantern_bride.tscn` and editable in Godot. New pieces, reusable in any room:
+
+- `puzzle/lantern_light.gd` – child of a crate; `radius` is the reach of its light.
+- `puzzle/lace_block.gd` – a one-way floor that is solid only in that light and stops what lands on it.
+- `puzzle/lantern_ring.gd` – a hook ring that exists only in that light, and lets go of her without it.
+- `puzzle/candle_sconce.gd` – burns while a steady lantern is near; works as a `PuzzleCircuit` input.
+
+`tools/level_art/lantern_bride_props.py` cuts the lace, candles and flame out of the room's own painting.
+
+Distances are tuned together. Moving a lace, ring or candle, or changing `radius`, can open a shortcut; `tests/lantern_art_test.tscn` tries them all.
+
+This room has layout number 2 in `progression/stopwatch_records.gd`.
+
+## Validation
+
+`tests/lantern_bride_test.tscn` solves the room from the spawn with real input and takes the clever way out. `tests/lantern_art_test.tscn` covers light, recoveries, throws from every spot, and the shortcuts that must fail. Film the solution with `GHOST_ONLY_BRIDE=1` and `--write-movie`.

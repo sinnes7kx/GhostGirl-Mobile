@@ -16,7 +16,7 @@ const TEXTURES := ["bronze","silver","gold","rose_gold"]
 const TARGETS := [[85,55,35],[100,65,43],[120,78,52],[130,85,56],[150,100,65],[165,110,73],[150,95,60],[175,115,75],[280,180,120],[145,95,60],[300,195,130],[140,90,60],[60,40,25],[60,40,25],[75,50,30],[90,60,40],[88,58,39],[95,65,42],[100,70,44],[110,74,47]]
 # A rebuilt room gets a new layout number: old times no longer compare, so its
 # best restarts, while the stopwatch already earned there is kept.
-const LAYOUTS := {"checkerboard_sacristy":2}
+const LAYOUTS := {"lantern_bride":2,"checkerboard_sacristy":2}
 const DISPLAY_SLOTS := 6
 const DECORATIONS := ["None","Lantern","Clockwork gear","Carved stone"]
 const DECOR_PATHS := ["","res://art/clockwork_nave/lantern.png","res://art/clockwork_nave/background_cog.png","res://art/clockwork_nave/sacristy_stone.png"]
