@@ -12,6 +12,8 @@ var counterweight_ready := false
 var lower_crossed := false
 var upper_crossed := false
 var upper_revealed := false
+## Up over the broken end of the catwalk straight from the lower ring: no counterweight, lift or seal.
+var skipped := false
 var _lower_attached := false
 var _upper_attached := false
 
@@ -61,15 +63,24 @@ func _physics_process(_delta: float) -> void:
 		upper_crossed = true
 		if not gate.is_open:
 			gate.set_open(true)
+	if _lower_attached and not lift.powered and player.is_on_floor() and player.position.x <= 680.0 and absf(player.position.y - 390.0) < 8.0:
+		skipped = true
+		if not gate.is_open:
+			gate.set_open(true)
 	if player.position.y > 700.0 and not tether:
 		_upper_attached = false
 	watch.update_reveal(player, lower_crossed)
 
 func _on_exit() -> void:
-	if counterweight_ready and lower_crossed and upper_crossed and gate.is_open:
+	if skipped or (counterweight_ready and lower_crossed and upper_crossed and gate.is_open):
 		super._on_exit()
 
+func finishes_off_route() -> bool:
+	return skipped and not upper_crossed
+
 func puzzle_hint() -> String:
+	if skipped:
+		return "The west door is open."
 	if not counterweight_ready:
 		return "Send the counterweight to the brass plate across the lower gap."
 	if not lower_crossed:

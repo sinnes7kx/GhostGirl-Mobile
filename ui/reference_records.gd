@@ -109,21 +109,43 @@ func configure(reference: Control, personal: Callable, global_tab: Callable, rep
 	_back = _button("Back",Rect2(562.5,849,350,88),back)
 	ART.style_tree(_scroll,_face)
 	if race.is_valid():
-		var full := _replay.size
-		_replay.size.x = full.x*0.49
+		# Three buttons share the footer: same height and lettering, room around every word.
 		_replay.text = "Replay"
-		_race = _button("Race ghost",Rect2(0,0,180,58),race)
-		_race.position = _replay.position + Vector2(full.x*0.51,0)
-		_race.size = Vector2(full.x*0.49,full.y)
-		_race.add_theme_font_size_override("font_size",24)
+		_race = _button("Race ghost",Rect2(343,849,326,88),race)
+		_place(_replay,Rect2(83,849,240,88))
+		_place(_daily,Rect2(218,849,390,88))
+		_place(_back,Rect2(689,849,240,88))
+		_fit_text([_replay,_race,_back],30)
+	_fit_text([_daily],30)
+	_fit_text([_global_tab,_personal_tab],30)
+	_fit_text([_sort],26,100.0)
 	_daily.hide()
 	_replay.disabled = true
+
+## The serif differs from device to device: one size for the whole group, small enough that
+## every word stays clear of the ornaments at both ends of its frame.
+func _fit_text(buttons: Array[Button], px: int, ornaments: float = 128.0) -> void:
+	for button in buttons:
+		var words: Array[String] = [button.text]
+		if button is OptionButton:
+			for i in (button as OptionButton).item_count:
+				words.append((button as OptionButton).get_item_text(i))
+		for word in words:
+			while px>16 and _records_face.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>button.size.x-ornaments:
+				px -= 1
+	for button in buttons:
+		button.add_theme_font_size_override("font_size",px)
 
 func _label(value: String, rect: Rect2, px: int) -> Label:
 	var label := _reference.text_at(_rect(rect),value,px,_records_face) as Label
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	label.add_theme_color_override("font_color",ROSE_INK)
 	return label
+
+func _place(button: Button, rect: Rect2) -> void:
+	var bounds := _rect(rect)
+	button.position = bounds.position
+	button.size = bounds.size
 
 func _button(value: String, rect: Rect2, action: Callable) -> Button:
 	var button := Button.new()
@@ -133,7 +155,7 @@ func _button(value: String, rect: Rect2, action: Callable) -> Button:
 	button.add_theme_font_size_override("font_size",34)
 	_apply_rose_ink(button)
 	for state in ["normal","disabled","hover","pressed","hover_pressed","focus"]:
-		var active: bool = state in ["hover","pressed","hover_pressed"]
+		var active: bool = state in ["pressed","hover_pressed"]
 		var tint := Color(1.0,0.94,1.0,0.55) if state=="disabled" else Color.WHITE
 		if state=="focus":
 			button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
@@ -144,17 +166,7 @@ func _button(value: String, rect: Rect2, action: Callable) -> Button:
 	button.position = bounds.position
 	button.size = bounds.size
 	button.pressed.connect(action)
-	_sync_live_feedback(button)
 	return button
-
-# Native GUI signals may precede the final is_hovered() state. Recheck after
-# dispatch so the same home-menu shader ramps rather than only swapping textures.
-func _sync_live_feedback(button: BaseButton) -> void:
-	var feedback := button.get_node_or_null("EtherealFeedback")
-	if feedback==null:
-		return
-	button.mouse_entered.connect(func() -> void: feedback.call_deferred("_refresh"))
-	button.mouse_exited.connect(func() -> void: feedback.call_deferred("_refresh"))
 
 func _apply_rose_ink(button: BaseButton) -> void:
 	button.add_theme_color_override("font_color",ROSE_INK)
@@ -190,15 +202,13 @@ func _dropdown(rect: Rect2) -> OptionButton:
 	option.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	option.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var normal := _ornament_box("records_filter",65.0,23.0,Color.WHITE)
-	var hover := _ornament_box("records_tab_active",65.0,23.0,Color.WHITE)
 	var pressed := _ornament_box("records_tab_active",65.0,23.0,Color.WHITE)
-	for frame in [normal,hover,pressed]:
+	for frame in [normal,pressed]:
 		frame.content_margin_left = 42.0
 		frame.content_margin_right = 40.0
 	option.add_theme_constant_override("arrow_margin",40)
-	for state in ["normal","disabled"]:
+	for state in ["normal","disabled","hover"]:
 		option.add_theme_stylebox_override(state,normal)
-	option.add_theme_stylebox_override("hover",hover)
 	option.add_theme_stylebox_override("pressed",pressed)
 	option.add_theme_stylebox_override("hover_pressed",pressed)
 	option.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
@@ -206,7 +216,6 @@ func _dropdown(rect: Rect2) -> OptionButton:
 	var bounds := _rect(rect)
 	option.position = bounds.position
 	option.size = bounds.size
-	_sync_live_feedback(option)
 	return option
 
 func _set_tabs() -> void:
@@ -216,7 +225,7 @@ func _set_tabs() -> void:
 		tab.add_theme_font_size_override("font_size",34)
 		_apply_rose_ink(tab)
 		for state in ["normal","hover","pressed","hover_pressed","disabled"]:
-			tab.add_theme_stylebox_override(state,_surface(selected or state in ["hover","pressed","hover_pressed"]))
+			tab.add_theme_stylebox_override(state,_surface(selected or state in ["pressed","hover_pressed"]))
 		tab.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	_replay.visible = not _global
 	if is_instance_valid(_race):
@@ -384,7 +393,6 @@ func _add_row(rank: String, player: String, level: String, time: String, room: S
 		row.tooltip_text = level+" · "+time
 		_row_buttons[room] = row
 		FEEDBACK.attach(row)
-		_sync_live_feedback(row)
 		row.pressed.connect(_select_room.bind(room))
 
 func _align_headings() -> void:

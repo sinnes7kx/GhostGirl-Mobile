@@ -146,6 +146,48 @@ func _run() -> void:
 		overview.make_current()
 		await frames(5)
 		await capture("Overview")
+	replay.queue_free()
+	await frames(2)
+	await _skip_fixture()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self, failures)
+
+## The clever way up: from the lower ring onto the broken ledge, then over the cut end of the catwalk.
+func _skip_fixture() -> void:
+	var room := load("res://rooms/long_chain.tscn").instantiate() as Room
+	add_child(room)
+	var p := room.get_node("Player") as Player
+	var gate := room.get_node("Gate") as Gate
+	var low := room.get_node("LowerRing") as HookRing
+	await frames(10)
+	p.global_position = Vector2(300,390)
+	await frames(30)
+	check(not room.skipped and not gate.is_open,"standing upstairs without the swing opens nothing")
+	p.global_position = Vector2(620,850)
+	await frames(10)
+	await tap("hook")
+	for i in 60:
+		if p.hook_state == Player.Hook.SWINGING:
+			break
+		await frames(1)
+	check(p.hook_state == Player.Hook.SWINGING and p.hook_target == low,"the lower ring holds her")
+	await frames(3)
+	p.global_position = Vector2(716,508)
+	p.velocity = Vector2.ZERO
+	p.release_hook(false)
+	await frames(20)
+	check(p.is_on_floor() and absf(p.position.y-512.0) < 4.0 and not room.skipped,"the broken ledge carries her, but is not the way out yet")
+	Input.action_press("jump")
+	await frames(16)
+	Input.action_press("move_left")
+	await frames(12)
+	Input.action_release("jump")
+	await frames(30)
+	Input.action_release("move_left")
+	await frames(4)
+	check(room.skipped and gate.is_open and not room.get_node("MoonLift").powered,"over the cut end: the gate opens without the finale circuit")
+	await move_to(p,60)
+	check(room.is_solved and room.off_route,"and the room knows it was not the intended way")
+	room.queue_free()
+	await frames(2)
