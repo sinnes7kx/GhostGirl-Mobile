@@ -1,6 +1,6 @@
 """rig.py bake CLIP... | rig.py build OUT.glb   the finished character as a rigged GLB with her performances.
 
-`bake` turns clips of motion.py/acting.py into bone movement (GG_WORK/rig/CLIP.npz); run several side by side.
+`bake` turns clips of motion.py/acting.py into bone movement (GG_WORK/rig/CLIP.npz).
 `build` skins the same mesh to those bones, fitting the weights to the real shapes, and writes the file.
 Bones follow Godot's humanoid names; hair and skirt are chains that carry the simulated cloth.
 Clips where she hangs from a chain are left out: her arms are longer there than bones allow."""

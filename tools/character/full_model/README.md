@@ -72,3 +72,10 @@ throw, start the first pass at 0.24 s, where `airhook` ends.
   on the same body and the same moving skirt. `GG_OUTFIT=patchwork sheets.py ...` renders and packs a full set for a dress,
   `GG_HAIR=pigtails sheets.py ...` the extra hair layer. A new dress is one function in `outfits.py`.
 - `export_glb.py` writes the finished character as a GLB file.
+
+## Rigged model
+
+`rig.py bake CLIP...` (split the clips over a few processes), then `rig.py build OUT.glb`. Twelve performances on one skeleton with
+Godot's humanoid bone names, hair and skirt as bone chains carrying the simulated cloth, a `Blink` shape key, and
+`LeftGripPoint`, `RightGripPoint`, `HaloPoint` and `WingsPoint` to attach things to. Clips ending in `-loop` loop by themselves in Godot.
+Fitted weights are kept in `$GG_WORK/rig/weights.npz`; delete it after changing the mesh or the bones. Do not commit the GLB.

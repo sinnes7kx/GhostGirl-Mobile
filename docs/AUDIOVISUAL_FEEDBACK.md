@@ -8,6 +8,14 @@
 
 **The clever way out.** Leaving a room whose `Gate` is still shut sets `Room.off_route`: its own sound and title, and the first time the Black Rose Gown (`Cosmetics.check_shortcut_reward`), introduced by `ui/new_item.gd`. In The Weighed Door it is the ordinary second ring: one swing falls short of the gate, a second, bigger one let go high clears it. A room with `shortcut_surprise` on (Lantern Bride, Velvet Reversal) also gives one random Memory Chest piece she does not have yet, once (`Cosmetics.check_shortcut_surprise`). Rooms without that route keep their own exit rule.
 
+**Moon arc.** Throwing an object, throwing the hook and casting draw a crescent of moonlight around her arm (`effects/moon_arc.gd`, `Player._swing_arc`). It turns towards the aim, takes the colour of the equipped spell, stays behind her and is gone after 0.4 s. It is never part of her sheets.
+
 **Secrets.** `props/hidden_petal.gd` marks a high route with a glint and a falling petal and pays 10 thread once. A found secret leaps into the screen by `ui/secret_prize.gd`; a record flashes by `ui/record_flash.gd`. Neither stops play.
 
 **Metal and iron.** `tools/level_art/ring3d.py` renders the hook ring (24 angles) and chain, `spikes.py` the spikes. `clean_props.py` made the earlier painted ring, kept in `art/weighed_door/painted_ring`.
+
+## Shadows on the floor
+
+`GroundShadow.under(body, width, lower_edge)` (`effects/ground_shadow.gd`) lays a soft shadow on the floor below her,
+crates, moonstones and the sacristy blocks. It shrinks and fades with height, follows a thrown thing along the ground
+and ends where the floor ends. It is only drawn; nothing collides with it.

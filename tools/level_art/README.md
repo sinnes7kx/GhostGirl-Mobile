@@ -16,6 +16,9 @@ the scripts and change the traced outlines and the `k_...` depths: 0 is the
 plane she walks on, 0.44 the view outside, negative is in front of her.
 Anything she stands on or touches must stay at 0.
 
+`spikes.py OUT_DIR` makes the pit spikes (Blender shapes, painted over in the hall's colours); `clean_pit.py` removed a
+hard-edged strip of masonry from `front.webp` behind them.
+
 In the room, `PaintedRoom` (`effects/painted_depth.gd`) tells the layers where
 the viewer stands. Nothing moves in the editor. To see the flat painting again,
 hide `PaintedRoom` and show `HallPainting`.

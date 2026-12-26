@@ -132,8 +132,15 @@ def toll():                                                      # midnight: the
     return hall(add((one, 0, .8), (one, 1.15, .9), (one, 2.3, 1.)), .4, 1.1, 4200, 2.2)
 def tock(k): return hall(add((stone(k, 1.3), 0, .8), (ring(233 + 8 * k, STEEL[:5], (1, .7, .5, .35, .2), (.20, .15, .1, .07, .05), .7, 3), 0, .5), (click(1500, 6000, .004), 0, .4), (links(.12, 4, .4, 1700), .03, .3)), .26, .4, 4200)
 
+def far_bell(k):                                                # bells of a tower across the valley: no stroke, only what the mist lets through
+    f = (110., 146.8, 82.4)[k]; metal = (.5, 1., 1.19, 1.5, 2., 2.51, 3.01)
+    one = add((ring(f, metal, (.7, .9, .55, .35, .6, .18, .1), (3.6, 2.8, 2., 1.5, 1.4, .7, .4), 5.2, .7), 0, 1), (ring(f * 1.003, metal[:3], (.4, .5, .2), (3.4, 2.6, 1.8), 5.2, 1.1), .02, .5))
+    n = int(.09 * SR); one[:n] *= np.linspace(0, 1, n) ** 1.5
+    return low(low(hall(one, .75, 1.6, 1500, 3.), 900), 1400)
+
 
 OUT = {
+    'ambient_bell': (3, .6, far_bell),
     'feedback_toll': (1, .9, lambda k: toll()), 'feedback_tock': (2, .9, tock),                                                          # name: (takes, peak, sound of take k)
     'hook_windup': (1, .7, lambda k: add((click(1800, 7000, .004), 0, .5), (cloth(.17), 0, .5), (links(.13, 5, .5), .01, .5))), 'hook_launch': (1, .85, lambda k: hall(add((click(1500, 7000, .003), 0, .5), (thump(260, 110, .035, .2), 0, .5), (air(900, 9000, .30, .14), 0, 1), (links(.26, 12, .5), .015, .45)), .15, .25)),
     'hook_latch': (3, .97, clang), 'hook_pull': (1, .9, lambda k: hall(add((wood(0), 0, 1), (click(2500, 9000, .003), 0, .5), (links(.22, 9, .6), .012, .5)), .18, .25)),
@@ -148,7 +155,7 @@ OUT = {
     'feedback_secret': (1, .8, lambda k: found()), 'feedback_collect': (1, .88, lambda k: got()), 'feedback_bounce': (1, .85, lambda k: bounce()), 'feedback_crumble': (1, .9, lambda k: crumble()), 'feedback_portal': (1, .85, lambda k: portal()),
     'feedback_spell_launch': (1, .85, lambda k: spell_launch()), 'feedback_spell_hit': (1, .95, lambda k: spell_hit()), 'feedback_spell_miss': (1, .7, lambda k: spell_miss()), 'feedback_spell_charge': (1, .7, lambda k: spell_charge()),
 }
-LENGTH = dict(feedback_toll=5.6, feedback_tock=.9, hook_latch=1.25, feedback_gate=1.5, feedback_gate_ready=1.4, feedback_spell_hit=1.3, feedback_spell_launch=.8, feedback_step_a=.14, feedback_step_b=.14, feedback_success=2.2, feedback_record=2.4, feedback_shortcut=2.2, feedback_start=1.3, feedback_secret=2., feedback_collect=1.7, feedback_death=1.4, feedback_reform=1.2, feedback_portal=1.1, feedback_crumble=1.1, feedback_lift_loop=2., feedback_chain_loop=2.4, feedback_lift_stop=.8, feedback_lift_start=.8, feedback_swing=.65)
+LENGTH = dict(ambient_bell=7., feedback_toll=5.6, feedback_tock=.9, hook_latch=1.25, feedback_gate=1.5, feedback_gate_ready=1.4, feedback_spell_hit=1.3, feedback_spell_launch=.8, feedback_step_a=.14, feedback_step_b=.14, feedback_success=2.2, feedback_record=2.4, feedback_shortcut=2.2, feedback_start=1.3, feedback_secret=2., feedback_collect=1.7, feedback_death=1.4, feedback_reform=1.2, feedback_portal=1.1, feedback_crumble=1.1, feedback_lift_loop=2., feedback_chain_loop=2.4, feedback_lift_stop=.8, feedback_lift_start=.8, feedback_swing=.65)
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or OUT:
