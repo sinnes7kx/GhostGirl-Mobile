@@ -12,6 +12,10 @@ The models are the owner's files and are not in the repository. Intermediate fil
      hair `long`, `pigtails`, `half` or `bob`; views are yaw degrees or `face`. Images go to `$GG_WORK/r/`.
    - At most three at once: each needs several GB of memory.
 
+`shoes.py render SHEET PART/OF`, then `shoes.py pack SHEET`, makes her feet alone as templates for shoes, one sheet per foot, in the same cells
+as her other sheets: `art/player/girl/feet/` in game size, `../templates/feet/` twice as large with `feet.json` (ankle and toe of every frame).
+Draw a shoe over both feet, keep the sheet size, and lay it over her body.
+
 `two_legs.py` (needs `GG_GLB`) removes the first model's extra leg and writes `ghost_girl_two_legs.glb`.
 
 ## Animation
