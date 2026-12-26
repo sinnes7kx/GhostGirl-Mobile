@@ -59,6 +59,7 @@ func _run() -> void:
 	check(p.carried == c, "object not released before the throw")
 	await frames(10)
 	check(p.carried == null and not c.freeze and c.linear_velocity.x < 0, "the throw launches one leftward physics body")
+	check(p._moon_arc.active() and p._moon_arc.transform.x.x < 0.0 and p._moon_arc.get_index() < p._sprite.get_parent().get_index(), "a crescent of moonlight follows the throw, on her side and behind her")
 	check(p._sprite.animation == "object_throw_left", "throw follow-through uses art")
 	await frames(20)
 	check(p._object_phase == Player.ObjectPhase.NONE and p._sprite.animation == "object_throw_left", "standing still, she finishes the gesture")
