@@ -149,14 +149,15 @@ def say(*a): print(*a, flush=True)
 def make(looks, preview=False, install=False, jobs=None, shadow=False, out=None):
     """looks: recipes with an id. Returns id -> result; every set is written as soon as it is finished."""
     from concurrent.futures import ProcessPoolExecutor, as_completed
-    t0 = time.time(); n = jobs or max(1, min(os.cpu_count() or 1, 16)); out = out or CACHE + 'out/'; result = {}; ready = []
+    t0 = time.time(); n = jobs or max(1, min(os.cpu_count() or 1, 16)); out = out or CACHE + 'out/'; result = {}; ready = []; pieces = []
     for r in looks:
+        if r['kind'] == 'headpiece': pieces.append(r); continue
         gone = [q for q in recipes.needs(r) + (['shoe.npz'] if r['kind'] == 'shoes' else []) if not os.path.exists(WORK + q)]
         if gone and r['kind'] == 'shoes': shoes_mesh(); gone = []
         if gone: result[r['id']] = dict(ok=False, errors=[f'{WORK}{q} is missing: load the kit first (cosmetics.py kit load FILE.zip)' for q in gone]); continue
         ready.append(r)
     with ProcessPoolExecutor(n) as pool:
-        folders = {}
+        folders = {}; heads = [pool.submit(headpiece_of, r, out + r['id'] + '/', preview, install) for r in pieces]
         for style in {('' if r['kind'] == 'dress' or r.get('style') == 'long' else r['style']) for r in ready if r['kind'] != 'shoes'}:
             folders[style] = CACHE + 'poses/' + stamp(style); os.makedirs(folders[style], exist_ok=True); names = [c for c in CLIPS if not preview or c in dict(snap.POSES)]
             todo = [c for c in names if not os.path.exists(f'{folders[style]}/{c}.pkl')]
@@ -176,13 +177,21 @@ def make(looks, preview=False, install=False, jobs=None, shadow=False, out=None)
                 work += [(r['kind'], r_, c, i, opt) for c, i in (poster if preview else [(c, i) for c in CLIPS for i in range(CLIPS[c]['count'])])]; work += [(r['kind'], r_, 'hook_idle', 0, {**opt, 'yaw': y}) for _, y in TURNS]
         got = {r['id']: {} for r in ready}; left = {r['id']: 0 for r in ready}; owner = {json.dumps(r.get('outfit', r), sort_keys=True): r for r in ready}; futures = []
         for w in work: left[owner[json.dumps(w[1], sort_keys=True)]['id']] += 1; futures.append(pool.submit(paint, w))
-        say(f'{len(work)} pictures for {len(ready)} look(s) on {n} cores ...'); beat = time.time()
+        say(f'{len(work) or 6 * len(pieces)} pictures for {len(ready) + len(pieces)} look(s) on {n} cores ...'); beat = time.time()
         for k, f in enumerate(as_completed(futures)):
             (kind, look, name, i, opt), pics = f.result(); r = owner[json.dumps(look, sort_keys=True)]; key = ('turn', i[2] if kind == 'shoes' else opt['yaw']) if 'all' in pics else (name, i); got[r['id']][key] = pics; left[r['id']] -= 1
             if time.time() - beat > 15: beat = time.time(); say(f'  {k + 1}/{len(work)}, about {(time.time() - t0) / (k + 1) * (len(work) - k - 1):.0f} s left')
             if not left[r['id']]: result[r['id']] = finish(r, got.pop(r['id']), out + r['id'] + '/', preview, install, t0)
-    if len(ready) > 1: rows = [Image.open(result[r['id']]['snapshots'][0]) for r in ready]; path = out + 'gallery.png'; snap.strip(rows, columns=1).save(path); say('gallery:', path)
+    for r, f in zip(pieces, heads):
+        q = result[r['id']] = f.result(); q['seconds'] = round(time.time() - t0, 1)
+        if q['ok']: say(f'{r["id"]}: headpiece after {time.time() - t0:.0f} s, {out}{r["id"]}/')
+    fine = [result[r['id']] for r in looks if result[r['id']]['ok']]
+    if len(fine) > 1: rows = [Image.open(q['snapshots'][0]) for q in fine]; path = out + 'gallery.png'; snap.strip(rows, columns=1).save(path); say('gallery:', path)
     return result
+
+
+def headpiece_of(r, dest, preview, install):
+    import headpiece; q = headpiece.make(r, dest, ROOT + '/art/parlour/', GIRL, CLIPS, TURNS, preview, install); return {**q, 'catalog': headpiece.catalog(r)} if q['ok'] else q
 
 
 def shoes_mesh():
@@ -269,7 +278,7 @@ def read(path):
     q = q if isinstance(q, list) else [q]; bad = [f'{path}{f" #{i + 1}" if len(q) > 1 else ""}: {e}' for i, r in enumerate(q) for e in recipes.problems(r)]; return ([], bad) if bad else (q, [])
 
 
-def whole(r): return {**dict(dress={'from': 'white'}, hair={'style': 'long'}, shoes={'style': 'ivory'})[r['kind']], **r}
+def whole(r): return {**dict(dress={'from': 'white'}, hair={'style': 'long'}, shoes={'style': 'ivory'}, headpiece={'style': 'imp'})[r['kind']], **r}
 
 
 def gather(paths):

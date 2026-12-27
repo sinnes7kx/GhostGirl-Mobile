@@ -1,6 +1,6 @@
 # Cosmetics studio
 
-New dresses, hair colours and shoes from small recipe files: sprite sheets for every move, plus snapshots, without Blender.
+New dresses, hair colours, shoes and headpieces from small recipe files: sprite sheets for every move, plus snapshots, without Blender.
 
 ## The window
 
@@ -29,7 +29,7 @@ printed line into `CATALOG` in `autoload/cosmetics.gd`.
 ## Her files
 
 Dresses and hair need her working files, which stay out of this public repository. On a machine that has them:
-`cosmetics.py kit save kit.zip`, and on the new one `cosmetics.py kit load kit.zip`. Shoes need nothing; their mesh is built once.
+`cosmetics.py kit save kit.zip`, and on the new one `cosmetics.py kit load kit.zip`. Shoes and headpieces need nothing; the mesh of the shoes is built once.
 
 ## Recipes
 
@@ -40,6 +40,10 @@ One JSON object, or a list of them. Colours are six hex digits. Only `id` and `k
 | `dress` | `from`: white, patchwork, gothic. `colors`: bodice, sleeves, belt, skirt, skirt_low (the skirt fades into it), trim. `pattern`: `type` (stars, dots, stripes, checks, hearts), `color`, `on` (skirt, bodice, sleeves), `count` 4-24 around the skirt. `lace`: colour of a lace hem. `puff`: 0-1, rounder sleeves. |
 | `hair` | `style`: long, bun, braid, curls, bob. `color`. |
 | `shoes` | `style`: ivory, rose, patch, glass. `colors`: upper, edge, sole, sock, stripe, bow, rose, metal. `material`: satin, patent, glass. `pearl`: true or false. |
+| `headpiece` | `style`: imp, tall, ram (horns), tiara, halo, bow, comb. `colors`: horns have foot, tip, metal, gem; tiara metal, gem, stone; halo moon, star, metal, gem; bow ribbon, metal, gem; comb rose, rose_dark, leaf, metal, gem. `size`: 0.7-1.3 (halo to 1.2). `light`: none, soft, sparkle, moonlit; it only shows in the game. |
+
+A headpiece is one picture for the game and one card for the wardrobe. `make` prints two lines for it: one for `CATALOG` in
+`autoload/cosmetics.gd` and one for `MODELLED` in `effects/cosmetic_accessories.gd`.
 
 `id` names the folder (small letters, digits, _) and `name` is what the player reads. New shapes, such as another cut of dress,
 still are a function in `full_model/outfits.py`; `cosmetics.py game-dress NAME` then draws that dress just as fast.
@@ -56,7 +60,7 @@ It never touches the game unless it is started with `--install`.
 `lessons.py` lets a program learn recipes with checks that no model can talk its way past. It draws nothing and needs no model files.
 
 - `lessons.py guide` prints how recipes work, short enough for a prompt.
-- `lessons.py list` prints five lessons as JSON, easiest first: `id`, `title`, `project`, `task`.
+- `lessons.py list` prints seven lessons as JSON, easiest first: `id`, `title`, `project`, `task`.
 - `lessons.py grade ID answer.json` prints JSON: `ok`, `checks` (each with `name`, `ok`, `say`), `errors`, `path`, `project`, `skill`, `limit`.
   It exits with 0 when passed, 1 when not, 2 for a wrong command.
 

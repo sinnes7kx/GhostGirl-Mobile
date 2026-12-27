@@ -6,10 +6,20 @@ HEX = re.compile(r'^#?[0-9a-fA-F]{6}$'); ID = re.compile(r'^[a-z][a-z0-9_]{1,30}
 hx = lambda h: np.array([int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]) / 255
 sm = lambda t: (lambda t: t * t * (3 - 2 * t))(np.clip(t, 0, 1))
 PATTERNS = ('stars', 'dots', 'stripes', 'checks', 'hearts'); PLACES = ('skirt', 'bodice', 'sleeves')
-COLORS = dict(dress=('bodice', 'sleeves', 'belt', 'skirt', 'skirt_low', 'trim'), shoes=('upper', 'edge', 'sole', 'sock', 'stripe', 'bow', 'rose', 'metal'))
-FIELDS = dict(dress=('id', 'kind', 'name', 'from', 'colors', 'pattern', 'lace', 'puff'), hair=('id', 'kind', 'name', 'style', 'color'), shoes=('id', 'kind', 'name', 'style', 'colors', 'pearl', 'material'))
-BASES = dict(dress=('white', 'patchwork', 'gothic'), hair=('long', 'bun', 'braid', 'curls', 'bob'), shoes=('ivory', 'rose', 'patch', 'glass'))
-TAKEN = {'patchwork', 'gothic', 'bridal', 'bloody', 'bun', 'braid', 'curls', 'bob', 'pigtails', 'ivory', 'rose', 'patch', 'glass', 'hair', 'shoes', 'feet'}
+COLORS = dict(dress=('bodice', 'sleeves', 'belt', 'skirt', 'skirt_low', 'trim'), shoes=('upper', 'edge', 'sole', 'sock', 'stripe', 'bow', 'rose', 'metal'),
+              headpiece=('foot', 'tip', 'metal', 'gem', 'stone', 'moon', 'star', 'ribbon', 'rose', 'rose_dark', 'leaf'))
+HORNS = ('imp', 'tall', 'ram'); LIGHTS = ('none', 'soft', 'sparkle', 'moonlit'); LARGEST = dict(halo=1.2)       # a larger halo does not fit its picture
+# A headpiece has only the colours of its own style.
+PARTS = {**{k: ('foot', 'tip', 'metal', 'gem') for k in HORNS}, 'tiara': ('metal', 'gem', 'stone'), 'halo': ('moon', 'star', 'metal', 'gem'), 'bow': ('ribbon', 'metal', 'gem'), 'comb': ('rose', 'rose_dark', 'leaf', 'metal', 'gem')}
+FIELDS = dict(dress=('id', 'kind', 'name', 'from', 'colors', 'pattern', 'lace', 'puff'), hair=('id', 'kind', 'name', 'style', 'color'), shoes=('id', 'kind', 'name', 'style', 'colors', 'pearl', 'material'), headpiece=('id', 'kind', 'name', 'style', 'colors', 'size', 'light'))
+BASES = dict(dress=('white', 'patchwork', 'gothic'), hair=('long', 'bun', 'braid', 'curls', 'bob'), shoes=('ivory', 'rose', 'patch', 'glass'), headpiece=tuple(PARTS))
+TAKEN = {'patchwork', 'gothic', 'bridal', 'bloody', 'bun', 'braid', 'curls', 'bob', 'pigtails', 'ivory', 'rose', 'patch', 'glass', 'hair', 'shoes', 'feet',
+         'silver_imp', 'moon_pearl', 'crescent_stars', 'black_rose', 'moon_satin', 'thorn', 'moon', 'ink_spore', 'jade_caps'}
+
+
+def colors(kind, style=None):
+    """The parts that may have a colour of their own."""
+    return PARTS.get(style if isinstance(style, str) else None, PARTS['imp']) if kind == 'headpiece' else COLORS.get(kind, ())
 
 
 def problems(r):
@@ -26,11 +36,15 @@ def problems(r):
         if not (isinstance(v, str) and HEX.match(v)): bad.append(f'{where} must be a colour such as "2b2f5e"')
     if 'color' in r: color('"color"', r['color'])
     if 'lace' in r: color('"lace"', r['lace'])
-    cs = r.get('colors', {})
+    cs = r.get('colors', {}); allowed = colors(kind, r.get(base))
     if not isinstance(cs, dict): bad.append('"colors" must be an object')
     else:
-        for k, v in cs.items(): bad.append(f'unknown colour "{k}"; use {", ".join(COLORS[kind])}') if k not in COLORS.get(kind, ()) else color(f'"colors.{k}"', v)
+        for k, v in cs.items(): bad.append(f'unknown colour "{k}"; use {", ".join(allowed)}') if k not in allowed else color(f'"colors.{k}"', v)
     if 'puff' in r and not (isinstance(r['puff'], (int, float)) and 0 <= r['puff'] <= 1): bad.append('"puff" is a number from 0 to 1')
+    if 'size' in r:
+        top = LARGEST.get(str(r.get('style')), 1.3)
+        if not (type(r['size']) in (int, float) and .7 <= r['size'] <= top): bad.append(f'"size" is a number from 0.7 to {top}')
+    if r.get('light', 'soft') not in LIGHTS: bad.append(f'"light" must be one of {", ".join(LIGHTS)}')
     if 'pearl' in r and not isinstance(r['pearl'], bool): bad.append('"pearl" is true or false')
     if r.get('material', 'satin') not in ('satin', 'patent', 'glass'): bad.append('"material" must be satin, patent or glass')
     p = r.get('pattern')
@@ -47,7 +61,7 @@ def problems(r):
 
 def needs(r):
     """Her working files that a recipe cannot be made without."""
-    if r['kind'] == 'shoes': return []
+    if r['kind'] in ('shoes', 'headpiece'): return []
     if r['kind'] == 'hair': return ['lite.npz' if r.get('style', 'long') == 'long' else 'hair/body.npz']
     return ['lite.npz'] + ([f'outfit_{r["from"]}.npz'] if r.get('from', 'white') != 'white' else [])
 

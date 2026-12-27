@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); WIN
 WORK = os.environ.get('GG_WORK') or os.path.join(os.path.expanduser('~'), 'ghostgirl_studio'); OUT = os.path.join(WORK, 'studio', 'out'); MINE = os.path.join(WORK, 'studio', 'recipes')
 MODULES = ('numpy', 'scipy', 'PIL', 'embreex', 'skimage')
 BG, CARD, FIELD, TEXT, SOFT, PINK, DARK = '#221c33', '#2d2543', '#3a3056', '#f1ebfb', '#a79cc4', '#e79ac0', '#2a1626'; FONT = 'Segoe UI' if WINDOWS else 'DejaVu Sans'
-KINDS = (('dress', 'Dress'), ('hair', 'Hair'), ('shoes', 'Shoes')); START = dict(dress='c9b6ef', hair='c9c4e6', shoes='a3122f')
+KINDS = (('dress', 'Dress'), ('hair', 'Hair'), ('shoes', 'Shoes'), ('headpiece', 'Headpiece')); START = dict(headpiece='dba08f', dress='c9b6ef', hair='c9c4e6', shoes='a3122f')
 
 
 def label(k): return k.replace('_', ' ').capitalize()
@@ -103,10 +103,11 @@ class Window(tk.Tk):
         if s.form: s.form.destroy()
         s.form = tk.Frame(s.left, bg=CARD); s.form.pack(fill='both', expand=True, padx=16, pady=10); f = s.row('Name'); v = tk.StringVar(s, r.get('name', '')); e = tk.Entry(f, textvariable=v, bg=FIELD, fg=TEXT, insertbackground=TEXT, relief='flat', width=22); e.pack(side='left', ipady=4); s.name = v; v.trace_add('write', lambda *a: r.__setitem__('name', v.get()))
         def put(d, k): return lambda x: d.pop(k, None) if x is None else d.__setitem__(k, x)
-        base = 'from' if kind == 'dress' else 'style'; s.choice('Starts from' if kind != 'hair' else 'Style', recipes.BASES[kind], r.get(base), put(r, base))
+        base = 'from' if kind == 'dress' else 'style'; s.choice('Starts from' if kind not in ('hair', 'headpiece') else 'Style', recipes.BASES[kind], r.get(base), put(r, base) if kind != 'headpiece' else s.restyle)
         if kind == 'hair': return s.swatch('Colour', lambda: r.get('color'), put(r, 'color'))
         colors = r.setdefault('colors', {})
-        for k in recipes.COLORS[kind]: s.swatch(label(k) if k != 'skirt_low' else 'Skirt, below', lambda k=k: colors.get(k), put(colors, k))
+        for k in recipes.colors(kind, r.get(base)): s.swatch(label(k) if k != 'skirt_low' else 'Skirt, below', lambda k=k: colors.get(k), put(colors, k))
+        if kind == 'headpiece': s.slider('Size', .7, recipes.LARGEST.get(r.get('style'), 1.3), .05, r.get('size', 1), lambda x: put(r, 'size')(None if x == 1 else x)); return s.choice('Light', recipes.LIGHTS, r.get('light', 'moonlit' if r.get('style') == 'halo' else 'soft'), put(r, 'light'))
         if kind == 'shoes':
             s.choice('Material', ('as the original', 'satin', 'patent', 'glass'), r.get('material'), lambda x: put(r, 'material')(None if x == 'as the original' else x))
             now = {True: 'with', False: 'without'}.get(r.get('pearl')); s.choice('Pearl', ('as the original', 'with', 'without'), now, lambda x: put(r, 'pearl')({'with': True, 'without': False}.get(x))); return
@@ -116,6 +117,10 @@ class Window(tk.Tk):
         if not p: return
         s.swatch('Its colour', lambda: p.get('color'), put(p, 'color'), True); s.slider('How many', 4, 24, 1, p.get('count', 16), put(p, 'count')); f = s.row('Where'); on = p.setdefault('on', ['skirt'])
         for k in recipes.PLACES: s.tickbox(f, k, k in on, lambda v, k=k: (on.append(k) if v else on.remove(k)))
+
+    def restyle(s, style):
+        """Another headpiece has other parts; colours both have are kept."""
+        r = s.r['headpiece']; r['style'] = style; r['colors'] = {k: v for k, v in r.get('colors', {}).items() if k in recipes.colors('headpiece', style)}; s.show('headpiece')
 
     # ------------------------------------------------------------------ recipes
     def recipe(s):
@@ -130,7 +135,7 @@ class Window(tk.Tk):
 
     def ready(s, looks):
         gone = sorted({q for r in looks for q in recipes.needs(r) if not os.path.exists(os.path.join(WORK, q))})
-        if gone: s.tell('Her model is not on this computer yet (' + ', '.join(gone) + '). Press "Load model kit…" and choose kit.zip. Shoes work without it.', True)
+        if gone: s.tell('Her model is not on this computer yet (' + ', '.join(gone) + '). Press "Load model kit…" and choose kit.zip. Shoes and headpieces work without it.', True)
         return not gone
 
     def make(s, preview):

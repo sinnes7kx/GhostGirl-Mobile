@@ -12,7 +12,7 @@ from embreex.mesh_construction import TriangleMesh
 SUNS = ((2.0, (-.5, -1, .9), (1, .97, .95)), (1.1, (.9, .7, .6), (.7, .78, 1)))      # strength, where it comes from, colour: scene.start()
 SKY = np.array([.62, .66, .85]) * .5; SPREAD = .15                                     # half the angle of a sun, in radians
 KINDS = dict(plain=dict(rough=.62), satin=dict(rough=.50, sheen=.55), patent=dict(rough=.36, coat=.22, coat_rough=.16), knit=dict(rough=.88, sheen=.45), petal=dict(rough=.66, sheen=.6),
-             pearl=dict(rough=.16, coat=.6, coat_rough=.03, sheen=.3), gold=dict(rough=.33, metal=1.), glass=dict(rough=.13, coat=.5, coat_rough=.06, clear=.72))
+             horn=dict(rough=.42), moon=dict(rough=.38, coat=.4, coat_rough=.10, glow=.22), pearl=dict(rough=.16, coat=.6, coat_rough=.03, sheen=.3), gold=dict(rough=.33, metal=1.), glass=dict(rough=.13, coat=.5, coat_rough=.06, clear=.72))
 TINY = 2e-4
 unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-12)
 dot = lambda a, b: np.einsum('ij,ij->i', a, b)
@@ -118,6 +118,8 @@ class Stage:
                 if len(j): seen[j] = s.simple(o[j] + d[i][j] * t[j, None], d[i][j], pr[j], np.c_[a_[j], b_[j]], u[i][j], turn)
                 top = top + base * q['clear'] * alb[m] * seen; base = base * (1 - q['clear'])
             gain[m] = base; G[m] = top
+        for k, name in enumerate(s.kinds):                       # a little light of its own
+            if KINDS[name].get('glow'): G[K == k] += KINDS[name]['glow'] * alb[K == k]
         D = gain * (sky + sum(l[1] for l in light)); G = G + (.2 * back)[:, None] * alb; return alb, N, D, G      # the inside of cloth glows faintly: scene.mesh()
 
     def simple(s, P, d, prim, uv, u, turn):
