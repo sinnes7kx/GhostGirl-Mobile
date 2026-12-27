@@ -28,14 +28,14 @@ func _run() -> void:
 	hub._close_shop()
 	check(hub._preview_id.is_empty() and not hub._shop.visible,"closing restores current look")
 	hub._open_shop(false)
-	check(hub._cards.get_child_count() == maxi(before,1),"wardrobe lists owned items only")
+	check(hub._cards.get_child_count() >= cos.CATALOG.size(),"wardrobe opens on every cosmetic there is")
 	hub._open_collection("*")
 	await get_tree().process_frame
 	check(hub._collection_canvas.visible and not hub._wardrobe_reference.visible,"collection uses one reference-space composition")
 	check(is_equal_approx(hub._collection_canvas.scale.x,hub._collection_canvas.scale.y),"collection scale is uniform")
 	check(hub._collection_back.custom_minimum_size.x>=196.0 and hub._collection_back.has_node("EtherealFeedback"),"Back has a readable hitbox and feedback")
-	check(hub._filter_buttons.size()==5,"five real collection category filters")
-	hub._collection_canvas.get_node("CollectionContent/ItemArea/Preview/Content/Browse").pressed.emit()
+	check(hub._filter_buttons.size()==7,"seven real collection category filters")
+	hub._collection_canvas.get_node("Browse").pressed.emit()
 	hub._filter_buttons["hook"].pressed.emit()
 	var hooks := 0
 	for inst in cos.owned:
