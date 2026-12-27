@@ -11,6 +11,7 @@ const COLUMNS := 8
 const ORIGIN := Sheets.ORIGIN      ## her feet inside a cell
 const ART_SCALE := Sheets.SCALE
 static var _textures: Dictionary = {}
+static var _complete: Dictionary = {}
 
 static func build() -> SpriteFrames:
 	var frames := SpriteFrames.new()
@@ -42,6 +43,12 @@ static func texture(sheet: String, layer: String, set_name: String = "") -> Text
 
 ## Whether every sheet of an outfit or hairstyle is installed.
 static func has_set(set_name: String) -> bool:
+	# Asked for every frame by whoever draws her, so the files are only looked for once.
+	if not _complete.has(set_name):
+		_complete[set_name] = _find_set(set_name)
+	return _complete[set_name]
+
+static func _find_set(set_name: String) -> bool:
 	var styled := set_name.begins_with("hair/")
 	for base: String in Sheets.CLIPS:
 		var there := 0
@@ -148,16 +155,23 @@ static func dress(item: CanvasItem, base: String) -> void:
 	own.set_shader_parameter("use_other_body", outfit != "")
 	own.set_shader_parameter("other_body", texture(sheet, "body", outfit) if outfit != "" else null)
 	own.set_shader_parameter("tie", texture(sheet, "tie", hair) if hair != "" else null)
+	# Sheets without shoes of their own yet show her barefoot.
+	var shoes: String = item.get_meta("girl_shoes", "")
+	var shod := texture(sheet, "body", shoes) if shoes != "" else null
+	own.set_shader_parameter("shoes", shod)
+	own.set_shader_parameter("use_shoes", shod != null)
 
 ## Put on what Cosmetics.clothes() describes: outfit, hair and the dress colour.
 static func wear(item: CanvasItem, clothes: Dictionary) -> void:
 	tint_dress(item, clothes.get("color", Color.WHITE))
 	var outfit := String(clothes.get("outfit", ""))
 	var hair := String(clothes.get("hair", ""))
-	if item.get_meta("girl_outfit", "") == outfit and item.get_meta("girl_hair", "") == hair:
+	var shoes := String(clothes.get("shoes", ""))
+	if item.get_meta("girl_outfit", "") == outfit and item.get_meta("girl_hair", "") == hair and item.get_meta("girl_shoes", "") == shoes:
 		return
 	item.set_meta("girl_outfit", outfit)
 	item.set_meta("girl_hair", hair)
+	item.set_meta("girl_shoes", shoes)
 	var sheet: String = item.get_meta("girl_layers")
 	item.set_meta("girl_layers", "")
 	for base: String in Sheets.CLIPS:
@@ -166,7 +180,7 @@ static func wear(item: CanvasItem, clothes: Dictionary) -> void:
 			break
 
 static func clothes_of(item: CanvasItem) -> Dictionary:
-	return {"outfit": item.get_meta("girl_outfit", ""), "hair": item.get_meta("girl_hair", ""), "color": dress_tint(item)}
+	return {"outfit": item.get_meta("girl_outfit", ""), "hair": item.get_meta("girl_hair", ""), "shoes": item.get_meta("girl_shoes", ""), "color": dress_tint(item)}
 
 static func tint_dress(item: CanvasItem, color: Color) -> void:
 	_material(item).set_shader_parameter("dress_color", color)

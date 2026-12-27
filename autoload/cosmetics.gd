@@ -69,6 +69,16 @@ const CATALOG := [
 		"tints": [["Moon silver","ffffff"]], "sku": ""},
 	{"id": "hair_bun", "name": "Princess Bun", "slot": "hairstyle", "tier": Tier.MOONLIT, "hair": "bun",
 		"tints": [["Moon silver","ffffff"]], "sku": ""},
+	# Shoes are drawn only for standing and walking so far: `preview_only` keeps them to the Wardrobe's
+	# mirror, never rolled or worn in play, until art/player/girl/shoes/ covers every sheet.
+	{"id": "shoes_ivory", "name": "Ivory Ribbon Shoes", "slot": "shoes", "tier": Tier.LACE, "shoes": "ivory", "preview_only": true,
+		"tints": [["Ivory","ffffff"]], "sku": ""},
+	{"id": "shoes_patch", "name": "Patchwork Shoes", "slot": "shoes", "tier": Tier.LACE, "shoes": "patch", "preview_only": true,
+		"tints": [["Wine and blue","ffffff"]], "sku": ""},
+	{"id": "shoes_rose", "name": "Black Rose Shoes", "slot": "shoes", "tier": Tier.ROSE, "shoes": "rose", "preview_only": true,
+		"tints": [["Black and rose","ffffff"]], "sku": ""},
+	{"id": "shoes_glass", "name": "Glass Slippers", "slot": "shoes", "tier": Tier.MOONLIT, "shoes": "glass", "preview_only": true,
+		"tints": [["Moon glass","ffffff"]], "sku": ""},
 	{"id": "hook_silver_thorn", "name": "Silver Thorn Hook", "slot": "hook", "tier": Tier.LACE,
 		"tints": [["Silver","d9dfea"],["Moon-blue","b0c6ed"],["Lavender","c6b0ec"]], "sku": ""},
 	{"id": "hook_moonclasp", "name": "Moonclasp Hook", "slot": "hook", "tier": Tier.ROSE,
@@ -171,7 +181,7 @@ func item(id: String) -> Dictionary:
 func items_of_tier(tier: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for entry: Dictionary in CATALOG:
-		if entry.tier == tier and not entry.get("secret",false) and not entry.get("reward_only",false):
+		if entry.tier == tier and not entry.get("secret",false) and not entry.get("reward_only",false) and not entry.get("preview_only",false):
 			out.append(entry)
 	return out
 
@@ -443,6 +453,8 @@ func chest_reason(source: String) -> String:
 	return "For %d pocket watches." % WATCHES_PER_CHEST
 
 func unlock_requirement(entry: Dictionary) -> String:
+	if entry.get("preview_only",false):
+		return "Still on the Seamstress's bench. Try on only."
 	if entry.has("requirement"):
 		return str(entry.requirement)
 	match str(entry.id):
@@ -761,10 +773,17 @@ func _art_id(id: String) -> String:
 func icon_texture(id: String) -> Texture2D:
 	return PAINTED.icon(_art_id(id))
 
+## The picture on its Wardrobe card (tools/wardrobe_cards.py); a new cosmetic falls back to its older icon.
+func wardrobe_icon(id: String) -> Texture2D:
+	var made := PAINTED.png("res://art/parlour/wardrobe/"+id+".png")
+	return made if made!=null else icon_texture(id)
+
 # Legacy card-only images remain available to the catalog, never as wearables.
 const CARD_ONLY_LOOKS := ["ribbon_bone_lace","companion_midnight_watch","glow_lunar_requiem"]
 func cosmetic_art_available(id: String) -> bool:
 	var entry := item(id)
+	if entry.has("shoes"):
+		return ATLASES.texture("idle","body","shoes/"+str(entry.shoes))!=null
 	if entry.has("outfit") or entry.has("hair"):
 		return ATLASES.has_set(entry.outfit if entry.has("outfit") else "hair/" + str(entry.hair))
 	id = _art_id(id)
@@ -809,11 +828,14 @@ func equipped_look() -> Dictionary:
 func clothes_for(look: Dictionary) -> Dictionary:
 	var dress: Dictionary = look.get("dress", {})
 	var hair: Dictionary = look.get("hairstyle", {})
-	var result := {"outfit": "", "hair": "", "color": dress_color_for(dress)}
+	var shoes: Dictionary = look.get("shoes", {})
+	var result := {"outfit": "", "hair": "", "shoes": "", "color": dress_color_for(dress)}
 	if not dress.is_empty() and item(str(dress.id)).has("outfit") and cosmetic_art_available(str(dress.id)):
 		result.outfit = item(str(dress.id)).outfit
 	if not hair.is_empty() and cosmetic_art_available(str(hair.id)):
 		result.hair = "hair/" + str(item(str(hair.id)).hair)
+	if not shoes.is_empty() and cosmetic_art_available(str(shoes.id)):
+		result.shoes = "shoes/" + str(item(str(shoes.id)).shoes)
 	return result
 
 func dress_color_for(instance: Dictionary) -> Color:

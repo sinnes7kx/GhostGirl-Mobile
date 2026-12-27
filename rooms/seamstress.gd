@@ -18,8 +18,7 @@ var _collection_canvas: Control
 var _collection_tabs: HBoxContainer
 var _filter_buttons: Dictionary = {}
 var _collection_back: Button
-var _preview_frame: PanelContainer
-var _cards: VBoxContainer
+var _cards: GridContainer
 var _status: Label
 var _preview: Label
 var _font := SystemFont.new()
@@ -31,8 +30,14 @@ var _preview_look: Dictionary = {}
 var _preview_entry: Dictionary = {}
 var _tint_picker: OptionButton
 var _craft_button: Button
-var _craft_notice: Label
 var _browse_looks := false
+var _browse_button: Button
+var _stage: Control
+var _view_button: Button
+var _wear_button: Button
+var _details: Label
+var _notice: Label
+var _selected := -1               ## index in `owned` of the look being tried on, -1 for none
 var _time := 0.0
 var _x := 0.44
 var _target_x := 0.44
@@ -200,8 +205,13 @@ func _button(value: String, action: Callable) -> Button:
 	b.add_theme_font_size_override("font_size",19)
 	MENU_ART.style_button(b,_font)
 	b.add_theme_font_size_override("font_size",22)
-	# The painted frame carries ~41px of transparent padding per side; let it
-	# bleed past the hitbox so the visible frame wraps the whole label.
+	_bleed_frame(b)
+	b.pressed.connect(action)
+	return b
+
+## The painted frame carries ~41px of transparent padding per side; let it
+## bleed past the hitbox so the visible frame wraps the whole label.
+func _bleed_frame(b: Button) -> void:
 	for state in ["normal","hover","pressed","hover_pressed","disabled"]:
 		var box := b.get_theme_stylebox(state) as StyleBoxTexture
 		if box!=null:
@@ -209,13 +219,27 @@ func _button(value: String, action: Callable) -> Button:
 			box.expand_margin_right = 34.0
 			box.expand_margin_top = 6.0
 			box.expand_margin_bottom = 6.0
-	b.pressed.connect(action)
-	return b
 
 func _style_authored_button(button: Button, action: Callable) -> void:
 	var font_size := button.get_theme_font_size("font_size")
 	MENU_ART.style_button(button,_font)
 	button.add_theme_font_size_override("font_size",font_size)
+	_bleed_frame(button)
+	button.pressed.connect(action)
+
+## A button whose frame is part of the painting (no art), or one big piece of it that is never cut in nine.
+func _style_painted_button(button: Button, art: Texture2D, action: Callable) -> void:
+	var font_size := button.get_theme_font_size("font_size")
+	MENU_ART.style_button(button,_font)
+	button.add_theme_font_size_override("font_size",font_size)
+	for state in ["normal","hover","pressed","hover_pressed","disabled"]:
+		if art==null:
+			button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+			continue
+		var box := StyleBoxTexture.new()
+		box.texture = art
+		box.modulate_color = {"hover":Color(1.18,1.10,1.16),"pressed":Color(0.86,0.78,0.92),"disabled":Color(0.70,0.66,0.76,0.75)}.get(state,Color.WHITE)
+		button.add_theme_stylebox_override(state,box)
 	button.pressed.connect(action)
 
 func _build_ui() -> void:
@@ -258,39 +282,49 @@ func _build_ui() -> void:
 	_collection_canvas = preload("res://ui/wardrobe_collection.tscn").instantiate()
 	_shop.add_child(_collection_canvas)
 	PETALS.attach(_collection_canvas)
-	var body := _collection_canvas.get_node("CollectionContent") as VBoxContainer
-	_shop_title = body.get_node("Header/Title")
+	_shop_title = _collection_canvas.get_node("Title")
 	MENU_ART.style_heading(_shop_title,_font)
-	_collection_back = body.get_node("Header/Back")
-	_style_authored_button(_collection_back,_close_shop)
-	_collection_tabs = body.get_node("CategoryFilters")
-	for spec in [["All","*"],["Dresses","dress"],["Hooks","hook"],["Spells","spell_glow"],["Accessories","accessories"]]:
+	_shop_title.add_theme_color_override("font_color",Color("edbdc0"))
+	_collection_back = _collection_canvas.get_node("Back")
+	_style_painted_button(_collection_back,null,_close_shop)
+	_collection_tabs = _collection_canvas.get_node("CategoryFilters")
+	for spec in [["All","*"],["Dresses","dress"],["Hair","hairstyle"],["Shoes","shoes"],["Hooks","hook"],["Spells","spell_glow"],["Accessories","accessories"]]:
 		var filter_key: String = spec[1]
 		var tab := _collection_tabs.get_node(spec[0]) as Button
 		_style_authored_button(tab,_select_collection_filter.bind(filter_key))
 		_filter_buttons[filter_key] = tab
-	_cards = body.get_node("ItemArea/OwnedItems/Cards")
-	_preview_frame = body.get_node("ItemArea/Preview")
-	var preview_col := _preview_frame.get_node("Content") as VBoxContainer
-	_preview_icon = preview_col.get_node("PreviewIcon")
+	_cards = _collection_canvas.get_node("Items/Cards")
+	_preview_icon = _collection_canvas.get_node("PreviewIcon")
 	_mirror = _preview_icon.get_node("Mirror")
-	_preview = preview_col.get_node("SelectedLook")
-	_tint_picker = preview_col.get_node("TintPicker")
+	_stage = _collection_canvas.get_node("Stage3D")
+	_view_button = _collection_canvas.get_node("ViewToggle")
+	_style_authored_button(_view_button,func() -> void: _set_view_3d(not _stage.visible))
+	_preview = _collection_canvas.get_node("SelectedLook")
+	_details = _collection_canvas.get_node("Details")
+	_notice = _collection_canvas.get_node("Notice")
+	_tint_picker = _collection_canvas.get_node("TintPicker")
 	MENU_ART.style_dropdown(_tint_picker,_font)
 	_tint_picker.add_theme_font_size_override("font_size",19)
+	_bleed_frame(_tint_picker)
+	for state in ["normal","hover","pressed","hover_pressed"]:
+		_tint_picker.get_theme_stylebox(state).content_margin_left = 44.0
 	_tint_picker.item_selected.connect(func(index: int) -> void:
 		if not _preview_entry.is_empty():
 			_try_on(_preview_entry,index))
 	_tint_picker.hide()
-	_craft_notice = preview_col.get_node("CraftNotice")
-	_craft_button = preview_col.get_node("Craft")
-	_style_authored_button(_craft_button,_craft_selected)
-	_style_authored_button(preview_col.get_node("Reset"),_reset_preview)
-	_style_authored_button(preview_col.get_node("Browse"),func() -> void:
+	var action_art := load("res://art/menu/wardrobe_action.webp") as Texture2D
+	_wear_button = _collection_canvas.get_node("Wear")
+	_style_painted_button(_wear_button,action_art,_wear_selected)
+	_craft_button = _collection_canvas.get_node("Craft")
+	_style_painted_button(_craft_button,action_art,_craft_selected)
+	_style_authored_button(_collection_canvas.get_node("Reset"),_reset_preview)
+	_browse_button = _collection_canvas.get_node("Browse")
+	_style_authored_button(_browse_button,func() -> void:
 		_browse_looks = not _browse_looks
 		_reset_preview()
 		_refresh_cards())
-	_status = body.get_node("Footer/Status")
+	_status = _collection_canvas.get_node("Status")
+	_set_view_3d(true)
 	_shop.resized.connect(_fit_collection)
 	_fit_collection()
 	_wardrobe_reference = preload("res://ui/wardrobe_menu.tscn").instantiate()
@@ -326,15 +360,8 @@ func _fit_collection() -> void:
 	_collection_canvas.scale = Vector2.ONE*factor
 	_collection_canvas.position = (extent-Vector2(1672,941)*factor)*0.5
 
-func _collection_surface(accent: Color,opacity: float = 0.60) -> StyleBoxFlat:
-	var surface := MENU_ART.record_row(accent)
-	surface.bg_color = Color("19141f",opacity)
-	surface.set_corner_radius_all(13)
-	surface.set_content_margin_all(15)
-	return surface
-
 func _matches_slot(slot: String) -> bool:
-	return _wardrobe_filter in ["","*"] or slot==_wardrobe_filter or (_wardrobe_filter=="dress" and slot=="hairstyle") or (_wardrobe_filter=="accessories" and slot in ["headpiece","companion","wings","trail"])
+	return _wardrobe_filter in ["","*"] or slot==_wardrobe_filter or (_wardrobe_filter=="accessories" and slot in ["headpiece","companion","wings","trail"])
 
 func _select_collection_filter(slot: String) -> void:
 	if _store_mode:
@@ -343,30 +370,13 @@ func _select_collection_filter(slot: String) -> void:
 	_refresh_cards()
 
 func _empty_collection_card() -> void:
-	var empty := PanelContainer.new()
-	empty.name = "EmptyCollection"
-	empty.custom_minimum_size.y = 265
-	empty.add_theme_stylebox_override("panel",_collection_surface(Color("bba0b5"),0.44))
-	_cards.add_child(empty)
-	var content := VBoxContainer.new()
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation",14)
-	empty.add_child(content)
-	var rose := MENU_ART.texture("slider_rose")
-	if rose!=null:
-		var icon := TextureRect.new()
-		icon.texture = rose
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(52,52)
-		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		content.add_child(icon)
-	var title := _label("Your memories await" if _cos.owned.is_empty() else "No items in this category",29)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(title)
-	var hint := _label("Solve puzzles to discover new looks.\nYour earned cosmetics will appear here." if _cos.owned.is_empty() else "Choose another category to view your collection.",21)
+	var none: bool = _cos.owned.is_empty()
+	var hint := _label("Your memories await.\nSolve puzzles to discover new looks." if none else "Nothing here yet.\nChoose another category.",25)
+	hint.name = "EmptyCollection"
+	hint.custom_minimum_size = Vector2(1020,300)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(hint)
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_cards.add_child(hint)
 
 ## Her chests, one after another, on the attic floor; with none waiting, how to earn the next.
 func _open_chests() -> void:
@@ -420,6 +430,7 @@ func _show_chest_note() -> void:
 var _store_mode := true
 func _open_shop(store_mode: bool) -> void:
 	_store_mode = store_mode
+	_browse_looks = not store_mode # the Wardrobe always opens on every cosmetic there is
 	_wardrobe_filter = ""
 	_shop_title.text = "Shop" if store_mode else "Wardrobe"
 	_refresh_cards()
@@ -437,7 +448,6 @@ func _open_collection(slot: String) -> void:
 	_wardrobe_reference.hide()
 	_collection_canvas.show()
 	_refresh_cards()
-	_shop_title.text = "Wardrobe collection"
 	_shop_tween = MENU_MOTION.reveal(_shop,_shop_tween,0.38,true)
 
 func _sync_wardrobe_reference() -> void:
@@ -482,11 +492,25 @@ func _reset_preview() -> void:
 	_preview_look = _cos.equipped_look()
 	_preview_color = _cos.dress_color()
 	if is_instance_valid(_preview):
+		_selected = -1
 		_preview.text = "Current look"
+		_details.text = "As she is dressed now"
+		_notice.text = ""
+		_mark_card("")
 		_show_dress(_preview_icon,_cos.clothes_for(_preview_look))
-		_mirror.set_look(_preview_look)
+		_show_look()
 		_tint_picker.hide()
 		_sync_crafting()
+
+## Both views always wear the same look, so switching never changes what is being tried on.
+func _show_look() -> void:
+	_mirror.set_look(_preview_look)
+	_stage.set_look(_preview_look)
+
+func _set_view_3d(on: bool) -> void:
+	_stage.visible = on
+	_preview_icon.visible = not on
+	_view_button.text = "Flat mirror" if on else "3D view"
 
 func _fixed_owned(entry: Dictionary) -> bool:
 	for inst: Dictionary in _cos.owned:
@@ -494,26 +518,40 @@ func _fixed_owned(entry: Dictionary) -> bool:
 			return true
 	return false
 
-func _try_on(entry: Dictionary, tint: int = 0) -> void:
+func _try_on(entry: Dictionary, tint: int = 0, owned_index: int = -1) -> void:
 	if not _cos.cosmetic_art_available(str(entry.id)):
+		# Nothing to try on, so she keeps what she has on.
+		_preview_id = str(entry.id)
+		_preview_entry.clear()
+		_selected = -1
+		_tint_picker.hide()
+		_sync_crafting()
 		_preview.text = "Artwork not installed · "+str(entry.name)
+		_mark_card(str(entry.id))
+		_details.text = _cos.TIER_NAMES[int(entry.tier)]
+		_notice.text = "Artwork not installed. You still own it." if _cos.has_seen(str(entry.id)) else "A painting for now, not wearable yet."
 		return
 	tint = clampi(tint,0,entry.tints.size()-1)
 	_preview_id = str(entry.id)
 	_preview_entry = entry.duplicate(true)
 	_preview_look[str(entry.slot)] = {"id":entry.id,"tint":tint}
 	_preview_color = _cos.dress_color_for(_preview_look.get("dress",{}))
-	_preview.text = "%s · %s\nPreview only" % [entry.name,entry.tints[tint][0]]
-	_mirror.set_look(_preview_look)
+	_selected = _owned_index(str(entry.id),tint) if owned_index<0 else owned_index
+	_preview.text = entry.name
+	_details.text = "%s · %s" % [_cos.TIER_NAMES[int(entry.tier)],entry.tints[tint][0]]
+	if _selected>=0 and int(_cos.owned[_selected].wear)>0:
+		_details.text += " · "+_cos.WEARS[int(_cos.owned[_selected].wear)]
+	_mark_card(str(entry.id))
+	_show_look()
 	_tint_picker.clear()
 	for choice: Array in entry.tints:
 		_tint_picker.add_item(str(choice[0]))
 	_tint_picker.select(tint)
-	_tint_picker.show()
+	_tint_picker.visible = entry.tints.size()>1
 	_sync_crafting()
 
 func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
-	var painted_icon: Texture2D = _cos.icon_texture(str(entry.id))
+	var painted_icon: Texture2D = _cos.wardrobe_icon(str(entry.id))
 	if painted_icon!=null:
 		icon.texture = painted_icon
 		icon.modulate = Color.WHITE
@@ -529,7 +567,7 @@ func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 	if texture!=null:
 		icon.texture = texture
 		icon.modulate = Color.WHITE
-	elif entry.slot in ["dress","hairstyle"]:
+	elif entry.slot in ["dress","hairstyle","shoes"]:
 		var clothes: Dictionary = _cos.clothes_for({str(entry.slot): {"id":entry.id}})
 		clothes.color = tint if entry.slot=="dress" else Color.WHITE
 		_show_dress(icon,clothes)
@@ -555,8 +593,10 @@ func _refresh_cards() -> void:
 	if _store_mode:
 		for entry: Dictionary in _store.products():
 			_add_card(entry,-1)
-		_status.text = "Fixed looks only. Billing unavailable · planned prices are not live offers."
-		var restore := _button("Restore purchases (unavailable)",func() -> void: pass)
+		_status.text = "Billing unavailable. No live offers."
+		var restore := _button("Restore",func() -> void: pass)
+		restore.tooltip_text = "Restore purchases (unavailable)"
+		restore.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		restore.disabled = true
 		_cards.add_child(restore)
 	else:
@@ -570,62 +610,76 @@ func _refresh_cards() -> void:
 					_add_card(entry,-2)
 		if _cards.get_child_count()==0:
 			_empty_collection_card()
-		_status.text = "%d collected  ·  Thread: %d" % [_cos.owned.size(),_cos.thread]
+		_status.text = "%d of %d looks  ·  %d Thread" % [_seen_count(),_cos.CATALOG.size(),_cos.thread]
+	_browse_button.visible = not _store_mode
+	_browse_button.text = "Owned only" if _browse_looks else "All looks"
+
+func _seen_count() -> int:
+	return _cos.CATALOG.filter(func(entry: Dictionary) -> bool: return _cos.has_seen(str(entry.id))).size()
 
 func _add_card(entry: Dictionary, index: int) -> void:
-	var card := preload("res://ui/cosmetic_card.tscn").instantiate() as PanelContainer
-	var surface := card.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-	surface.border_color = Color(_cos.TIER_COLORS[int(entry.tier)],surface.border_color.a)
-	card.add_theme_stylebox_override("panel",surface)
+	var card := preload("res://ui/cosmetic_card.tscn").instantiate() as Button
 	_cards.add_child(card)
-	var icon := card.get_node("Row/Icon") as TextureRect
-	var info := card.get_node("Row/Info") as VBoxContainer
+	MENU_ART.FEEDBACK.attach(card)
+	card.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	card.set_meta("cosmetic",str(entry.id))
+	card.set_meta("owned_index",index)
 	var tint := int(_cos.owned[index].tint) if index >= 0 else 0
-	_set_icon(icon,entry,Color.WHITE.lerp(Color(str(entry.tints[tint][1])),0.55))
-	info.get_node("Name").text = entry.name
-	info.get_node("Details").text = "%s · %s · %s" % [_cos.TIER_NAMES[int(entry.tier)],entry.tints[tint][0],_cos.WEARS[int(_cos.owned[index].wear)] if index >= 0 else "Pristine"]
-	var try_on := info.get_node("Actions/TryOn") as Button
-	var wear := info.get_node("Actions/Wear") as Button
-	var notice := info.get_node("Notice") as Label
-	wear.hide()
-	if index == -2:
+	var icon := card.get_node("Icon") as TextureRect
+	(card.get_node("Rarity") as Label).add_theme_color_override("font_color",_cos.TIER_COLORS[int(entry.tier)])
+	# The two secret hooks keep their surprise; every other look can be seen and tried on before it is earned.
+	if index == -2 and entry.get("secret",false):
 		icon.hide()
-		card.get_node("Row/UnknownIcon").show()
-		info.get_node("Name").text = "?"
-		info.get_node("Details").text = _cos.TIER_NAMES[int(entry.tier)] + " · " + str(entry.slot).replace("_"," ").capitalize()
-		try_on.hide()
-		notice.text = _cos.unlock_requirement(entry)
-		notice.show()
+		(card.get_node("UnknownIcon") as Label).show()
+		card.tooltip_text = "A secret"
+		card.pressed.connect(func() -> void:
+			_reset_preview()
+			_preview.text = "?"
+			_details.text = _cos.TIER_NAMES[int(entry.tier)]+" · A secret"
+			_notice.text = _cos.unlock_requirement(entry)
+			_mark_card(str(entry.id)))
 		return
-	if not _cos.cosmetic_art_available(str(entry.id)):
-		try_on.hide()
-		notice.text = "Artwork not installed · ownership preserved"
-		notice.show()
+	_set_icon(icon,entry,Color.WHITE.lerp(Color(str(entry.tints[tint][1])),0.55))
+	card.tooltip_text = "%s · %s" % [entry.name,entry.tints[tint][0]]
+	if index == -2:
+		icon.modulate = Color(0.74,0.71,0.82,0.85)
+	(card.get_node("Mark") as Label).visible = index>=0 and int(_cos.equipped.get(str(entry.slot),-1))==index
+	card.pressed.connect(func() -> void: _try_on(entry,tint,index))
+	_glow(card,str(entry.id)==_preview_id and (index<0 or index==_selected))
+
+func _glow(card: Control, on: bool) -> void:
+	(card.get_node("Glow") as Control).visible = on
+	(card.get_node("Frame") as Control).visible = not on
+
+## Light up the card of what is being looked at: the very one that is owned, or the only one there is.
+func _mark_card(id: String) -> void:
+	for card in _cards.get_children():
+		if card.has_meta("cosmetic"):
+			var index := int(card.get_meta("owned_index"))
+			_glow(card,card.get_meta("cosmetic")==id and (index<0 or _selected<0 or index==_selected))
+
+## Which owned piece has this colour, the worn one first.
+func _owned_index(id: String, tint: int) -> int:
+	var found := -1
+	for i in _cos.owned.size():
+		if _cos.owned[i].id==id and int(_cos.owned[i].tint)==tint:
+			if int(_cos.equipped.get(str(_cos.item(id).slot),-1))==i:
+				return i
+			if found<0:
+				found = i
+	return found
+
+func _wear_selected() -> void:
+	if _store_mode or _selected<0:
 		return
-	_style_authored_button(try_on,func() -> void: _try_on(entry,tint))
-	if index >= 0:
-		var worn: bool = int(_cos.equipped.get(str(entry.slot),-1))==index
-		# Dresses and hairstyles come off again: underneath is always her own white dress and long hair.
-		var removable: bool = worn and entry.slot in ["dress","hairstyle"]
-		wear.text = "Take off" if removable else ("Equipped" if worn else "Wear")
-		_style_authored_button(wear,func() -> void:
-			if removable:
-				_cos.unequip(str(entry.slot))
-			else:
-				_cos.equip(index)
-			_reset_preview())
-		wear.disabled = worn and not removable
-		wear.show()
-	elif _fixed_owned(entry):
-		notice.text = "OWNED"
-		notice.show()
+	var entry := _preview_entry.duplicate(true)
+	var index := _selected
+	var slot := str(entry.slot)
+	if int(_cos.equipped.get(slot,-1))==index:
+		_cos.unequip(slot)
 	else:
-		notice.text = "Planned: %s" % PLANNED_PRICES[entry.sku] if PLANNED_PRICES.has(entry.sku) else "Price pending"
-		notice.show()
-		wear.text = "Unavailable"
-		_style_authored_button(wear,func() -> void: pass)
-		wear.disabled = true
-		wear.show()
+		_cos.equip(index)
+		_try_on(entry,int(_cos.owned[index].tint),index)
 
 func _gui_input(event: InputEvent) -> void:
 	if _shop.visible:
@@ -799,32 +853,39 @@ func _place_trophy(room: String,choice: int) -> void:
 	_refresh_record_rows.call_deferred()
 
 
+## The one big button: wear what is owned, craft a colour that is not, or say why neither is possible.
 func _sync_crafting() -> void:
 	if not is_instance_valid(_craft_button):
 		return
-	var available := not _store_mode and not _preview_entry.is_empty()
-	_craft_button.visible = available
-	_craft_notice.visible = available
-	if not available:
+	var chosen := not _preview_entry.is_empty()
+	var id := str(_preview_entry.get("id",""))
+	var seen: bool = chosen and _cos.has_seen(id)
+	var reason: String = _cos.craft_status(id,_tint_picker.selected) if chosen else ""
+	_craft_button.visible = seen and not _store_mode and _selected<0
+	_craft_button.disabled = not chosen or not reason.is_empty()
+	_wear_button.visible = chosen and not _craft_button.visible
+	if not chosen:
 		return
-	var id := str(_preview_entry.id)
-	var tint := _tint_picker.selected
-	var cost: int = _cos.THREAD_COST[int(_preview_entry.tier)]
-	var reason: String = _cos.craft_status(id,tint)
-	_craft_button.text = "Craft · %d Thread" % cost
-	_craft_button.disabled = not reason.is_empty()
-	_craft_notice.text = "%d Thread available" % _cos.thread
-	if not reason.is_empty():
-		_craft_notice.text += " · " + reason
+	_notice.text = ""
+	if _store_mode:
+		_wear_button.disabled = true
+		_wear_button.text = "Owned" if _fixed_owned(_preview_entry) else "Unavailable"
+		_notice.text = "Planned: %s" % PLANNED_PRICES[_preview_entry.sku] if PLANNED_PRICES.has(_preview_entry.sku) else "Price pending"
+	elif _craft_button.visible:
+		_craft_button.text = "Craft · %d Thread" % _cos.THREAD_COST[int(_preview_entry.tier)]
+		_notice.text = "%d Thread available" % _cos.thread + ("" if reason.is_empty() else " · "+reason)
+	elif _selected>=0:
+		_wear_button.disabled = false
+		_wear_button.text = "Take off" if int(_cos.equipped.get(str(_preview_entry.slot),-1))==_selected else "Wear"
+	else:
+		_wear_button.disabled = true
+		_wear_button.text = "Not earned yet" if not _preview_entry.get("preview_only",false) else "Coming later"
+		_notice.text = _cos.unlock_requirement(_preview_entry)
 
 func _craft_selected() -> void:
 	if _store_mode or _preview_entry.is_empty():
 		return
-	var id := str(_preview_entry.id)
 	var tint := _tint_picker.selected
-	if _cos.craft(id,tint):
-		_craft_notice.text = "Crafted · %d Thread remaining" % _cos.thread
-		_refresh_cards()
-		_sync_crafting()
-	else:
-		_sync_crafting()
+	if _cos.craft(str(_preview_entry.id),tint):
+		_try_on(_preview_entry,tint)
+	_sync_crafting()
