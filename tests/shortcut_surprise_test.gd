@@ -1,5 +1,5 @@
 extends Node
-## Lantern Bride over the closed gate: a random piece, new to her, once, shown before the next room.
+## Lantern Bride over the closed gate: a Memory Chest with a piece new to her, once, before the next room.
 var failures := 0
 func _ready() -> void:
 	_run.call_deferred()
@@ -22,6 +22,20 @@ func leave(open: bool) -> Room:
 	return room
 func surprises() -> Array:
 	return Cosmetics.owned.filter(func(inst: Dictionary) -> bool: return str(inst.get("source",""))=="shortcut:lantern_bride")
+## The chest that drops for it: closed until she opens it, then the card with what was inside.
+func open_chest(hud: Node) -> Control:
+	for i in 400:
+		if hud.chest_offer!=null and hud.chest_offer._asking:
+			break
+		await frames(1)
+	if hud.chest_offer==null:
+		return null
+	hud.chest_offer.open()
+	for i in 200:
+		if is_instance_valid(hud.chest_offer.card):
+			break
+		await frames(1)
+	return hud.chest_offer.card
 ## Over the gate of Velvet Reversal with neither socket charged: she walks into the exit behind it.
 func velvet() -> void:
 	Cosmetics.reset()
@@ -42,10 +56,9 @@ func velvet() -> void:
 			break
 	Input.action_release("move_right")
 	check(room.is_solved and room.off_route and not room.get_node("Gate").is_open,"behind the shut gate the exit lets her out, as her own way")
+	check(Cosmetics.chests.has("shortcut:spore_velvet_reversal"),"with a chest of its own")
+	var overlay := await open_chest(room.get_node("HUD"))
 	var got := Cosmetics.owned.filter(func(inst: Dictionary) -> bool: return str(inst.get("source",""))=="shortcut:spore_velvet_reversal")
-	check(got.size()==1,"with a surprise of its own")
-	await frames(120)
-	var overlay := room.get_node("HUD").get_node_or_null("NewItem")
 	check(overlay!=null and not got.is_empty() and overlay.item_id==got[0].id,"shown to her")
 	if overlay!=null:
 		overlay._choose(false)
@@ -83,10 +96,9 @@ func _run() -> void:
 	Cosmetics.reset()
 	Cosmetics._grant_achievement("dress_gothic","shortcut")
 	var room := await leave(false)
-	check(room.off_route and surprises().size()==1,"over the closed gate, one surprise")
-	await frames(120)
-	var overlay := room.get_node("HUD").get_node_or_null("NewItem")
-	check(overlay!=null and overlay.item_id==surprises()[0].id,"and it is shown to her before the next room")
+	check(room.off_route and Cosmetics.chests.has("shortcut:lantern_bride") and surprises().is_empty(),"over the closed gate, one chest, still closed")
+	var overlay := await open_chest(room.get_node("HUD"))
+	check(overlay!=null and surprises().size()==1 and overlay.item_id==surprises()[0].id,"and it is shown to her before the next room")
 	if overlay!=null:
 		overlay._choose(true)
 	check(int(Cosmetics.equipped.get(Cosmetics.item(str(surprises()[0].id)).slot,-1))==1,"she can wear it at once")

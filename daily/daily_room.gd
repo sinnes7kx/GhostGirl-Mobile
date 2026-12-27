@@ -250,7 +250,13 @@ func _on_exit() -> void:
 
 func daily_result() -> void:
 	_overlay.show()
-	_status.text = "Circuit solved · " + _format_time(elapsed_ms) + (" · practice" if token.is_empty() else " · submitting")
+	# The day's watch, once a day; the chest it may bring waits in the Parlour, away from the clock.
+	var keepsake := ""
+	if get_tree().current_scene==self and Cosmetics.count_daily(day):
+		keepsake = "\nToday's pocket watch is yours."
+		if not Cosmetics.check_chest_rewards().is_empty():
+			keepsake += " A Memory Chest waits in the Wardrobe."
+	_status.text = "Circuit solved · " + _format_time(elapsed_ms) + (" · practice" if token.is_empty() else " · submitting") + keepsake
 	_name.hide()
 	_online.hide()
 	_practice.text = "Replay daily"
@@ -262,9 +268,9 @@ func daily_result() -> void:
 		_back.disabled = true
 		var data := await _request("/v1/finish",{"player":player_key,"token":token,"version":Generator.VERSION,"moves":moves})
 		if data.is_empty():
-			_status.text = "Circuit solved · " + _format_time(elapsed_ms) + " · score not submitted"
+			_status.text = "Circuit solved · " + _format_time(elapsed_ms) + " · score not submitted" + keepsake
 		else:
-			_status.text = "Ranked finish · " + _format_time(int(data.ms))
+			_status.text = "Ranked finish · " + _format_time(int(data.ms)) + keepsake
 			_day_board(data)
 		token = ""
 		_practice.disabled = false

@@ -97,7 +97,7 @@ func _run() -> void:
 	(room.get_node("Gate") as Gate).set_open(true)
 	room._on_exit()
 	check(not room.off_route,"leaving by the open gate is the ordinary way")
-	check(hud._transitioning and Controls.scene_veil.active and not hud.reward.visible,"ordinary completion starts veil without random reward or continue prompt")
+	check(hud._transitioning and Controls.scene_veil.active and hud.chest_offer==null,"ordinary completion starts veil without random reward or continue prompt")
 	await frames(85)
 	room = tree.current_scene as Room
 	check(not Controls.scene_veil.active and not tree.paused,"level transition reveals and resumes new room")

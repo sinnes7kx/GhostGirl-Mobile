@@ -32,7 +32,7 @@ const GHOST_RACE := preload("res://progression/ghost_race.gd")
 var _race: Node2D
 
 var touch: TouchControls
-var reward: RewardPanel
+var chest_offer: Control         ## while Memory Chests are being opened at the end of a room
 var _hint: Label
 var _title: Label
 var _title_plate: PanelContainer
@@ -75,6 +75,7 @@ const TITLE_ROOM := 30.0         ## height of the dark field inside the painted 
 const RECORD_FLASH := preload("res://ui/record_flash.gd")
 const SECRET_PRIZE := preload("res://ui/secret_prize.gd")
 const NEW_ITEM := preload("res://ui/new_item.gd")
+const CHEST_OFFER := preload("res://ui/chest_offer.gd")
 const SETTINGS_PATH := "user://mobile_controls.cfg"
 
 func _ready() -> void:
@@ -129,10 +130,6 @@ func _ready() -> void:
 	add_child(_hint)
 	_hint.hide()
 	_build_pause()
-	reward = RewardPanel.new()
-	reward.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(reward)
-	reward.closed.connect(func() -> void: Controls.restart_scene())
 	if _room:
 		_room.solved.connect(_on_solved)
 	get_viewport().size_changed.connect(_layout)
@@ -614,9 +611,9 @@ func _on_solved() -> void:
 					_show_achievement_reward(spore_trophy_reward)
 		if not racing_spore:
 			if _room.off_route and get_tree().current_scene == _room:
-				_celebrate_shortcut(_show_spore_finish)
+				_celebrate_shortcut(_after_chests(_show_spore_finish))
 			else:
-				_show_spore_finish()
+				_after_chests(_show_spore_finish).call()
 			return
 	# Daily mode is not campaign progression: retain its time/result screen.
 	if _room and _room.has_method("daily_result"):
@@ -632,7 +629,7 @@ func _on_solved() -> void:
 		race_ms = _race.finish()
 		racing = not _race.opponent.is_empty()
 	var prestige := Cosmetics.check_prestige_reward(_records.path)
-	var onward := _finish_campaign_clear.bind(racing,race_ms)
+	var onward := _after_chests(_finish_campaign_clear.bind(racing,race_ms))
 	if not prestige.is_empty():
 		onward = _show_achievement_reward.bind(prestige,onward)
 	var solved_gift := {} if _room.off_route else Cosmetics.check_room_gift(_timed_room)
@@ -649,16 +646,50 @@ func _celebrate_shortcut(onward: Callable) -> void:
 	if is_instance_valid(_player):
 		GameplayFeedback.play_at(_room,"success",_player.global_position+Vector2(0,-45),1.0)
 	var gown := Cosmetics.check_shortcut_reward()
-	if _room.shortcut_surprise:
-		var surprise := Cosmetics.check_shortcut_surprise(_timed_room)
-		if not surprise.is_empty():
-			onward = show_new_item.bind(str(surprise.id),"A surprise, for going over the gate",onward)
 	var pause := create_tween()
 	pause.tween_interval(1.5)
 	if gown.is_empty():
 		pause.tween_callback(onward)
 	else:
 		pause.tween_callback(show_new_item.bind(str(gown.id),"For leaving a room without doing what it asked",onward))
+
+## Whatever she has just earned a Memory Chest for drops beside her before she goes on. The
+## chests are saved here, before anything is shown. Without a new one, nothing holds her up.
+func _after_chests(onward: Callable) -> Callable:
+	if get_tree().current_scene != _room:
+		return onward
+	var earned: Array[String] = Cosmetics.check_chest_rewards()
+	if _room.off_route and _room.shortcut_surprise and Cosmetics.earn_chest(Cosmetics.SHORTCUT_CHEST + _timed_room):
+		earned.push_front(Cosmetics.SHORTCUT_CHEST + _timed_room)
+	return onward if earned.is_empty() else _drop_chests.bind(earned,onward)
+
+func _drop_chests(earned: Array[String],onward: Callable) -> void:
+	chest_offer = CHEST_OFFER.new(earned,_room,_chest_spot())
+	chest_offer.finished.connect(onward)
+	add_child(chest_offer)
+
+## On the ground within reach of her, on screen, and on the side where there is room for it.
+func _chest_spot() -> Vector2:
+	if not is_instance_valid(_player):
+		return Vector2(_room.bounds.get_center())
+	var feet: Vector2 = _player.global_position
+	var space := _room.get_world_2d().direct_space_state
+	var view := get_viewport().get_visible_rect().grow_individual(-70,0,-70,0)
+	var to_screen: Transform2D = _player.get_viewport_transform()
+	var ahead := float(_player.facing)
+	for reach: float in [100.0*ahead,-100.0*ahead,75.0*ahead,-75.0*ahead]:
+		var at := feet+Vector2(reach,0)
+		if not view.has_point(to_screen*(at+Vector2(0,-30))):
+			continue
+		var from := feet+Vector2(0,-40)
+		var wall := PhysicsRayQueryParameters2D.create(from,from+Vector2(reach+55.0*signf(reach),0),_player.collision_mask)
+		if not space.intersect_ray(wall).is_empty():
+			continue
+		var down := PhysicsRayQueryParameters2D.create(at+Vector2(0,-40),at+Vector2(0,70),_player.collision_mask)
+		var ground := space.intersect_ray(down)
+		if not ground.is_empty():
+			return ground.position
+	return feet
 
 func show_new_item(id: String,how: String,onward: Callable = Callable()) -> void:
 	var overlay := NEW_ITEM.new(id,how)
