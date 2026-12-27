@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="1"]
+
+[node name="Platform" instance=ExtResource("1")]
+size = Vector2(192, 32)
+one_way = true

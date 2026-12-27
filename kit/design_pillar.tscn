@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/reflections/carved_stone.png" id="2"]
+
+[node name="PillarBlock" instance=ExtResource("1")]
+size = Vector2(64, 192)
+surface_texture = ExtResource("2")
+texture_tint = Color(0.86, 0.8, 0.95, 1)

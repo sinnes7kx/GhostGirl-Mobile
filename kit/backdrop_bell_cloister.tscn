@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/backdrop.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/long_chain.jpg" id="2"]
+
+[node name="Backdrop" type="Node2D"]
+z_index = -10
+script = ExtResource("1")
+picture = ExtResource("2")

@@ -33,6 +33,9 @@ func enable_catapult() -> void:
 func disable_catapult() -> void:
 	powered = false
 
+func set_powered(value: bool) -> void:
+	powered = value
+
 func _on_spell(_origin: Vector2,_facing: int) -> void:
 	if not powered or not launch_players or player == null or absf(player.global_position.x-global_position.x)>width*0.5 or absf(player.global_position.y-global_position.y)>8.0:
 		return

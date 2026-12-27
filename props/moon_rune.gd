@@ -18,6 +18,9 @@ func lock() -> void:
 	unlocked = false
 	queue_redraw()
 
+func is_powered() -> bool:
+	return active
+
 func can_receive_moonlight() -> bool:
 	return unlocked and not active
 
