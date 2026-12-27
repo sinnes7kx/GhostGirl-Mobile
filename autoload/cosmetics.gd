@@ -143,6 +143,10 @@ var thread := 0
 var rolls_since_rose := 0
 var rolls_since_moonlit := 0
 var total_rolls := 0
+var chests: Array[String] = []             ## Memory Chests waiting to be opened, by how each was earned
+var chests_earned: Array[String] = []      ## every chest ever given, so that each one comes only once
+var daily_watches := 0                     ## days on which the Daily Moon Circuit was solved
+var last_daily := ""
 var save_path := SAVE_PATH                 ## tests point this elsewhere
 
 
@@ -152,6 +156,7 @@ func _ready() -> void:
 	check_secret_wing_rewards()
 	check_prestige_reward()
 	check_spore_rewards()
+	check_chest_rewards()
 
 
 # ---------------------------------------------------------------------------- catalog
@@ -171,17 +176,37 @@ func items_of_tier(tier: int) -> Array[Dictionary]:
 	return out
 
 
-## The odds the player sees right now, including any active pity guarantee.
+## What a chest can hold: only pieces whose wearable painting exists.
+var _chest_pools: Dictionary = {}
+func chest_pool(tier: int) -> Array[Dictionary]:
+	if not _chest_pools.has(tier):
+		var pool: Array[Dictionary] = []
+		for entry: Dictionary in items_of_tier(tier):
+			if cosmetic_art_available(str(entry.id)):
+				pool.append(entry)
+		_chest_pools[tier] = pool
+	return _chest_pools[tier]
+
+
+## The odds the player sees right now, including any active pity guarantee. A tier with nothing
+## to give yet counts as zero and its share goes to the others, so what is shown is what is rolled.
 func current_odds() -> Array[float]:
-	var odds: Array[float] = []
-	odds.assign(TIER_ODDS)
 	var floor_tier := _pity_floor()
-	if floor_tier > Tier.FADED:
-		var total := 0.0
-		for t in range(floor_tier, odds.size()):
-			total += odds[t]
-		for t in odds.size():
-			odds[t] = 0.0 if t < floor_tier else TIER_ODDS[t] / total * 100.0
+	var pools: Array = []
+	for t in TIER_ODDS.size():
+		pools.append([] if t < floor_tier else chest_pool(t))
+	return _shared_odds(pools)
+
+
+## TIER_ODDS over the tiers that have something in them, in percent.
+static func _shared_odds(pools: Array) -> Array[float]:
+	var odds: Array[float] = []
+	var total := 0.0
+	for t in TIER_ODDS.size():
+		odds.append(0.0 if pools[t].is_empty() else TIER_ODDS[t])
+		total += odds[t]
+	for t in odds.size():
+		odds[t] = odds[t] / total * 100.0 if total > 0.0 else 0.0
 	return odds
 
 
@@ -201,7 +226,7 @@ func roll(rng: RandomNumberGenerator = null) -> Dictionary:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
 	var tier := _weighted(rng, current_odds())
-	var pool := items_of_tier(tier)
+	var pool := chest_pool(tier)
 	var entry: Dictionary = pool[rng.randi_range(0, pool.size() - 1)]
 	var tint := mini(_weighted(rng, TINT_ODDS), entry.tints.size() - 1)
 	var wear := _weighted(rng, WEAR_ODDS)
@@ -314,21 +339,8 @@ func check_shortcut_surprise(room_id: String, rng: RandomNumberGenerator = null)
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
-	var pools: Array = []
-	var odds: Array = []
-	for only_new: bool in [true, false]:
-		pools.clear()
-		odds.clear()
-		var any := false
-		for tier in TIER_ODDS.size():
-			var pool := items_of_tier(tier).filter(func(entry: Dictionary) -> bool:
-				return cosmetic_art_available(str(entry.id)) and not (only_new and has_seen(str(entry.id))))
-			pools.append(pool)
-			odds.append(0.0 if pool.is_empty() else TIER_ODDS[tier])
-			any = any or not pool.is_empty()
-		if any:
-			break
-	var picked := _weighted(rng, odds)
+	var pools := _surprise_pools()
+	var picked := _weighted(rng, _shared_odds(pools))
 	if pools[picked].is_empty():
 		return {}
 	var entry: Dictionary = pools[picked][rng.randi_range(0, pools[picked].size() - 1)]
@@ -340,6 +352,95 @@ func check_shortcut_surprise(room_id: String, rng: RandomNumberGenerator = null)
 	save_game()
 	collection_changed.emit()
 	return instance
+
+## Everything that is still new to her, by tier; the whole chest again once nothing is.
+func _surprise_pools() -> Array:
+	var pools: Array = []
+	for only_new: bool in [true, false]:
+		pools.clear()
+		var any := false
+		for tier in TIER_ODDS.size():
+			var pool := chest_pool(tier).filter(func(entry: Dictionary) -> bool:
+				return not (only_new and has_seen(str(entry.id))))
+			pools.append(pool)
+			any = any or not pool.is_empty()
+		if any:
+			break
+	return pools
+
+
+# ---------------------------------------------------------------------------- memory chests
+
+## Chests are earned by playing and never sold (docs/GAME_DESIGN.md §6): one for finishing each
+## wing, one for every third pocket watch, and one the first time she leaves certain rooms her
+## own way. They are saved the moment they are earned; what is inside is decided on opening.
+const WATCHES_PER_CHEST := 3
+const EXTRA_WATCH_IDS := ["spore_velvet_secret"]
+const WINGS := [["clockwork", 0, 6], ["second", 6, 12], ["violet", 12, 20]]  ## name, first and past-the-last room
+const SHORTCUT_CHEST := "shortcut:"
+
+## Put one chest aside for her, once per source. False when she has already had it.
+func earn_chest(source: String) -> bool:
+	if source in chests_earned:
+		return false
+	for inst: Dictionary in owned:
+		if str(inst.get("source","")) == source:
+			return false  # given straight into her hands before there were chests
+	chests_earned.append(source)
+	chests.append(source)
+	save_game()
+	collection_changed.emit()
+	return true
+
+## Hidden watches found in rooms, and one more for each day the Daily Moon Circuit was solved.
+func watch_total(watch_path: String = WATCH_SAVE_PATH) -> int:
+	var watches := ConfigFile.new()
+	watches.load(watch_path)
+	var count := daily_watches
+	for id: String in SECRET_WATCH_IDS + EXTRA_WATCH_IDS:
+		if watches.get_value("watches", id, false) == true:
+			count += 1
+	return count
+
+## Chests for progress that is already saved. Returns only the ones that are new.
+func check_chest_rewards(watch_path: String = WATCH_SAVE_PATH, record_path: String = StopwatchRecords.SAVE_PATH) -> Array[String]:
+	var sources: Array[String] = []
+	@warning_ignore("integer_division")
+	for n in watch_total(watch_path) / WATCHES_PER_CHEST:
+		sources.append("watches:%d" % (n + 1))
+	var records := StopwatchRecords.new(record_path)
+	for wing: Array in WINGS:
+		if range(wing[1], wing[2]).all(func(i: int) -> bool: return int(records.entry(StopwatchRecords.ROOMS[i]).clears) > 0):
+			sources.append("wing:" + str(wing[0]))
+	return sources.filter(earn_chest)
+
+## One watch for a day's circuit, however often it is played; no streaks to keep.
+func count_daily(day: String) -> bool:
+	if day.is_empty() or day == last_daily:
+		return false
+	last_daily = day
+	daily_watches += 1
+	save_game()
+	return true
+
+## The exact odds for the chest in front of her.
+func chest_odds(source: String) -> Array[float]:
+	return _shared_odds(_surprise_pools()) if source.begins_with(SHORTCUT_CHEST) else current_odds()
+
+## Open one waiting chest: it is gone and its piece is hers in the same save.
+func open_chest(source: String, rng: RandomNumberGenerator = null) -> Dictionary:
+	if source not in chests:
+		return {}
+	chests.erase(source)
+	if source.begins_with(SHORTCUT_CHEST):
+		return check_shortcut_surprise(source.trim_prefix(SHORTCUT_CHEST), rng)
+	return roll(rng)
+
+func chest_reason(source: String) -> String:
+	match source.get_slice(":", 0):
+		"shortcut": return "For leaving a room her own way. It holds something new while there is any."
+		"wing": return "For finishing a whole wing."
+	return "For %d pocket watches." % WATCHES_PER_CHEST
 
 func unlock_requirement(entry: Dictionary) -> String:
 	if entry.has("requirement"):
@@ -353,7 +454,9 @@ func unlock_requirement(entry: Dictionary) -> String:
 			return "Find all %d campaign watches." % SECRET_WATCH_IDS.size()
 		PRESTIGE_HOOK:
 			return "Earn %d Rose Gold route trophies." % PRESTIGE_ROSE_GOLD_COUNT
-	return "Earn a %s-tier drop in a Memory Chest." % TIER_NAMES[int(entry.tier)]
+	if not cosmetic_art_available(str(entry.id)):
+		return "Not in any chest yet: its painting is unfinished."
+	return "%s find in a Memory Chest. Chests come from %d pocket watches, a finished wing, or leaving some rooms your own way." % [TIER_NAMES[int(entry.tier)], WATCHES_PER_CHEST]
 
 ## Spend Thread on discovered looks. A SKU is also sold in the shop, not necessarily store-exclusive; earned catalog looks remain craftable.
 func craft_status(id: String, tint: int) -> String:
@@ -483,6 +586,14 @@ func describe(instance: Dictionary) -> String:
 	return result
 
 
+## What a chest just gave her, for the card: its tier and traits, or the Thread it became.
+func describe_find(instance: Dictionary) -> String:
+	var tier := int(instance.tier)
+	if instance.get("duplicate", false):
+		return "%s · already in your wardrobe: +%d Thread (now %d)" % [TIER_NAMES[tier], THREAD_PER_DUPLICATE[tier], thread]
+	return "%s · %s · %s" % [TIER_NAMES[tier], describe(instance).split(" · ", true, 1)[1], str(instance.get("code", ""))]
+
+
 ## The colour the player sprite is tinted with for the equipped dress (the prototype's visible proof).
 func dress_color() -> Color:
 	if not equipped.has("dress"):
@@ -571,6 +682,7 @@ func save_game() -> void:
 		"version": 1, "owned": owned, "equipped": equipped, "thread": thread,
 		"rolls_since_rose": rolls_since_rose, "rolls_since_moonlit": rolls_since_moonlit,
 		"total_rolls": total_rolls,
+		"chests": chests, "chests_earned": chests_earned, "daily_watches": daily_watches, "last_daily": last_daily,
 	}))
 
 
@@ -598,6 +710,13 @@ func load_game() -> void:
 	rolls_since_rose = int(data.rolls_since_rose)
 	rolls_since_moonlit = int(data.rolls_since_moonlit)
 	total_rolls = int(data.total_rolls)
+	# Saves from before the chests simply have none of these.
+	for source: Variant in data.get("chests", []):
+		chests.append(str(source))
+	for source: Variant in data.get("chests_earned", []):
+		chests_earned.append(str(source))
+	daily_watches = maxi(0, int(data.get("daily_watches", 0)))
+	last_daily = str(data.get("last_daily", ""))
 
 
 func reset() -> void:
@@ -607,6 +726,10 @@ func reset() -> void:
 	rolls_since_rose = 0
 	rolls_since_moonlit = 0
 	total_rolls = 0
+	chests.clear()
+	chests_earned.clear()
+	daily_watches = 0
+	last_daily = ""
 
 ## A preview instance is local data only; never inserted into owned/equipped.
 func worn_instance(slot: String) -> Dictionary:

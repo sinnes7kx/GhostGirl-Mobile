@@ -1,5 +1,6 @@
 extends Control
 ## Quiet inter-wing hub. Preview is local; it never grants ownership or mutates gameplay.
+## Memory Chests she has earned and not opened yet wait here, and only those: none are sold.
 const ROOM_ART := "res://art/parlour/attic.jpg"
 const BACKDROP_FIT := preload("res://effects/backdrop_fit.gd")
 const ATLASES := preload("res://player/animation_atlases.gd")
@@ -68,7 +69,9 @@ func _ready() -> void:
 	_build_ui()
 	_build_records_panel()
 	_refresh_display()
+	_cos.check_chest_rewards()
 	_cos.collection_changed.connect(_refresh_cards)
+	_cos.collection_changed.connect(_refresh_chests)
 	_cos.equipped_changed.connect(func(_slot: String) -> void:
 		_reset_preview()
 		_refresh_cards.call_deferred())
@@ -98,7 +101,7 @@ func _process(delta: float) -> void:
 	for i in _decoration_pieces.size():
 		var piece := _decoration_pieces[i]
 		piece.rotation = _time*0.19*(1.0 if i==0 else -1.0) if _records.decoration(i)==2 else 0.0
-	if not _shop.visible and not _record_panel.visible and InputMap.has_action("move_left") and InputMap.has_action("move_right"):
+	if not _shop.visible and not _record_panel.visible and not is_instance_valid(_chest_offer) and InputMap.has_action("move_left") and InputMap.has_action("move_right"):
 		var axis := Input.get_axis("move_left", "move_right")
 		if absf(axis) > 0.1:
 			_target_x = clampf(_x + axis * 0.35 * delta, 0.08, 0.91)
@@ -176,6 +179,11 @@ var _wardrobe_name: Label
 var _wardrobe_detail: Label
 var _wardrobe_state: Label
 var _direct_entry := false
+const CHEST_OFFER := preload("res://ui/chest_offer.gd")
+var _chest_offer: Control
+var _chest_nav: Button
+var _chest_shortcut: Button       ## the same, from inside the wardrobe
+var _chest_note: PanelContainer
 
 func _style(tint: Color = GOLD) -> StyleBoxTexture:
 	var s := GOTHIC.style(GOTHIC.PANEL, 22.0, 22.0, Color.WHITE.lerp(tint, 0.25))
@@ -235,6 +243,8 @@ func _build_ui() -> void:
 	col.add_child(nav)
 	nav.add_child(_button("Mirror",func() -> void: _target_x = 0.19; _reset_preview()))
 	nav.add_child(_button("Wardrobe",func() -> void: _open_shop(false)))
+	_chest_nav = _button("Memory Chest",_open_chests)
+	nav.add_child(_chest_nav)
 	nav.add_child(_button("Stopwatches",_open_records))
 	nav.add_child(_button("Seamstress",func() -> void: _open_shop(true)))
 	nav.add_child(_button("Leave",func() -> void: Controls.scene_to(_return_path)))
@@ -300,6 +310,14 @@ func _build_ui() -> void:
 			_wardrobe_detail = _wardrobe_reference.text_at(Rect2(543,675,235,37),"",23)
 			_wardrobe_state = _wardrobe_reference.text_at(Rect2(1170,667,275,45),"",28)
 	_wardrobe_reference.hide()
+	_chest_shortcut = _button("Memory Chest",_open_chests)
+	_chest_shortcut.name = "MemoryChestShortcut"
+	_shop.add_child(_chest_shortcut)
+	_chest_shortcut.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_chest_shortcut.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_chest_shortcut.offset_right = -52.0
+	_chest_shortcut.offset_top = 14.0
+	_refresh_chests()
 	_shop.hide()
 
 func _fit_collection() -> void:
@@ -350,6 +368,55 @@ func _empty_collection_card() -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(hint)
 
+## Her chests, one after another, on the attic floor; with none waiting, how to earn the next.
+func _open_chests() -> void:
+	if is_instance_valid(_chest_offer) or is_instance_valid(_chest_note):
+		return
+	var from_wardrobe := _shop.visible
+	if _cos.chests.is_empty():
+		_show_chest_note()
+		return
+	_shop.hide()
+	var art_rect := _paint_rect()
+	var spot := art_rect.position + art_rect.size * Vector2(0.53,0.775)
+	_chest_offer = CHEST_OFFER.new(_cos.chests,self,spot,maxf(0.25,art_rect.size.y/720.0)*1.35)
+	add_child(_chest_offer)
+	_chest_offer.finished.connect(func() -> void:
+		_reset_preview()
+		_refresh_chests()
+		if from_wardrobe:
+			_open_shop(false))
+
+func _refresh_chests() -> void:
+	var waiting: int = _cos.chests.size()
+	for button: Button in [_chest_nav,_chest_shortcut]:
+		button.text = "Memory Chest" if waiting==0 else "Memory Chest · %d" % waiting
+
+func _show_chest_note() -> void:
+	_chest_note = PanelContainer.new()
+	_chest_note.name = "ChestNote"
+	_chest_note.add_theme_stylebox_override("panel",_style())
+	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = 520.0
+	col.add_theme_constant_override("separation",10)
+	_chest_note.add_child(col)
+	var found: int = _cos.watch_total() % _cos.WATCHES_PER_CHEST
+	for line: Array in [["No chest is waiting",28],["Every third pocket watch brings one: you have %d of %d. The Daily Moon Circuit gives a watch each day." % [found,_cos.WATCHES_PER_CHEST],19],["So does finishing a whole wing, and so does leaving some rooms your own way.",19],["Chests are only ever earned. They are never sold.",17]]:
+		var label := _label(line[0],line[1])
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.custom_minimum_size.x = 520.0
+		col.add_child(label)
+	var close := _button("Close",_chest_note.queue_free)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(close)
+	add_child(_chest_note)
+	_chest_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_chest_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_chest_note.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_chest_note.reset_size()
+	_chest_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER,Control.PRESET_MODE_KEEP_SIZE)
+	close.grab_focus()
+
 var _store_mode := true
 func _open_shop(store_mode: bool) -> void:
 	_store_mode = store_mode
@@ -357,6 +424,7 @@ func _open_shop(store_mode: bool) -> void:
 	_shop_title.text = "Shop" if store_mode else "Wardrobe"
 	_refresh_cards()
 	_shop.show()
+	_chest_shortcut.visible = not store_mode
 	_wardrobe_reference.visible = not store_mode and _wardrobe_reference.available
 	_collection_canvas.visible = not _wardrobe_reference.visible
 	if _wardrobe_reference.visible:

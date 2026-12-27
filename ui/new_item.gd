@@ -1,6 +1,7 @@
 extends Control
 ## "New item": the room dims, a rose-gold light opens and Ghost Girl turns up in it wearing
-## what she has just earned. Wear it at once, or keep it for later.
+## what she has just earned. Wear it at once, or keep it for later. A piece out of a Memory Chest
+## comes with itself as `given`: shown in its own colour, and honest about being a second copy.
 const ATLASES := preload("res://player/animation_atlases.gd")
 const ART := preload("res://ui/menu_art.gd")
 const GOTHIC := preload("res://ui/gothic_theme.gd")
@@ -9,6 +10,7 @@ const PAINTED := preload("res://art/painted_texture_source.gd")
 signal closed
 var item_id := ""
 var note := ""
+var given: Dictionary = {}
 var _clock := 0.0
 var _girl: AnimatedSprite2D
 var _piece: TextureRect           ## hooks, halos, wings and the like are shown beside her
@@ -24,8 +26,9 @@ var _gone := 0.0                  ## 0..1 while petals carry her off
 var wear_button: Button
 var keep_button: Button
 
-func _init(id: String = "", how: String = "") -> void:
+func _init(id: String = "", how: String = "", instance: Dictionary = {}) -> void:
 	item_id = id
+	given = instance
 	note = how
 	name = "NewItem"
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -56,8 +59,9 @@ func _ready() -> void:
 		_piece.modulate.a = 0.0
 		add_child(_piece)
 	_petals = _layer(_draw_petals)
-	_text("New item", 46, Color("ffe3cf"), 0.075, true)
-	_text(str(look.get("name", "")), 34, Color("f3d9ef"), 0.735, true)
+	var twice := bool(given.get("duplicate", false))
+	_text("Found again" if twice else "New item", 46, Color("ffe3cf"), 0.075, true)
+	_text(str(look.get("name", "")), 34, Color("f3d9ef") if given.is_empty() else Cosmetics.TIER_COLORS[int(given.tier)].lerp(Color.WHITE, 0.25), 0.735, true)
 	_text(note, 19, Color("c9b9d8"), 0.805, false)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 26)
@@ -68,10 +72,11 @@ func _ready() -> void:
 	row.anchor_bottom = 0.875
 	row.offset_bottom = 56.0
 	wear_button = _button("Wear it", row)
-	keep_button = _button("Keep for later", row)
+	keep_button = _button("Continue" if twice else "Keep for later", row)
 	wear_button.pressed.connect(_choose.bind(true))
 	keep_button.pressed.connect(_choose.bind(false))
-	wear_button.grab_focus()
+	wear_button.visible = not twice
+	(keep_button if twice else wear_button).grab_focus()
 	resized.connect(_place)
 	_place()
 	# One thing after another: the dark, the light, the girl, her name, the choice.
@@ -92,6 +97,8 @@ func _ready() -> void:
 
 ## The piece she has just been given: the newest of its kind.
 func _instance() -> Dictionary:
+	if not given.is_empty():
+		return given
 	for i in range(Cosmetics.owned.size() - 1, -1, -1):
 		if Cosmetics.owned[i].id == item_id:
 			return Cosmetics.owned[i]

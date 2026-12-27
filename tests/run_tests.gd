@@ -49,7 +49,11 @@ func _test_cosmetics(cos: Node) -> void:
 		longest_without_rose = maxi(longest_without_rose, since)
 	print("    tiers: ", counts)
 	check(absf(counts[0] / 200.0 - 52.0) < 6.0, "Faded near 52%")
-	check(counts[4] > 150 and counts[4] < 600, "Eternal is rare but reachable")
+	# An Eternal piece without a finished painting is not in the chests, and its odds are shown as zero.
+	if cos.chest_pool(4).is_empty():
+		check(counts[4] == 0 and cos.current_odds()[4] == 0.0, "an empty tier is never rolled nor promised")
+	else:
+		check(counts[4] > 150 and counts[4] < 600, "Eternal is rare but reachable")
 	check(longest_without_rose < cos.PITY_ROSE, "pity: never %d rolls without Rose+" % cos.PITY_ROSE)
 
 	# Pity odds shown to the player match what is applied.

@@ -1,0 +1,22 @@
+# Memory Chests
+
+A chest drops where a random cosmetic used to be handed over directly. It is closed until she uses her
+hand on it (K, F, a tap or a click on Open), shows its exact odds first, then opens and shows its piece.
+
+| How a chest is earned | How often |
+| --- | --- |
+| Leaving Lantern Bride, Second Hand or Velvet Reversal her own way | Once per room, something new while there is any |
+| Every third pocket watch, hidden ones and one for each day's Daily Moon Circuit | Repeats through the daily room |
+| Finishing every room of a wing (rooms 1-6, 7-12, 13-20) | Once per wing |
+
+- An ordinary clear without a new chest still goes straight on to the next room.
+- A chest is saved in `wardrobe.json` the moment it is earned. Restarting, leaving, or "Save for later" keeps it for
+  the Memory Chest button in the Wardrobe and the Parlour. What is inside is decided on opening.
+- Progress from before the chests counts; a surprise already received is not given twice.
+- Fixed rewards (gowns, wings, spore pieces, prestige hooks) do not go through chests.
+- The wardrobe has no size limit. A second copy of the same look becomes Thread, as before.
+- Pieces without a finished wearable painting are left out and the odds shown are adjusted. This now empties Eternal.
+- Chests are never sold.
+
+Code: rules in `autoload/cosmetics.gd`, the prop in `props/memory_chest.gd`, the sequence in `ui/chest_offer.gd`,
+the odds plate in `ui/reward_panel.gd`. The two paintings in `art/memory_chest/` are cut from `art/parlour/attic.jpg`.

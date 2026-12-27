@@ -8,7 +8,7 @@ The first inter-wing cosmetic hub, with original painted attic artwork and the e
 - Seamstress shows the current Store product catalog. An Owned stamp means the exact fixed look is already collected; earned variants are not falsely stamped.
 - Try on is non-destructive. Dress previews use the original sprite with the existing tint approximation. Other item previews display their illustrations, not newly authored equipped animations.
 - The Moth-wing Dress's €1.99 is a planned price from the design brief. The hook price is unconfigured. Billing and restore controls are unavailable; no payment is attempted and no ownership is granted.
-- The rack, mannequin, wardrobe and chest are painted scenery. No animated rack or real chest claims in this scene.
+- The rack, mannequin and wardrobe are painted scenery. The Memory Chest button opens chests she has earned (docs/MEMORY_CHESTS.md).
 
 ## Tests
 

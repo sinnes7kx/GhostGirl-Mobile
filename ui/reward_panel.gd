@@ -1,95 +1,102 @@
 class_name RewardPanel
 extends PanelContainer
-## Memory Chest: shows the odds first, then rolls once and reveals the cosmetic honestly.
-
-signal closed
+## The plate under a Memory Chest: the exact odds first, then the choice to open it now or later.
+## It keeps clear of the chest, which is what she should be looking at.
+signal open_pressed
+signal keep_pressed
 const GOTHIC := preload("res://ui/gothic_theme.gd")
 const ART := preload("res://ui/menu_art.gd")
-
+const HAND := preload("res://art/ui/hand.png")
+var open_button: Button
+var keep_button: Button
+var odds_text := ""
+var at_top := false               ## when the chest stands low on the screen the plate hangs above it
 var _body: VBoxContainer
-var _result: Dictionary = {}
-
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_CENTER)
-	custom_minimum_size = Vector2(560, 0)
+	name = "RewardPanel"
 	add_theme_stylebox_override("panel", GOTHIC.panel())
 	_body = VBoxContainer.new()
-	_body.add_theme_constant_override("separation", 10)
+	_body.add_theme_constant_override("separation", 5)
 	add_child(_body)
+	get_viewport().size_changed.connect(_place)
 	hide()
 
-
-func open_chest() -> void:
+func offer(source: String, waiting: int, above: bool = false) -> void:
+	at_top = above
 	_clear()
-	_title("Memory Chest", Color("f3c7e0"))
-	_line("The room is solved. One earned roll. These are the exact odds:", Color("cfc3dc"))
-	var odds := Cosmetics.current_odds()
+	var title := _line("Memory Chest" if waiting < 2 else "Memory Chest  ·  %d to open" % waiting, Color("f3c7e0"), 27)
+	ART.style_heading(title, ART.font())
+	title.add_theme_font_size_override("font_size", 27)
+	_line(Cosmetics.chest_reason(source), Color("cfc3dc"), 18)
+	var row := HBoxContainer.new()
+	row.name = "Odds"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	_body.add_child(row)
+	var odds := Cosmetics.chest_odds(source)
+	var parts := PackedStringArray()
 	for t in odds.size():
-		_line("%s   %.1f%%" % [Cosmetics.TIER_NAMES[t], odds[t]], Cosmetics.TIER_COLORS[t])
-	_line("Pity: Rose+ in %d · Moonlit+ in %d" % [Cosmetics.PITY_ROSE - Cosmetics.rolls_since_rose,
-		Cosmetics.PITY_MOONLIT - Cosmetics.rolls_since_moonlit], Color("a99be0"))
-	_button("Open the chest", _reveal)
-	_center()
+		parts.append("%s %.1f%%" % [Cosmetics.TIER_NAMES[t], odds[t]])
+		row.add_child(_label(parts[t], Cosmetics.TIER_COLORS[t], 19))
+	odds_text = " · ".join(parts)
+	if not source.begins_with(Cosmetics.SHORTCUT_CHEST):
+		_line("Rose or better within %d chests, Moonlit or better within %d" % [Cosmetics.PITY_ROSE - Cosmetics.rolls_since_rose, Cosmetics.PITY_MOONLIT - Cosmetics.rolls_since_moonlit], Color("a99be0"), 16)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 64)
+	_body.add_child(buttons)
+	open_button = _button("Open", buttons)
+	open_button.icon = HAND
+	open_button.expand_icon = true
+	open_button.add_theme_constant_override("icon_max_width", 34)
+	open_button.pressed.connect(func() -> void: open_pressed.emit())
+	keep_button = _button("Save for later", buttons)
+	keep_button.pressed.connect(func() -> void: keep_pressed.emit())
+	open_button.focus_neighbor_right = open_button.get_path_to(keep_button)
+	keep_button.focus_neighbor_left = keep_button.get_path_to(open_button)
 	show()
-
-
-func _reveal() -> void:
-	_result = Cosmetics.roll()
-	_clear()
-	var tier: int = _result.tier
-	_title(Cosmetics.TIER_NAMES[tier].to_upper(), Cosmetics.TIER_COLORS[tier])
-	_line(Cosmetics.describe(_result), Color("e8dccd"))
-	_line("Roll code  %s" % _result.code, Color("b8a9c9"))
-	if _result.duplicate:
-		_line("Already in your wardrobe: +%d Thread (now %d)." % [Cosmetics.THREAD_PER_DUPLICATE[tier], Cosmetics.thread], Color("cfc3dc"))
-	elif Cosmetics.item(_result.id).slot in ["dress", "hook", "hairstyle"]:
-		_button("Wear now", _wear)
-	_button("Visit the Parlour", func() -> void: Controls.scene_to("res://rooms/seamstress.tscn"))
-	_button("Play the room again", func() -> void: closed.emit())
-	_center()
-
-
-func _wear() -> void:
-	Cosmetics.equip(Cosmetics.owned.size() - 1)
-	closed.emit()
-
+	_place()
 
 func _clear() -> void:
-	for c in _body.get_children():
-		c.queue_free()
+	for child in _body.get_children():
+		_body.remove_child(child)
+		child.queue_free()
 
+func _label(text: String, color: Color, size_px: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", ART.font(false))
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", size_px)
+	return label
 
-func _title(text: String, color: Color) -> void:
-	var l := _line(text, color)
-	ART.style_heading(l,ART.font())
-	l.add_theme_font_size_override("font_size", 34)
+func _line(text: String, color: Color, size_px: int) -> Label:
+	var label := _label(text, color, size_px)
+	_body.add_child(label)
+	return label
 
+func _button(text: String, row: Container) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(226, 54)
+	ART.style_button(button, ART.font())
+	button.add_theme_font_size_override("font_size", 22)
+	# The painted frame has clear padding at its sides: let it reach past the button.
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var box := button.get_theme_stylebox(state) as StyleBoxTexture
+		if box != null:
+			box.expand_margin_left = 34.0
+			box.expand_margin_right = 34.0
+			box.expand_margin_top = 6.0
+			box.expand_margin_bottom = 6.0
+	row.add_child(button)
+	return button
 
-func _line(text: String, color: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_override("font",ART.font(false))
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_font_size_override("font_size", 20)
-	_body.add_child(l)
-	return l
-
-
-func _button(text: String, action: Callable) -> void:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(0, 64)
-	b.add_theme_font_size_override("font_size", 22)
-	ART.style_button(b,ART.font())
-	b.add_theme_font_size_override("font_size",22)
-	b.pressed.connect(action)
-	_body.add_child(b)
-
-
-func _center() -> void:
-	await get_tree().process_frame
+func _place() -> void:
+	if not visible:
+		return
 	reset_size()
-	position = (get_viewport_rect().size - size) / 2.0
+	var screen := get_viewport_rect().size
+	position = Vector2((screen.x - size.x) * 0.5, 84.0 if at_top else screen.y - size.y - 14.0)
