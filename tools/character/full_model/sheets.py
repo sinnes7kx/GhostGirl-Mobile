@@ -107,11 +107,15 @@ def over(full, below, mask):
 def straight(a): q = a.copy(); q[..., :3] = np.where(a[..., 3:] > 1e-4, a[..., :3] / np.maximum(a[..., 3:], 1e-4), 0); return (np.clip(q, 0, 1) * 255 + .5).astype('uint8')
 
 
-def layers(path):
-    r = lambda t: half(pre(np.asarray(Image.open(path + t + '.png').convert('RGBA')).astype(float) / 255)); b, bd, al = r('b'), r('bd'), r('all')
+def layers(path): return compose(lambda t: half(pre(np.asarray(Image.open(path + t + '.png').convert('RGBA')).astype(float) / 255)), os.path.exists(path + 'front.png'))
+
+
+def compose(r, fist):
+    """Cuts the pictures of one cell into layers. r: tag -> picture, premultiplied, in cell size; fist: whether there is a `front`."""
+    b, bd, al = r('b'), r('bd'), r('all')
     md, mh = r('md')[..., 3], r('mh')[..., 3]; b = tuck(b, bd, md); dr = over(bd, b, md); near = binary_dilation(dr[..., 3] < .98, iterations=9); b = b * near[..., None]; dr = tuck(dr, al, mh, 0.); b = tuck(b, al, mh, dr[..., 3])
     below = dr + b * (1 - dr[..., 3:]); hair = over(al, below, mh); got = hair + below * (1 - hair[..., 3:]); out = dict(body=b, dress=dr, hair=hair)
-    f = r('front')[..., 3] if os.path.exists(path + 'front.png') else np.zeros((H, W)); out['front'] = f.reshape(H // 2, 2, W // 2, 2).mean((1, 3)); return out, float(np.abs(got - al).mean((0, 1)).max()), float(np.abs(got - al).max())
+    f = r('front')[..., 3] if fist else np.zeros((H, W)); out['front'] = f.reshape(H // 2, 2, W // 2, 2).mean((1, 3)); return out, float(np.abs(got - al).mean((0, 1)).max()), float(np.abs(got - al).max())
 
 
 def cells(name): return sum(len(q['points']) for q in json.load(open(A.W + 'cells/' + name + '.json')))

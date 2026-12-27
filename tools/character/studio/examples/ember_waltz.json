@@ -1,0 +1,24 @@
+{
+ "id": "ember_waltz",
+ "kind": "dress",
+ "name": "Ember Waltz",
+ "from": "white",
+ "colors": {
+  "bodice": "1f1219",
+  "sleeves": "1f1219",
+  "belt": "c9963f",
+  "skirt": "26131c",
+  "skirt_low": "9c2433",
+  "trim": "d8a24a"
+ },
+ "pattern": {
+  "type": "stars",
+  "color": "e8b860",
+  "on": [
+   "skirt"
+  ],
+  "count": 12
+ },
+ "lace": "d8a24a",
+ "puff": 0.6
+}

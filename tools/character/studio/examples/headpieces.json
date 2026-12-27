@@ -1,0 +1,5 @@
+[
+ {"id": "ember", "kind": "headpiece", "name": "Ember Horns", "style": "ram", "colors": {"foot": "1f1219", "tip": "d2364a", "metal": "d8a24a", "gem": "ffb27a"}},
+ {"id": "frost", "kind": "headpiece", "name": "Frost Tiara", "style": "tiara", "colors": {"metal": "c9d6ea", "gem": "ffffff", "stone": "6fa8f0"}, "light": "sparkle"},
+ {"id": "blush_garden", "kind": "headpiece", "name": "Blush Garden", "style": "comb", "colors": {"rose": "e58aa4", "rose_dark": "8a3f62", "leaf": "4f7a5c", "metal": "e3c47e"}, "size": 1.1}
+]

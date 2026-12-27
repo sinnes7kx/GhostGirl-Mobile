@@ -15,6 +15,9 @@ const MODELLED := {
 	"horns_silver_imp": {"halo": 0.0, "sweep": 0.45, "twinkle": 0.25},
 	"comb_black_rose": {"halo": 0.0, "sweep": 0.25, "twinkle": 0.7},
 	"bow_moon_satin": {"halo": 0.0, "sweep": 0.55, "twinkle": 0.0},
+	"horns_ember": {"halo": 0.0, "sweep": 0.45, "twinkle": 0.25},
+	"tiara_frost": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
+	"comb_blush_garden": {"halo": 0.0, "sweep": 0.45, "twinkle": 0.25},
 }
 const MAX_TRAIL := 24
 const TRAIL_LIFE := 1.15
