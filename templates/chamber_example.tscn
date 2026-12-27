@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/chamber.gd" id="1"]
+[ext_resource type="Script" path="res://kit/kit_preview.gd" id="2"]
+[ext_resource type="PackedScene" path="res://kit/backdrop_bell_cloister.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://kit/chandelier.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://kit/decor_candles.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://kit/exit_door.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://kit/floor.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://kit/gate.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://kit/moon_switch.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://kit/pit.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://kit/updraft.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://kit/wall.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://kit/weight_plate.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://kit/wire.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://props/crate.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="17"]
+
+[node name="ChamberExample" type="Node2D"]
+script = ExtResource("1")
+room_name = "Kit Example"
+tiles = Vector2i(44, 16)
+
+[node name="TileGrid" type="Node2D" parent="."]
+script = ExtResource("2")
+kind = "chamber"
+
+[node name="Backdrop" parent="." instance=ExtResource("3")]
+position = Vector2(0, 0)
+
+[node name="FloorA" parent="." instance=ExtResource("7")]
+position = Vector2(0, 832)
+size = Vector2(768, 192)
+
+[node name="Pit" parent="." instance=ExtResource("10")]
+position = Vector2(768, 832)
+size = Vector2(320, 192)
+
+[node name="FloorB" parent="." instance=ExtResource("7")]
+position = Vector2(1088, 832)
+size = Vector2(1728, 192)
+
+[node name="Candles" parent="." instance=ExtResource("5")]
+position = Vector2(448, 656)
+
+[node name="Chandelier" parent="." instance=ExtResource("4")]
+position = Vector2(928, 544)
+chain_length = 544.0
+
+[node name="Crate" parent="." instance=ExtResource("16")]
+position = Vector2(1280, 809.6)
+
+[node name="Plate" parent="." instance=ExtResource("13")]
+position = Vector2(1472, 832)
+
+[node name="Lintel" parent="." instance=ExtResource("12")]
+position = Vector2(1600, 0)
+size = Vector2(64, 640)
+
+[node name="Gate" parent="." instance=ExtResource("8")]
+position = Vector2(1632, 832)
+
+[node name="GateWire" parent="." instance=ExtResource("14")]
+inputs = Array[NodePath]([NodePath("../Plate")])
+outputs = Array[NodePath]([NodePath("../Gate")])
+lane_tiles = 1.0
+
+[node name="Seal" parent="." instance=ExtResource("9")]
+position = Vector2(1952, 736)
+
+[node name="Updraft" parent="." instance=ExtResource("11")]
+position = Vector2(2048, 832)
+size = Vector2(128, 320)
+powered = false
+
+[node name="AirWire" parent="." instance=ExtResource("14")]
+inputs = Array[NodePath]([NodePath("../Seal")])
+outputs = Array[NodePath]([NodePath("../Updraft")])
+lane_tiles = 0.5
+
+[node name="HighFloor" parent="." instance=ExtResource("7")]
+position = Vector2(2112, 512)
+size = Vector2(704, 320)
+
+[node name="Exit" parent="." instance=ExtResource("6")]
+position = Vector2(2560, 320)
+
+[node name="Player" parent="." instance=ExtResource("15")]
+position = Vector2(128, 832)
+
+[node name="HUD" parent="." instance=ExtResource("17")]

@@ -1,5 +1,25 @@
 # Ghost Girl Room Builder
-## Quick start
+## Chamber kit: build a level from pieces
+1. In the FileSystem dock duplicate `templates/chamber_template.tscn` into `rooms/` and open the copy. It has a floor, an exit, the player and a backdrop, and can already be finished with F6. `templates/chamber_example.tscn` is a finished sample to take apart.
+2. Open the **Ghost Girl** dock (same tab group as the Inspector) and click a piece. It lands in the middle of the 2D view, or beside what is selected.
+3. **Wider / Narrower / Taller / Shorter** change the selection by one tile (plates by half a tile). With the chamber's root selected they resize the whole chamber. The outer walls, ceiling, camera and backdrop follow.
+4. **Snap** puts the selection on the half-tile grid. To snap while dragging, turn on grid snap in the 2D toolbar and set its step to 32 px once.
+5. **Connect**: select switches (plate, moon seal, rune, beam receiver) together with what they work (gate, elevator, updraft, bridge, catapult, phase block, beam emitter) and press it. The wire draws itself and lights up in play. Several switches on one machine must all be on; change the wire's Mode to Any if one is enough. It also has Invert and Latched. Every button supports Undo.
+
+One tile is 64 px. She jumps about two tiles high and clears a gap of about three; five needs a ring, chandelier or bridge.
+
+- Keep pieces as direct children of the chamber. Hooks, portals, beams and elevators only see their siblings.
+- Keep the names `Player` and `Exit`.
+- **Updraft**: lifts her and loose crates with almost no gravity and holds them just above its top. Line the top up with a ledge. Size, rise speed and what it lifts are in the Inspector.
+- **Chandelier**: hooks and swings exactly like a ring. Its position is the ring underneath.
+- **Elevator**: stands on the lower floor and climbs `Rise Tiles`. A spell at either landing calls it.
+- **Looking glass**: set Facing out of the wall, with the pane on the wall's surface. Two woken panes become one doorway.
+- **Backdrops** fill the chamber without stretching. Use one per chamber. The painted hall takes window rows from `Floors`, in tiles from the top.
+- **Design blocks** are solid; **Scenery** is not.
+
+Pieces live in `kit/`; `tests/kit_test.tscn` plays the sample with real input.
+
+## Working without the kit
 1. Open game/project.godot in Godot. If the Ghost Girl dock is not visible, enable Ghost Girl Room Builder under Project → Project Settings → Plugins.
 2. Open a room from res://rooms/ or duplicate res://templates/room_template.tscn into rooms/ using the FileSystem dock. Open the duplicate and use F6 for a local playtest.
 3. Insert a prefab from the Ghost Girl dock, or drag its .tscn from res://props/ into the 2D viewport. The dock inserts near the selected object (or at 200,200), selects it and supports Undo. Move it with the usual Godot tools.

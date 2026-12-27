@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://props/moon_catapult.tscn" id="1"]
+
+[node name="Catapult" instance=ExtResource("1")]
+width = 128.0

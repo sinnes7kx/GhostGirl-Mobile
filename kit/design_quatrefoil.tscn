@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://props/block.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/clockwork_nave/sacristy_stone.png" id="2"]
+
+[node name="QuatrefoilBlock" groups=["no_wall_catwalk"] instance=ExtResource("1")]
+size = Vector2(64, 64)
+surface_texture = ExtResource("2")

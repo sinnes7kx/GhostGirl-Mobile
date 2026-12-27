@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/chamber.gd" id="1"]
+[ext_resource type="Script" path="res://kit/kit_preview.gd" id="2"]
+[ext_resource type="PackedScene" path="res://kit/backdrop_hall.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://kit/exit_door.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://kit/floor.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="7"]
+
+[node name="Chamber" type="Node2D"]
+script = ExtResource("1")
+room_name = "New Chamber"
+tiles = Vector2i(20, 12)
+
+[node name="TileGrid" type="Node2D" parent="."]
+script = ExtResource("2")
+kind = "chamber"
+
+[node name="Backdrop" parent="." instance=ExtResource("3")]
+position = Vector2(0, 0)
+
+[node name="Floor" parent="." instance=ExtResource("5")]
+position = Vector2(0, 640)
+size = Vector2(1280, 128)
+
+[node name="Exit" parent="." instance=ExtResource("4")]
+position = Vector2(1088, 448)
+
+[node name="Player" parent="." instance=ExtResource("6")]
+position = Vector2(128, 640)
+
+[node name="HUD" parent="." instance=ExtResource("7")]
