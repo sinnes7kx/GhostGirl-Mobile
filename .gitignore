@@ -13,3 +13,6 @@ __pycache__/
 /.local/
 /community-test.sqlite3*
 /daily.sqlite3*
+
+# Her 3D model is the owner's file: used where it is present, never published in this public repo.
+/art/player/model/

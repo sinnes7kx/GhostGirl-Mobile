@@ -7,6 +7,10 @@ uniform sampler2D tie : source_color, filter_linear_mipmap, repeat_disable, hint
 // A dress of another shape shows other parts of her: it brings its own body layer.
 uniform sampler2D other_body : source_color, filter_linear_mipmap, repeat_disable, hint_default_transparent;
 uniform bool use_other_body = false;
+// Her body again with stockings and shoes; only the legs are taken from it, so it fits every dress.
+uniform sampler2D shoes : source_color, filter_linear_mipmap, repeat_disable, hint_default_transparent;
+uniform bool use_shoes = false;
+const float KNEE = 0.62; // from here down a cell shows her legs
 uniform vec4 dress_color : source_color = vec4(1.0);
 uniform vec4 hair_color : source_color = vec4(1.0);
 // How far the painted light goes: 0 shows the sheets as they were rendered, 1 is the full look.
@@ -50,6 +54,10 @@ vec3 tone(vec3 shadow, vec3 light, float s) {
 
 void fragment() {
 	vec4 body = use_other_body ? texture(other_body, UV) : texture(TEXTURE, UV);
+	bool legs = use_shoes && fract(UV.y / (cell.y * TEXTURE_PIXEL_SIZE.y)) > KNEE;
+	if (legs) {
+		body = texture(shoes, UV);
+	}
 	vec4 cloth = texture(dress, UV) * dress_color;
 	vec4 locks = texture(hair, UV) * hair_color;
 	vec4 tails = texture(tie, UV) * hair_color;
@@ -96,7 +104,7 @@ void fragment() {
 			lit *= mix(vec3(0.84, 0.76, 0.96), vec3(1.08, 1.06, 1.07), smoothstep(0.62, 0.86, plain + (1.0 - smoothstep(0.25, 0.6, plain))));
 			lit += vec3(0.17, 0.155, 0.19) * smoothstep(0.62, 1.0, s) * (0.35 + 0.65 * plain);
 		} else {
-			vec2 r = use_other_body ? RELIEF(other_body, l) : RELIEF(TEXTURE, l);
+			vec2 r = legs ? RELIEF(shoes, l) : use_other_body ? RELIEF(other_body, l) : RELIEF(TEXTURE, l);
 			r *= smoothstep(0.6, 0.98, girl.a - is_hair - is_cloth);
 			float s = clamp(0.55 + r.x * 1.5 + r.y * 1.7, 0.0, 1.0);
 			lit *= tone(vec3(0.84, 0.74, 0.90), vec3(1.07, 1.05, 1.05), s);
@@ -107,7 +115,7 @@ void fragment() {
 		// Moonlight from behind catches the outline on its side.
 		vec2 out_there = clamp(UV + to_light * 3.4, box.xy, box.zw);
 		float covered = textureLod(hair, out_there, lod).a + textureLod(dress, out_there, lod).a + textureLod(tie, out_there, lod).a
-				+ (use_other_body ? textureLod(other_body, out_there, lod).a : textureLod(TEXTURE, out_there, lod).a);
+				+ (legs ? textureLod(shoes, out_there, lod).a : use_other_body ? textureLod(other_body, out_there, lod).a : textureLod(TEXTURE, out_there, lod).a);
 		lit += vec3(0.30, 0.36, 0.52) * (1.0 - min(covered, 1.0)) * (0.25 + 0.75 * smoothstep(0.1, 0.5, l));
 		girl.rgb = clamp(mix(girl.rgb, lit, shading), 0.0, 1.0);
 	}

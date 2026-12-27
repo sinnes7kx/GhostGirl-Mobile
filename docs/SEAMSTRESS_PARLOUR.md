@@ -4,7 +4,10 @@ The first inter-wing cosmetic hub, with original painted attic artwork and the e
 
 - A/D or arrow keys move the girl; tap the floor to move on touch screens.
 - Mirror moves her toward the mirror and restores the equipped look.
-- Wardrobe lists owned items; Wear uses the existing Cosmetics equip/save API.
+- Wardrobe shows every cosmetic; ones not yet owned can be tried on, secret hooks stay a question mark. Wear uses the existing Cosmetics equip/save API.
+- The look is shown in 3D (`ui/wardrobe_stage_3d.gd`): drag to turn, pinch or scroll to zoom, double tap to reset. The view button switches to the flat mirror.
+- With her rigged model at `art/player/model/ghost_girl.glb` she turns all the way round. That file is git-ignored and must not be committed. Without it, or with a hairstyle or shoes on, she is raised from her sheets and turns 38 degrees either way.
+- Card icons in `art/parlour/wardrobe/` and the collection's frames are made by `tools/wardrobe_cards.py`.
 - Seamstress shows the current Store product catalog. An Owned stamp means the exact fixed look is already collected; earned variants are not falsely stamped.
 - Try on is non-destructive. Dress previews use the original sprite with the existing tint approximation. Other item previews display their illustrations, not newly authored equipped animations.
 - The Moth-wing Dress's €1.99 is a planned price from the design brief. The hook price is unconfigured. Billing and restore controls are unavailable; no payment is attempted and no ownership is granted.
