@@ -38,6 +38,18 @@ Use vertical space as a defining part of level design. Prefer compact, layered s
 - Ensure the camera, player readability, collision, navigation, and controls remain clear when floors overlap or connect. Communicate which surfaces are walkable and which are background.
 - Make verticality support the puzzle design; stacked floors should not be decorative layers with no gameplay relationship.
 
+## Cosmetic generation and customization rules
+
+Cosmetic design must respect the type and material of each item. Do not apply the generic **Pattern** option to every cosmetic category.
+
+- **Dresses are the only cosmetic category that should use the Pattern option** as a normal design/customization control.
+- For all non-dress cosmetics—including hooks, spells, halos, wings, accessories, effects, and other wearable or collectible categories—do not use, generate, or expose the Pattern option.
+- Design non-dress cosmetics through category-appropriate visual properties instead: silhouette, shape, material, colour palette, ornamentation, glow, particles, animation, trim, gems, engraving, or other details that suit the item.
+- Do not simulate a pattern selector under another name for non-dress items. A cosmetic may have detailed surface decoration, but it should be authored as part of that item's design rather than offered as a generic pattern customization option.
+- When editing the cosmetic system, inspect the existing category definitions, data model, UI controls, generators, and saved customization data. Apply the restriction consistently in both the interface and the underlying generation/validation logic.
+- Preserve existing saved cosmetics and avoid breaking old save data. If existing non-dress cosmetics contain pattern values, handle them safely and migrate or ignore them without data loss.
+- Verify that dresses still retain their Pattern option and that every non-dress category no longer offers or generates it.
+
 ## Puzzle quality checklist
 
 Before considering a level complete, verify that:
