@@ -12,6 +12,7 @@ var _turn := 0.0
 var _flash := 0.0
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_to_group("moon_orb_target")
 	_turn = 1.0 if is_powered() else 0.0
 

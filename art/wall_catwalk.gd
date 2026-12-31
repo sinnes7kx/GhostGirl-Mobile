@@ -5,7 +5,7 @@ const FITTINGS := preload("res://art/fittings.gd")
 var extent := Vector2.ZERO
 
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
 
 func _draw() -> void:

@@ -18,6 +18,7 @@ var cargo_launches := 0
 @onready var player := get_parent().get_node_or_null("Player") as Player
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if launch_cargo:
 		add_to_group("moon_orb_target")
 	if player != null:

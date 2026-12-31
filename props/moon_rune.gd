@@ -7,6 +7,7 @@ var active := false
 var _bloom := 0.0
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_to_group("moon_orb_target")
 	set_process(false)
 

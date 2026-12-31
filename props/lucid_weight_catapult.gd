@@ -23,6 +23,7 @@ var _flight_age := -1.0
 @onready var cargo := get_node_or_null(cargo_path) as Crate
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if not _has_painted_decks():
 		return
 	_throw_art.flip_h = launch_velocity.x<0.0

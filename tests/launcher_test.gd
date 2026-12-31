@@ -62,10 +62,10 @@ func _run() -> void:
 	var stone: RigidBody2D = load("res://props/conjured_moonstone.gd").new()
 	stone.position = weight.position + Vector2(0, -23)
 	room.add_child(stone)
-	stone.freeze = false
+	stone.hold_seconds = 0.0
 	var highest := 0
 	var launched := Vector2.ZERO
-	for i in 60:
+	for i in 150:
 		await frames(1)
 		if weight.launches == 1 and launched == Vector2.ZERO:
 			launched = weight.cargo.linear_velocity

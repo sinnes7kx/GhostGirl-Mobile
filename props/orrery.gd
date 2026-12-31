@@ -18,7 +18,7 @@ const GLOW := preload("res://art/clockwork_nave/lantern_glow.png")
 var _clock := 0.0
 
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
 
 func _process(delta: float) -> void:
