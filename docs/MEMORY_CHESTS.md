@@ -20,3 +20,9 @@ hand on it (K, F, a tap or a click on Open), shows its exact odds first, then op
 
 Code: rules in `autoload/cosmetics.gd`, the prop in `props/memory_chest.gd`, the sequence in `ui/chest_offer.gd`,
 the odds plate in `ui/reward_panel.gd`. The two paintings in `art/memory_chest/` are cut from `art/parlour/attic.jpg`.
+
+## Testing
+
+Debug builds (the editor and debug exports) have a **+ Chest (test)** button in the Parlour, the Wardrobe and the pause
+menu, and **F9** does the same anywhere. It is `ui/chest_tester.gd`, added by `autoload/controls.gd`; release builds never
+have it. Test chests are extra and use up no earned chest, but what is opened is really added to that wardrobe save.

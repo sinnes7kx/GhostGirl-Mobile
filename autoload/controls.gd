@@ -40,6 +40,8 @@ func _ready() -> void:
 	scene_veil = SCENE_VEIL.new()
 	scene_veil.name = "SceneTransition"
 	add_child(scene_veil)
+	if OS.is_debug_build():
+		add_child(preload("res://ui/chest_tester.gd").new())
 
 func scene_to(path: String, fade_out: float = 0.48, fade_in: float = 0.55) -> bool:
 	var accepted: bool = scene_veil.go(path,fade_out,fade_in)
