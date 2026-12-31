@@ -41,3 +41,13 @@ These are **3D renders with a scripted paint-over**, the method already used for
 | Wall catwalk railing | painted balustrade |
 | Chandelier wheel and rods | rendered hoop, painted bars |
 | Rose window, orrery | rendered tracery, hoops and moons |
+
+## Still drawn with code
+- Beams, glows, dust, sparks and other light: kept on purpose
+- Circuit wires and the light conduits of Borrowed Light
+- The pendulum's pivot, the looking-glass surface and its editor preview (portal work), the Seamstress backdrop
+- Boxes, arrows and labels that only show in the editor
+
+## Checks (31 December 2026, Godot 4.7.1, Windows)
+Passed: launcher 10, ancient reliquary 28, lucid mechanisms 8, spore wing 52, kit 18, feedback 64, campaign progression 102, all rooms smoke 118. New look seen in a real window in nine rooms.
+Not checked: a phone, the editor previews, and the kit-only pieces (emitter, light bridge, lattice, echo dial, chandelier) by eye.
