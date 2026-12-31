@@ -45,15 +45,19 @@ position = Vector2(512, 352)
 size = Vector2(64, 96)
 
 [node name="Step" parent="." instance=ExtResource("3")]
-position = Vector2(320, 1016)
+position = Vector2(176, 1016)
 size = Vector2(96, 72)
 
 [node name="Ledge" parent="." instance=ExtResource("3")]
-position = Vector2(416, 944)
+position = Vector2(272, 944)
 size = Vector2(128, 144)
 
+[node name="StepEast" parent="." instance=ExtResource("3")]
+position = Vector2(400, 1016)
+size = Vector2(96, 72)
+
 [node name="CandlesWest" parent="." instance=ExtResource("5")]
-position = Vector2(128, 912)
+position = Vector2(500, 912)
 
 [node name="CandlesMiddle" parent="." instance=ExtResource("5")]
 position = Vector2(1152, 528)
@@ -97,6 +101,6 @@ length = 224.0
 position = Vector2(944, 96)
 
 [node name="Player" parent="." instance=ExtResource("14")]
-position = Vector2(200, 1088)
+position = Vector2(90, 1088)
 
 [node name="HUD" parent="." instance=ExtResource("15")]

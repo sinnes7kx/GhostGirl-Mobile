@@ -60,11 +60,11 @@ size = Vector2(64, 176)
 position = Vector2(1504, 0)
 size = Vector2(64, 256)
 
-[node name="WallPedestal" parent="." instance=ExtResource("4")]
+[node name="Pedestal" parent="." instance=ExtResource("3")]
 position = Vector2(1296, 736)
 size = Vector2(96, 96)
 
-[node name="WallCurb" parent="." instance=ExtResource("4")]
+[node name="Curb" parent="." instance=ExtResource("3")]
 position = Vector2(1568, 792)
 size = Vector2(32, 40)
 
@@ -124,17 +124,17 @@ position = Vector2(320, 716)
 chain_length = 204.0
 emblem = ExtResource("14")
 
+[node name="GateWire" parent="." instance=ExtResource("9")]
+inputs = Array[NodePath]([NodePath("../Frieze")])
+outputs = Array[NodePath]([NodePath("../Gate")])
+lane_tiles = 1.25
+
 [node name="Frieze" parent="." instance=ExtResource("15")]
 position = Vector2(1816, 190)
 lanterns = Array[NodePath]([NodePath("../LanternRose"), NodePath("../LanternMoon"), NodePath("../LanternCog")])
 
 [node name="Gate" parent="." instance=ExtResource("16")]
 position = Vector2(1536, 448)
-
-[node name="GateWire" parent="." instance=ExtResource("9")]
-inputs = Array[NodePath]([NodePath("../Frieze")])
-outputs = Array[NodePath]([NodePath("../Gate")])
-lane_tiles = 0.5
 
 [node name="Exit" parent="." instance=ExtResource("17")]
 position = Vector2(1264, 256)

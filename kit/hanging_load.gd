@@ -17,6 +17,7 @@ const REACH := preload("res://kit/spell_reach.gd")
 const MOTION := preload("res://effects/cosmetic_motion.gd")
 const SHATTER := preload("res://audio/crystal_shatter.wav")
 const SPARKS := preload("res://effects/spark_burst.gd")
+const STONE := preload("res://art/clockwork_nave/sacristy_stone.png")
 const LINK_UP := 48.0        ## the link sits this far above the weight
 const GLIDE := 150.0         ## speed along the rail
 @export var contents: PackedScene
@@ -61,6 +62,15 @@ func _ready() -> void:
 		_extent = Vector2.ONE * Crate.SIZE
 	elif held != null and held.get("size") is Vector2:
 		_extent = held.get("size")
+	if held is CharacterBody2D:
+		# Heavy blocks are bodies without a picture; rooms give them one.
+		var face := Sprite2D.new()
+		face.name = "PaintedStone"
+		face.texture = PAINT.soft(STONE)
+		PAINT.soften(face)
+		face.scale = Vector2.ONE * (_extent.y / STONE.get_height())
+		face.position = Vector2(0, -_extent.y * 0.5)
+		held.add_child(face)
 	if held != null:
 		held.position = _seat()
 		held.set("_home", held.global_position)
@@ -70,6 +80,7 @@ func _ready() -> void:
 
 func _make_link() -> void:
 	_link = MoonTarget.new()
+	_link.show_marker = false
 	_link.name = name + "Link"
 	_link.action = _cut_or_recall
 	_link.condition = _link_ready
@@ -94,7 +105,7 @@ func moving() -> bool:
 	return not is_equal_approx(_at, stops[stop] * 64.0)
 
 func can_receive_moonlight() -> bool:
-	return not is_cut and not moving()
+	return stops.size() > 1 and not is_cut and not moving()
 
 func moonlight_target_position() -> Vector2:
 	var rect := Rect2(_at - _extent.x * 0.5, chain_length, _extent.x, _extent.y).grow(-12.0)
@@ -117,7 +128,7 @@ func _link_ready() -> bool:
 	return can_recall() if is_cut else not moving()
 
 func can_recall() -> bool:
-	if not is_cut or not recallable or _age < 0.8 or not is_instance_valid(held) or bool(held.get("_respawning")):
+	if not is_cut or not recallable or _age < 0.8 or not is_instance_valid(held) or held.get("_respawning") == true:
 		return false
 	var player := get_parent().get_node_or_null("Player") as Player
 	if player != null and (player.carried == held or player.hook_target == held):
@@ -141,6 +152,8 @@ func _cut_or_recall() -> void:
 	_pivot.queue_redraw()
 	if is_instance_valid(held):
 		HELD.let_go(held, get_parent())
+		if held is CharacterBody2D:
+			held.collision_layer &= ~1
 	var voice := AudioStreamPlayer2D.new()
 	voice.name = "Snap"
 	voice.bus = &"SFX"
@@ -158,6 +171,8 @@ func _cut_or_recall() -> void:
 func _hang_again() -> void:
 	is_cut = false
 	_flash = 1.0
+	if held is CharacterBody2D:
+		held.collision_layer |= 1
 	HELD.take_back(held, _pivot, _seat())
 	_pivot.queue_redraw()
 	GameplayFeedback.play_at(self, "chain", _link.global_position, 1.0, false)
@@ -191,13 +206,24 @@ func _follow_fall(delta: float) -> void:
 	if held is CharacterBody2D and not _landed and (held as CharacterBody2D).is_on_floor():
 		_landed = true
 		GameplayFeedback.play_at(self, "crate", held.global_position, 1.0)
+	# It falls past her rather than pressing her into the floor, and is solid again
+	# once it lies still and she has stepped out of it.
+	if held is CharacterBody2D and _landed and not (held.collision_layer & 1) and not _over_her():
+		held.collision_layer |= 1
 	var home := held.global_position.distance_to(_home)
 	_away = _away or home > 90.0
 	# Only a pit sends it to where it began, and there is nothing to hold it there.
-	if _away and home < 24.0 and not bool(held.get("_respawning")):
+	if _away and home < 24.0 and held.get("_respawning") != true:
 		var player := get_parent().get_node_or_null("Player") as Player
 		if player == null or player.carried != held:
 			_hang_again()
+
+func _over_her() -> bool:
+	var her := get_parent().get_node_or_null("Player") as Player
+	if her == null:
+		return false
+	var apart := her.global_position - held.global_position
+	return absf(apart.x) < _extent.x * 0.5 + 18.0 and apart.y > -_extent.y + 2.0 and apart.y < 82.0
 
 func _process(delta: float) -> void:
 	_clock += delta

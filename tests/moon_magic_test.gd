@@ -206,7 +206,8 @@ func _loft_errors() -> void:
 	var plate := room.get_node("LiftPlate") as PressurePlate
 	check(not load_.is_cut and load_.stop == 0 and order.progress == 0, "a retry hangs and darkens everything again")
 	check(not load_.held.is_in_group("heavy"), "on its chain it weighs on nothing")
-	await cast(1)
+	await cast(1, 0)
+	await until(func() -> bool: return moon.lit, 60)
 	check(moon.lit, "a lantern can be lit out of turn")
 	await until(func() -> bool: return not moon.lit, 90)
 	check(not moon.lit and order.progress == 0 and moon.can_receive_moonlight(), "it goes out and can be tried again")
@@ -260,12 +261,13 @@ func _hour() -> void:
 	var foothold := room.get_node("Foothold") as CrystalFoothold
 	await shot("hour_1_start")
 	# A cut at the wrong moment costs nothing.
-	await walk_to(300.0)
-	await hop(370.0)
-	await hop(480.0)
+	await walk_to(145.0)
+	await hop(225.0)
+	await hop(335.0)
 	check(absf(p.position.y - 944.0) < 4.0, "up on the ledge")
 	await until(func() -> bool: return ferry.position.x > 1120.0, 700)
-	await cast(1, 40)
+	await cast(1, 0)
+	await until(func() -> bool: return hang.is_cut, 70)
 	check(hang.is_cut and not ferry.frozen, "level with the link, the spell cuts the chain")
 	await until(func() -> bool: return not hang.is_cut, 400)
 	check(not hang.is_cut and hang.held.get_parent() != room, "lost in the pit, the weight is back on its chain")
@@ -275,7 +277,9 @@ func _hour() -> void:
 	var stopped := false
 	for attempt in 4:
 		await until(func() -> bool: return absf(ferry.position.x - 925.0) < 12.0, 900)
+		var was := ferry.position.x
 		await cast(1, 60)
+		print("  ferry %d -> %d frozen %s, she is at %s" % [was, ferry.position.x, ferry.frozen, p.position])
 		stopped = ferry.frozen and absf(ferry.position.x - 960.0) < 75.0
 		if stopped:
 			break
@@ -285,10 +289,9 @@ func _hour() -> void:
 	var still := ferry.position
 	await frames(240)
 	check(ferry.position.distance_to(still) < 0.1 and ferry.is_powered(), "it waits as long as she likes")
-	await walk_to(545.0)
-	await walk_to(300.0)
-	await hop(370.0)
-	await hop(480.0)
+	await walk_to(525.0)
+	await hop(450.0)
+	await hop(335.0)
 	await cast(1, 110)
 	var block := hang.held
 	check(hang.is_cut and absf(block.global_position.y - 1088.0) < 3.0, "now the weight lands on it %s" % block.global_position)

@@ -59,6 +59,16 @@ func rider() -> Player:
 		return her
 	return null
 
+## Something heavy stands right in front of her hands, so no spell could leave them.
+func hemmed_in() -> bool:
+	var her := rider()
+	if her == null:
+		return false
+	var hand := her.global_position + Vector2(0, -30)
+	var query := PhysicsRayQueryParameters2D.create(hand, hand + Vector2(90.0 * her.facing, 0), 1, [her.get_rid()])
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	return not hit.is_empty() and (hit.collider as Node).is_in_group("heavy")
+
 func moonlight_target_position() -> Vector2:
 	var from := REACH.source(self)
 	var middle := global_position

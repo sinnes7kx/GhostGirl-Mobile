@@ -123,6 +123,8 @@ func try_boarded_spell() -> bool:
 			if child.phase<0.01 or child.phase>0.99:
 				child.call("request_landing",child.phase<0.5)
 				return true
+		elif child is ClockDeck and child.hemmed_in():
+			return child.receive_moonlight()
 		elif child is ClockHand and child.can_turn() and child.has_rider():
 			child.request_turn()
 			return true

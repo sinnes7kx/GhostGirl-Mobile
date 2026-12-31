@@ -81,7 +81,7 @@ static func frieze(item: CanvasItem, emblems: Array[Texture2D], shown: PackedFlo
 		var light := shown[i] if i < shown.size() else 0.0
 		PAINT.glow(item, at, Vector2(150, 150), Color(1.0, 0.82, 0.70, 0.14 + 0.5 * light))
 		PAINT.fitted(item, OPTICS.texture("mirror_frame"), at, FRAME)
-		PAINT.fitted(item, emblems[i], at + Vector2(0, -5), 40.0, Color(0.92, 0.88, 1.0).lerp(Color(1.25, 1.15, 1.0), light))
+		PAINT.fitted(item, emblems[i], at + Vector2(0, -5), 40.0, Color(1.35, 1.25, 1.45).lerp(Color(1.7, 1.5, 1.3), light))
 		for k in i + 1:
 			var foot := at + Vector2((float(k) - i * 0.5) * 20.0, 80)
 			var stir := sin(clock * 7.3 + k * 2.1 + i)
