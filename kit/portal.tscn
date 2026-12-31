@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://bnh2ql6dyqdjm"]
+
+[ext_resource type="Script" uid="uid://my2i80baxo22" path="res://kit/portal.gd" id="1_0jwxr"]
+[ext_resource type="Shader" uid="uid://dr21wnlq1f700" path="res://kit/PortalEffect.gdshader" id="1_3ic6j"]
+[ext_resource type="Texture2D" uid="uid://d0g7yt7cfx8wr" path="res://art/clockwork_nave/PortalA.png" id="4_8ibj4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bj4t2"]
+size = Vector2(20, 136)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7610p"]
+resource_local_to_scene = true
+shader = ExtResource("1_3ic6j")
+shader_parameter/color_main = Color(1, 0.42, 0.72, 1)
+shader_parameter/color_core = Color(0.62, 0.36, 0.5, 1)
+shader_parameter/progress = 0.09
+shader_parameter/beam_width = 0.128
+shader_parameter/beam_height = 1.0
+shader_parameter/ground_y = 0.75
+shader_parameter/rect_aspect = 0.632
+shader_parameter/energy = 0.9
+shader_parameter/speed = 0.3
+shader_parameter/sparkle_amount = 0.35
+shader_parameter/rings = 1
+shader_parameter/ring_perspective = 0.21
+shader_parameter/ground_glow = 1.0
+shader_parameter/beam_soft = 1.0
+
+[node name="Portal" type="Area2D" unique_id=2123087481]
+script = ExtResource("1_0jwxr")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=398661054]
+shape = SubResource("RectangleShape2D_bj4t2")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1450473855]
+texture_filter = 2
+material = SubResource("ShaderMaterial_7610p")
+position = Vector2(32, 0)
+rotation = 1.5707964
+scale = Vector2(0.56716, 0.18321)
+texture = ExtResource("4_8ibj4")

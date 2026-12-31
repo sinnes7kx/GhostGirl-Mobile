@@ -123,6 +123,10 @@ def creak(k):
 def bounce(): x = t(.5); f = 150 + 330 * np.exp(-((x - .11) / .07) ** 2) + 60 * x; return add((np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x / .12) * np.minimum(1, x / .002), 0, 1), (click(400, 2000, .02, .1), 0, .35), (bell(FS5, .5), .05, .18))
 def crumble(): return hall(add((stone(0), 0, .8), *[(stone(int(k)), float(s), .5 * float(g)) for k, s, g in zip(rng.integers(0, 3, 9), np.sort(rng.uniform(.03, .6, 9)), np.linspace(1, .3, 9))], (band(noise(.8), 200, 2500) * env(.8, .22), 0, .5)), .2, .3, 3000)
 def portal(): return hall(add((air(500, 11000, .5, .5), 0, .8), (chord((CS5, FS5, B5), .03, .7), .1, .4), (thump(90, 220, .12, .4, .09), 0, .5)), .45, .45, 7000)
+def sine(f0, f1, sec, attack, decay):                            # one round, pure voice sliding from f0 to f1
+    x = t(sec); u = np.minimum(1, x / (sec * .6)); f = f0 * (f1 / f0) ** (u * u * (3 - 2 * u)); return np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 - np.exp(-x / attack)) * np.exp(-x / decay)
+def portal_in(): return hall(add((sine(D5, D4, .5, .012, .16), 0, .55), (sine(A5, A4, .5, .02, .12), 0, .16), (low(air(300, 2600, .4, .3), 2600), 0, .30), (thump(130, 70, .10, .4, .06), .02, .40)), .35, .4, 3200)
+def portal_out(): return hall(add((sine(D4, D5, .7, .02, .24), 0, .50), (chord((D5, A5, D6), .055, 1.), .07, .26), (low(air(400, 4200, .6, .3), 4000), 0, .26), (thump(75, 150, .10, .4, .08), 0, .38)), .42, .55, 4800)
 def lift_start(): return hall(add((stone(0), 0, .6), (links(.3, 9, .5, 1500), .02, .5), (thump(70, 105, .14, .5, .1), 0, .7)), .2, .3, 3500)
 def lift_stop(): return hall(add((stone(1, 1.2), 0, .9), (ring(262, STEEL[:4], (1, .6, .4, .2), (.14, .1, .07, .04), .5, 3), 0, .35), (links(.16, 5, .4, 1500), .03, .35)), .22, .32, 3500)
 
@@ -145,10 +149,10 @@ OUT = {
     'feedback_gate': (1, .95, lambda k: gate()), 'feedback_gate_ready': (1, .85, lambda k: gate_ready()), 'feedback_support': (1, .85, lambda k: hall(add((stone(1), 0, .8), (links(.2, 6, .4, 1700), .01, .35)), .22, .3, 3800)),
     'feedback_swing': (3, .7, swing), 'feedback_chain_loop': (1, .5, lambda k: rustle(2.4, 190)), 'feedback_chain': (3, .7, lambda k: hall(rustle(.42, 26, 3900, False), .15, .25)), 'feedback_creak': (2, .6, creak), 'feedback_lift_start': (1, .8, lambda k: lift_start()), 'feedback_lift_stop': (1, .85, lambda k: lift_stop()), 'feedback_lift_loop': (1, .5, lambda k: lift_loop()),
     'feedback_success': (1, .9, lambda k: success()), 'feedback_record': (1, .9, lambda k: record()), 'feedback_shortcut': (1, .88, lambda k: shortcut()), 'feedback_start': (1, .7, lambda k: start()), 'feedback_death': (1, .85, lambda k: death()), 'feedback_reform': (1, .7, lambda k: reform()),
-    'feedback_secret': (1, .8, lambda k: found()), 'feedback_collect': (1, .88, lambda k: got()), 'feedback_bounce': (1, .85, lambda k: bounce()), 'feedback_crumble': (1, .9, lambda k: crumble()), 'feedback_portal': (1, .85, lambda k: portal()),
+    'feedback_secret': (1, .8, lambda k: found()), 'feedback_collect': (1, .88, lambda k: got()), 'feedback_bounce': (1, .85, lambda k: bounce()), 'feedback_crumble': (1, .9, lambda k: crumble()), 'feedback_portal': (1, .85, lambda k: portal()), 'feedback_portal_in': (1, .7, lambda k: portal_in()), 'feedback_portal_out': (1, .75, lambda k: portal_out()),
     'feedback_spell_launch': (1, .85, lambda k: spell_launch()), 'feedback_spell_hit': (1, .95, lambda k: spell_hit()), 'feedback_spell_miss': (1, .7, lambda k: spell_miss()), 'feedback_spell_charge': (1, .7, lambda k: spell_charge()),
 }
-LENGTH = dict(feedback_toll=5.6, feedback_tock=.9, hook_latch=1.25, feedback_gate=1.5, feedback_gate_ready=1.4, feedback_spell_hit=1.3, feedback_spell_launch=.8, feedback_step_a=.14, feedback_step_b=.14, feedback_success=2.2, feedback_record=2.4, feedback_shortcut=2.2, feedback_start=1.3, feedback_secret=2., feedback_collect=1.7, feedback_death=1.4, feedback_reform=1.2, feedback_portal=1.1, feedback_crumble=1.1, feedback_lift_loop=2., feedback_chain_loop=2.4, feedback_lift_stop=.8, feedback_lift_start=.8, feedback_swing=.65)
+LENGTH = dict(feedback_toll=5.6, feedback_tock=.9, hook_latch=1.25, feedback_gate=1.5, feedback_gate_ready=1.4, feedback_spell_hit=1.3, feedback_spell_launch=.8, feedback_step_a=.14, feedback_step_b=.14, feedback_success=2.2, feedback_record=2.4, feedback_shortcut=2.2, feedback_start=1.3, feedback_secret=2., feedback_collect=1.7, feedback_death=1.4, feedback_reform=1.2, feedback_portal=1.1, feedback_portal_in=.9, feedback_portal_out=1.5, feedback_crumble=1.1, feedback_lift_loop=2., feedback_chain_loop=2.4, feedback_lift_stop=.8, feedback_lift_start=.8, feedback_swing=.65)
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or OUT:
