@@ -1,115 +1,129 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://jbne665lyllj"]
 
-[ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
-[ext_resource type="Script" path="res://rooms/falling_weight.gd" id="1"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://props/crate.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://props/moon_lift.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="10"]
-[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="11"]
-[ext_resource type="Script" path="res://rooms/wing_two_layout_art.gd" id="12"]
+[ext_resource type="Script" uid="uid://3shixvspx0oe" path="res://rooms/falling_weight.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://uw0fr1kym8hc" path="res://props/crate.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://by84syrgb5uw5" path="res://props/pressure_plate.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="7"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="8"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="9"]
+[ext_resource type="PackedScene" uid="uid://b62iob864knr1" path="res://props/hidden_watch.tscn" id="10"]
+[ext_resource type="PackedScene" uid="uid://dxgrfiwkoib7c" path="res://ui/room_hud.tscn" id="11"]
+[ext_resource type="Script" uid="uid://dtw6m7tlsmwp4" path="res://rooms/wing_two_layout_art.gd" id="12"]
+[ext_resource type="Texture2D" uid="uid://tm1n8w7ygjgb" path="res://art/clockwork_nave/falling_weight.jpg" id="13_paint"]
+[ext_resource type="PackedScene" uid="uid://bxvg60hkwrlyt" path="res://kit/design_pillar.tscn" id="15_hyoms"]
+[ext_resource type="PackedScene" uid="uid://btbh7lik6ewhp" path="res://kit/decor_column.tscn" id="17_8h2se"]
+[ext_resource type="PackedScene" uid="uid://d4bmtdvl1hkmc" path="res://kit/portal-b.tscn" id="17_xcec8"]
+[ext_resource type="PackedScene" uid="uid://bnh2ql6dyqdjm" path="res://kit/portal.tscn" id="18_8h2se"]
+[ext_resource type="PackedScene" uid="uid://cqloglux168qg" path="res://kit/decor_moonshaft.tscn" id="19_hyoms"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+[ext_resource type="Material" uid="uid://brfd4hud61a8u" path="res://effects/world_palette.tres" id="world_grade"]
 
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/falling_weight.jpg" id="13_paint"]
-
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
-
-[node name="FallingWeight" type="Node2D"]
+[node name="FallingWeight" type="Node2D" unique_id=266212323]
+self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1")
 room_name = "The Falling Weight"
-bounds = Rect2i(0,0,1600,1080)
-self_modulate = Color(1,1,1,0)
+bounds = Rect2i(0, 0, 1600, 1080)
 
-[node name="ArchivePainting" type="TextureRect" parent="."]
-material = ExtResource("world_grade")
+[node name="ArchivePainting" type="TextureRect" parent="." unique_id=871950563]
+modulate = Color(0.73, 0.7, 0.8, 1)
 z_index = -10
 texture_filter = 2
-offset_top = 0.0
+material = ExtResource("world_grade")
 offset_right = 1600.0
 offset_bottom = 1080.0
 mouse_filter = 2
 texture = ExtResource("13_paint")
 expand_mode = 1
 stretch_mode = 6
-modulate = Color(0.73,0.70,0.80,1)
 
-[node name="WallLeft" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(-40,0)
-size = Vector2(40,1200)
-self_modulate = Color(1,1,1,0)
+[node name="WallLeft" parent="." unique_id=1660147221 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(-40, 0)
+size = Vector2(40, 1200)
 
-[node name="WallRight" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(1600,0)
-size = Vector2(40,1200)
-self_modulate = Color(1,1,1,0)
+[node name="WallRight" parent="." unique_id=889899473 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1600, 0)
+size = Vector2(40, 1200)
 
-[node name="UpperGallery" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(300,390)
-size = Vector2(350,80)
-self_modulate = Color(1,1,1,0)
+[node name="UpperGallery" parent="." unique_id=376378043 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(300, 390)
+size = Vector2(350, 80)
 
-[node name="LowerGalleryEastBank" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(300,850)
-size = Vector2(1300,230)
-self_modulate = Color(1,1,1,0)
+[node name="LowerGalleryEastBank" parent="." unique_id=1410591239 groups=["wing2_floor"] instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(0, 848)
+size = Vector2(1620, 230)
 
-[node name="LowerGalleryDockCatch" parent="." instance=ExtResource("2") groups=["wing2_floor"]]
-position = Vector2(0,920)
-size = Vector2(300,160)
-self_modulate = Color(1,1,1,0)
+[node name="Crate" parent="." unique_id=1851373656 instance=ExtResource("3")]
+position = Vector2(425, 368)
 
-[node name="Crate" parent="." instance=ExtResource("3")]
-position = Vector2(425,368)
-
-[node name="Plate" parent="." instance=ExtResource("4")]
+[node name="Plate" parent="." unique_id=4322613 instance=ExtResource("4")]
+position = Vector2(1224, 850)
+width = null
+prop_biome = null
 player_can_activate = false
-position = Vector2(1330,850)
-width = 210.0
 
-[node name="MoonLift" parent="." instance=ExtResource("6")]
-position = Vector2(150,850)
-lower_y = 850.0
-upper_y = 390.0
-
-[node name="Gate" parent="." instance=ExtResource("7")]
-position = Vector2(1460,850)
+[node name="Gate" parent="." unique_id=243954225 instance=ExtResource("7")]
+position = Vector2(1464, 853)
 height = 230.0
+plate = NodePath("../Plate")
 
-[node name="Exit" parent="." instance=ExtResource("8")]
-position = Vector2(1480,650)
+[node name="Exit" parent="." unique_id=756988291 instance=ExtResource("8")]
+position = Vector2(1480, 650)
 kind = 1
-size = Vector2(120,200)
+size = Vector2(120, 200)
 
-[node name="Pit" parent="." instance=ExtResource("8")]
-position = Vector2(0,1080)
-size = Vector2(1600,160)
+[node name="Pit" parent="." unique_id=1773601501 instance=ExtResource("8")]
+position = Vector2(0, 1080)
+size = Vector2(1600, 160)
 
-[node name="Player" parent="." instance=ExtResource("9")]
-position = Vector2(325,390)
+[node name="Player" parent="." unique_id=1176471518 instance=ExtResource("9")]
+position = Vector2(352, 390)
 
-[node name="HiddenWatch" parent="." instance=ExtResource("10")]
-position = Vector2(350,810)
-watch_id = "falling_weight"
+[node name="HiddenWatch" parent="." unique_id=1936829635 instance=ExtResource("10")]
 z_index = 2
+position = Vector2(752, 280)
+watch_id = "falling_weight"
 
-[node name="Atmosphere" type="CanvasLayer" parent="."]
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=273645269]
 script = ExtResource("99_atmos")
-light_world_positions = PackedVector2Array(350,125,910,110,1430,120)
+light_world_positions = PackedVector2Array(350, 125, 910, 110, 1430, 120)
 ray_intensity = 0.33
 ray_spread = 0.16
-smoke_opacity = 0.16
 fog_floor = 850.0
+smoke_tint = Color(0.66, 0.59, 0.53, 1)
 ambient_profile = "archive_dust"
-smoke_tint = Color(0.66,0.59,0.53,1)
 
-[node name="HUD" parent="." instance=ExtResource("11")]
-layer = 2
+[node name="HUD" parent="." unique_id=730656767 instance=ExtResource("11")]
 next_room = "res://rooms/wandering_anchor.tscn"
 
-[node name="LayoutArt" type="Node2D" parent="."]
+[node name="LayoutArt" type="Node2D" parent="." unique_id=1103775777]
 z_index = -1
 script = ExtResource("12")
+
+[node name="PillarBlock" parent="." unique_id=846276590 instance=ExtResource("15_hyoms")]
+position = Vector2(904, 464)
+size = Vector2(64, 384)
+
+[node name="PillarBlock2" parent="." unique_id=801417777 instance=ExtResource("15_hyoms")]
+position = Vector2(720, 0)
+size = Vector2(64, 256)
+
+[node name="PortalA" parent="." unique_id=1129549559 node_paths=PackedStringArray("linked_portal") instance=ExtResource("18_8h2se")]
+position = Vector2(168, 848)
+rotation = -1.5707964
+linked_portal = NodePath("../Portal")
+
+[node name="Portal" parent="." unique_id=1220350659 node_paths=PackedStringArray("linked_portal") instance=ExtResource("17_xcec8")]
+position = Vector2(833, 848)
+rotation = -1.5707964
+linked_portal = NodePath("../PortalA")
+
+[node name="Column" parent="." unique_id=671197934 instance=ExtResource("17_8h2se")]
+position = Vector2(904, 464)
+
+[node name="Moonshaft" parent="." unique_id=1994508250 instance=ExtResource("19_hyoms")]
+position = Vector2(624, 232)
