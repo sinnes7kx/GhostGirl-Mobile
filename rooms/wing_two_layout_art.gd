@@ -146,9 +146,9 @@ func _draw() -> void:
 		_seal(room.get_node("LowerSeal").position,bool(room.get("entry_powered")))
 		_seal(room.get_node("UpperSeal").position,int(room.get("stage")) >= 6)
 		var ring: HookRing = room.get_node("Ring")
-		draw_line(Vector2(870,190),Vector2(1400,190),Color("745e4c"),8,true)
+		FITTINGS.bar(self,Vector2(870,190),530.0,11.0,Color(1.1,0.98,0.9),true)
 		for x in [910.0,1290.0,1370.0]:
-			draw_circle(Vector2(x,190),8,Color("c3a77c"))
+			FITTINGS.seal(self,Vector2(x,190),7.0,Color("c6b6e3"),0.0)
 		if _ring_texture!=null:
 			draw_texture_rect(_ring_texture,Rect2(ring.position-Vector2(21,22),Vector2(42,44)),false,Color(1.5,1.3,1.5) if ring.highlighted else Color.WHITE)
 		var stage: int = room.get("stage")

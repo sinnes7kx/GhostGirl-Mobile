@@ -2,6 +2,7 @@
 extends RefCounted
 ## Pictures for the kit's own pieces, shared by the game and the editor preview.
 const PAINTED := preload("res://art/painted_surfaces.gd")
+const FITTINGS := preload("res://art/fittings.gd")
 const GLOW := preload("res://art/effects/moon_glow.tres")
 const WARM := preload("res://art/clockwork_nave/lantern_glow.png")
 const FLAME := preload("res://art/lantern_bride/flame.png")
@@ -21,24 +22,17 @@ static func flame(item: CanvasItem, foot: Vector2, clock: float, seed_value: flo
 static func chandelier(item: CanvasItem, clock: float, light: float) -> void:
 	var rim := Vector2(0, -66)
 	var span := Vector2(92, 15)
-	var iron := Color("2b2336")
-	var brass := Color("b99a72").lerp(Color("ffe3bd"), light * 0.5)
+	var metal := Color(1.05, 0.92, 0.84).lerp(Color(1.4, 1.2, 1.0), light * 0.5)
 	item.draw_texture_rect(WARM, Rect2(-190, -250, 380, 330), false, Color(1.0, 0.82, 0.62, 0.30 + 0.03 * sin(clock * 5.1)))
 	for side: float in [-1.0, -0.4, 0.4, 1.0]:
 		var foot := rim + Vector2(span.x * side * 0.97, 0)
-		item.draw_line(Vector2(0, -132), foot, iron, 5.0, true)
-		item.draw_line(Vector2(0, -132), foot, brass, 1.8, true)
+		FITTINGS.strut(item, Vector2(0, -132), foot, 6.0, metal)
 	_candles(item, rim, span, clock, true)
-	var wheel := PackedVector2Array()
-	for i in 49:
-		wheel.append(rim + Vector2.from_angle(float(i) * TAU / 48.0) * span)
-	item.draw_polyline(wheel, iron, 11.0, true)
-	item.draw_polyline(wheel, brass, 3.0, true)
+	FITTINGS.hoop(item, rim, span, 0.0, metal)
+	FITTINGS.hoop(item, rim + Vector2(0, 4), span, 0.0, metal.darkened(0.35))
 	_candles(item, rim, span, clock, false)
-	item.draw_line(Vector2(0, -132), Vector2(0, -20), iron, 7.0, true)
-	item.draw_line(Vector2(0, -132), Vector2(0, -20), brass, 2.4, true)
-	item.draw_circle(rim, 9.0, iron)
-	item.draw_circle(rim, 5.0, brass)
+	FITTINGS.bar(item, Vector2(0, -132), 112.0, 9.0, metal)
+	FITTINGS.seal(item, rim, 9.0, Color("ffe3bd"), light, metal)
 	item.draw_texture_rect(RING, Rect2(-21, -22, 42, 44), false, Color.WHITE.lerp(Color(1.22, 1.12, 1.25), light))
 
 static func _candles(item: CanvasItem, rim: Vector2, span: Vector2, clock: float, back: bool) -> void:

@@ -26,6 +26,8 @@ const MOON_HALF := 34.0
 const MOON_RADIUS := 30.0
 ## One bar of the gate, free of its cross rails, and where one is riveted on.
 const BAR := Rect2(4, 118, 24, 280)
+const BALUSTRADE := preload("res://art/reflections/optics/grille.png")
+const BALUSTRADE_ASPECT := 454.0 / 152.0
 const RAILING_ASPECT := 450.0 / 84.0
 
 static func _square(item: CanvasItem, picture: Texture2D, at: Vector2, half: float, tint: Color) -> void:
@@ -65,24 +67,31 @@ static func lens(item: CanvasItem, at: Vector2, axis: Vector2, size: float, tint
 	item.draw_texture_rect_region(LENS, Rect2(-size * 0.60, -size * 0.60, size, size), Rect2(0, 0, 233, 233), tint)
 	item.draw_set_transform(Vector2.ZERO)
 
-## An iron bar from `from` straight down (or, if `lying`, straight right).
-static func bar(item: CanvasItem, from: Vector2, length: float, width: float, tint := Color.WHITE, lying := false) -> void:
+## An iron bar of the gate between two points, repeated along its length.
+static func strut(item: CanvasItem, from: Vector2, to: Vector2, width: float, tint := Color.WHITE) -> void:
+	var length := from.distance_to(to)
 	var piece := width * BAR.size.y / BAR.size.x
-	item.draw_set_transform(from, -PI * 0.5 if lying else 0.0, Vector2(1.0, 1.0))
+	item.draw_set_transform(from, (to - from).angle() - PI * 0.5)
 	var y := 0.0
 	while y < length - 0.01:
 		var h := minf(piece, length - y)
-		var rect := Rect2(-width * 0.5, y, width, h)
-		if lying:
-			item.draw_set_transform(from + Vector2(y, 0), -PI * 0.5)
-			rect = Rect2(-width * 0.5, 0, width, h)
-		item.draw_texture_rect_region(BARS, rect, Rect2(BAR.position, Vector2(BAR.size.x, BAR.size.y * h / piece)), tint)
+		item.draw_texture_rect_region(BARS, Rect2(-width * 0.5, y, width, h), Rect2(BAR.position, Vector2(BAR.size.x, BAR.size.y * h / piece)), tint)
 		y += h
 	item.draw_set_transform(Vector2.ZERO)
 
-## The silver railing, repeated a whole number of times over `length`.
-static func railing(item: CanvasItem, rect: Rect2, tint: Color) -> void:
-	var count := maxi(1, roundi(rect.size.x / (rect.size.y * RAILING_ASPECT)))
+## The same straight down or, if `lying`, straight right.
+static func bar(item: CanvasItem, from: Vector2, length: float, width: float, tint := Color.WHITE, lying := false) -> void:
+	strut(item, from, from + (Vector2(length, 0) if lying else Vector2(0, length)), width, tint)
+
+static func _repeat(item: CanvasItem, picture: Texture2D, aspect: float, rect: Rect2, tint: Color) -> void:
+	var count := maxi(1, roundi(rect.size.x / (rect.size.y * aspect)))
 	var step := rect.size.x / float(count)
 	for i in count:
-		item.draw_texture_rect(RAILING, Rect2(rect.position + Vector2(step * float(i), 0), Vector2(step, rect.size.y)), false, tint)
+		item.draw_texture_rect(picture, Rect2(rect.position + Vector2(step * float(i), 0), Vector2(step, rect.size.y)), false, tint)
+
+## The silver railing, repeated a whole number of times over the width of `rect`.
+static func railing(item: CanvasItem, rect: Rect2, tint: Color) -> void:
+	_repeat(item, RAILING, RAILING_ASPECT, rect, tint)
+
+static func balustrade(item: CanvasItem, rect: Rect2, tint: Color) -> void:
+	_repeat(item, BALUSTRADE, BALUSTRADE_ASPECT, rect, tint)

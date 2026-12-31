@@ -213,8 +213,8 @@ def shoot(name, area, build, tilt=22, res=3):
     build(); lights = rig(area)
     scene.world = scene.world or bpy.data.worlds.new('w'); scene.world.use_nodes = True; sky = scene.world.node_tree.nodes['Background'].inputs
     emit = LAMP.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
-    r = scene.render; r.engine = 'CYCLES'; scene.cycles.device = 'GPU' if GPU else 'CPU'; scene.cycles.samples = 12 if QUICK else 40; scene.cycles.use_denoising = True; r.film_transparent = True; scene.view_settings.view_transform = 'Standard'; r.image_settings.color_mode = 'RGBA'; r.threads_mode = 'FIXED'; r.threads = max(2, (os.cpu_count() or 4) // 2)
-    for pas in ('base', 'glow'):
+    r = scene.render; r.engine = 'CYCLES'; scene.cycles.device = 'GPU' if GPU else 'CPU'; scene.cycles.samples = 12 if QUICK else 160 if GPU else 40; scene.cycles.use_denoising = not GPU; r.film_transparent = True; scene.view_settings.view_transform = 'Standard'; r.image_settings.color_mode = 'RGBA'; r.threads_mode = 'FIXED'; r.threads = max(2, (os.cpu_count() or 4) // 2)
+    for pas in ('base', 'glow') if name[:3] in ('pla', 'pad', 'eye', 'sea') else ('base',):
         lit = pas == 'glow'; emit.default_value = LAMP['glow'] if lit else 0; sky['Color'].default_value = (.23, .20, .34, 1); sky['Strength'].default_value = 0 if lit else .55
         for q in lights: q.hide_render = lit
         r.filepath = f'{OUT}/{name}_{pas}.png'; bpy.ops.render.render(write_still=True)
