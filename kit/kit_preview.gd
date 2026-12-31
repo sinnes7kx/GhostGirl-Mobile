@@ -5,11 +5,13 @@ const PAINT := preload("res://kit/kit_paint.gd")
 const PAINTED := preload("res://art/painted_surfaces.gd")
 const ROUTE := preload("res://kit/kit_route.gd")
 const CRYSTAL := preload("res://kit/crystal_paint.gd")
+const MOON := preload("res://kit/moon_paint.gd")
+const ORDER := preload("res://kit/lantern_order.gd")
 const LIFT_PAINT := preload("res://art/lift_paint.gd")
 const OPTICS := preload("res://art/reflections/optics_source.gd")
 const DECK := preload("res://art/clockwork_nave/clock_deck.png")
 const CHAIN := preload("res://art/weighed_door/chain.png")
-const KEYS := ["size", "tiles", "length", "chain_length", "rise_tiles", "facing", "hanging", "contents", "powered", "on", "always_open", "solid_when_powered", "tint", "lane_tiles", "inputs", "outputs"]
+const KEYS := ["size", "tiles", "length", "chain_length", "rise_tiles", "facing", "hanging", "contents", "powered", "on", "always_open", "solid_when_powered", "tint", "lane_tiles", "inputs", "outputs", "stops", "start_stop", "cuttable", "width", "travel", "grows", "emblem", "lanterns"]
 const NORMALS := [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]
 const INK := Color("ceb4ec")
 @export var kind := ""
@@ -21,6 +23,8 @@ func _ready() -> void:
 		set_process(false)
 		return
 	PAINTED.prepare(self)
+	if kind in ["load", "clockdeck", "foothold", "lantern", "order"]:
+		MOON.soften(self)
 	z_index = -1 if kind == "chamber" else 0
 
 func _value(key: String, fallback: Variant) -> Variant:
@@ -43,12 +47,21 @@ func _process(_delta: float) -> void:
 
 func _fit_shape() -> void:
 	var collider := get_parent().get_node_or_null("CollisionShape2D") as CollisionShape2D
-	if collider == null or kind not in ["updraft", "pit", "exit", "crystal"]:
+	if collider == null or kind not in ["updraft", "pit", "exit", "crystal", "clockdeck", "foothold"]:
 		return
 	var size: Vector2 = _value("size", Vector2(128, 128))
 	var rect := RectangleShape2D.new()
 	rect.size = size
 	collider.shape = rect
+	if kind == "clockdeck":
+		rect.size = Vector2(float(_value("width", 256.0)), 18)
+		collider.position = Vector2(0, 9)
+		return
+	if kind == "foothold":
+		var reach := float(_value("length", 160.0))
+		rect.size = Vector2(reach, 18)
+		collider.position = Vector2(reach * (0.5 if int(_value("grows", 0)) == 0 else -0.5), 9)
+		return
 	if kind == "crystal":
 		rect.size.x *= 0.84
 		collider.position = Vector2(0, size.y * (0.5 if bool(_value("hanging", false)) else -0.5))
@@ -108,6 +121,42 @@ func _draw() -> void:
 			CRYSTAL.preview(self, size, hangs)
 			if _value("contents", null) != null:
 				_label(Vector2(-size.x * 0.5, size.y + 16.0 if hangs else -size.y - 6.0), "breaks: " + (_value("contents", null) as PackedScene).resource_path.get_file().get_basename())
+		"load":
+			var stops: PackedFloat32Array = _value("stops", PackedFloat32Array([0.0]))
+			var length: float = _value("chain_length", 200.0)
+			if stops.is_empty():
+				return
+			if stops.size() > 1:
+				MOON.rail(self, stops[0] * 64.0, stops[-1] * 64.0)
+			var first := clampi(int(_value("start_stop", 0)), 0, stops.size() - 1)
+			for i in stops.size():
+				_box(Rect2(stops[i] * 64.0 - 35, length, 70, 70), INK if i == first else Color(INK, 0.4))
+			draw_set_transform(Vector2(stops[first] * 64.0, 0))
+			MOON.chain(self, Vector2.ZERO, length)
+			draw_set_transform(Vector2.ZERO)
+			if bool(_value("cuttable", true)):
+				MOON.link_crystal(self, Vector2(stops[first] * 64.0, length - 48.0), 1.6)
+		"clockdeck":
+			var wide := float(_value("width", 256.0))
+			var far: Vector2 = (_value("travel", Vector2(6, 0)) as Vector2) * 64.0
+			MOON.deck(self, wide, Color.WHITE)
+			draw_line(Vector2.ZERO, far, INK, 2.0, true)
+			_box(Rect2(far.x - wide * 0.5, far.y, wide, 18))
+		"foothold":
+			var way := 1.0 if int(_value("grows", 0)) == 0 else -1.0
+			var reach := float(_value("length", 160.0))
+			MOON.seed(self, way, 1.6)
+			_box(Rect2(0.0 if way > 0.0 else -reach, 0, reach, 18))
+		"lantern":
+			MOON.lantern(self, float(_value("chain_length", 200.0)), _value("emblem", null) as Texture2D, 0.0, 0.0)
+		"order":
+			var emblems: Array[Texture2D] = []
+			for path: NodePath in _value("lanterns", []):
+				var lantern := get_parent().get_node_or_null(path)
+				emblems.append(lantern.get("emblem") as Texture2D if lantern != null else null)
+			ORDER.frieze(self, emblems, PackedFloat32Array(), 0.0)
+			if emblems.is_empty():
+				_label(Vector2(-90, 0), "Lantern order: name its Lanterns")
 		"switch":
 			draw_circle(Vector2.ZERO, 27, Color("1f1830"))
 			draw_arc(Vector2.ZERO, 27, 0, TAU, 48, Color("b89b78"), 3.0, true)

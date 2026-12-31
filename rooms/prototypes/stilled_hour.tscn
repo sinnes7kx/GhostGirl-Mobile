@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/chamber.gd" id="1"]
+[ext_resource type="PackedScene" path="res://kit/backdrop_hall.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://kit/floor.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://kit/wall.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://kit/decor_candles.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://kit/pit.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://kit/clock_deck.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://kit/hanging_weight.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://kit/weight_plate.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://kit/elevator.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://kit/wire.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://kit/crystal_foothold.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://kit/exit_door.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="15"]
+
+[node name="StilledHour" type="Node2D"]
+script = ExtResource("1")
+room_name = "The Stilled Hour"
+tiles = Vector2i(30, 20)
+
+[node name="Backdrop" parent="." instance=ExtResource("2")]
+floors = PackedFloat32Array(4.5, 11, 17)
+
+[node name="LowerFloorWest" parent="." instance=ExtResource("3")]
+position = Vector2(0, 1088)
+size = Vector2(640, 192)
+
+[node name="LowerFloorEast" parent="." instance=ExtResource("3")]
+position = Vector2(1280, 1088)
+size = Vector2(640, 192)
+
+[node name="MiddleFloor" parent="." instance=ExtResource("3")]
+position = Vector2(256, 704)
+size = Vector2(1344, 64)
+
+[node name="UpperFloor" parent="." instance=ExtResource("3")]
+position = Vector2(512, 288)
+size = Vector2(640, 64)
+
+[node name="WallUnderLoft" parent="." instance=ExtResource("4")]
+position = Vector2(512, 352)
+size = Vector2(64, 96)
+
+[node name="Step" parent="." instance=ExtResource("3")]
+position = Vector2(320, 1016)
+size = Vector2(96, 72)
+
+[node name="Ledge" parent="." instance=ExtResource("3")]
+position = Vector2(416, 944)
+size = Vector2(128, 144)
+
+[node name="CandlesWest" parent="." instance=ExtResource("5")]
+position = Vector2(128, 912)
+
+[node name="CandlesMiddle" parent="." instance=ExtResource("5")]
+position = Vector2(1152, 528)
+
+[node name="Pit" parent="." instance=ExtResource("6")]
+position = Vector2(640, 1088)
+size = Vector2(640, 192)
+
+[node name="Ferry" parent="." instance=ExtResource("7")]
+position = Vector2(768, 1088)
+
+[node name="HangingWeight" parent="." instance=ExtResource("8")]
+position = Vector2(960, 768)
+chain_length = 140.0
+
+[node name="LiftPlate" parent="." instance=ExtResource("9")]
+position = Vector2(1400, 1088)
+
+[node name="Elevator" parent="." instance=ExtResource("10")]
+position = Vector2(1762, 1088)
+initially_powered = false
+rise_tiles = 6
+
+[node name="LiftWire" parent="." instance=ExtResource("11")]
+inputs = Array[NodePath]([NodePath("../LiftPlate")])
+outputs = Array[NodePath]([NodePath("../Elevator")])
+lane_tiles = 1
+
+[node name="Riser" parent="." instance=ExtResource("7")]
+position = Vector2(128, 704)
+width = 224.0
+travel = Vector2(0, -3.5)
+period = 10.0
+
+[node name="Foothold" parent="." instance=ExtResource("12")]
+position = Vector2(512, 384)
+grows = 1
+length = 224.0
+
+[node name="Exit" parent="." instance=ExtResource("13")]
+position = Vector2(944, 96)
+
+[node name="Player" parent="." instance=ExtResource("14")]
+position = Vector2(200, 1088)
+
+[node name="HUD" parent="." instance=ExtResource("15")]

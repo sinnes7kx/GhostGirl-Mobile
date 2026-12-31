@@ -10,6 +10,7 @@ extends StaticBody2D
 signal broken
 signal recalled
 const PAINT := preload("res://kit/crystal_paint.gd")
+const HELD := preload("res://kit/held_piece.gd")
 const ORB := preload("res://player/moon_orb_effect.gd")
 const SHATTER := preload("res://audio/crystal_shatter.wav")
 const LAYER := 8          ## like bars: stops her, crates and the hook, lets moonlight in
@@ -23,7 +24,6 @@ const FLIGHT := 1.15      ## seconds until the last shard is gone
 @export_range(-40.0, 0.0, 0.5) var sound_db := -12.0
 var is_broken := false
 var held: Node2D
-var _groups: Array[StringName] = []
 var _shards: Array[Dictionary] = []
 var _layers: Array[Node2D] = []   ## light and shards behind what it holds, then in front
 var _shape: CollisionShape2D
@@ -65,19 +65,7 @@ func is_powered() -> bool:
 func _freeze_contents() -> void:
 	if contents == null:
 		return
-	held = contents.instantiate() as Node2D
-	if held == null:
-		return
-	held.position = Vector2(0, size.y * (0.46 if hanging else -0.40))
-	held.process_mode = Node.PROCESS_MODE_DISABLED
-	add_child(held)
-	for group in held.get_groups():
-		if not String(group).begins_with("_"):
-			_groups.append(group)
-			held.remove_from_group(group)
-	var shadow := held.get_node_or_null("GroundShadow") as CanvasItem
-	if shadow != null:
-		shadow.hide()
+	held = HELD.hold(self, contents, Vector2(0, size.y * (0.46 if hanging else -0.40)))
 
 func can_receive_moonlight() -> bool:
 	return not is_broken or _can_recall()
@@ -148,14 +136,7 @@ func _shatter(struck: Vector2) -> void:
 func _release_contents() -> void:
 	if not is_instance_valid(held):
 		return
-	var shadow := held.get_node_or_null("GroundShadow") as CanvasItem
-	if shadow != null:
-		shadow.show()
-	held.reparent(get_parent())
-	for group in _groups:
-		held.add_to_group(group)
-	held.process_mode = Node.PROCESS_MODE_INHERIT
-	held.reset_physics_interpolation()
+	HELD.let_go(held, get_parent())
 
 func _ring_out() -> void:
 	var voice := AudioStreamPlayer2D.new()
