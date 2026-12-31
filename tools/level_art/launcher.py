@@ -193,6 +193,13 @@ def moon():
     d = o.modifiers.new('d', 'DISPLACE'); d.texture = t; d.strength = 2.2; d.mid_level = .5
 
 
+def candle():
+    wax = [(0, 9.2), (3, 8.6), (24, 8.2), (52, 7.8), (60, 7.9), (63, 7.2), (64, 5.6), (62, 3)]; n = 40; v = [(r * (1 + .05 * math.sin(3 * a + z * .1)) * math.cos(a), r * (1 + .05 * math.sin(3 * a + z * .1)) * math.sin(a), z) for z, r in wax for a in (i * math.tau / n for i in range(n))]
+    f = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(wax) - 1) for i in range(n)]; me = bpy.data.meshes.new('wax'); me.from_pydata(v, [], f + [tuple((len(wax) - 1) * n + i for i in range(n))]); o = bpy.data.objects.new('wax', me); bpy.context.collection.objects.link(o); finish(o, BONE)
+    for a, top, end in ((-1.9, 61, 30), (-1.2, 62, 44), (-2.6, 60, 40), (-.6, 60, 24)): x, y = 8.1 * math.cos(a), 8.1 * math.sin(a); wire([(x * .8, y * .8, top + 2), (x, y, top - 2), (x * 1.03, y * 1.03, (top + end) / 2), (x * 1.05, y * 1.05, end)], 1.3, BONE)
+    tube((0, 0, 60), (0, 0, 69), .8, VOID, 10, .2); tube((0, 0, -5), (0, 0, 1), 13, BRASS, 40, 1.4); tube((0, 0, -1), (0, 0, 5), 10.4, BRASS, 40, 1)
+
+
 def rig(area):
     x0, x1, up, down = area; cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; w, h = x1 - x0, up + down; cam.ortho_scale = max(w, h); cam.clip_end = 5000
     o = bpy.data.objects.new('c', cam); bpy.context.collection.objects.link(o); scene.camera = o
@@ -231,3 +238,4 @@ if __name__ == '__main__':
     shoot('tracery', (-102, 102, 102, 102), tracery, 0, 4)
     shoot('hoop', (-52, 52, 52, 52), hoop, 0, 6)
     shoot('moon', (-34, 34, 34, 34), moon, 0, 3)
+    shoot('candle', (-16, 16, 70, 8), candle, 10, 3)

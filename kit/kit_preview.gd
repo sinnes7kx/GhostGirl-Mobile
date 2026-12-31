@@ -2,6 +2,7 @@
 extends Node2D
 ## Shows a kit piece in the editor, where its own script does not run. Hidden in play.
 const PAINT := preload("res://kit/kit_paint.gd")
+const FITTINGS := preload("res://art/fittings.gd")
 const PAINTED := preload("res://art/painted_surfaces.gd")
 const ROUTE := preload("res://kit/kit_route.gd")
 const LIFT_PAINT := preload("res://art/lift_paint.gd")
@@ -99,10 +100,7 @@ func _draw() -> void:
 			draw_line(Vector2.ZERO, Vector2(0, -rise), INK, 2.0, true)
 			_box(Rect2(-LIFT_PAINT.WIDTH * 0.5, -rise, LIFT_PAINT.WIDTH, 18))
 		"switch":
-			draw_circle(Vector2.ZERO, 27, Color("1f1830"))
-			draw_arc(Vector2.ZERO, 27, 0, TAU, 48, Color("b89b78"), 3.0, true)
-			draw_circle(Vector2.ZERO, 16, Color("bcd0ff"))
-			draw_circle(Vector2(9, 0), 14, Color("1f1830"))
+			FITTINGS.seal(self, Vector2.ZERO, 27.0, Color("bcd0ff"), 0.9)
 		"glass":
 			var half := float(_value("length", 124.0)) * 0.5
 			draw_set_transform(Vector2.ZERO, axis.angle() + PI * 0.5)
@@ -115,15 +113,11 @@ func _draw() -> void:
 			PAINTED.ledge(self, Rect2(Vector2.ZERO, size), PAINTED.MASONRY, Color(0.62, 0.56, 0.72, 0.9 if solid else 0.35), Color(1, 0.9, 0.75, 0.9 if solid else 0.35))
 			_label(Vector2(4, -6), "solid until powered" if solid else "solid when powered")
 		"lightbridge":
-			draw_rect(Rect2(-13, -10, 26, 32), Color("2a2036"))
-			draw_rect(Rect2(-13, -10, 26, 32), Color("b99a72"), false, 3.0)
-			draw_circle(Vector2(0, 6), 7.0, Color("dbe8ff"))
 			draw_line(axis * 16 + Vector2(0, 6), axis * 220 + Vector2(0, 6), Color(0.60, 0.74, 1.0, 0.5), 12.0)
+			FITTINGS.lens(self, Vector2(0, 6), axis, 52.0, Color(0.96, 1.02, 1.14))
 		"emitter":
-			draw_circle(Vector2.ZERO, 25, Color("231b31"))
-			draw_arc(Vector2.ZERO, 24, 0, TAU, 40, Color("b99a72"), 4.0, true)
-			draw_circle(Vector2.ZERO, 14, Color("f1eaff"))
 			_arrow(axis, 28, 90)
+			FITTINGS.lens(self, Vector2.ZERO, axis, 66.0, Color.WHITE)
 		"receiver":
 			var art: Texture2D = OPTICS.texture("receiver")
 			if art != null:

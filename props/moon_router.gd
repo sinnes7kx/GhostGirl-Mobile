@@ -28,11 +28,6 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 func _draw() -> void:
-	draw_texture_rect(FITTINGS.GLOW,Rect2(-58,-58,116,116),false,Color(0.77,0.60,1.0,0.34))
-	# The frame's own foot ends at the ring, so it hangs on the wall.
-	draw_texture_rect_region(FITTINGS.FRAME,Rect2(-49,-53,98,99),Rect2(0,0,420,424))
-	draw_set_transform(Vector2.ZERO,_angle)
-	draw_texture_rect(FITTINGS.BLADE,Rect2(-36,-10,72,20),false,Color(1.12,1.06,1.16))
-	draw_set_transform(Vector2.ZERO)
+	FITTINGS.mirror(self,_angle)
 	var font := preload("res://art/fonts/Lora.ttf")
 	draw_string(font,Vector2(-78,-60),"CROWN" if upper else "GALLERY",HORIZONTAL_ALIGNMENT_CENTER,156,19,Color("e6cafa"))

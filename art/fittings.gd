@@ -4,16 +4,14 @@ extends RefCounted
 ## seal, rail or lens has to be put together from circles and lines. The first
 ## five pictures come from tools/level_art/launcher.py, the rest were painted
 ## for the Hall of Reflections and the Weighed Door.
+const OPTICS := preload("res://art/reflections/optics_source.gd")
+const CANDLE := preload("res://art/launcher/candle.png")
 const SEAL := preload("res://art/launcher/seal.png")
 const SEAL_GLOW := preload("res://art/launcher/seal_glow.png")
 const TRACERY := preload("res://art/launcher/tracery.png")
 const HOOP := preload("res://art/launcher/hoop.png")
 const MOON := preload("res://art/launcher/moon.png")
 const GLOW := preload("res://art/effects/moon_glow.tres")
-const LENS := preload("res://art/reflections/optics/emitter.png")
-const FRAME := preload("res://art/reflections/optics/mirror_frame.png")
-const BLADE := preload("res://art/reflections/optics/mirror_blade.png")
-const RAILING := preload("res://art/reflections/optics/lift_deck.png")
 const BARS := preload("res://art/weighed_door/gate_bars.png")
 ## Half the side of a picture, in the units its shape was made in.
 const SEAL_HALF := 40.0
@@ -26,9 +24,15 @@ const MOON_HALF := 34.0
 const MOON_RADIUS := 30.0
 ## One bar of the gate, free of its cross rails, and where one is riveted on.
 const BAR := Rect2(4, 118, 24, 280)
-const BALUSTRADE := preload("res://art/reflections/optics/grille.png")
 const BALUSTRADE_ASPECT := 454.0 / 152.0
 const RAILING_ASPECT := 450.0 / 84.0
+
+static var _optics := {}
+
+static func optic(key: String) -> Texture2D:
+	if not _optics.has(key):
+		_optics[key] = OPTICS.texture(key)
+	return _optics[key]
 
 static func _square(item: CanvasItem, picture: Texture2D, at: Vector2, half: float, tint: Color) -> void:
 	item.draw_texture_rect(picture, Rect2(at - Vector2(half, half), Vector2(half, half) * 2.0), false, tint)
@@ -64,7 +68,7 @@ static func lens(item: CanvasItem, at: Vector2, axis: Vector2, size: float, tint
 	# Never upside down: it is mirrored to look left.
 	var mirrored := axis.x < -0.5
 	item.draw_set_transform(at, 0.0 if mirrored else axis.angle(), Vector2(-1.0 if mirrored else 1.0, 1.0))
-	item.draw_texture_rect_region(LENS, Rect2(-size * 0.60, -size * 0.60, size, size), Rect2(0, 0, 233, 233), tint)
+	item.draw_texture_rect_region(optic("emitter"), Rect2(-size * 0.60, -size * 0.60, size, size), Rect2(0, 0, 233, 233), tint)
 	item.draw_set_transform(Vector2.ZERO)
 
 ## An iron bar of the gate between two points, repeated along its length.
@@ -91,7 +95,18 @@ static func _repeat(item: CanvasItem, picture: Texture2D, aspect: float, rect: R
 
 ## The silver railing, repeated a whole number of times over the width of `rect`.
 static func railing(item: CanvasItem, rect: Rect2, tint: Color) -> void:
-	_repeat(item, RAILING, RAILING_ASPECT, rect, tint)
+	_repeat(item, optic("lift_deck"), RAILING_ASPECT, rect, tint)
 
 static func balustrade(item: CanvasItem, rect: Rect2, tint: Color) -> void:
-	_repeat(item, BALUSTRADE, BALUSTRADE_ASPECT, rect, tint)
+	_repeat(item, optic("grille"), BALUSTRADE_ASPECT, rect, tint)
+
+## The router's mirror: the frame without its foot, and the blade at `angle`.
+static func mirror(item: CanvasItem, angle: float) -> void:
+	item.draw_texture_rect(GLOW, Rect2(-58, -58, 116, 116), false, Color(0.77, 0.60, 1.0, 0.34))
+	item.draw_texture_rect_region(optic("mirror_frame"), Rect2(-49, -53, 98, 99), Rect2(0, 0, 420, 424))
+	item.draw_set_transform(Vector2.ZERO, angle)
+	item.draw_texture_rect(optic("mirror_blade"), Rect2(-36, -10, 72, 20), false, Color(1.12, 1.06, 1.16))
+	item.draw_set_transform(Vector2.ZERO)
+
+static func candle(item: CanvasItem, foot: Vector2, tint: Color) -> void:
+	item.draw_texture_rect(CANDLE, Rect2(foot + Vector2(-7, -27), Vector2(14, 30)), false, tint)

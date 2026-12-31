@@ -50,6 +50,6 @@ if __name__ == '__main__':
             h, w = cells[0].shape[:2]; rows = -(-count // cols); big = np.zeros((rows * h, cols * w, 4))
             for i, c in enumerate(cells): big[i // cols * h:(i // cols + 1) * h, i % cols * w:(i % cols + 1) * w] = c
             save(big, sheet if pas == 'base' else sheet + '_glow')
-    for i, name in enumerate(('eye', 'seal', 'tracery', 'hoop', 'moon')):
+    for i, name in enumerate(('eye', 'seal', 'tracery', 'hoop', 'moon', 'candle')):
         save(paint(f'{WORK}/{name}_base.png', 9 + i), name)
         if name in ('eye', 'seal'): save(lamps(f'{WORK}/{name}_glow.png'), name + '_glow')

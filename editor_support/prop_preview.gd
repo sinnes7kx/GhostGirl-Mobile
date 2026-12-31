@@ -2,6 +2,7 @@
 extends Node2D
 ## Editor-only visual guide. Never runs puzzle logic or appears in the game.
 const LAUNCHER := preload("res://art/launcher_paint.gd")
+const FITTINGS := preload("res://art/fittings.gd")
 const LIFT_PAINT := preload("res://art/lift_paint.gd")
 const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 @export var kind := "block"
@@ -97,8 +98,7 @@ func _draw() -> void:
 			draw_texture_rect(texture,rect,false)
 			_box(Rect2(-22,-22,44,44),ink)
 		"moon_prism":
-			_art(root+"crate.png",Rect2(-22,-22,44,44))
-			_box(Rect2(-22,-22,44,44),ink)
+			draw_texture_rect(FITTINGS.optic("prism"),Rect2(-24,-83,48,105),false)
 		"gate":
 			var h: float = _value("height",220.0)
 			var biome := str(_value("prop_biome","Gothic"))
@@ -131,12 +131,14 @@ func _draw() -> void:
 			_art("res://art/trophies/stopwatch_gold.png",Rect2(-13,-16,26,32))
 			_label_at(Vector2(15,-8),"Secret: "+str(_value("watch_id","")))
 		"moon_rune","moon_router":
-			draw_circle(Vector2.ZERO,30,Color(0.55,0.38,0.75,0.25))
-			draw_arc(Vector2.ZERO,30,0,TAU,32,ink,2,true)
-			_label_at(Vector2(-25,-36),"Rune" if kind=="moon_rune" else "Router")
+			if kind=="moon_rune":
+				FITTINGS.seal(self,Vector2.ZERO,30.0,Color("a99ac6"),0.0)
+			else:
+				FITTINGS.mirror(self,-PI/4.0 if bool(_value("upper",true)) else PI/4.0)
+			_label_at(Vector2(-25,-58),"Rune" if kind=="moon_rune" else "Router")
 		"moon_bridge":
 			var length: float = _value("length",320.0)
-			_box(Rect2(0,0,length,28),ink)
+			FITTINGS.railing(self,Rect2(0,0,length,28),Color(1.1,1.04,1.24,0.85))
 			_label_at(Vector2(5,-5),"Moon bridge")
 		"moon_lift","reflection_lift":
 			var biome: String = str(_value("deck_biome","Gothic"))
@@ -173,7 +175,7 @@ func _draw() -> void:
 			_box(Rect2(-16,-80,32,80),ink)
 			_label_at(Vector2(20,-40),"Ghost Girl / spawn")
 		"optical_grille":
-			_box(Rect2(0,0,140,12),ink)
+			draw_texture_rect(FITTINGS.optic("grille"),Rect2(0,0,140,38),false)
 		"fragile_tile":
 			_box(Rect2(0,0,50,20),ink)
 		"sacristy_block":

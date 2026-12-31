@@ -41,7 +41,7 @@ static func _candles(item: CanvasItem, rim: Vector2, span: Vector2, clock: float
 		if (axis.y < 0.0) != back:
 			continue
 		var foot := rim + axis * span
-		item.draw_rect(Rect2(foot + Vector2(-4, -25), Vector2(8, 25)), Color("d8c5cf") if not back else Color("9a8798"))
+		FITTINGS.candle(item, foot, Color.WHITE if not back else Color(0.70, 0.64, 0.74))
 		flame(item, foot + Vector2(0, -23), clock, float(i), 0.85)
 
 ## A column of moonlit air. Origin is the middle of the grate; it rises by size.y.

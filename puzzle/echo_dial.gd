@@ -4,6 +4,7 @@ extends Node2D
 ## even falling. She returns to the dial, keepsakes return with her, and the
 ## memory plays itself out. Position = floor level.
 const MAX_TICKS := 40 * 60
+const FITTINGS := preload("res://art/fittings.gd")
 const GLOW := preload("res://art/effects/moon_glow.tres")
 const FACE := preload("res://art/trophies/stopwatch_rose_gold.png")
 @export var reach := 58.0
@@ -96,9 +97,9 @@ func _draw() -> void:
 	var beat := 0.5 + 0.5 * sin(_clock * (6.0 if recording else 2.0))
 	draw_texture_rect(GLOW, Rect2(-reach * 1.3, -22, reach * 2.6, 44), false, Color(ink, 0.34 + 0.2 * beat))
 	draw_arc(Vector2(0, 2), reach, PI * 1.02, PI * 1.98, 40, Color(ink, 0.16 + 0.1 * beat), 1.5, true)
-	draw_rect(Rect2(-reach, -3, reach * 2.0, 6), Color("392d45"))
+	FITTINGS.strut(self, Vector2(0, -98), Vector2(0, -2), 7.0, Color(1.15, 1.02, 1.12))
+	FITTINGS.railing(self, Rect2(-reach, -3, reach * 2.0, 14), Color.WHITE)
 	draw_line(Vector2(-reach, -3), Vector2(reach, -3), Color(ink, 0.9), 2.0, true)
-	draw_line(Vector2(0, -3), Vector2(0, -96), Color("574661"), 4.0, true)
 	var bob := sin(_clock * 1.7) * 3.0
 	draw_texture_rect(FACE, Rect2(-22, -142 + bob, 44, 55), false, Color.WHITE)
 	draw_texture_rect(GLOW, Rect2(-46, -160 + bob, 92, 92), false, Color(ink, 0.35 + 0.3 * beat * (1.0 if recording else 0.4)))

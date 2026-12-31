@@ -55,13 +55,8 @@ func _draw() -> void:
 		draw_texture_rect(GLOW, rect.grow_individual(18, 18, 18, 10), false, Color(tint, 0.34 * _here))
 	if _here < 1.0:
 		var ghost := 1.0 - _here
-		draw_rect(rect, Color(tint, 0.05 * ghost))
-		var step := 16.0
-		var x := fposmod(_clock * 9.0, step) - step
-		while x < size.x:
-			var a := maxf(x, 0.0)
-			var b := minf(x + 8.0, size.x)
-			if b > a:
-				draw_line(Vector2(a, 0), Vector2(b, 0), Color(tint, 0.6 * ghost), 1.5)
-				draw_line(Vector2(a, size.y), Vector2(b, size.y), Color(tint, 0.35 * ghost), 1.5)
-			x += step
+		# The masonry it will be, seen as if through water, with a lit upper edge.
+		var breath := 0.5 + 0.5 * sin(_clock * 1.7)
+		draw_texture_rect(PAINTED.MASONRY, rect, true, Color(tint.lerp(Color.WHITE, 0.3), (0.26 + 0.08 * breath) * ghost))
+		draw_texture_rect(GLOW, Rect2(-14, -11, size.x + 28, 22), false, Color(tint, (0.62 + 0.2 * breath) * ghost))
+		draw_texture_rect(GLOW, Rect2(-14, size.y - 9, size.x + 28, 18), false, Color(tint, 0.34 * ghost))
