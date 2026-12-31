@@ -4,6 +4,7 @@ extends StaticBody2D
 const OPTICS := preload("res://art/reflections/optics_source.gd")
 var _grille_art: Texture2D
 func _ready() -> void:
+	OPTICS.soften(self)
 	_grille_art = OPTICS.texture("grille")
 	collision_layer = 8
 	collision_mask = 0

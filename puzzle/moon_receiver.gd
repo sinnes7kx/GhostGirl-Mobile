@@ -8,6 +8,7 @@ var _art: Texture2D
 
 func _ready() -> void:
 	add_to_group("moon_receiver")
+	OPTICS.soften(self)
 	_art = OPTICS.texture("receiver")
 
 func is_powered() -> bool:

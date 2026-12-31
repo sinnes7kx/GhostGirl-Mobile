@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/moon_crystal.gd" id="1"]
+[ext_resource type="Script" path="res://kit/kit_preview.gd" id="2"]
+[ext_resource type="PackedScene" path="res://props/crate.tscn" id="3"]
+
+[sub_resource type="RectangleShape2D" id="Shape"]
+resource_local_to_scene = true
+size = Vector2(107.52, 128)
+
+[node name="MoonCrystal" type="StaticBody2D"]
+script = ExtResource("1")
+contents = ExtResource("3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -64)
+shape = SubResource("Shape")
+
+[node name="EditorPreview" type="Node2D" parent="."]
+script = ExtResource("2")
+kind = "crystal"

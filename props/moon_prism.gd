@@ -12,6 +12,7 @@ var transmitting := false:
 
 func _ready() -> void:
 	super._ready()
+	OPTICS.soften(self)
 	_prism_art = OPTICS.texture("prism")
 	collision_mask |= 8
 

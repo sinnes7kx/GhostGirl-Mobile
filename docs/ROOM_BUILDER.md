@@ -14,6 +14,7 @@ One tile is 64 px. She jumps about two tiles high and clears a gap of about thre
 - **Chandelier**: hooks and swings exactly like a ring. Its position is the ring underneath.
 - **Elevator**: stands on the lower floor and climbs `Rise Tiles`. A spell at either landing calls it.
 - **Looking glass**: set Facing out of the wall, with the pane on the wall's surface. Two woken panes become one doorway.
+- **Moon crystal**: her spell breaks it and frees the weight inside. A crystal wall is the same with nothing inside. See `MOON_CRYSTAL.md`.
 - **Backdrops** fill the chamber without stretching. Use one per chamber. The painted hall takes window rows from `Floors`, in tiles from the top.
 - **Design blocks** are solid; **Scenery** is not.
 

@@ -27,6 +27,8 @@ const ITEMS := [
 	["Switches and gates","Moonbeam emitter","res://kit/moon_emitter.tscn"],
 	["Switches and gates","Moonbeam receiver","res://kit/moon_receiver.tscn"],
 	["Objects","Crate","res://props/crate.tscn"],
+	["Objects","Moon crystal (weight inside)","res://kit/moon_crystal.tscn"],
+	["Objects","Crystal wall (spell breaks it)","res://kit/crystal_wall.tscn"],
 	["Objects","Heavy block","res://props/sacristy_block.tscn"],
 	["Objects","Hidden stopwatch","res://props/hidden_watch.tscn"],
 	["Backdrops","Painted hall","res://kit/backdrop_hall.tscn"],

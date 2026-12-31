@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/chamber.gd" id="1"]
+[ext_resource type="PackedScene" path="res://kit/backdrop_hall.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://kit/floor.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://kit/wall.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://kit/elevator.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://kit/weight_plate.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://kit/moon_crystal.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://kit/crystal_wall.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://kit/gate.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://kit/wire.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://kit/exit_door.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://kit/decor_candles.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="14"]
+
+[node name="AmethystWell" type="Node2D"]
+script = ExtResource("1")
+room_name = "The Amethyst Well"
+tiles = Vector2i(26, 14)
+
+[node name="Backdrop" parent="." instance=ExtResource("2")]
+floors = PackedFloat32Array(6, 12)
+
+[node name="LowerFloor" parent="." instance=ExtResource("3")]
+position = Vector2(0, 768)
+size = Vector2(1664, 128)
+
+[node name="UpperFloor" parent="." instance=ExtResource("3")]
+position = Vector2(256, 384)
+size = Vector2(912, 64)
+
+[node name="UpperFloorEast" parent="." instance=ExtResource("3")]
+position = Vector2(1296, 384)
+size = Vector2(368, 64)
+
+[node name="WallWellWest" parent="." instance=ExtResource("4")]
+position = Vector2(1136, 448)
+size = Vector2(32, 160)
+
+[node name="WallWellEast" parent="." instance=ExtResource("4")]
+position = Vector2(1296, 448)
+size = Vector2(368, 320)
+
+[node name="WallLintel" parent="." instance=ExtResource("4")]
+position = Vector2(1408, 0)
+size = Vector2(64, 192)
+
+[node name="CandlesLow" parent="." instance=ExtResource("12")]
+position = Vector2(576, 592)
+
+[node name="CandlesHigh" parent="." instance=ExtResource("12")]
+position = Vector2(480, 208)
+
+[node name="LiftPlate" parent="." instance=ExtResource("6")]
+position = Vector2(352, 768)
+
+[node name="Elevator" parent="." instance=ExtResource("5")]
+position = Vector2(160, 768)
+initially_powered = false
+rise_tiles = 6
+
+[node name="LiftWire" parent="." instance=ExtResource("10")]
+inputs = Array[NodePath]([NodePath("../LiftPlate")])
+outputs = Array[NodePath]([NodePath("../Elevator")])
+
+[node name="WellPlate" parent="." instance=ExtResource("6")]
+position = Vector2(1232, 768)
+
+[node name="Gate" parent="." instance=ExtResource("9")]
+position = Vector2(1440, 384)
+
+[node name="GateWire" parent="." instance=ExtResource("10")]
+inputs = Array[NodePath]([NodePath("../WellPlate")])
+outputs = Array[NodePath]([NodePath("../Gate")])
+
+[node name="HangingCrystal" parent="." instance=ExtResource("7")]
+position = Vector2(800, 448)
+size = Vector2(144, 256)
+hanging = true
+
+[node name="WellCrystal" parent="." instance=ExtResource("8")]
+position = Vector2(1064, 768)
+size = Vector2(112, 320)
+
+[node name="GalleryCrystal" parent="." instance=ExtResource("7")]
+position = Vector2(832, 384)
+size = Vector2(160, 224)
+
+[node name="Exit" parent="." instance=ExtResource("11")]
+position = Vector2(1520, 192)
+
+[node name="Player" parent="." instance=ExtResource("13")]
+position = Vector2(512, 768)
+
+[node name="HUD" parent="." instance=ExtResource("14")]

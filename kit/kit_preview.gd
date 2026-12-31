@@ -4,11 +4,12 @@ extends Node2D
 const PAINT := preload("res://kit/kit_paint.gd")
 const PAINTED := preload("res://art/painted_surfaces.gd")
 const ROUTE := preload("res://kit/kit_route.gd")
+const CRYSTAL := preload("res://kit/crystal_paint.gd")
 const LIFT_PAINT := preload("res://art/lift_paint.gd")
 const OPTICS := preload("res://art/reflections/optics_source.gd")
 const DECK := preload("res://art/clockwork_nave/clock_deck.png")
 const CHAIN := preload("res://art/weighed_door/chain.png")
-const KEYS := ["size", "tiles", "length", "chain_length", "rise_tiles", "facing", "powered", "on", "always_open", "solid_when_powered", "tint", "lane_tiles", "inputs", "outputs"]
+const KEYS := ["size", "tiles", "length", "chain_length", "rise_tiles", "facing", "hanging", "contents", "powered", "on", "always_open", "solid_when_powered", "tint", "lane_tiles", "inputs", "outputs"]
 const NORMALS := [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]
 const INK := Color("ceb4ec")
 @export var kind := ""
@@ -42,12 +43,16 @@ func _process(_delta: float) -> void:
 
 func _fit_shape() -> void:
 	var collider := get_parent().get_node_or_null("CollisionShape2D") as CollisionShape2D
-	if collider == null or kind not in ["updraft", "pit", "exit"]:
+	if collider == null or kind not in ["updraft", "pit", "exit", "crystal"]:
 		return
 	var size: Vector2 = _value("size", Vector2(128, 128))
 	var rect := RectangleShape2D.new()
 	rect.size = size
 	collider.shape = rect
+	if kind == "crystal":
+		rect.size.x *= 0.84
+		collider.position = Vector2(0, size.y * (0.5 if bool(_value("hanging", false)) else -0.5))
+		return
 	collider.position = Vector2(0, -size.y * 0.5) if kind == "updraft" else size * 0.5
 
 func _label(at: Vector2, text: String) -> void:
@@ -98,6 +103,11 @@ func _draw() -> void:
 			draw_texture_rect(deck, LIFT_PAINT.bounds(deck), false)
 			draw_line(Vector2.ZERO, Vector2(0, -rise), INK, 2.0, true)
 			_box(Rect2(-LIFT_PAINT.WIDTH * 0.5, -rise, LIFT_PAINT.WIDTH, 18))
+		"crystal":
+			var hangs := bool(_value("hanging", false))
+			CRYSTAL.preview(self, size, hangs)
+			if _value("contents", null) != null:
+				_label(Vector2(-size.x * 0.5, size.y + 16.0 if hangs else -size.y - 6.0), "breaks: " + (_value("contents", null) as PackedScene).resource_path.get_file().get_basename())
 		"switch":
 			draw_circle(Vector2.ZERO, 27, Color("1f1830"))
 			draw_arc(Vector2.ZERO, 27, 0, TAU, 48, Color("b89b78"), 3.0, true)
