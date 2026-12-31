@@ -2,6 +2,7 @@ class_name LightBridge
 extends Node2D
 ## A projector of solid moonlight. The road runs until masonry or a keepsake
 ## stops it, and continues through looking-glasses.
+const FITTINGS := preload("res://art/fittings.gd")
 const LAYER := 64
 const THICK := 12.0
 @export var facing := LookingGlass.Facing.RIGHT
@@ -82,6 +83,4 @@ func _draw() -> void:
 			var p := a.lerp(b, t / length) + down
 			draw_line(p - (b - a).normalized() * 9.0, p, Color(1, 1, 1, 0.5 * _fade), 2.0)
 			t += 34.0
-	draw_rect(Rect2(-13, -10, 26, 32), Color("2a2036"))
-	draw_rect(Rect2(-13, -10, 26, 32), Color("b99a72"), false, 3.0)
-	draw_circle(Vector2(0, 6) + axis * 5.0, 7.0, Color("dbe8ff") if powered else Color("57506a"))
+	FITTINGS.lens(self, Vector2(0, 6), axis, 52.0, Color(0.96, 1.02, 1.14) if powered else Color(0.52, 0.48, 0.62))

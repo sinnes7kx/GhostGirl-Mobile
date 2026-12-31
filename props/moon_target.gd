@@ -3,6 +3,7 @@ extends Node2D
 ## Reusable, repeatable projectile receiver. Connect activated in the editor,
 ## or bind a controller callback and condition for an existing puzzle.
 signal activated
+const FITTINGS := preload("res://art/fittings.gd")
 const LIGHT := preload("res://effects/interaction_light.gd")
 var _afterglow := 0.0
 @export var enabled := true
@@ -45,6 +46,4 @@ func _draw() -> void:
 	if life>0.0:
 		LIGHT.halo(self,Vector2.ZERO,Vector2.ONE*(70.0+34.0*(1.0-life)),Color("e6c9ff"),life*0.68)
 		draw_arc(Vector2.ZERO,15.0+30.0*(1.0-life),0,TAU,48,Color("f0dcff",life*0.58),1.3,true)
-	draw_circle(Vector2.ZERO,14,Color("282031"))
-	draw_arc(Vector2.ZERO,14,0,TAU,32,Color("bfb4cf"),1.5,true)
-	draw_colored_polygon(PackedVector2Array([Vector2(0,-8),Vector2(5,0),Vector2(0,8),Vector2(-5,0)]),Color("d9bdf5"))
+	FITTINGS.seal(self,Vector2.ZERO,13.0,Color("d9bdf5"),(0.35+0.65*life) if enabled else 0.0,Color.WHITE if enabled else Color(0.6,0.57,0.66))

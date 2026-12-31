@@ -1,6 +1,7 @@
 extends Node2D
 ## A spell does not create unlimited power; it changes the channel of this
 ## existing source. The same projectile can toggle it again at any time.
+const FITTINGS := preload("res://art/fittings.gd")
 signal route_changed(upper: bool)
 @export var upper := true
 var _angle := -PI/4.0
@@ -27,14 +28,11 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO,39,Color("221a30"))
-	draw_arc(Vector2.ZERO,38,0,TAU,48,Color("bca27b"),4,true)
-	draw_circle(Vector2.ZERO,23,Color(0.78,0.61,1.0,0.12))
-	var axis := Vector2.from_angle(_angle)
-	draw_line(-axis*27.0,axis*27.0,Color("a58b76"),13,true)
-	draw_line(-axis*27.0,axis*27.0,Color("e9d5fa"),6,true)
-	for i in 8:
-		var v := Vector2.from_angle(float(i)*TAU/8.0)
-		draw_circle(v*38.0,2.4,Color("d8bc8d"))
-	var font := ThemeDB.fallback_font
-	draw_string(font,Vector2(-78,-53),"CROWN" if upper else "GALLERY",HORIZONTAL_ALIGNMENT_CENTER,156,20,Color("e6cafa"))
+	draw_texture_rect(FITTINGS.GLOW,Rect2(-58,-58,116,116),false,Color(0.77,0.60,1.0,0.34))
+	# The frame's own foot ends at the ring, so it hangs on the wall.
+	draw_texture_rect_region(FITTINGS.FRAME,Rect2(-49,-53,98,99),Rect2(0,0,420,424))
+	draw_set_transform(Vector2.ZERO,_angle)
+	draw_texture_rect(FITTINGS.BLADE,Rect2(-36,-10,72,20),false,Color(1.12,1.06,1.16))
+	draw_set_transform(Vector2.ZERO)
+	var font := preload("res://art/fonts/Lora.ttf")
+	draw_string(font,Vector2(-78,-60),"CROWN" if upper else "GALLERY",HORIZONTAL_ALIGNMENT_CENTER,156,19,Color("e6cafa"))

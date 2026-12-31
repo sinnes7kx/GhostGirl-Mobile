@@ -3,6 +3,7 @@ extends Node2D
 ## A moon seal that flips every time an orb strikes it. Several seals can share
 ## one state through `shared_with`.
 signal flipped(on: bool)
+const FITTINGS := preload("res://art/fittings.gd")
 const GLOW := preload("res://art/effects/moon_glow.tres")
 @export var on := false
 @export var one_shot := false
@@ -44,11 +45,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var ink := Color("bcd0ff").lerp(Color("ffd08c"), _turn)
 	draw_texture_rect(GLOW, Rect2(-62, -62, 124, 124), false, Color(ink, 0.38 + _flash * 0.5))
-	draw_circle(Vector2.ZERO, 27, Color("1f1830"))
-	draw_arc(Vector2.ZERO, 27, 0, TAU, 48, Color("b89b78"), 3.0, true)
-	for i in 8:
-		var axis := Vector2.from_angle(float(i) * TAU / 8.0)
-		draw_line(axis * 27.0, axis * (35.0 if i % 2 == 0 else 31.0), Color("b89b78"), 2.5, true)
-	# The crescent waxes to one side or wanes to the other.
-	draw_circle(Vector2.ZERO, 16, ink)
-	draw_circle(Vector2(lerpf(9.0, -9.0, _turn), 0), 14, Color("1f1830"))
+	# The whole seal rolls over, so the crescent opens to the other side.
+	draw_set_transform(Vector2.ZERO, PI * smoothstep(0.0, 1.0, _turn))
+	FITTINGS.seal_flat(self, 27.0, ink)
+	draw_set_transform(Vector2.ZERO)

@@ -4,7 +4,7 @@ extends Node2D
 ## no physics, bounded by GameplayFeedback.MAX_BURSTS.
 const PAINTED := preload("res://art/painted_texture_source.gd")
 const GLOW := preload("res://art/clockwork_nave/lantern_glow.png")
-const MECHANICAL := ["crate","crumble","bounce","gate","plate","support","land","throw","pickup","step_a","step_b","jump"]
+const MECHANICAL := ["crate","crumble","bounce","launcher","gate","plate","support","land","throw","pickup","step_a","step_b","jump"]
 const REWARD := ["success","collect","bridge"]
 var kind := "spell_hit"
 var strength := 1.0
@@ -19,7 +19,7 @@ func _ready() -> void:
 		_duration = 1.05
 	elif kind in ["land","plate","throw"]:
 		_duration = 0.42
-	elif kind in ["crate","crumble"]:
+	elif kind in ["crate","crumble","launcher"]:
 		_duration = 0.62
 	elif kind in ["pickup","gate","support"]:
 		_duration = 0.36

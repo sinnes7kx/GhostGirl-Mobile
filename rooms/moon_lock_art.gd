@@ -1,4 +1,5 @@
 extends Node2D
+const FITTINGS := preload("res://art/fittings.gd")
 const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 ## The physical galleries are separate nodes; this layer draws their textures,
 ## the two spell seals, lift rails and the independently moving gate.
@@ -46,24 +47,11 @@ func _draw() -> void:
 	var lit := bool(room.get("lower_powered"))
 	var upper := bool(room.get("upper_powered"))
 	for x in [770.0, 1070.0]:
-		draw_line(Vector2(x,360), Vector2(x,970), Color("413443"), 7, true)
-		draw_line(Vector2(x,360), Vector2(x,970), Color("9a806f"), 2, true)
-		for y in range(370,970,38):
-			draw_circle(Vector2(x,y), 2, Color("c4ac88"))
+		FITTINGS.bar(self,Vector2(x,360),610.0,9.0,Color(1.1,0.98,0.9))
 	_seal(room.get_node("LowerSigil").position, lit)
 	_seal(room.get_node("UpperSigil").position, upper)
 	if lit:
 		draw_line(Vector2(650, 914), Vector2(845,914), Color(0.8,0.65,1.0,0.36), 2, true)
 func _seal(p: Vector2, lit: bool) -> void:
 	var ink := Color("dcd0ff") if lit else Color("a493b5")
-	if lit:
-		for i in range(4,0,-1):
-			draw_circle(p, 26 + 9 * i, Color(0.74,0.62,1.0,0.035), true, -1.0,true)
-	draw_circle(p, 24, Color("30293c"), true, -1.0,true)
-	draw_arc(p,24,0,TAU,48,Color("c3a880"),2,true)
-	draw_arc(p,19,0,TAU,48,ink,1.5,true)
-	draw_arc(p,12,PI*0.42,PI*1.72,32,ink,3,true)
-	for i in 4:
-		var angle := TAU*float(i)/4 + PI/4
-		var offset := Vector2(cos(angle),sin(angle))*29
-		draw_circle(p+offset,2.4,ink)
+	FITTINGS.seal(self,p,24.0,ink,0.85 if lit else 0.0)

@@ -1,6 +1,7 @@
 @tool
 extends Node2D
 ## Editor-only visual guide. Never runs puzzle logic or appears in the game.
+const LAUNCHER := preload("res://art/launcher_paint.gd")
 const LIFT_PAINT := preload("res://art/lift_paint.gd")
 const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 @export var kind := "block"
@@ -152,10 +153,10 @@ func _draw() -> void:
 			_art("res://art/clockwork_nave/hand_footplate.png",Rect2(-64,-5,128,83))
 		"moon_catapult":
 			var w: float = _value("width",100.0)
-			_art("res://art/clockwork_nave/clock_deck.png",Rect2(-w*0.5,-4,w,18))
 			var velocity: Vector2 = _value("launch_velocity",Vector2(320,-900))
 			if not bool(_value("launch_players",true)):
 				velocity = _value("cargo_launch_velocity",Vector2(430,-420))
+			LAUNCHER.plate(self,Vector2.ZERO,w,-1.0 if velocity.x<0.0 else 1.0,1,Color("b48cf0"))
 			var points := PackedVector2Array()
 			for i in 25:
 				var t := float(i)*0.035

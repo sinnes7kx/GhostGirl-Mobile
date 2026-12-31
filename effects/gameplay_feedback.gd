@@ -2,7 +2,7 @@ class_name GameplayFeedback
 extends Node2D
 ## Player-owned spatial voice pool: bounded, no persistent autoload resources.
 const Burst = preload("res://effects/feedback_burst.gd")
-const LEVELS := {"toll":-11.0,"tock":-16.0,"spell_charge":-23.0,"spell_launch":-18.0,"spell_hit":-16.5,"spell_miss":-24.0,"plate":-17.0,"plate_release":-20.0,"gate":-16.0,"gate_ready":-18.0,"bridge":-21.0,"support":-19.0,"land":-22.0,"crate":-15.0,"throw":-18.0,"pickup":-19.0,"success":-15.0,"collect":-16.0,"secret":-17.0,"record":-14.0,"shortcut":-14.0,"start":-20.0,"death":-17.0,"reform":-22.0,"swing":-19.0,"creak":-27.0,"chain":-21.0,"lift_start":-18.0,"lift_stop":-18.0,"bounce":-17.0,"crumble":-17.0,"portal":-18.0,"step_a":-36.0,"step_b":-36.5,"jump":-24.0}
+const LEVELS := {"toll":-11.0,"tock":-16.0,"spell_charge":-23.0,"spell_launch":-18.0,"spell_hit":-16.5,"spell_miss":-24.0,"plate":-17.0,"plate_release":-20.0,"gate":-16.0,"gate_ready":-18.0,"bridge":-21.0,"support":-19.0,"land":-22.0,"crate":-15.0,"throw":-18.0,"pickup":-19.0,"success":-15.0,"collect":-16.0,"secret":-17.0,"record":-14.0,"shortcut":-14.0,"start":-20.0,"death":-17.0,"reform":-22.0,"swing":-19.0,"creak":-27.0,"chain":-21.0,"lift_start":-18.0,"lift_stop":-18.0,"bounce":-17.0,"launcher":-14.0,"launcher_arm":-22.0,"crumble":-17.0,"portal":-18.0,"step_a":-36.0,"step_b":-36.5,"jump":-24.0}
 const STREAM_ALIAS := {}   ## kinds that borrow the sample of another
 ## More takes of what is heard most (feedback_<kind>_2.wav, ...), played in turn.
 const TAKES := {"tock":2,"step_a":3,"step_b":3,"land":3,"crate":3,"throw":3,"pickup":2,"jump":2,"swing":3,"creak":2,"chain":3}

@@ -1,19 +1,23 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://if037xo2sjsl"]
 
-[ext_resource type="Script" path="res://props/lucid_weight_catapult.gd" id="1"]
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/clock_deck.png" id="2"]
+[ext_resource type="Script" uid="uid://b3kgo7c4yyiq2" path="res://props/lucid_weight_catapult.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/launcher/pad.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/launcher/plate.png" id="3"]
 
-[node name="WeightCatapult" type="Node2D"]
+[node name="WeightCatapult" type="Node2D" unique_id=747042299]
 script = ExtResource("1")
 
-[node name="WeightDeck" type="Sprite2D" parent="."]
-position = Vector2(0,5)
-scale = Vector2(0.33333,0.25714)
+[node name="WeightDeck" type="Sprite2D" parent="." unique_id=997589946]
+scale = Vector2(0.333333, 0.333333)
 texture = ExtResource("2")
-modulate = Color(0.82,0.75,1,1)
+offset = Vector2(36, 25.5)
+hframes = 2
 
-[node name="ThrowDeck" type="Sprite2D" parent="."]
-position = Vector2(110,5)
-scale = Vector2(0.3,0.25714)
-texture = ExtResource("2")
-modulate = Color(0.82,0.75,1,1)
+[node name="ThrowDeck" type="Sprite2D" parent="." unique_id=622676464]
+position = Vector2(110, 0)
+scale = Vector2(0.234375, 0.234375)
+texture = ExtResource("3")
+offset = Vector2(0, -87)
+hframes = 4
+vframes = 4
+frame = 1
