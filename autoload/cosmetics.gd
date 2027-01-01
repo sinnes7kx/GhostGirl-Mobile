@@ -133,6 +133,47 @@ const CATALOG := [
 		"tints":[["Original","cab1e8"],["Dusk","e2caaf"],["Moonlight","b2dadc"]],"sku":""},
 	{"id":"trail_ember_spores","name":"Ember Spores","slot":"trail","tier":Tier.MOONLIT,"reward_only":true,"requirement":"Find the off-route watch in Velvet Reversal.","watch":"spore_velvet_secret",
 		"tints":[["Original","f6c0b4"],["Dusk","d8b2f3"],["Moonlight","e2d3ab"]],"sku":""},
+	# Cut from the four painted looks in art/concept/cosmetics/ by tools/cut_painted_gear.py.
+	# `grip`: where she holds a hook, as a share of its painted part. `spin`: how fast a round spell turns.
+	# `drift`: its colours wander once round the colour wheel in this many seconds (effects/colour_drift.gdshader).
+	{"id":"hook_dark_matter","name":"Dark Matter Hook","slot":"hook","tier":Tier.ETERNAL,"grip":Vector2(0.25,0.29),
+		"tints":[["Blood rose","ffffff"],["Nightshade","a98cf0"],["Ash","b9b4c4"]],"sku":""},
+	{"id":"hook_reaper_crescent","name":"Reaper Crescent Hook","slot":"hook","tier":Tier.MOONLIT,"grip":Vector2(0.21,0.22),
+		"tints":[["Violet","ffffff"],["Moon-blue","9fb8f5"],["Rose","f0a3c4"]],"sku":""},
+	{"id":"hook_prism_aurora","name":"Prism Aurora Hook","slot":"hook","tier":Tier.MOONLIT,"grip":Vector2(0.26,0.34),"drift":24.0,
+		"tints":[["Aurora","ffffff"],["Dawn","ffb8d0"],["Frost","a8e0ff"]],"sku":""},
+	{"id":"glow_orrery","name":"Keeper of Hours Orrery","slot":"spell_glow","tier":Tier.ETERNAL,"spin":0.7,
+		"tints":[["Antique gold","efcf8e"],["Moon silver","d5dcf2"],["Ember","ff9a5a"]],"sku":""},
+	{"id":"glow_void_rose","name":"Void Petals","slot":"spell_glow","tier":Tier.MOONLIT,"spin":-2.6,
+		"tints":[["Violet","a878f0"],["Wine","c8648c"],["Moon-blue","86a4f0"]],"sku":""},
+	{"id":"glow_prism_swirl","name":"Prism Swirl","slot":"spell_glow","tier":Tier.MOONLIT,"spin":2.4,"drift":24.0,
+		"tints":[["Aurora","e6ccff"],["Dawn","ffb8d8"],["Frost","a8e6ff"]],"sku":""},
+	{"id":"companion_lantern_moth","name":"Lantern Moth","slot":"companion","tier":Tier.ROSE,
+		"tints":[["Crimson","ffffff"],["Lavender","c6b4ed"],["Amber","f0c890"]],"sku":""},
+	{"id":"companion_clockwork_owl","name":"Clockwork Owl","slot":"companion","tier":Tier.MOONLIT,
+		"tints":[["Brass","ffffff"],["Silver","c8d0ea"],["Copper","eaa890"]],"sku":""},
+	{"id":"companion_violet_butterfly","name":"Violet Butterfly","slot":"companion","tier":Tier.LACE,
+		"tints":[["Violet","ffffff"],["Rose","f3a7c8"],["Moon-blue","a8c0f5"]],"sku":""},
+	{"id":"companion_prism_butterfly","name":"Prism Butterfly","slot":"companion","tier":Tier.ROSE,"drift":24.0,
+		"tints":[["Aurora","ffffff"],["Dawn","ffc0d4"],["Lilac","cdb8ff"]],"sku":""},
+	# Headpieces of the same looks: tools/character/studio/examples/storybook_headpieces.json.
+	{"id":"crown_bramble_ruby","name":"Bramble Ruby Crown","slot":"headpiece","tier":Tier.MOONLIT,
+		"tints":[["Ruby","ffffff"],["Dusk","b8a2cb"],["Moon-blue","a3b8ea"]],"sku":""},
+	{"id":"horns_violet_reaper","name":"Violet Reaper Horns","slot":"headpiece","tier":Tier.ROSE,
+		"tints":[["Violet","ffffff"],["Rose","f3a7c8"],["Moon-blue","a8c0f5"]],"sku":""},
+	{"id":"horns_prism","name":"Prism Horns","slot":"headpiece","tier":Tier.MOONLIT,"drift":24.0,
+		"tints":[["Aurora","ffffff"],["Dawn","ffc0d4"],["Frost","b8e4ff"]],"sku":""},
+	{"id":"clockwork_crown","name":"Clockwork Crown","slot":"headpiece","tier":Tier.MOONLIT,
+		"tints":[["Brass","ffffff"],["Silver","c8d0ea"],["Copper","eaa890"]],"sku":""},
+	# Trails of the same looks: tools/draw_trails.py.
+	{"id":"trail_crimson_petals","name":"Crimson Petals","slot":"trail","tier":Tier.ROSE,
+		"tints":[["Crimson","ffffff"],["Plum","c08ac8"],["Blush","ffd0d0"]],"sku":""},
+	{"id":"trail_violet_petals","name":"Violet Petals","slot":"trail","tier":Tier.ROSE,
+		"tints":[["Violet","ffffff"],["Moon-blue","a8c8ff"],["Orchid","ffb8ea"]],"sku":""},
+	{"id":"trail_prism_stardust","name":"Prism Stardust","slot":"trail","tier":Tier.MOONLIT,
+		"tints":[["Aurora","ffffff"],["Dawn","ffc8d8"],["Frost","c0e8ff"]],"sku":""},
+	{"id":"trail_golden_hours","name":"Golden Hours","slot":"trail","tier":Tier.MOONLIT,
+		"tints":[["Gold","ffffff"],["Silver","d0d8f0"],["Copper","ffb898"]],"sku":""},
 ]
 ## Tint odds by index: the first tint is common, the last is rare.
 const TINT_ODDS := [70.0, 25.0, 5.0]
@@ -662,6 +703,11 @@ func hook_appearance() -> Dictionary:
 
 const BLADE_GRIP := {"grip": Vector2(0.17, 0.42), "grip_angle": 0.0}  ## where the plain hooks are held
 
+## A hook with a painting of its own, among them those from the cosmetics studio.
+func painted_hook(id: String) -> bool:
+	var entry := item(id)
+	return entry.get("slot","")=="hook" and not entry.has("art_id") and (id in PAINTED.PAINTED_IDS or PAINTED.world(id)!=null)
+
 func hook_appearance_for(instance: Dictionary) -> Dictionary:
 	if instance.is_empty():
 		return {"head": _hook_head(0), "chain": CHAIN_COLORS[0]}
@@ -673,11 +719,12 @@ func hook_appearance_for(instance: Dictionary) -> Dictionary:
 		if cosmetic_art_available(PRESTIGE_HOOK):
 			return {"head":look_texture(PRESTIGE_HOOK),"head_tint":Color("e6ab9a"),"chain":Color("e6ab9a")}.merged(BLADE_GRIP)
 		return {"head":_hook_head(0),"chain":CHAIN_COLORS[0]}
-	if instance.id in ["hook_silver_thorn","hook_moonclasp"]:
+	if painted_hook(str(instance.id)):
 		if not cosmetic_art_available(str(instance.id)):
 			return {"head":_hook_head(0),"chain":CHAIN_COLORS[0]}
 		var texture := look_texture(str(instance.id))
-		return {"head":texture,"head_tint":Color.WHITE.lerp(look_tint(instance),0.30),"chain":CHAIN_COLORS[clampi(int(instance.get("chain_variant",0)),0,CHAIN_COLORS.size()-1)]}.merged(BLADE_GRIP)
+		return {"head":texture,"head_tint":Color.WHITE.lerp(look_tint(instance),0.30),"chain":CHAIN_COLORS[clampi(int(instance.get("chain_variant",0)),0,CHAIN_COLORS.size()-1)],
+			"grip":item(str(instance.id)).get("grip",BLADE_GRIP.grip),"grip_angle":BLADE_GRIP.grip_angle,"drift":drift(str(instance.id))}
 	return {
 		"head": _hook_head(int(instance.get("tint", 0))),
 		"chain": CHAIN_COLORS[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_COLORS.size()-1)]
@@ -759,6 +806,10 @@ func look_tint(instance: Dictionary, fallback: Color = Color.WHITE) -> Color:
 		return fallback
 	var index := clampi(int(instance.get("tint",0)),0,entry.tints.size()-1)
 	return Color(str(entry.tints[index][1]))
+
+## Seconds in which the colours of a piece go once round, or 0 for paint that stays as it is.
+func drift(id: String) -> float:
+	return float(item(id).get("drift",0.0))
 
 func spell_appearance() -> Dictionary:
 	var inst := worn_instance("spell_glow")

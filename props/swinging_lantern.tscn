@@ -1,6 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dgc8wliei7ftf"]
 
-[ext_resource type="Script" path="res://props/swinging_lantern.gd" id="1"]
+[ext_resource type="Script" uid="uid://h32xho65nr4v" path="res://props/swinging_lantern.gd" id="1"]
 
-[node name="SwingingLantern" type="Node2D"]
+[node name="SwingingLantern" type="Node2D" unique_id=1888236820]
+texture_filter = 2
+texture_repeat = 2
 script = ExtResource("1")

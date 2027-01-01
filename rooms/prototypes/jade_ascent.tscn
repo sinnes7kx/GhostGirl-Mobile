@@ -1,253 +1,249 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bvew0imy2edoq"]
 
-[ext_resource type="Script" path="res://rooms/prototypes/jade_ascent.gd" id="1"]
-[ext_resource type="Script" path="res://rooms/prototypes/jade_ascent_hud.gd" id="2"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/crate.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://props/reflection_lift.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://props/moon_rune.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="10"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="11"]
-[ext_resource type="Texture2D" path="res://art/reflections/masonry.png" id="12"]
-[ext_resource type="Texture2D" path="res://art/reflections/carved_stone.png" id="13"]
-[ext_resource type="Texture2D" path="res://art/effects/moon_glow.tres" id="14"]
-[ext_resource type="AudioStream" path="res://audio/feedback_collect.wav" id="15"]
+[ext_resource type="Script" uid="uid://bysj5j6btky8x" path="res://rooms/prototypes/jade_ascent.gd" id="1"]
+[ext_resource type="Script" uid="uid://cbxxvlx1oveex" path="res://rooms/prototypes/jade_ascent_hud.gd" id="2"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://uw0fr1kym8hc" path="res://props/crate.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://by84syrgb5uw5" path="res://props/pressure_plate.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://ct70o1uvlrymk" path="res://props/reflection_lift.tscn" id="6"]
+[ext_resource type="PackedScene" uid="uid://dr65vrvn3dkiw" path="res://props/moon_rune.tscn" id="7"]
+[ext_resource type="PackedScene" uid="uid://cllbmudr7dwke" path="res://props/hook_ring.tscn" id="8"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="9"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="10"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="11"]
+[ext_resource type="Texture2D" uid="uid://vtr00jqie5xr" path="res://art/reflections/masonry.png" id="12"]
+[ext_resource type="Texture2D" uid="uid://8pwc0h655w2a" path="res://art/reflections/carved_stone.png" id="13"]
+[ext_resource type="Texture2D" uid="uid://3gqnme21oa5q" path="res://art/effects/moon_glow.tres" id="14"]
+[ext_resource type="AudioStream" uid="uid://dklfk7uawmu8l" path="res://audio/feedback_collect.wav" id="15"]
 
-[node name="JadeAscent" type="Node2D"]
+[node name="JadeAscent" type="Node2D" unique_id=919902670]
+self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1")
 biome = "Aztec"
 room_name = "Sunken Ziggurat · Jade Ascent"
 bounds = Rect2i(0, 0, 1800, 1250)
 camera_bounds = Rect2i(0, 0, 1800, 1250)
-self_modulate = Color(1, 1, 1, 0)
 
-[node name="Architecture" type="Node2D" parent="."]
+[node name="Architecture" type="Node2D" parent="." unique_id=208681760]
 z_index = -8
 
-[node name="Wall" type="TextureRect" parent="Architecture"]
-texture = ExtResource("12")
+[node name="Wall" type="TextureRect" parent="Architecture" unique_id=352982148]
+modulate = Color(0.32, 0.44, 0.39, 1)
 offset_right = 1800.0
 offset_bottom = 1250.0
+mouse_filter = 2
+texture = ExtResource("12")
 expand_mode = 1
 stretch_mode = 1
-mouse_filter = 2
-modulate = Color(0.32, 0.44, 0.39, 1)
 
-[node name="Pier0" type="TextureRect" parent="Architecture"]
-texture = ExtResource("13")
+[node name="Pier0" type="TextureRect" parent="Architecture" unique_id=1822336323]
+modulate = Color(0.43, 0.55, 0.46, 1)
 offset_left = 20.0
 offset_right = 90.0
 offset_bottom = 1000.0
+mouse_filter = 2
+texture = ExtResource("13")
 expand_mode = 1
 stretch_mode = 1
-mouse_filter = 2
-modulate = Color(0.43, 0.55, 0.46, 1)
 
-[node name="Pier1" type="TextureRect" parent="Architecture"]
-texture = ExtResource("13")
+[node name="Pier1" type="TextureRect" parent="Architecture" unique_id=1936429206]
+modulate = Color(0.43, 0.55, 0.46, 1)
 offset_left = 530.0
 offset_right = 600.0
 offset_bottom = 1000.0
+mouse_filter = 2
+texture = ExtResource("13")
 expand_mode = 1
 stretch_mode = 1
-mouse_filter = 2
-modulate = Color(0.43, 0.55, 0.46, 1)
 
-[node name="Pier2" type="TextureRect" parent="Architecture"]
-texture = ExtResource("13")
+[node name="Pier2" type="TextureRect" parent="Architecture" unique_id=626951173]
+modulate = Color(0.43, 0.55, 0.46, 1)
 offset_left = 745.0
 offset_right = 815.0
 offset_bottom = 1000.0
+mouse_filter = 2
+texture = ExtResource("13")
 expand_mode = 1
 stretch_mode = 1
-mouse_filter = 2
-modulate = Color(0.43, 0.55, 0.46, 1)
 
-[node name="Pier3" type="TextureRect" parent="Architecture"]
-texture = ExtResource("13")
+[node name="Pier3" type="TextureRect" parent="Architecture" unique_id=953527450]
+modulate = Color(0.43, 0.55, 0.46, 1)
 offset_left = 1070.0
 offset_right = 1140.0
 offset_bottom = 1000.0
+mouse_filter = 2
+texture = ExtResource("13")
 expand_mode = 1
 stretch_mode = 1
-mouse_filter = 2
-modulate = Color(0.43, 0.55, 0.46, 1)
 
-[node name="Pier4" type="TextureRect" parent="Architecture"]
-texture = ExtResource("13")
+[node name="Pier4" type="TextureRect" parent="Architecture" unique_id=1091626804]
+modulate = Color(0.43, 0.55, 0.46, 1)
 offset_left = 1490.0
 offset_right = 1560.0
 offset_bottom = 1000.0
+mouse_filter = 2
+texture = ExtResource("13")
 expand_mode = 1
 stretch_mode = 1
-mouse_filter = 2
-modulate = Color(0.43, 0.55, 0.46, 1)
 
-[node name="Pier5" type="TextureRect" parent="Architecture"]
-texture = ExtResource("13")
+[node name="Pier5" type="TextureRect" parent="Architecture" unique_id=1515475570]
+modulate = Color(0.43, 0.55, 0.46, 1)
 offset_left = 1730.0
 offset_right = 1800.0
 offset_bottom = 1000.0
+mouse_filter = 2
+texture = ExtResource("13")
 expand_mode = 1
 stretch_mode = 1
-mouse_filter = 2
-modulate = Color(0.43, 0.55, 0.46, 1)
 
-[node name="WallLeft" parent="." instance=ExtResource("3")]
+[node name="WallLeft" parent="." unique_id=1422447623 instance=ExtResource("3")]
 position = Vector2(-40, 0)
 size = Vector2(40, 1250)
 look = 1
 surface_texture = ExtResource("13")
 texture_tint = Color(0.76, 0.79, 0.65, 1)
 
-[node name="WallRight" parent="." instance=ExtResource("3")]
+[node name="WallRight" parent="." unique_id=1543191736 instance=ExtResource("3")]
 position = Vector2(1800, 0)
 size = Vector2(40, 1250)
 look = 1
 surface_texture = ExtResource("13")
 texture_tint = Color(0.76, 0.79, 0.65, 1)
 
-[node name="Ceiling" parent="." instance=ExtResource("3")]
+[node name="Ceiling" parent="." unique_id=460649329 instance=ExtResource("3")]
 position = Vector2(0, -40)
 size = Vector2(1800, 40)
 look = 1
 surface_texture = ExtResource("13")
 texture_tint = Color(0.76, 0.79, 0.65, 1)
 
-[node name="LowerWest" parent="." instance=ExtResource("3")]
-position = Vector2(0,1000)
-size = Vector2(500,250)
+[node name="LowerWest" parent="." unique_id=92533393 instance=ExtResource("3")]
+position = Vector2(0, 1000)
+size = Vector2(500, 250)
 look = 1
 surface_texture = ExtResource("13")
 texture_tint = Color(0.76, 0.79, 0.65, 1)
 
-[node name="LowerEast" parent="." instance=ExtResource("3")]
-position = Vector2(800,1000)
-size = Vector2(1000,250)
+[node name="LowerEast" parent="." unique_id=940751818 instance=ExtResource("3")]
+position = Vector2(800, 1000)
+size = Vector2(1000, 250)
 look = 1
 surface_texture = ExtResource("13")
 texture_tint = Color(0.76, 0.79, 0.65, 1)
 
-[node name="ShaftCatch" parent="." instance=ExtResource("3")]
-position = Vector2(500,1070)
-size = Vector2(300,180)
+[node name="ShaftCatch" parent="." unique_id=487694630 instance=ExtResource("3")]
+position = Vector2(500, 1070)
+size = Vector2(300, 180)
 look = 1
 surface_texture = ExtResource("13")
 texture_tint = Color(0.76, 0.79, 0.65, 1)
 
-[node name="Gallery" parent="." instance=ExtResource("3")]
-position = Vector2(800,420)
-size = Vector2(350,65)
+[node name="Gallery" parent="." unique_id=1321042925 instance=ExtResource("3")]
+position = Vector2(800, 420)
+size = Vector2(350, 65)
 look = 1
 surface_texture = ExtResource("13")
 texture_tint = Color(0.76, 0.79, 0.65, 1)
 
-[node name="FarGallery" parent="." instance=ExtResource("3")]
+[node name="FarGallery" parent="." unique_id=1172262983 instance=ExtResource("3")]
 position = Vector2(1450, 420)
 size = Vector2(350, 65)
 look = 1
 surface_texture = ExtResource("13")
 texture_tint = Color(0.76, 0.79, 0.65, 1)
 
-[node name="RelayStone" parent="." instance=ExtResource("4")]
+[node name="RelayStone" parent="." unique_id=67328393 instance=ExtResource("4")]
 position = Vector2(220, 978)
 prop_biome = "Aztec"
 
-[node name="SocketI" parent="." instance=ExtResource("5")]
-player_can_activate = false
+[node name="SocketI" parent="." unique_id=335028696 instance=ExtResource("5")]
 position = Vector2(340, 1000)
 width = 124.0
 prop_biome = "Aztec"
+player_can_activate = false
 
-[node name="Glow" type="Sprite2D" parent="SocketI"]
-texture = ExtResource("14")
-position = Vector2(0, -12)
-scale = Vector2(1.0, 0.35)
-z_index = -1
+[node name="Glow" type="Sprite2D" parent="SocketI" unique_id=1683996471]
 modulate = Color(0.48, 0.95, 0.75, 0)
+z_index = -1
+position = Vector2(0, -12)
+scale = Vector2(1, 0.35)
+texture = ExtResource("14")
 
-[node name="Chime" type="AudioStreamPlayer2D" parent="SocketI"]
+[node name="Chime" type="AudioStreamPlayer2D" parent="SocketI" unique_id=1822462682]
 stream = ExtResource("15")
 volume_db = -20.0
 pitch_scale = 0.84
-bus = &"SFX"
 
-[node name="SocketII" parent="." instance=ExtResource("5")]
-player_can_activate = false
+[node name="SocketII" parent="." unique_id=1893230872 instance=ExtResource("5")]
 position = Vector2(490, 1000)
 width = 124.0
 prop_biome = "Aztec"
+player_can_activate = false
 
-[node name="Glow" type="Sprite2D" parent="SocketII"]
-texture = ExtResource("14")
-position = Vector2(0, -12)
-scale = Vector2(1.0, 0.35)
-z_index = -1
+[node name="Glow" type="Sprite2D" parent="SocketII" unique_id=924651880]
 modulate = Color(0.48, 0.95, 0.75, 0)
+z_index = -1
+position = Vector2(0, -12)
+scale = Vector2(1, 0.35)
+texture = ExtResource("14")
 
-[node name="Chime" type="AudioStreamPlayer2D" parent="SocketII"]
+[node name="Chime" type="AudioStreamPlayer2D" parent="SocketII" unique_id=1705450272]
 stream = ExtResource("15")
 volume_db = -20.0
-pitch_scale = 1.0
-bus = &"SFX"
 
-[node name="Lift" parent="." instance=ExtResource("6")]
+[node name="Lift" parent="." unique_id=573182780 instance=ExtResource("6")]
 position = Vector2(650, 1000)
 lower_y = 1000.0
 upper_y = 420.0
 deck_biome = "Aztec"
 show_suspension = true
 suspension_ceiling_offset = 420.0
-auto_depart_on_board = true
 
-[node name="MoonSeal" parent="." instance=ExtResource("7")]
+[node name="MoonSeal" parent="." unique_id=2041953567 instance=ExtResource("7")]
 position = Vector2(1010, 354)
 unlocked = false
 
-[node name="Ring" parent="." instance=ExtResource("8")]
+[node name="Ring" parent="." unique_id=1759460759 instance=ExtResource("8")]
 position = Vector2(1300, 100)
 chain_length = 100.0
 
-[node name="Gate" parent="." instance=ExtResource("9")]
+[node name="Gate" parent="." unique_id=794795341 instance=ExtResource("9")]
 position = Vector2(1690, 420)
 height = 420.0
 prop_biome = "Aztec"
 
-[node name="Exit" parent="." instance=ExtResource("10")]
+[node name="Exit" parent="." unique_id=1255471513 instance=ExtResource("10")]
 position = Vector2(1730, 220)
 kind = 1
 size = Vector2(70, 200)
 
-[node name="Player" parent="." instance=ExtResource("11")]
+[node name="Player" parent="." unique_id=1960337593 instance=ExtResource("11")]
 position = Vector2(140, 1000)
 
-[node name="LiftBeacon" type="Sprite2D" parent="."]
-texture = ExtResource("14")
+[node name="LiftBeacon" type="Sprite2D" parent="." unique_id=1306871588]
+visible = false
+modulate = Color(0.48, 0.95, 0.75, 0.4)
+z_index = -1
 position = Vector2(650, 940)
 scale = Vector2(0.6, 0.6)
+texture = ExtResource("14")
+
+[node name="SealBeacon" type="Sprite2D" parent="." unique_id=1267023109]
+visible = false
 modulate = Color(0.48, 0.95, 0.75, 0.4)
 z_index = -1
-visible = false
-
-[node name="SealBeacon" type="Sprite2D" parent="."]
-texture = ExtResource("14")
 position = Vector2(1010, 354)
 scale = Vector2(0.6, 0.6)
+texture = ExtResource("14")
+
+[node name="RingBeacon" type="Sprite2D" parent="." unique_id=1677573823]
+visible = false
 modulate = Color(0.48, 0.95, 0.75, 0.4)
 z_index = -1
-visible = false
-
-[node name="RingBeacon" type="Sprite2D" parent="."]
-texture = ExtResource("14")
 position = Vector2(1300, 100)
 scale = Vector2(0.6, 0.6)
-modulate = Color(0.48, 0.95, 0.75, 0.4)
-z_index = -1
-visible = false
+texture = ExtResource("14")
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1147871867]
 layer = 2
 script = ExtResource("2")

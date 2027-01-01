@@ -1,39 +1,34 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://4m0k85to8spt"]
 
-[ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
-[ext_resource type="Script" path="res://rooms/checkerboard_sacristy.gd" id="1_room"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2_block"]
-[ext_resource type="PackedScene" path="res://props/sacristy_block.tscn" id="3_crate"]
-[ext_resource type="Script" path="res://puzzle/phase_block.gd" id="12_phase"]
-[ext_resource type="Script" path="res://puzzle/circuit.gd" id="14_circuit"]
-[ext_resource type="PackedScene" path="res://props/crate.tscn" id="4_crate"]
-[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="5_plate"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="6_gate"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="7_zone"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="8_player"]
+[ext_resource type="Script" uid="uid://b470xb3w43b02" path="res://rooms/checkerboard_sacristy.gd" id="1_room"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2_block"]
+[ext_resource type="PackedScene" uid="uid://cv80lg66354kx" path="res://props/sacristy_block.tscn" id="3_crate"]
+[ext_resource type="PackedScene" uid="uid://uw0fr1kym8hc" path="res://props/crate.tscn" id="4_crate"]
+[ext_resource type="PackedScene" uid="uid://by84syrgb5uw5" path="res://props/pressure_plate.tscn" id="5_plate"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="6_gate"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="7_zone"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="8_player"]
 [ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="9_hud"]
-[ext_resource type="Script" path="res://rooms/sacristy_art.gd" id="10_art"]
+[ext_resource type="Script" uid="uid://dax81b50ye42v" path="res://rooms/sacristy_art.gd" id="10_art"]
+[ext_resource type="Texture2D" uid="uid://6vrxd85iwh7t" path="res://art/clockwork_nave/sacristy_hall.jpg" id="11_hall"]
+[ext_resource type="Script" uid="uid://c1ttlwf5npoeq" path="res://puzzle/phase_block.gd" id="12_phase"]
+[ext_resource type="PackedScene" uid="uid://b62iob864knr1" path="res://props/hidden_watch.tscn" id="13_watch"]
+[ext_resource type="Script" uid="uid://biciwv4q7wt1j" path="res://puzzle/circuit.gd" id="14_circuit"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+[ext_resource type="Material" uid="uid://brfd4hud61a8u" path="res://effects/world_palette.tres" id="world_grade"]
 
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/sacristy_hall.jpg" id="11_hall"]
-
-[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="13_watch"]
-
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
-
-[node name="CheckerboardSacristy" type="Node2D"]
+[node name="CheckerboardSacristy" type="Node2D" unique_id=169123654]
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
 room_name = "Checkerboard Sacristy"
-bounds = Rect2i(0,0,2320,820)
-camera_bounds = Rect2i(0,0,2320,820)
-camera_zoom = 1.0
+bounds = Rect2i(0, 0, 2320, 820)
 pits = Array[Rect2]([Rect2(1102, 630, 435, 90)])
+camera_bounds = Rect2i(0, 0, 2320, 820)
 
-[node name="HallPainting" type="TextureRect" parent="."]
-material = ExtResource("world_grade")
+[node name="HallPainting" type="TextureRect" parent="." unique_id=317327762]
 z_index = -10
 texture_filter = 2
-offset_top = 0.0
+material = ExtResource("world_grade")
 offset_right = 2320.0
 offset_bottom = 820.0
 mouse_filter = 2
@@ -41,125 +36,120 @@ texture = ExtResource("11_hall")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="WallLeft" parent="." instance=ExtResource("2_block")]
+[node name="WallLeft" parent="." unique_id=2129093259 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(-40, -200)
 size = Vector2(40, 1020)
 look = 2
 
-[node name="WallRight" parent="." instance=ExtResource("2_block")]
+[node name="WallRight" parent="." unique_id=1787421722 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(2320, -200)
 size = Vector2(40, 1020)
 look = 2
 
-[node name="FloorLeft" parent="." instance=ExtResource("2_block")]
+[node name="FloorLeft" parent="." unique_id=1151563535 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(0, 620)
 size = Vector2(1102, 200)
 
-[node name="FloorRight" parent="." instance=ExtResource("2_block")]
+[node name="FloorRight" parent="." unique_id=1573925283 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(1537, 620)
 size = Vector2(783, 200)
 
-[node name="WallOverGate" parent="." instance=ExtResource("2_block")]
+[node name="WallOverGate" parent="." unique_id=340401484 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(2189, -200)
 size = Vector2(30, 600)
 look = 2
 
-[node name="Counter" parent="." groups=["no_wall_catwalk"] instance=ExtResource("2_block")]
+[node name="Counter" parent="." unique_id=1041204784 groups=["no_wall_catwalk"] instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(283, 413)
-size = Vector2(130, 12)
 collision_layer = 64
+size = Vector2(130, 12)
 
-[node name="FarStep" parent="." groups=["no_wall_catwalk"] instance=ExtResource("2_block")]
+[node name="FarStep" parent="." unique_id=1701087008 groups=["no_wall_catwalk"] instance=ExtResource("2_block")]
 position = Vector2(1780, 576)
 size = Vector2(120, 44)
 look = 1
 
-[node name="Plate" parent="." instance=ExtResource("5_plate")]
+[node name="Plate" parent="." unique_id=173258310 instance=ExtResource("5_plate")]
 position = Vector2(560, 620)
 width = 84.0
 
-[node name="FarPlate" parent="." instance=ExtResource("5_plate")]
-player_can_activate = false
+[node name="FarPlate" parent="." unique_id=752373665 instance=ExtResource("5_plate")]
 position = Vector2(1840, 576)
 width = 84.0
+player_can_activate = false
 
-[node name="DarkBridge" type="StaticBody2D" parent="."]
+[node name="DarkBridge" type="StaticBody2D" parent="." unique_id=417150154]
 position = Vector2(1102, 620)
 script = ExtResource("12_phase")
 size = Vector2(435, 26)
 tint = Color(0.6, 0.5, 1, 1)
 
-[node name="PaleShelf" type="StaticBody2D" parent="."]
+[node name="PaleShelf" type="StaticBody2D" parent="." unique_id=774546654]
 position = Vector2(1132, 340)
 script = ExtResource("12_phase")
-size = Vector2(140, 26)
 solid_when_powered = false
 tint = Color(1, 0.9, 0.72, 1)
 
-[node name="FloorCircuit" type="Node2D" parent="."]
+[node name="FloorCircuit" type="Node2D" parent="." unique_id=699932650]
 script = ExtResource("14_circuit")
 inputs = Array[NodePath]([NodePath("../Plate")])
 outputs = Array[NodePath]([NodePath("../DarkBridge"), NodePath("../PaleShelf")])
 path = PackedVector2Array(560, 632, 1102, 632)
 
-[node name="GateCircuit" type="Node2D" parent="."]
+[node name="GateCircuit" type="Node2D" parent="." unique_id=1347772915]
 script = ExtResource("14_circuit")
 inputs = Array[NodePath]([NodePath("../FarPlate")])
 outputs = Array[NodePath]([NodePath("../Gate")])
 path = PackedVector2Array(1840, 632, 2204, 632)
 
-[node name="RecallSeal" type="Marker2D" parent="."]
+[node name="RecallSeal" type="Marker2D" parent="." unique_id=597582952]
 position = Vector2(1421, 440)
 
-[node name="Gate" parent="." instance=ExtResource("6_gate")]
+[node name="Gate" parent="." unique_id=2081450710 instance=ExtResource("6_gate")]
 position = Vector2(2204, 620)
-height = 220.0
 
-[node name="Pit" parent="." instance=ExtResource("7_zone")]
+[node name="Pit" parent="." unique_id=1049143701 instance=ExtResource("7_zone")]
 position = Vector2(0, 760)
 size = Vector2(2320, 160)
 
-[node name="Exit" parent="." instance=ExtResource("7_zone")]
+[node name="Exit" parent="." unique_id=1507714972 instance=ExtResource("7_zone")]
 position = Vector2(2244, 420)
 kind = 1
 size = Vector2(76, 200)
 
-[node name="HeavyBlock" parent="." instance=ExtResource("3_crate")]
+[node name="HeavyBlock" parent="." unique_id=478674753 instance=ExtResource("3_crate")]
 position = Vector2(1202, 340)
 
-[node name="Crate" parent="." instance=ExtResource("4_crate")]
+[node name="Crate" parent="." unique_id=1097632735 instance=ExtResource("4_crate")]
 position = Vector2(348, 391)
 
-[node name="Player" parent="." instance=ExtResource("8_player")]
+[node name="Player" parent="." unique_id=2090798311 instance=ExtResource("8_player")]
 position = Vector2(200, 620)
 
-[node name="Atmosphere" type="CanvasLayer" parent="."]
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=777557086]
 script = ExtResource("99_atmos")
-light_world_positions = PackedVector2Array(406,115,1165,105,1856,125)
+light_world_positions = PackedVector2Array(406, 115, 1165, 105, 1856, 125)
 ray_intensity = 0.27
 ray_spread = 0.14
 smoke_opacity = 0.15
-fog_floor = 620.0
-mist_sources = Array[Vector3]([Vector3(0,550,1), Vector3(1102,590,1), Vector3(2320,540,-1)])
+mist_sources = Array[Vector3]([Vector3(0, 550, 1), Vector3(1102, 590, 1), Vector3(2320, 540, -1)])
 seep_opacity = 0.18
+smoke_tint = Color(0.62, 0.58, 0.72, 1)
 ambient_profile = "sacristy_dust"
-smoke_tint = Color(0.62,0.58,0.72,1)
 
-[node name="HUD" parent="." instance=ExtResource("9_hud")]
-layer = 2
+[node name="HUD" parent="." unique_id=307798380 instance=ExtResource("9_hud")]
 next_room = "res://rooms/second_hand.tscn"
 
-[node name="EnvironmentArt" type="Node2D" parent="."]
+[node name="EnvironmentArt" type="Node2D" parent="." unique_id=85645441]
 script = ExtResource("10_art")
 
-
-[node name="HiddenWatch" parent="." instance=ExtResource("13_watch")]
-position = Vector2(1625, 348)
+[node name="HiddenWatch" parent="." unique_id=1889590585 instance=ExtResource("13_watch")]
 z_index = 2
+position = Vector2(1625, 348)
 watch_id = "checkerboard_sacristy"

@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/lantern_art_test.gd" id="1"]
-[node name="LanternArtTest" type="Node"]
+[gd_scene format=3 uid="uid://dw2be0hx41h62"]
+
+[ext_resource type="Script" uid="uid://drcx14t0glbhf" path="res://tests/lantern_art_test.gd" id="1"]
+
+[node name="LanternArtTest" type="Node" unique_id=649977156]
 script = ExtResource("1")

@@ -1,276 +1,271 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://clkdlcu21fajm"]
 
-[ext_resource type="Script" path="res://rooms/ancient_reliquary.gd" id="1"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://props/reflection_lift.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/crate.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://props/moon_rune.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="9"]
+[ext_resource type="Script" uid="uid://cutak1eu4tovx" path="res://rooms/ancient_reliquary.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://ct70o1uvlrymk" path="res://props/reflection_lift.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://uw0fr1kym8hc" path="res://props/crate.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://by84syrgb5uw5" path="res://props/pressure_plate.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://dr65vrvn3dkiw" path="res://props/moon_rune.tscn" id="6"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="7"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="8"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="9"]
 [ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="10"]
-[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="11"]
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="12"]
-[ext_resource type="Script" path="res://rooms/ancient_reliquary_art.gd" id="13"]
-[ext_resource type="Script" path="res://effects/reliquary_motes.gd" id="14"]
+[ext_resource type="PackedScene" uid="uid://b62iob864knr1" path="res://props/hidden_watch.tscn" id="11"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="12"]
+[ext_resource type="Script" uid="uid://comn5fk72baj7" path="res://rooms/ancient_reliquary_art.gd" id="13"]
+[ext_resource type="Script" uid="uid://dxp2atb7arh4g" path="res://effects/reliquary_motes.gd" id="14"]
+[ext_resource type="PackedScene" uid="uid://hd4n6p7x213e" path="res://props/moon_catapult.tscn" id="15"]
+[ext_resource type="Texture2D" uid="uid://dtvke50vhrt08" path="res://art/weighed_door/chain.png" id="96_chain"]
+[ext_resource type="Texture2D" uid="uid://d2lglif0hogat" path="res://art/clockwork_nave/lantern_glow.png" id="96_halo"]
+[ext_resource type="Texture2D" uid="uid://c2vc0lhj5ehlu" path="res://art/clockwork_nave/lantern.png" id="96_lamp"]
 
-[ext_resource type="PackedScene" path="res://props/moon_catapult.tscn" id="15"]
-
-[ext_resource type="Texture2D" path="res://art/weighed_door/chain.png" id="96_chain"]
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/lantern_glow.png" id="96_halo"]
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/lantern.png" id="96_lamp"]
-
-[node name="AncientReliquary" type="Node2D"]
+[node name="AncientReliquary" type="Node2D" unique_id=1083584744]
+self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1")
 room_name = "Reliquary of Echoes"
-bounds = Rect2i(0,0,1600,1550)
-self_modulate = Color(1,1,1,0)
+bounds = Rect2i(0, 0, 1600, 1550)
 
-[node name="WallLeft" parent="." instance=ExtResource("2")]
-position = Vector2(-40,0)
-size = Vector2(40,1550)
+[node name="WallLeft" parent="." unique_id=1754083316 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(-40, 0)
+size = Vector2(40, 1550)
 look = 2
-self_modulate = Color(1,1,1,0)
 
-[node name="WallRight" parent="." instance=ExtResource("2")]
-position = Vector2(1600,0)
-size = Vector2(40,1550)
+[node name="WallRight" parent="." unique_id=938129238 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1600, 0)
+size = Vector2(40, 1550)
 look = 2
-self_modulate = Color(1,1,1,0)
 
-[node name="Ceiling" parent="." instance=ExtResource("2")]
-position = Vector2(0,-40)
-size = Vector2(1600,40)
+[node name="Ceiling" parent="." unique_id=1958488860 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(0, -40)
+size = Vector2(1600, 40)
 look = 2
-self_modulate = Color(1,1,1,0)
 
-[node name="CryptWest" parent="." instance=ExtResource("2")]
-position = Vector2(0,1300)
-size = Vector2(200,250)
+[node name="CryptWest" parent="." unique_id=1676545796 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(0, 1300)
+size = Vector2(200, 250)
 look = 1
-self_modulate = Color(1,1,1,0)
 
-[node name="CryptEast" parent="." instance=ExtResource("2")]
-position = Vector2(500,1300)
-size = Vector2(1100,250)
+[node name="CryptEast" parent="." unique_id=772692961 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(500, 1300)
+size = Vector2(1100, 250)
 look = 1
-self_modulate = Color(1,1,1,0)
 
-[node name="DockCatch" parent="." instance=ExtResource("2")]
-position = Vector2(200,1370)
-size = Vector2(300,180)
+[node name="DockCatch" parent="." unique_id=589743729 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(200, 1370)
+size = Vector2(300, 180)
 look = 1
-self_modulate = Color(1,1,1,0)
 
-[node name="GalleryWest" parent="." instance=ExtResource("2")]
-position = Vector2(0,650)
-size = Vector2(200,70)
+[node name="GalleryWest" parent="." unique_id=664191576 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(0, 650)
+size = Vector2(200, 70)
 look = 1
-self_modulate = Color(1,1,1,0)
 
-[node name="GalleryEast" parent="." instance=ExtResource("2")]
-position = Vector2(500,650)
-size = Vector2(1100,70)
+[node name="GalleryEast" parent="." unique_id=1955405453 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(500, 650)
+size = Vector2(1100, 70)
 look = 1
-self_modulate = Color(1,1,1,0)
 
-[node name="SecretStep" parent="." instance=ExtResource("2")]
-position = Vector2(570,540)
-size = Vector2(160,24)
+[node name="SecretStep" parent="." unique_id=1001956556 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(570, 540)
+size = Vector2(160, 24)
 look = 1
-self_modulate = Color(1,1,1,0)
 
-[node name="SecretAlcove" parent="." instance=ExtResource("2")]
-position = Vector2(750,430)
-size = Vector2(200,30)
+[node name="SecretAlcove" parent="." unique_id=819662970 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(750, 430)
+size = Vector2(200, 30)
 look = 1
-self_modulate = Color(1,1,1,0)
 
-[node name="Lift" parent="." instance=ExtResource("3")]
-position = Vector2(350,1300)
+[node name="Lift" parent="." unique_id=1209381555 instance=ExtResource("3")]
+position = Vector2(350, 1300)
+auto_depart_on_board = false
 lower_y = 1300.0
 upper_y = 650.0
-auto_depart_on_board = false
 
-[node name="Counterweight" parent="." instance=ExtResource("4")]
-position = Vector2(520,1278)
+[node name="Counterweight" parent="." unique_id=2071278268 instance=ExtResource("4")]
+position = Vector2(520, 1278)
 
-[node name="SocketA" parent="." instance=ExtResource("5")]
-player_can_activate = false
-position = Vector2(700,1300)
+[node name="SocketA" parent="." unique_id=327122878 instance=ExtResource("5")]
+position = Vector2(700, 1300)
 width = 124.0
-
-[node name="SocketB" parent="." instance=ExtResource("5")]
 player_can_activate = false
-position = Vector2(1280,1300)
+
+[node name="SocketB" parent="." unique_id=1594082070 instance=ExtResource("5")]
+position = Vector2(1280, 1300)
 width = 124.0
+player_can_activate = false
 
-[node name="LiftSeal" parent="." instance=ExtResource("6")]
-position = Vector2(970,1234)
+[node name="LiftSeal" parent="." unique_id=1310751927 instance=ExtResource("6")]
+position = Vector2(970, 1234)
 
-[node name="ExitSeal" parent="." instance=ExtResource("6")]
-position = Vector2(1100,584)
+[node name="ExitSeal" parent="." unique_id=1484423051 instance=ExtResource("6")]
+position = Vector2(1100, 584)
 
-[node name="Gate" parent="." instance=ExtResource("7")]
-position = Vector2(1370,650)
+[node name="Gate" parent="." unique_id=2095275916 instance=ExtResource("7")]
+position = Vector2(1370, 650)
 height = 300.0
 
-[node name="Exit" parent="." instance=ExtResource("8")]
-position = Vector2(1450,450)
+[node name="Exit" parent="." unique_id=770042283 instance=ExtResource("8")]
+position = Vector2(1450, 450)
 kind = 1
-size = Vector2(120,200)
+size = Vector2(120, 200)
 
-[node name="Player" parent="." instance=ExtResource("9")]
-position = Vector2(150,1300)
+[node name="Player" parent="." unique_id=121008141 instance=ExtResource("9")]
+position = Vector2(150, 1300)
 
-[node name="Catapult" parent="." instance=ExtResource("15")]
-position = Vector2(490,650)
-launch_velocity = Vector2(320,-900)
+[node name="Catapult" parent="." unique_id=1955403201 instance=ExtResource("15")]
+z_index = 1
+position = Vector2(490, 650)
 launch_cargo = false
 powered = false
-z_index = 1
 
-[node name="CargoCatapult" parent="." instance=ExtResource("15")]
-position = Vector2(700,1300)
+[node name="CargoCatapult" parent="." unique_id=200526772 instance=ExtResource("15")]
+z_index = 1
+position = Vector2(700, 1300)
 width = 124.0
 launch_players = false
-cargo_launch_velocity = Vector2(470,-420)
+cargo_launch_velocity = Vector2(470, -420)
 powered = false
-z_index = 1
 
-[node name="HiddenWatch" parent="." instance=ExtResource("11")]
-position = Vector2(850,390)
-watch_id = "ancient_reliquary"
+[node name="HiddenWatch" parent="." unique_id=876601124 instance=ExtResource("11")]
 z_index = 2
+position = Vector2(850, 390)
+watch_id = "ancient_reliquary"
 
-[node name="Architecture" type="Node2D" parent="."]
+[node name="Architecture" type="Node2D" parent="." unique_id=1078729800]
 z_index = -8
 script = ExtResource("13")
 
-[node name="Motes" type="Node2D" parent="."]
+[node name="Lanterns" type="Node2D" parent="Architecture" unique_id=92613434]
+
+[node name="FirstLantern" type="Node2D" parent="Architecture/Lanterns" unique_id=987702066]
+position = Vector2(185, 875)
+
+[node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/FirstLantern" unique_id=1326851514]
+texture_filter = 2
+position = Vector2(0, 32)
+scale = Vector2(0.1125, 0.19565217)
+texture = ExtResource("96_chain")
+
+[node name="Halo" type="Sprite2D" parent="Architecture/Lanterns/FirstLantern" unique_id=1285373606]
+texture_filter = 2
+position = Vector2(0, 82)
+scale = Vector2(0.8984375, 0.8203125)
+texture = ExtResource("96_halo")
+
+[node name="Lamp" type="Sprite2D" parent="Architecture/Lanterns/FirstLantern" unique_id=1309025845]
+texture_filter = 2
+position = Vector2(0, 82)
+scale = Vector2(0.72727275, 0.7922078)
+texture = ExtResource("96_lamp")
+
+[node name="WestLantern" type="Node2D" parent="Architecture/Lanterns" unique_id=1484277215]
+position = Vector2(870, 855)
+
+[node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/WestLantern" unique_id=975497413]
+texture_filter = 2
+position = Vector2(0, 32)
+scale = Vector2(0.1125, 0.19565217)
+texture = ExtResource("96_chain")
+
+[node name="Halo" type="Sprite2D" parent="Architecture/Lanterns/WestLantern" unique_id=905309180]
+texture_filter = 2
+position = Vector2(0, 82)
+scale = Vector2(0.8984375, 0.8203125)
+texture = ExtResource("96_halo")
+
+[node name="Lamp" type="Sprite2D" parent="Architecture/Lanterns/WestLantern" unique_id=1513531666]
+texture_filter = 2
+position = Vector2(0, 82)
+scale = Vector2(0.72727275, 0.7922078)
+texture = ExtResource("96_lamp")
+
+[node name="EastLantern" type="Node2D" parent="Architecture/Lanterns" unique_id=389609781]
+position = Vector2(1410, 930)
+
+[node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/EastLantern" unique_id=1984983907]
+texture_filter = 2
+position = Vector2(0, 32)
+scale = Vector2(0.1125, 0.19565217)
+texture = ExtResource("96_chain")
+
+[node name="Halo" type="Sprite2D" parent="Architecture/Lanterns/EastLantern" unique_id=1722403450]
+texture_filter = 2
+position = Vector2(0, 82)
+scale = Vector2(0.8984375, 0.8203125)
+texture = ExtResource("96_halo")
+
+[node name="Lamp" type="Sprite2D" parent="Architecture/Lanterns/EastLantern" unique_id=473514395]
+texture_filter = 2
+position = Vector2(0, 82)
+scale = Vector2(0.72727275, 0.7922078)
+texture = ExtResource("96_lamp")
+
+[node name="UpperLantern" type="Node2D" parent="Architecture/Lanterns" unique_id=1617616302]
+position = Vector2(200, 265)
+
+[node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/UpperLantern" unique_id=505798850]
+texture_filter = 2
+position = Vector2(0, 32)
+scale = Vector2(0.1125, 0.19565217)
+texture = ExtResource("96_chain")
+
+[node name="Halo" type="Sprite2D" parent="Architecture/Lanterns/UpperLantern" unique_id=638721580]
+texture_filter = 2
+position = Vector2(0, 82)
+scale = Vector2(0.8984375, 0.8203125)
+texture = ExtResource("96_halo")
+
+[node name="Lamp" type="Sprite2D" parent="Architecture/Lanterns/UpperLantern" unique_id=1864131297]
+texture_filter = 2
+position = Vector2(0, 82)
+scale = Vector2(0.72727275, 0.7922078)
+texture = ExtResource("96_lamp")
+
+[node name="CrownLantern" type="Node2D" parent="Architecture/Lanterns" unique_id=1727403554]
+position = Vector2(1060, 185)
+
+[node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/CrownLantern" unique_id=876792347]
+texture_filter = 2
+position = Vector2(0, 32)
+scale = Vector2(0.1125, 0.19565217)
+texture = ExtResource("96_chain")
+
+[node name="Halo" type="Sprite2D" parent="Architecture/Lanterns/CrownLantern" unique_id=2139080489]
+texture_filter = 2
+position = Vector2(0, 82)
+scale = Vector2(0.8984375, 0.8203125)
+texture = ExtResource("96_halo")
+
+[node name="Lamp" type="Sprite2D" parent="Architecture/Lanterns/CrownLantern" unique_id=1231381489]
+texture_filter = 2
+position = Vector2(0, 82)
+scale = Vector2(0.72727275, 0.7922078)
+texture = ExtResource("96_lamp")
+
+[node name="Motes" type="Node2D" parent="." unique_id=2140674530]
 z_index = -4
 script = ExtResource("14")
 
-[node name="Atmosphere" type="CanvasLayer" parent="."]
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=703977374]
 script = ExtResource("12")
-light_world_positions = PackedVector2Array(185,957,870,937,1410,1012,200,347,1060,267)
+light_world_positions = PackedVector2Array(185, 957, 870, 937, 1410, 1012, 200, 347, 1060, 267)
 ray_intensity = 0.12
 smoke_opacity = 0.08
 fog_floor = 1300.0
-mist_sources = Array[Vector3]([Vector3(0,1240,1), Vector3(1600,585,-1), Vector3(0,570,1)])
+mist_sources = Array[Vector3]([Vector3(0, 1240, 1), Vector3(1600, 585, -1), Vector3(0, 570, 1)])
 seep_opacity = 0.18
+smoke_tint = Color(0.64, 0.55, 0.5, 1)
 ambient_profile = "reliquary"
-smoke_tint = Color(0.64,0.55,0.50,1)
 
-[node name="HUD" parent="." instance=ExtResource("10")]
-layer = 2
+[node name="HUD" parent="." unique_id=1618729195 instance=ExtResource("10")]
 next_room = "res://rooms/prototypes/lucid_grove.tscn"
-wing_preview_end = false
-
-[node name="Lanterns" type="Node2D" parent="Architecture"]
-
-[node name="FirstLantern" type="Node2D" parent="Architecture/Lanterns"]
-position = Vector2(185,875)
-
-[node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/FirstLantern"]
-position = Vector2(0,32)
-scale = Vector2(0.1125,0.195652173913044)
-texture = ExtResource("96_chain")
-texture_filter = 2
-
-[node name="Halo" type="Sprite2D" parent="Architecture/Lanterns/FirstLantern"]
-position = Vector2(0,82)
-scale = Vector2(0.8984375,0.8203125)
-texture = ExtResource("96_halo")
-texture_filter = 2
-
-[node name="Lamp" type="Sprite2D" parent="Architecture/Lanterns/FirstLantern"]
-position = Vector2(0,82)
-scale = Vector2(0.7272727272727273,0.7922077922077922)
-texture = ExtResource("96_lamp")
-texture_filter = 2
-
-[node name="WestLantern" type="Node2D" parent="Architecture/Lanterns"]
-position = Vector2(870,855)
-
-[node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/WestLantern"]
-position = Vector2(0,32)
-scale = Vector2(0.1125,0.195652173913044)
-texture = ExtResource("96_chain")
-texture_filter = 2
-
-[node name="Halo" type="Sprite2D" parent="Architecture/Lanterns/WestLantern"]
-position = Vector2(0,82)
-scale = Vector2(0.8984375,0.8203125)
-texture = ExtResource("96_halo")
-texture_filter = 2
-
-[node name="Lamp" type="Sprite2D" parent="Architecture/Lanterns/WestLantern"]
-position = Vector2(0,82)
-scale = Vector2(0.7272727272727273,0.7922077922077922)
-texture = ExtResource("96_lamp")
-texture_filter = 2
-
-[node name="EastLantern" type="Node2D" parent="Architecture/Lanterns"]
-position = Vector2(1410,930)
-
-[node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/EastLantern"]
-position = Vector2(0,32)
-scale = Vector2(0.1125,0.195652173913044)
-texture = ExtResource("96_chain")
-texture_filter = 2
-
-[node name="Halo" type="Sprite2D" parent="Architecture/Lanterns/EastLantern"]
-position = Vector2(0,82)
-scale = Vector2(0.8984375,0.8203125)
-texture = ExtResource("96_halo")
-texture_filter = 2
-
-[node name="Lamp" type="Sprite2D" parent="Architecture/Lanterns/EastLantern"]
-position = Vector2(0,82)
-scale = Vector2(0.7272727272727273,0.7922077922077922)
-texture = ExtResource("96_lamp")
-texture_filter = 2
-
-[node name="UpperLantern" type="Node2D" parent="Architecture/Lanterns"]
-position = Vector2(200,265)
-
-[node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/UpperLantern"]
-position = Vector2(0,32)
-scale = Vector2(0.1125,0.195652173913044)
-texture = ExtResource("96_chain")
-texture_filter = 2
-
-[node name="Halo" type="Sprite2D" parent="Architecture/Lanterns/UpperLantern"]
-position = Vector2(0,82)
-scale = Vector2(0.8984375,0.8203125)
-texture = ExtResource("96_halo")
-texture_filter = 2
-
-[node name="Lamp" type="Sprite2D" parent="Architecture/Lanterns/UpperLantern"]
-position = Vector2(0,82)
-scale = Vector2(0.7272727272727273,0.7922077922077922)
-texture = ExtResource("96_lamp")
-texture_filter = 2
-
-[node name="CrownLantern" type="Node2D" parent="Architecture/Lanterns"]
-position = Vector2(1060,185)
-
-[node name="Chain" type="Sprite2D" parent="Architecture/Lanterns/CrownLantern"]
-position = Vector2(0,32)
-scale = Vector2(0.1125,0.195652173913044)
-texture = ExtResource("96_chain")
-texture_filter = 2
-
-[node name="Halo" type="Sprite2D" parent="Architecture/Lanterns/CrownLantern"]
-position = Vector2(0,82)
-scale = Vector2(0.8984375,0.8203125)
-texture = ExtResource("96_halo")
-texture_filter = 2
-
-[node name="Lamp" type="Sprite2D" parent="Architecture/Lanterns/CrownLantern"]
-position = Vector2(0,82)
-scale = Vector2(0.7272727272727273,0.7922077922077922)
-texture = ExtResource("96_lamp")
-texture_filter = 2

@@ -1,6 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bxls6gkpriwo1"]
 
 [ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="1"]
 
-[node name="HookRing" instance=ExtResource("1")]
+[node name="HookRing" unique_id=1194247492 instance=ExtResource("1")]
 chain_length = 256.0
+
+[node name="EditorPreview" parent="." index="0"]
+z_index = 25

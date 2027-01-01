@@ -1,7 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cbv4d1c561q5i"]
 
-[ext_resource type="Script" path="res://kit/backdrop.gd" id="1"]
+[ext_resource type="Script" uid="uid://5dl16rs6kp1h" path="res://kit/backdrop.gd" id="1"]
 
-[node name="Backdrop" type="Node2D"]
+[node name="Backdrop" type="Node2D" unique_id=1615883681]
 z_index = -10
+texture_filter = 2
+texture_repeat = 2
 script = ExtResource("1")
+floors = PackedFloat32Array(10)

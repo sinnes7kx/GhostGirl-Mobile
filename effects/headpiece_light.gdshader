@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://effects/colour_drift.gdshaderinc"
 // Moonlight on the pieces she wears on her head: a slow gleam runs over the metal, pearls and gems
 // spark one after another, and a halo gives off a soft breath of light.
 uniform float halo : hint_range(0.0, 1.0) = 0.0;
@@ -21,6 +22,7 @@ float hash(vec2 p) {
 
 void fragment() {
 	vec4 piece = texture(TEXTURE, UV);
+	piece.rgb = drifted(piece.rgb, TIME);
 	vec3 lit = piece.rgb;
 	float l = luma(piece.rgb);
 	// The gleam passes in a second and then lets the piece rest.

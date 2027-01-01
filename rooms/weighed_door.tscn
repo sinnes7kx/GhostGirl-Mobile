@@ -1,73 +1,72 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bg511tqx5c4nx"]
 
-[ext_resource type="Shader" path="res://effects/window_mist.gdshader" id="50_mist"]
-[ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
-[ext_resource type="Script" path="res://rooms/room.gd" id="1_room"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2_block"]
-[ext_resource type="PackedScene" path="res://props/crate.tscn" id="3_crate"]
-[ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="4_ring"]
-[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="5_plate"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="6_gate"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="7_zone"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="8_player"]
-[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="9_hud"]
-[ext_resource type="Script" path="res://rooms/weighed_door_art.gd" id="10_art"]
-
-[ext_resource type="Texture2D" path="res://art/weighed_door/hall_background.jpg" id="11_hall"]
-
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
-
-[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="12_watch"]
-
-[ext_resource type="Script" path="res://effects/intro_object_hint.gd" id="13_hint"]
-
-[ext_resource type="Texture2D" path="res://art/weighed_door/crate.png" id="14_crate"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/plate.png" id="15_plate"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/gate_bars.png" id="16_bars"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/gate_header.png" id="17_header"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/ring.png" id="18_ring"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/chain.png" id="19_chain"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/spikes_back.png" id="20_spikes"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/spikes_front.png" id="20_front"]
-[ext_resource type="Script" path="res://props/hidden_petal.gd" id="20_petal"]
-[ext_resource type="Texture2D" path="res://art/effects/moon_glow.tres" id="21_light"]
-[ext_resource type="Script" path="res://props/animated_scenery.gd" id="22_motion"]
-[ext_resource type="Script" path="res://effects/painted_depth.gd" id="30_depth"]
-[ext_resource type="Material" path="res://effects/weighed_door_relief.tres" id="31_relief"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/depth/outside.webp" id="32_outside"]
-[ext_resource type="ArrayMesh" path="res://art/weighed_door/depth/outside_mesh.res" id="42_outside"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/depth/wall.webp" id="33_wall"]
-[ext_resource type="ArrayMesh" path="res://art/weighed_door/depth/wall_mesh.res" id="43_wall"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/depth/columns.webp" id="34_columns"]
-[ext_resource type="ArrayMesh" path="res://art/weighed_door/depth/columns_mesh.res" id="44_columns"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/depth/front.webp" id="35_front"]
-[ext_resource type="ArrayMesh" path="res://art/weighed_door/depth/front_mesh.res" id="45_front"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/depth/near.webp" id="36_near"]
-[ext_resource type="ArrayMesh" path="res://art/weighed_door/depth/near_mesh.res" id="46_near"]
-
-[sub_resource type="CanvasItemMaterial" id="AdditiveLight"]
-blend_mode = 1
+[ext_resource type="Script" uid="uid://c7lmok4jqm002" path="res://rooms/room.gd" id="1_room"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2_block"]
+[ext_resource type="PackedScene" uid="uid://uw0fr1kym8hc" path="res://props/crate.tscn" id="3_crate"]
+[ext_resource type="PackedScene" uid="uid://cllbmudr7dwke" path="res://props/hook_ring.tscn" id="4_ring"]
+[ext_resource type="PackedScene" uid="uid://by84syrgb5uw5" path="res://props/pressure_plate.tscn" id="5_plate"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="6_gate"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="7_zone"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="8_player"]
+[ext_resource type="PackedScene" uid="uid://dxgrfiwkoib7c" path="res://ui/room_hud.tscn" id="9_hud"]
+[ext_resource type="Script" uid="uid://dk43nwxp8r44a" path="res://rooms/weighed_door_art.gd" id="10_art"]
+[ext_resource type="Texture2D" uid="uid://cxohii4ugruxw" path="res://art/weighed_door/hall_background.jpg" id="11_hall"]
+[ext_resource type="PackedScene" uid="uid://b62iob864knr1" path="res://props/hidden_watch.tscn" id="12_watch"]
+[ext_resource type="Script" uid="uid://b6lx5lxjcnhag" path="res://effects/intro_object_hint.gd" id="13_hint"]
+[ext_resource type="Texture2D" uid="uid://2fqx7ruwi03r" path="res://art/weighed_door/crate.png" id="14_crate"]
+[ext_resource type="Texture2D" uid="uid://deo8tkumsub8n" path="res://art/weighed_door/plate.png" id="15_plate"]
+[ext_resource type="Texture2D" uid="uid://b4l3iw5kar68p" path="res://art/weighed_door/gate_bars.png" id="16_bars"]
+[ext_resource type="Texture2D" uid="uid://rtfkrx5vvsq1" path="res://art/weighed_door/gate_header.png" id="17_header"]
+[ext_resource type="Texture2D" uid="uid://bn5yqi40g3cpr" path="res://art/weighed_door/ring.png" id="18_ring"]
+[ext_resource type="Texture2D" uid="uid://dtvke50vhrt08" path="res://art/weighed_door/chain.png" id="19_chain"]
+[ext_resource type="Texture2D" uid="uid://b6ahf1vf234as" path="res://art/weighed_door/spikes_front.png" id="20_front"]
+[ext_resource type="Script" uid="uid://cnb01j6hddd0i" path="res://props/hidden_petal.gd" id="20_petal"]
+[ext_resource type="Texture2D" uid="uid://kks50ebh2q1k" path="res://art/weighed_door/spikes_back.png" id="20_spikes"]
+[ext_resource type="Texture2D" uid="uid://3gqnme21oa5q" path="res://art/effects/moon_glow.tres" id="21_light"]
+[ext_resource type="Script" uid="uid://bku75dx0b8ywm" path="res://props/animated_scenery.gd" id="22_motion"]
+[ext_resource type="Script" uid="uid://b4dlpl2gm6ln0" path="res://effects/painted_depth.gd" id="30_depth"]
+[ext_resource type="Material" uid="uid://5s8cjc7v1n14" path="res://effects/weighed_door_relief.tres" id="31_relief"]
+[ext_resource type="Texture2D" uid="uid://bqpvjy82yckj4" path="res://art/weighed_door/depth/outside.webp" id="32_outside"]
+[ext_resource type="Texture2D" uid="uid://b5yy1x1patvlm" path="res://art/weighed_door/depth/wall.webp" id="33_wall"]
+[ext_resource type="Texture2D" uid="uid://bhvf5tihqlaju" path="res://art/weighed_door/depth/columns.webp" id="34_columns"]
+[ext_resource type="Texture2D" uid="uid://cueg4emrf1gxj" path="res://art/weighed_door/depth/front.webp" id="35_front"]
+[ext_resource type="Texture2D" uid="uid://b8cbmliam3g0t" path="res://art/weighed_door/depth/near.webp" id="36_near"]
+[ext_resource type="ArrayMesh" uid="uid://c5jcwxg7do87y" path="res://art/weighed_door/depth/outside_mesh.res" id="42_outside"]
+[ext_resource type="ArrayMesh" uid="uid://dsnvmviv5um21" path="res://art/weighed_door/depth/wall_mesh.res" id="43_wall"]
+[ext_resource type="ArrayMesh" uid="uid://ckrrvgb4alj50" path="res://art/weighed_door/depth/columns_mesh.res" id="44_columns"]
+[ext_resource type="ArrayMesh" uid="uid://b444vj77pyfun" path="res://art/weighed_door/depth/front_mesh.res" id="45_front"]
+[ext_resource type="ArrayMesh" uid="uid://c0l8rualrth4e" path="res://art/weighed_door/depth/near_mesh.res" id="46_near"]
+[ext_resource type="Shader" uid="uid://46v0aisnqasf" path="res://effects/window_mist.gdshader" id="50_mist"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+[ext_resource type="Material" uid="uid://brfd4hud61a8u" path="res://effects/world_palette.tres" id="world_grade"]
 
 [sub_resource type="FastNoiseLite" id="MistWisps"]
-noise_type = 1
 frequency = 0.012
 fractal_octaves = 4
 
 [sub_resource type="NoiseTexture2D" id="MistNoise"]
 width = 256
 height = 256
-seamless = true
 noise = SubResource("MistWisps")
+seamless = true
 
 [sub_resource type="ShaderMaterial" id="MistWindow"]
 shader = ExtResource("50_mist")
 shader_parameter/noise_tex = SubResource("MistNoise")
+shader_parameter/tint = Color(0.72, 0.7, 0.93, 1)
 shader_parameter/area = Vector4(420, 340, 1000, 350)
+shader_parameter/source = Vector2(880, 470)
+shader_parameter/sides = Vector2(560, 1240)
+shader_parameter/side_soft = 150.0
+shader_parameter/rise = Vector4(380, 540, 600, 680)
+shader_parameter/sill = 540.0
 shader_parameter/density = 0.62
+shader_parameter/pace = 0.09
 
 [sub_resource type="ShaderMaterial" id="MistPit"]
 shader = ExtResource("50_mist")
 shader_parameter/noise_tex = SubResource("MistNoise")
+shader_parameter/tint = Color(0.72, 0.7, 0.93, 1)
 shader_parameter/area = Vector4(560, 575, 700, 245)
 shader_parameter/source = Vector2(910, 610)
 shader_parameter/sides = Vector2(640, 1180)
@@ -77,21 +76,22 @@ shader_parameter/sill = 640.0
 shader_parameter/density = 0.42
 shader_parameter/pace = 0.11
 
-[node name="WeighedDoor" type="Node2D"]
+[sub_resource type="CanvasItemMaterial" id="AdditiveLight"]
+blend_mode = 1
+
+[node name="WeighedDoor" type="Node2D" unique_id=838364065]
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
-bounds = Rect2i(0,0,1600,820)
-camera_bounds = Rect2i(0,0,1600,820)
-camera_zoom = 1.0
-wall_catwalks_enabled = false
+bounds = Rect2i(0, 0, 1600, 820)
 pits = Array[Rect2]([Rect2(760, 630, 300, 90)])
+camera_bounds = Rect2i(0, 0, 1600, 820)
+wall_catwalks_enabled = false
 
-[node name="HallPainting" type="TextureRect" parent="."]
+[node name="HallPainting" type="TextureRect" parent="." unique_id=694069101]
 visible = false
-material = ExtResource("world_grade")
 z_index = -10
 texture_filter = 2
-offset_top = 0.0
+material = ExtResource("world_grade")
 offset_right = 1600.0
 offset_bottom = 820.0
 mouse_filter = 2
@@ -99,45 +99,45 @@ texture = ExtResource("11_hall")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PaintedRoom" type="Node2D" parent="."]
+[node name="PaintedRoom" type="Node2D" parent="." unique_id=440897650]
 z_index = -10
 script = ExtResource("30_depth")
 relief = ExtResource("31_relief")
 
-[node name="Outside" type="MeshInstance2D" parent="PaintedRoom"]
+[node name="Outside" type="MeshInstance2D" parent="PaintedRoom" unique_id=502800163]
 texture_filter = 2
 material = ExtResource("31_relief")
 mesh = ExtResource("42_outside")
 texture = ExtResource("32_outside")
 
-[node name="Wall" type="MeshInstance2D" parent="PaintedRoom"]
+[node name="Wall" type="MeshInstance2D" parent="PaintedRoom" unique_id=2019322063]
 texture_filter = 2
 material = ExtResource("31_relief")
 mesh = ExtResource("43_wall")
 texture = ExtResource("33_wall")
 
-[node name="Columns" type="MeshInstance2D" parent="PaintedRoom"]
+[node name="Columns" type="MeshInstance2D" parent="PaintedRoom" unique_id=1996743870]
 z_index = 1
 texture_filter = 2
 material = ExtResource("31_relief")
 mesh = ExtResource("44_columns")
 texture = ExtResource("34_columns")
 
-[node name="Front" type="MeshInstance2D" parent="PaintedRoom"]
+[node name="Front" type="MeshInstance2D" parent="PaintedRoom" unique_id=547697533]
 z_index = 2
 texture_filter = 2
 material = ExtResource("31_relief")
 mesh = ExtResource("45_front")
 texture = ExtResource("35_front")
 
-[node name="Near" type="MeshInstance2D" parent="PaintedRoom"]
+[node name="Near" type="MeshInstance2D" parent="PaintedRoom" unique_id=993605850]
 z_index = 4
 texture_filter = 2
 material = ExtResource("31_relief")
 mesh = ExtResource("46_near")
 texture = ExtResource("36_near")
 
-[node name="MistWindow" type="ColorRect" parent="."]
+[node name="MistWindow" type="ColorRect" parent="." unique_id=98100448]
 z_index = -10
 material = SubResource("MistWindow")
 offset_left = 420.0
@@ -146,7 +146,7 @@ offset_right = 1420.0
 offset_bottom = 690.0
 mouse_filter = 2
 
-[node name="MistPit" type="ColorRect" parent="."]
+[node name="MistPit" type="ColorRect" parent="." unique_id=490891177]
 z_index = -7
 material = SubResource("MistPit")
 offset_left = 560.0
@@ -155,210 +155,211 @@ offset_right = 1260.0
 offset_bottom = 820.0
 mouse_filter = 2
 
-[node name="WallLeft" parent="." instance=ExtResource("2_block")]
+[node name="WallLeft" parent="." unique_id=508029367 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(-40, -200)
 size = Vector2(40, 1020)
 look = 2
 
-[node name="WallRight" parent="." instance=ExtResource("2_block")]
+[node name="WallRight" parent="." unique_id=998779496 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(1600, -200)
 size = Vector2(40, 1020)
 look = 2
 
-[node name="FloorLeft" parent="." instance=ExtResource("2_block")]
+[node name="FloorLeft" parent="." unique_id=701423725 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(0, 620)
 size = Vector2(760, 200)
 
-[node name="FloorRight" parent="." instance=ExtResource("2_block")]
+[node name="FloorRight" parent="." unique_id=330197467 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(1060, 620)
 size = Vector2(540, 200)
 
-[node name="Ledge" parent="." instance=ExtResource("2_block")]
+[node name="Ledge" parent="." unique_id=169309352 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(380, 340)
 size = Vector2(180, 24)
 look = 1
 
-[node name="Ring" parent="." instance=ExtResource("4_ring")]
-self_modulate = Color(1,1,1,0)
+[node name="Ring" parent="." unique_id=1024189001 instance=ExtResource("4_ring")]
+self_modulate = Color(1, 1, 1, 0)
 position = Vector2(990, 256)
 chain_length = 256.0
 
-[node name="Plate" parent="." instance=ExtResource("5_plate")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(1240, 620)
+[node name="PaintedChain" type="Sprite2D" parent="Ring" unique_id=728296673]
+texture_repeat = 2
+position = Vector2(-5, -256)
+scale = Vector2(0.125, 0.125)
+texture = ExtResource("19_chain")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 80, 1888)
 
-[node name="Gate" parent="." instance=ExtResource("6_gate")]
-self_modulate = Color(1,1,1,0)
+[node name="FocusLight" type="Sprite2D" parent="Ring" unique_id=1296846374]
+self_modulate = Color(0.82, 0.65, 1, 0)
+z_index = -1
+material = SubResource("AdditiveLight")
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("21_light")
+
+[node name="PaintedRing" type="Sprite2D" parent="Ring" unique_id=816190603]
+scale = Vector2(0.65625, 0.65625)
+texture = ExtResource("18_ring")
+
+[node name="Plate" parent="." unique_id=1682014708 instance=ExtResource("5_plate")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1240, 620)
+width = null
+prop_biome = null
+player_can_activate = null
+
+[node name="PaintedPlate" type="Sprite2D" parent="Plate" unique_id=1769017426]
+position = Vector2(0, -12)
+scale = Vector2(0.92, 0.92)
+texture = ExtResource("15_plate")
+
+[node name="ContactLight" type="Sprite2D" parent="Plate" unique_id=48805300]
+self_modulate = Color(0.96, 0.76, 0.52, 0)
+z_index = -1
+material = SubResource("AdditiveLight")
+position = Vector2(0, -7)
+scale = Vector2(1.15, 0.3)
+texture = ExtResource("21_light")
+
+[node name="Gate" parent="." unique_id=599770434 instance=ExtResource("6_gate")]
+self_modulate = Color(1, 1, 1, 0)
 position = Vector2(1420, 620)
 plate = NodePath("../Plate")
 
-[node name="Pit" parent="." instance=ExtResource("7_zone")]
+[node name="Bars" type="Sprite2D" parent="Gate" unique_id=358268126]
+position = Vector2(-36.6667, -220)
+scale = Vector2(0.244444, 0.244444)
+texture = ExtResource("16_bars")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 300, 900)
+
+[node name="Header" type="Sprite2D" parent="Gate" unique_id=1460160516]
+z_index = 1
+position = Vector2(0, -225)
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("17_header")
+
+[node name="Pit" parent="." unique_id=798356813 instance=ExtResource("7_zone")]
 position = Vector2(700, 760)
 size = Vector2(420, 120)
 
-[node name="Exit" parent="." instance=ExtResource("7_zone")]
+[node name="Exit" parent="." unique_id=1448744521 instance=ExtResource("7_zone")]
 position = Vector2(1480, 420)
 kind = 1
 size = Vector2(120, 200)
 
-[node name="Crate" parent="." instance=ExtResource("3_crate")]
-self_modulate = Color(1,1,1,0)
+[node name="Crate" parent="." unique_id=1434341188 instance=ExtResource("3_crate")]
+self_modulate = Color(1, 1, 1, 0)
 position = Vector2(404, 318)
 
-[node name="Player" parent="." instance=ExtResource("8_player")]
-position = Vector2(120, 620)
-
-[node name="Atmosphere" type="CanvasLayer" parent="."]
-script = ExtResource("99_atmos")
-light_world_positions = PackedVector2Array(320,120,920,110,1280,130)
-ray_intensity = 0.18
-ray_spread = 0.12
-smoke_opacity = 0.09
-fog_floor = 620.0
-mist_sources = Array[Vector3]([Vector3(0,590,1), Vector3(800,720,1), Vector3(1600,575,-1)])
-seep_opacity = 0.14
-ambient_profile = "moon_dust"
-smoke_tint = Color(0.67,0.63,0.78,1)
-
-[node name="HUD" parent="." instance=ExtResource("9_hud")]
-layer = 2
-next_room = "res://rooms/lantern_bride.tscn"
-
-[node name="EnvironmentArt" type="Node2D" parent="."]
-script = ExtResource("10_art")
-
-[node name="SecretRing" parent="." instance=ExtResource("4_ring")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(300,120)
-chain_length = 110.0
-
-[node name="HiddenPetal" type="Node2D" parent="."]
-position = Vector2(1432, 334)
-script = ExtResource("20_petal")
-
-[node name="HiddenWatch" parent="." instance=ExtResource("12_watch")]
-position = Vector2(520,300)
-watch_id = "weighed_door"
-high_ledge_route = true
-z_index = 2
-
-[node name="IntroHint" type="Node2D" parent="Crate"]
+[node name="IntroHint" type="Node2D" parent="Crate" unique_id=2099459533]
 z_index = 7
 script = ExtResource("13_hint")
 
-[node name="PaintedCrate" type="Sprite2D" parent="Crate"]
+[node name="PaintedCrate" type="Sprite2D" parent="Crate" unique_id=1671741621]
+z_index = 1
+scale = Vector2(0.415, 0.415)
 texture = ExtResource("14_crate")
-z_index = 1
-scale = Vector2(0.415,0.415)
 
-[node name="PaintedPlate" type="Sprite2D" parent="Plate"]
-texture = ExtResource("15_plate")
-position = Vector2(0,-12)
-scale = Vector2(0.92,0.92)
+[node name="Player" parent="." unique_id=1562482107 instance=ExtResource("8_player")]
+position = Vector2(120, 620)
 
-[node name="ContactLight" type="Sprite2D" parent="Plate"]
-texture = ExtResource("21_light")
-material = SubResource("AdditiveLight")
-position = Vector2(0,-7)
-scale = Vector2(1.15,0.30)
-self_modulate = Color(0.96,0.76,0.52,0)
-z_index = -1
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=467079874]
+script = ExtResource("99_atmos")
+light_world_positions = PackedVector2Array(320, 120, 920, 110, 1280, 130)
+ray_intensity = 0.18
+ray_spread = 0.12
+smoke_opacity = 0.09
+mist_sources = Array[Vector3]([Vector3(0, 590, 1), Vector3(800, 720, 1), Vector3(1600, 575, -1)])
+seep_opacity = 0.14
+smoke_tint = Color(0.67, 0.63, 0.78, 1)
+ambient_profile = "moon_dust"
 
-[node name="Bars" type="Sprite2D" parent="Gate"]
-texture = ExtResource("16_bars")
-centered = false
-position = Vector2(-36.6667,-220)
-scale = Vector2(0.244444,0.244444)
-region_enabled = true
-region_rect = Rect2(0,0,300,900)
+[node name="HUD" parent="." unique_id=1132085983 instance=ExtResource("9_hud")]
+next_room = "res://rooms/lantern_bride.tscn"
 
-[node name="Header" type="Sprite2D" parent="Gate"]
-texture = ExtResource("17_header")
-z_index = 1
-position = Vector2(0,-225)
-scale = Vector2(0.24,0.24)
+[node name="EnvironmentArt" type="Node2D" parent="." unique_id=568245978]
+script = ExtResource("10_art")
 
-[node name="PaintedChain" type="Sprite2D" parent="Ring"]
-texture = ExtResource("19_chain")
-centered = false
-position = Vector2(-5,-256)
-scale = Vector2(0.125,0.125)
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0,0,80,1888)
-
-[node name="FocusLight" type="Sprite2D" parent="Ring"]
-texture = ExtResource("21_light")
-material = SubResource("AdditiveLight")
-scale = Vector2(0.72,0.72)
-self_modulate = Color(0.82,0.65,1,0)
-z_index = -1
-
-[node name="PaintedRing" type="Sprite2D" parent="Ring"]
-texture = ExtResource("18_ring")
-scale = Vector2(0.65625,0.65625)
-
-[node name="PaintedChain" type="Sprite2D" parent="SecretRing"]
-texture = ExtResource("19_chain")
-centered = false
-position = Vector2(-5,-110)
-scale = Vector2(0.125,0.125)
-texture_repeat = 2
-region_enabled = true
-region_rect = Rect2(0,0,80,720)
-
-[node name="FocusLight" type="Sprite2D" parent="SecretRing"]
-texture = ExtResource("21_light")
-material = SubResource("AdditiveLight")
-scale = Vector2(0.72,0.72)
-self_modulate = Color(0.82,0.65,1,0)
-z_index = -1
-
-[node name="PaintedRing" type="Sprite2D" parent="SecretRing"]
-texture = ExtResource("18_ring")
-scale = Vector2(0.65625,0.65625)
-
-[node name="SpikesBack" type="Sprite2D" parent="EnvironmentArt"]
+[node name="SpikesBack" type="Sprite2D" parent="EnvironmentArt" unique_id=1752607998]
 z_index = -1
 texture_filter = 4
-position = Vector2(765,670)
-scale = Vector2(0.25,0.25)
+position = Vector2(765, 670)
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("20_spikes")
 centered = false
 
-[node name="SpikesFront" type="Sprite2D" parent="EnvironmentArt"]
+[node name="SpikesFront" type="Sprite2D" parent="EnvironmentArt" unique_id=509278627]
 z_index = 9
 texture_filter = 4
-position = Vector2(765,676)
-scale = Vector2(0.25,0.25)
+position = Vector2(765, 676)
+scale = Vector2(0.25, 0.25)
 texture = ExtResource("20_front")
 centered = false
 
-[node name="LeftLanternLight" type="Sprite2D" parent="EnvironmentArt"]
-texture = ExtResource("21_light")
-material = SubResource("AdditiveLight")
-position = Vector2(186,270)
-scale = Vector2(2.1,2.1)
-self_modulate = Color(1,0.71,0.4,0.17)
+[node name="LeftLanternLight" type="Sprite2D" parent="EnvironmentArt" unique_id=1333021329]
+self_modulate = Color(1, 0.71, 0.4, 0.17)
 z_index = -2
+material = SubResource("AdditiveLight")
+position = Vector2(186, 270)
+scale = Vector2(2.1, 2.1)
+texture = ExtResource("21_light")
 script = ExtResource("22_motion")
-flicker_strength = 0.17
-drift_pixels = Vector2(1.5,1.0)
+drift_pixels = Vector2(1.5, 1)
 drift_period = 6.0
+flicker_strength = 0.17
 
-[node name="RightLanternLight" type="Sprite2D" parent="EnvironmentArt"]
-texture = ExtResource("21_light")
-material = SubResource("AdditiveLight")
-position = Vector2(1310,270)
-scale = Vector2(1.9,1.9)
-self_modulate = Color(1,0.71,0.4,0.17)
+[node name="RightLanternLight" type="Sprite2D" parent="EnvironmentArt" unique_id=657266807]
+self_modulate = Color(1, 0.71, 0.4, 0.17)
 z_index = -2
+material = SubResource("AdditiveLight")
+position = Vector2(1310, 270)
+scale = Vector2(1.9, 1.9)
+texture = ExtResource("21_light")
 script = ExtResource("22_motion")
-flicker_strength = 0.17
-drift_pixels = Vector2(1.5,1.0)
+drift_pixels = Vector2(1.5, 1)
 drift_period = 6.0
+flicker_strength = 0.17
+
+[node name="SecretRing" parent="." unique_id=8758299 instance=ExtResource("4_ring")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(300, 120)
+chain_length = 110.0
+
+[node name="PaintedChain" type="Sprite2D" parent="SecretRing" unique_id=1319070413]
+texture_repeat = 2
+position = Vector2(-5, -110)
+scale = Vector2(0.125, 0.125)
+texture = ExtResource("19_chain")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 80, 720)
+
+[node name="FocusLight" type="Sprite2D" parent="SecretRing" unique_id=77105744]
+self_modulate = Color(0.82, 0.65, 1, 0)
+z_index = -1
+material = SubResource("AdditiveLight")
+scale = Vector2(0.72, 0.72)
+texture = ExtResource("21_light")
+
+[node name="PaintedRing" type="Sprite2D" parent="SecretRing" unique_id=2066290180]
+scale = Vector2(0.65625, 0.65625)
+texture = ExtResource("18_ring")
+
+[node name="HiddenPetal" type="Node2D" parent="." unique_id=136333999]
+position = Vector2(1432, 334)
+script = ExtResource("20_petal")
+
+[node name="HiddenWatch" parent="." unique_id=1079568819 instance=ExtResource("12_watch")]
+z_index = 2
+position = Vector2(520, 300)
+watch_id = "weighed_door"
+high_ledge_route = true

@@ -15,7 +15,7 @@ hand on it (K, F, a tap or a click on Open), shows its exact odds first, then op
 - Progress from before the chests counts; a surprise already received is not given twice.
 - Fixed rewards (gowns, wings, spore pieces, prestige hooks) do not go through chests.
 - The wardrobe has no size limit. A second copy of the same look becomes Thread, as before.
-- Pieces without a finished wearable painting are left out and the odds shown are adjusted. This now empties Eternal.
+- Pieces without a finished wearable painting are left out and the odds shown are adjusted. Eternal holds the Dark Matter Hook and the Keeper of Hours Orrery.
 - Chests are never sold.
 
 Code: rules in `autoload/cosmetics.gd`, the prop in `props/memory_chest.gd`, the sequence in `ui/chest_offer.gd`,

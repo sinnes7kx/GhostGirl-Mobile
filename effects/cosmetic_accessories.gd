@@ -4,6 +4,7 @@ const MOTION := preload("res://effects/cosmetic_motion.gd")
 const PAINTED := preload("res://art/painted_texture_source.gd")
 const ATLASES := preload("res://player/animation_atlases.gd")
 const WING_MESH := preload("res://effects/painted_wing_mesh.gd")
+const DRIFTING := preload("res://effects/drifting_piece.gd")
 const HEAD_LIGHT := preload("res://effects/headpiece_light.gdshader")
 ## Modelled on her own head by tools/character/full_model/head_pieces.py: the crown of her head is the
 ## middle of the picture and `MODELLED_SIZE` its width in world pixels, so they need no offset.
@@ -18,8 +19,24 @@ const MODELLED := {
 	"horns_ember": {"halo": 0.0, "sweep": 0.45, "twinkle": 0.25},
 	"tiara_frost": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
 	"comb_blush_garden": {"halo": 0.0, "sweep": 0.45, "twinkle": 0.25},
+	"crown_bramble_ruby": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
+	"horns_violet_reaper": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
+	"horns_prism": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
+	"clockwork_crown": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
 }
+## Trails of several pieces (tools/draw_trails.py): four that float, a glint and a speck of dust.
+## falling: they sink like petals. upright: these keep the right way up. rainbow: seconds for one round of colours.
+const STREAMS := {
+	"trail_crimson_petals": {"falling": true},
+	"trail_violet_petals": {"falling": true},
+	"trail_prism_stardust": {"rainbow": 24.0},
+	"trail_golden_hours": {"upright": [1, 3]},
+}
+## Which piece comes after which, and how large each one is.
+const STREAM_ORDER := [0, 5, 4, 1, 5, 2, 4, 5, 3, 5]
+const STREAM_SIZES := [14.0, 14.0, 14.0, 14.0, 13.0, 7.0]
 const MAX_TRAIL := 24
+const MAX_STREAM := 40
 const TRAIL_LIFE := 1.15
 
 @export_group("Headpiece placement")
@@ -50,8 +67,11 @@ class Mote:
 	var spin := 0.0
 	var extent := 12.0
 	var phase := 0.0
+	var piece := 0
 var head: Texture2D
 var companion: Texture2D
+var _companion_drift := 0.0
+var _drifting: Sprite2D
 var wings: Texture2D
 var trail: Texture2D
 var head_tint := Color.WHITE
@@ -77,6 +97,7 @@ var _grounded := true
 var _trail_points: Array[Mote] = []
 var _serial := 0
 var _particle_tex: Texture2D
+var _pieces: Array[Texture2D] = []
 var _last_sample := Vector2.ZERO
 var _has_sample := false
 var _head_id := ""
@@ -109,6 +130,9 @@ func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_in
 	_trail_id = str(trail_instance.get("id",""))
 	head = Cosmetics.wearable_texture(_head_id)
 	companion = Cosmetics.wearable_texture(str(companion_instance.get("id","")))
+	_companion_drift = Cosmetics.drift(str(companion_instance.get("id",""))) if companion!=null else 0.0
+	if _drifting!=null:
+		_drifting.hide()
 	wings = Cosmetics.wearable_texture(_wing_id)
 	trail = Cosmetics.wearable_texture(_trail_id)
 	head_tint = Cosmetics.look_tint(head_instance)
@@ -128,6 +152,7 @@ func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_in
 	_particle_tex = PAINTED.particle(_trail_id) if trail!=null else null
 	if _particle_tex==null:
 		_particle_tex = trail
+	_pieces = PAINTED.pieces(_trail_id) if trail!=null and STREAMS.has(_trail_id) else ([] as Array[Texture2D])
 	_configure_wings()
 	set_process(head!=null or companion!=null or wings!=null or trail!=null)
 	queue_redraw()
@@ -150,6 +175,7 @@ func _configure_head() -> void:
 	_head_piece.z_index = -1 if look.get("behind",false) else 0
 	for part in ["halo","sweep","twinkle"]:
 		(_head_piece.material as ShaderMaterial).set_shader_parameter(part,look[part])
+	(_head_piece.material as ShaderMaterial).set_shader_parameter("drift",Cosmetics.drift(_head_id))
 	_head_piece.show()
 	_place_head()
 
@@ -240,7 +266,8 @@ func _update_wings(delta: float, alpha: float) -> void:
 
 func _update_trail(delta: float, alpha: float) -> void:
 	var dt := minf(delta,0.10)
-	var rose := _trail_id=="trail_rose_petals"
+	var stream: Dictionary = STREAMS.get(_trail_id,{})
+	var rose: bool = _trail_id=="trail_rose_petals" or stream.get("falling",false)
 	for i in range(_trail_points.size()-1,-1,-1):
 		var mote := _trail_points[i]
 		mote.age += dt
@@ -265,7 +292,7 @@ func _update_trail(delta: float, alpha: float) -> void:
 		_has_sample = true
 		_sample_time = 0.0
 		return
-	if _sample_time>=0.045 and at.distance_to(_last_sample)>=trail_spacing and movement.length()>12.0:
+	if _sample_time>=0.045 and at.distance_to(_last_sample)>=trail_spacing*(1.0 if stream.is_empty() else 0.65) and movement.length()>12.0:
 		_sample_time = 0.0
 		_serial = (_serial+1)%10000
 		var mote := Mote.new()
@@ -277,22 +304,33 @@ func _update_trail(delta: float, alpha: float) -> void:
 		mote.angle = phase
 		mote.spin = (1.7 if rose else 0.55)*cos(phase)
 		mote.extent = (13.0 if rose else 10.0)+sin(phase)*3.0
+		if not stream.is_empty():
+			mote.piece = STREAM_ORDER[_serial%STREAM_ORDER.size()]
+			mote.extent = STREAM_SIZES[mote.piece]*(1.0+sin(phase)*0.2)
+			if mote.piece>=4 or mote.piece in stream.get("upright",[]):
+				mote.angle = sin(phase)*0.2
+				mote.spin = 0.0
 		_trail_points.append(mote)
 		_last_sample = at
-		if _trail_points.size()>MAX_TRAIL:
+		if _trail_points.size()>(MAX_TRAIL if stream.is_empty() else MAX_STREAM):
 			_trail_points.pop_front()
 
 func _draw() -> void:
 	var factor := _body_scale()
 	if _particle_tex!=null:
+		var rainbow: float = STREAMS.get(_trail_id,{}).get("rainbow",0.0)
 		for mote: Mote in _trail_points:
+			var picture := _particle_tex if _pieces.is_empty() else _pieces[mote.piece]
 			var progress := clampf(mote.age/mote.duration,0.0,1.0)
 			var life := smoothstep(0.0,0.10,progress)*(1.0-smoothstep(0.35,1.0,progress))
-			var shimmer := 1.0 if _trail_id=="trail_rose_petals" else 0.68+0.32*sin(mote.age*9.0+mote.phase)
-			var dims := _particle_tex.get_size()
+			var shimmer := 1.0 if _trail_id=="trail_rose_petals" or (not _pieces.is_empty() and mote.piece<4) else 0.68+0.32*sin(mote.age*9.0+mote.phase)
+			var dims := picture.get_size()
 			var extent := dims/maxf(dims.x,dims.y)*mote.extent*factor*(0.78+0.30*sin(progress*PI))
 			draw_set_transform(to_local(mote.at),mote.angle)
-			draw_texture_rect(_particle_tex,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(trail_tint,0.44),life*shimmer*0.78))
+			var paint := Color.WHITE.lerp(trail_tint,0.44)
+			if rainbow>0.0:
+				paint *= Color.from_hsv(fposmod(_clock/rainbow+mote.phase*0.13,1.0),0.38,1.0)
+			draw_texture_rect(picture,Rect2(-extent*0.5,extent),false,Color(paint,life*shimmer*(0.78 if _pieces.is_empty() else 0.95)))
 		draw_set_transform(Vector2.ZERO)
 	if head!=null and not MODELLED.has(_head_id):
 		var anchor := _anchor("head",headpiece_offset,Vector2(0,-92))
@@ -308,4 +346,11 @@ func _draw() -> void:
 		var at := Vector2(0,-56)*factor+Vector2(-float(facing)*companion_offset.x,companion_offset.y+sin(_clock*2.0)*companion_bob)*factor
 		var dims := companion.get_size()
 		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*companion_size*factor
-		draw_texture_rect(companion,Rect2(at-extent*0.5,extent),false,Color.WHITE.lerp(companion_tint,0.30))
+		var tint := Color.WHITE.lerp(companion_tint,0.30)
+		if _companion_drift>0.0:
+			if _drifting==null:
+				_drifting = DRIFTING.new()
+				add_child(_drifting)
+			_drifting.lay(companion,Rect2(-extent*0.5,extent),at,0.0,Color(tint,self_modulate.a),_companion_drift)
+		else:
+			draw_texture_rect(companion,Rect2(at-extent*0.5,extent),false,tint)

@@ -1,133 +1,235 @@
-[gd_scene load_steps=4 format=3]
-[ext_resource type="Script" path="res://ui/portrait_menu.gd" id="1"]
-[ext_resource type="Shader" path="res://ui/portrait_mist.gdshader" id="2"]
-[sub_resource type="ShaderMaterial" id="MistMaterial"]
+[gd_scene format=3 uid="uid://dqqbwb5cxyn87"]
+
+[ext_resource type="Script" uid="uid://wbak3ybfq2e5" path="res://ui/portrait_menu.gd" id="1"]
+[ext_resource type="Shader" uid="uid://7au7vyf3b6ga" path="res://ui/portrait_mist.gdshader" id="2"]
+[ext_resource type="Texture2D" uid="uid://dex6alqcvo2n7" path="res://art/menu/portrait_approved.webp" id="2_cqtbl"]
+[ext_resource type="Texture2D" uid="uid://sr6ry0g2sjmu" path="res://art/menu/portrait_mist.webp" id="4_waydb"]
+[ext_resource type="Shader" uid="uid://ciha67bggfq1h" path="res://ui/portrait_button.gdshader" id="5_hj6w0"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gmgml"]
 resource_local_to_scene = true
 shader = ExtResource("2")
+shader_parameter/mist_texture = ExtResource("4_waydb")
+shader_parameter/opacity = 0.13
+shader_parameter/speed = 0.009
+shader_parameter/tint = Color(0.76862746, 0.70980394, 0.8980392, 1)
 
-[node name="PortraitMenu" type="Control"]
-layout_mode = 1
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_u5do4"]
+shader = ExtResource("5_hj6w0")
+shader_parameter/button_size = Vector2(448, 135)
+shader_parameter/highlight = 0.0
+shader_parameter/painted_overlay = false
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_llk1e"]
+atlas = ExtResource("2_cqtbl")
+region = Rect2(400, 540, 448, 135)
+filter_clip = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kq5cy"]
+shader = ExtResource("5_hj6w0")
+shader_parameter/button_size = Vector2(287, 120)
+shader_parameter/highlight = 0.0
+shader_parameter/painted_overlay = false
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sojs1"]
+atlas = ExtResource("2_cqtbl")
+region = Rect2(350, 687, 287, 120)
+filter_clip = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cirot"]
+shader = ExtResource("5_hj6w0")
+shader_parameter/button_size = Vector2(294, 120)
+shader_parameter/highlight = 0.0
+shader_parameter/painted_overlay = false
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s7cia"]
+atlas = ExtResource("2_cqtbl")
+region = Rect2(637, 687, 294, 120)
+filter_clip = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wfw5p"]
+shader = ExtResource("5_hj6w0")
+shader_parameter/button_size = Vector2(278, 125)
+shader_parameter/highlight = 0.0
+shader_parameter/painted_overlay = false
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a5mkh"]
+atlas = ExtResource("2_cqtbl")
+region = Rect2(370, 822, 278, 125)
+filter_clip = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_12gar"]
+shader = ExtResource("5_hj6w0")
+shader_parameter/button_size = Vector2(283, 125)
+shader_parameter/highlight = 0.0
+shader_parameter/painted_overlay = false
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6f2u1"]
+atlas = ExtResource("2_cqtbl")
+region = Rect2(648, 822, 283, 125)
+filter_clip = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gr0pf"]
+shader = ExtResource("5_hj6w0")
+shader_parameter/button_size = Vector2(383, 124)
+shader_parameter/highlight = 0.0
+shader_parameter/painted_overlay = false
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xk7bt"]
+atlas = ExtResource("2_cqtbl")
+region = Rect2(442, 995, 383, 124)
+filter_clip = true
+
+[node name="PortraitMenu" type="Control" unique_id=953208452]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1")
 
-[node name="Matte" type="ColorRect" parent="."]
+[node name="Matte" type="ColorRect" parent="." unique_id=537543631]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.055,0.043,0.075,1)
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
+color = Color(0.055, 0.043, 0.075, 1)
 
-[node name="Surround" type="TextureRect" parent="."]
+[node name="Surround" type="TextureRect" parent="." unique_id=1083027085]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
-mouse_filter = 2
 
-[node name="Art" type="Control" parent="."]
-layout_mode = 0
-offset_right = 941.0
-offset_bottom = 1672.0
-mouse_filter = 2
+[node name="Art" type="Control" parent="." unique_id=390750116]
 texture_filter = 2
+anchors_preset = 0
+offset_left = 437.39233
+offset_right = 1378.3923
+offset_bottom = 1672.0
+scale = Vector2(0.430622, 0.430622)
+mouse_filter = 2
 
-[node name="Backdrop" type="TextureRect" parent="Art"]
+[node name="Backdrop" type="TextureRect" parent="Art" unique_id=2032897227]
 layout_mode = 0
 offset_right = 941.0
 offset_bottom = 1672.0
+mouse_filter = 2
+texture = ExtResource("2_cqtbl")
 expand_mode = 1
-mouse_filter = 2
 
-[node name="Mist" type="ColorRect" parent="Art"]
-material = SubResource("MistMaterial")
+[node name="Mist" type="ColorRect" parent="Art" unique_id=840215572]
+material = SubResource("ShaderMaterial_gmgml")
 layout_mode = 0
 offset_right = 941.0
 offset_bottom = 1672.0
 mouse_filter = 2
 
-[node name="Start" type="TextureButton" parent="Art"]
+[node name="Start" type="TextureButton" parent="Art" unique_id=225709163]
+material = SubResource("ShaderMaterial_u5do4")
 layout_mode = 0
 offset_left = 400.0
 offset_top = 540.0
 offset_right = 848.0
 offset_bottom = 675.0
-ignore_texture_size = true
-stretch_mode = 0
-focus_mode = 2
 tooltip_text = "Start"
 focus_neighbor_bottom = NodePath("../Wardrobe")
+texture_normal = SubResource("AtlasTexture_llk1e")
+texture_pressed = SubResource("AtlasTexture_llk1e")
+texture_hover = SubResource("AtlasTexture_llk1e")
+ignore_texture_size = true
+stretch_mode = 0
 
-[node name="Wardrobe" type="TextureButton" parent="Art"]
+[node name="Wardrobe" type="TextureButton" parent="Art" unique_id=716910053]
+material = SubResource("ShaderMaterial_kq5cy")
 layout_mode = 0
 offset_left = 350.0
 offset_top = 687.0
 offset_right = 637.0
 offset_bottom = 807.0
+tooltip_text = "Wardrobe"
+focus_neighbor_top = NodePath("../Start")
+focus_neighbor_right = NodePath("../BestTimes")
+focus_neighbor_bottom = NodePath("../Settings")
+texture_normal = SubResource("AtlasTexture_sojs1")
+texture_pressed = SubResource("AtlasTexture_sojs1")
+texture_hover = SubResource("AtlasTexture_sojs1")
 ignore_texture_size = true
 stretch_mode = 0
-focus_mode = 2
-tooltip_text = "Wardrobe"
-focus_neighbor_right = NodePath("../BestTimes")
-focus_neighbor_top = NodePath("../Start")
-focus_neighbor_bottom = NodePath("../Settings")
 
-[node name="BestTimes" type="TextureButton" parent="Art"]
+[node name="BestTimes" type="TextureButton" parent="Art" unique_id=207744023]
+material = SubResource("ShaderMaterial_cirot")
 layout_mode = 0
 offset_left = 637.0
 offset_top = 687.0
 offset_right = 931.0
 offset_bottom = 807.0
-ignore_texture_size = true
-stretch_mode = 0
-focus_mode = 2
 tooltip_text = "Best times"
 focus_neighbor_left = NodePath("../Wardrobe")
 focus_neighbor_top = NodePath("../Start")
 focus_neighbor_bottom = NodePath("../Shop")
+texture_normal = SubResource("AtlasTexture_s7cia")
+texture_pressed = SubResource("AtlasTexture_s7cia")
+texture_hover = SubResource("AtlasTexture_s7cia")
+ignore_texture_size = true
+stretch_mode = 0
 
-[node name="Settings" type="TextureButton" parent="Art"]
+[node name="Settings" type="TextureButton" parent="Art" unique_id=220573020]
+material = SubResource("ShaderMaterial_wfw5p")
 layout_mode = 0
 offset_left = 370.0
 offset_top = 822.0
 offset_right = 648.0
 offset_bottom = 947.0
+tooltip_text = "Settings"
+focus_neighbor_top = NodePath("../Wardrobe")
+focus_neighbor_right = NodePath("../Shop")
+focus_neighbor_bottom = NodePath("../Leave")
+texture_normal = SubResource("AtlasTexture_a5mkh")
+texture_pressed = SubResource("AtlasTexture_a5mkh")
+texture_hover = SubResource("AtlasTexture_a5mkh")
 ignore_texture_size = true
 stretch_mode = 0
-focus_mode = 2
-tooltip_text = "Settings"
-focus_neighbor_right = NodePath("../Shop")
-focus_neighbor_top = NodePath("../Wardrobe")
-focus_neighbor_bottom = NodePath("../Leave")
 
-[node name="Shop" type="TextureButton" parent="Art"]
+[node name="Shop" type="TextureButton" parent="Art" unique_id=1472894342]
+material = SubResource("ShaderMaterial_12gar")
 layout_mode = 0
 offset_left = 648.0
 offset_top = 822.0
 offset_right = 931.0
 offset_bottom = 947.0
-ignore_texture_size = true
-stretch_mode = 0
-focus_mode = 2
 tooltip_text = "Shop"
 focus_neighbor_left = NodePath("../Settings")
 focus_neighbor_top = NodePath("../BestTimes")
 focus_neighbor_bottom = NodePath("../Leave")
+texture_normal = SubResource("AtlasTexture_6f2u1")
+texture_pressed = SubResource("AtlasTexture_6f2u1")
+texture_hover = SubResource("AtlasTexture_6f2u1")
+ignore_texture_size = true
+stretch_mode = 0
 
-[node name="Leave" type="TextureButton" parent="Art"]
+[node name="Leave" type="TextureButton" parent="Art" unique_id=1312851453]
+material = SubResource("ShaderMaterial_gr0pf")
 layout_mode = 0
 offset_left = 442.0
 offset_top = 995.0
 offset_right = 825.0
 offset_bottom = 1119.0
-ignore_texture_size = true
-stretch_mode = 0
-focus_mode = 2
 tooltip_text = "Leave"
 focus_neighbor_top = NodePath("../Settings")
+texture_normal = SubResource("AtlasTexture_xk7bt")
+texture_pressed = SubResource("AtlasTexture_xk7bt")
+texture_hover = SubResource("AtlasTexture_xk7bt")
+ignore_texture_size = true
+stretch_mode = 0

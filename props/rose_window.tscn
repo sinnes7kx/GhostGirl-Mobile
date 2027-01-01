@@ -1,6 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://jtafyabq0p6d"]
 
-[ext_resource type="Script" path="res://props/rose_window.gd" id="1"]
+[ext_resource type="Script" uid="uid://b3dpsm4m1ai4b" path="res://props/rose_window.gd" id="1"]
 
-[node name="RoseWindow" type="Node2D"]
+[node name="RoseWindow" type="Node2D" unique_id=285389415]
+texture_filter = 2
+texture_repeat = 2
 script = ExtResource("1")

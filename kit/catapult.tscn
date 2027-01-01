@@ -1,6 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://btgp3ehfgggkr"]
 
 [ext_resource type="PackedScene" path="res://props/moon_catapult.tscn" id="1"]
 
-[node name="Catapult" instance=ExtResource("1")]
+[node name="Catapult" unique_id=914117133 instance=ExtResource("1")]
 width = 128.0
+
+[node name="EditorPreview" parent="." index="0"]
+z_index = 25

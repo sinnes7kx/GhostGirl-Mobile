@@ -80,8 +80,8 @@ static func prepare(clothes: Dictionary) -> void:
 			texture(sheet, "tie", worn[1])
 
 static func region(base: String, frame: int) -> Rect2:
-	var cell: int = int(Sheets.CLIPS[base].start) + frame
-	return Rect2(Vector2(cell % COLUMNS, cell / COLUMNS) * CELL, CELL)
+	var cell: int = int(Sheets.CLIPS[base].start) + frame 
+	return Rect2(Vector2(cell % COLUMNS, cell / COLUMNS) * CELL, CELL) 
 
 static func base_of(animation: String) -> String:
 	return animation.trim_suffix("_right").trim_suffix("_left")
@@ -204,7 +204,7 @@ static func show_cell(sprite: Sprite2D, frames: SpriteFrames, animation: StringN
 static func values(sprite: AnimatedSprite2D, kind: String) -> Array:
 	var clip: Dictionary = Sheets.CLIPS.get(base_of(sprite.animation), Sheets.CLIPS["hook_idle"])
 	var numbers: Array = clip[kind]
-	var width := numbers.size() / int(clip.count)
+	var width := int(numbers.size() / float(clip.count)) # or: @warning_ignore("integer_division")
 	return numbers.slice(sprite.frame * width, (sprite.frame + 1) * width)
 
 ## Where a point sits in the space of the sprite's parent, following tilt, squash and facing.
@@ -216,7 +216,7 @@ static func point(sprite: AnimatedSprite2D, kind: String) -> Vector2:
 static func offset_at(base: String, kind: String, seconds: float, direction: int) -> Vector2:
 	var clip: Dictionary = Sheets.CLIPS[base]
 	var numbers: Array = clip[kind]
-	var width := numbers.size() / int(clip.count)
+	var width := int(numbers.size() / float(clip.count))
 	var i := frame_at(base, seconds)
 	var next: int = (i + 1) % int(clip.count) if clip.loop else mini(i + 1, int(clip.count) - 1)
 	var at := fposmod(seconds, clip.length) if clip.loop else seconds

@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/memory_chest_test.gd" id="1"]
-[node name="WingDropTest" type="Node"]
+[gd_scene format=3 uid="uid://cdekern1u2qgn"]
+
+[ext_resource type="Script" uid="uid://cq6lhwwirwx5r" path="res://tests/memory_chest_test.gd" id="1"]
+
+[node name="WingDropTest" type="Node" unique_id=992117406]
 script = ExtResource("1")

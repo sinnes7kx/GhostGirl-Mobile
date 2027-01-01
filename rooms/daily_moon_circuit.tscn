@@ -1,97 +1,96 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://5nha3wek1m2v"]
 
-[ext_resource type="Script" path="res://daily/daily_room.gd" id="1"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://props/reflection_lift.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="6"]
+[ext_resource type="Script" uid="uid://bff6gmk4ug1hb" path="res://daily/daily_room.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://ct70o1uvlrymk" path="res://props/reflection_lift.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="7"]
 
-[node name="DailyMoonCircuit" type="Node2D"]
+[node name="DailyMoonCircuit" type="Node2D" unique_id=350085426]
 script = ExtResource("1")
 room_name = "Daily Moon Circuit"
-bounds = Rect2i(0,-550,2600,2050)
+bounds = Rect2i(0, -550, 2600, 2050)
 
-[node name="WallLeft" parent="." instance=ExtResource("2")]
-position = Vector2(-40,-550)
-size = Vector2(40,2050)
+[node name="WallLeft" parent="." unique_id=1349962663 instance=ExtResource("2")]
+position = Vector2(-40, -550)
+size = Vector2(40, 2050)
 look = 1
 
-[node name="WallRight" parent="." instance=ExtResource("2")]
-position = Vector2(2600,-550)
-size = Vector2(40,2050)
+[node name="WallRight" parent="." unique_id=348384859 instance=ExtResource("2")]
+position = Vector2(2600, -550)
+size = Vector2(40, 2050)
 look = 1
 
-[node name="LowerWest" parent="." instance=ExtResource("2")]
-position = Vector2(0,1300)
-size = Vector2(250,200)
+[node name="LowerWest" parent="." unique_id=809802594 instance=ExtResource("2")]
+position = Vector2(0, 1300)
+size = Vector2(250, 200)
 look = 1
 
-[node name="LowerEast" parent="." instance=ExtResource("2")]
-position = Vector2(550,1300)
-size = Vector2(2050,200)
+[node name="LowerEast" parent="." unique_id=816432587 instance=ExtResource("2")]
+position = Vector2(550, 1300)
+size = Vector2(2050, 200)
 look = 1
 
-[node name="LowerDockCatch" parent="." instance=ExtResource("2")]
-position = Vector2(250,1370)
-size = Vector2(300,130)
+[node name="LowerDockCatch" parent="." unique_id=279304793 instance=ExtResource("2")]
+position = Vector2(250, 1370)
+size = Vector2(300, 130)
 look = 1
 
-[node name="UpperLeft" parent="." instance=ExtResource("2")]
-position = Vector2(0,600)
-size = Vector2(250,70)
+[node name="UpperLeft" parent="." unique_id=1550572517 instance=ExtResource("2")]
+position = Vector2(0, 600)
+size = Vector2(250, 70)
 look = 1
 
-[node name="UpperRight" parent="." instance=ExtResource("2")]
-position = Vector2(550,600)
-size = Vector2(1500,70)
+[node name="UpperRight" parent="." unique_id=418236040 instance=ExtResource("2")]
+position = Vector2(550, 600)
+size = Vector2(1500, 70)
 look = 1
 
-[node name="Lift" parent="." instance=ExtResource("3")]
-position = Vector2(400,1300)
+[node name="Lift" parent="." unique_id=1846345402 instance=ExtResource("3")]
+position = Vector2(400, 1300)
+auto_depart_on_board = false
 lower_y = 1300.0
 upper_y = 600.0
-auto_depart_on_board = false
 
-[node name="Gate" parent="." instance=ExtResource("4")]
-position = Vector2(2370,1300)
+[node name="Gate" parent="." unique_id=322798843 instance=ExtResource("4")]
+position = Vector2(2370, 1300)
 height = 700.0
 
-[node name="Exit" parent="." instance=ExtResource("5")]
-position = Vector2(2470,1100)
+[node name="Exit" parent="." unique_id=203016462 instance=ExtResource("5")]
+position = Vector2(2470, 1100)
 kind = 1
-size = Vector2(90,200)
+size = Vector2(90, 200)
 
-[node name="Player" parent="." instance=ExtResource("6")]
-position = Vector2(200,1300)
+[node name="Player" parent="." unique_id=2059186178 instance=ExtResource("6")]
+position = Vector2(200, 1300)
 
-[node name="HUD" parent="." instance=ExtResource("7")]
-layer = 2
+[node name="HUD" parent="." unique_id=1573995436 instance=ExtResource("7")]
 wing_preview_end = true
 
-[node name="MiddleEastBank" parent="." instance=ExtResource("2")]
-position = Vector2(2350,600)
-size = Vector2(250,70)
+[node name="MiddleEastBank" parent="." unique_id=1826988736 instance=ExtResource("2")]
+position = Vector2(2350, 600)
+size = Vector2(250, 70)
 look = 1
 
-[node name="MiddleDockCatch" parent="." instance=ExtResource("2")]
-position = Vector2(2050,670)
-size = Vector2(300,20)
+[node name="MiddleDockCatch" parent="." unique_id=1974858697 instance=ExtResource("2")]
+position = Vector2(2050, 670)
+size = Vector2(300, 20)
 look = 1
 
-[node name="CrownWest" parent="." instance=ExtResource("2")]
-position = Vector2(0,-100)
-size = Vector2(2050,70)
+[node name="CrownWest" parent="." unique_id=1893774587 instance=ExtResource("2")]
+position = Vector2(0, -100)
+size = Vector2(2050, 70)
 look = 1
 
-[node name="CrownEast" parent="." instance=ExtResource("2")]
-position = Vector2(2350,-100)
-size = Vector2(250,70)
+[node name="CrownEast" parent="." unique_id=1529129555 instance=ExtResource("2")]
+position = Vector2(2350, -100)
+size = Vector2(250, 70)
 look = 1
 
-[node name="UpperLift" parent="." instance=ExtResource("3")]
-position = Vector2(2200,600)
+[node name="UpperLift" parent="." unique_id=1075402175 instance=ExtResource("3")]
+position = Vector2(2200, 600)
+auto_depart_on_board = false
 lower_y = 600.0
 upper_y = -100.0
-auto_depart_on_board = false

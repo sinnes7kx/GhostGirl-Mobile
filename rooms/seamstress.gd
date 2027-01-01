@@ -550,11 +550,16 @@ func _try_on(entry: Dictionary, tint: int = 0, owned_index: int = -1) -> void:
 	_tint_picker.visible = entry.tints.size()>1
 	_sync_crafting()
 
+const DRIFTING := preload("res://effects/drifting_piece.gd")
+
 func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 	var painted_icon: Texture2D = _cos.wardrobe_icon(str(entry.id))
 	if painted_icon!=null:
 		icon.texture = painted_icon
 		icon.modulate = Color.WHITE
+		if icon.has_meta("girl_layers"):
+			icon.remove_meta("girl_layers")
+		icon.material = DRIFTING.paint(_cos.drift(str(entry.id)))
 		return
 	if icon.has_meta("girl_layers"):
 		icon.material = null

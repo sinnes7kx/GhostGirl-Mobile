@@ -1,21 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cfx8qs5yagjed"]
 
-[ext_resource type="Script" path="res://kit/exit_door.gd" id="1"]
-[ext_resource type="Script" path="res://kit/kit_preview.gd" id="2"]
+[ext_resource type="Script" uid="uid://bwdrj86bf3hn7" path="res://kit/exit_door.gd" id="1"]
+[ext_resource type="Script" uid="uid://cc7ew12ek6c86" path="res://kit/kit_preview.gd" id="2"]
 
-[sub_resource type="RectangleShape2D" id="Shape"]
-resource_local_to_scene = true
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ct8ox"]
 size = Vector2(128, 192)
 
-[node name="Exit" type="Area2D"]
+[node name="Exit" type="Area2D" unique_id=211744535]
 script = ExtResource("1")
 kind = 1
 size = Vector2(128, 192)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=180696908]
 position = Vector2(64, 96)
-shape = SubResource("Shape")
+shape = SubResource("RectangleShape2D_ct8ox")
 
-[node name="EditorPreview" type="Node2D" parent="."]
+[node name="EditorPreview" type="Node2D" parent="." unique_id=1157946136]
+texture_filter = 2
+texture_repeat = 2
 script = ExtResource("2")
 kind = "exit"

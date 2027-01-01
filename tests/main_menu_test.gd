@@ -122,6 +122,14 @@ func _reference_fixture() -> void:
 	carousel._equip.pressed.emit()
 	check(int(cos.equipped.get("hook",-1))==0 and carousel._equip.disabled,"equip updates actual cosmetic selection")
 	carousel._cards[0].pressed.emit()
+	check(carousel.selected_index()<=carousel.LOCKED and carousel._equip.disabled and carousel._state.text=="Not found yet","pieces she has not found follow as previews")
+	carousel._equip.pressed.emit()
+	check(int(cos.equipped.get("hook",-1))==0 and cos.owned.size()==1,"a preview is neither worn nor given away")
+	var seen := 0
+	while carousel.selected_index()!=-1 and seen<200:
+		seen += 1
+		carousel._cards[0].pressed.emit()
+	check(carousel.selected_index()==-1,"the previews lead back to the default")
 	carousel._equip.pressed.emit()
 	check(cos.equipped.is_empty() and cos.owned.size()==1,"default restores appearance but preserves ownership")
 	wardrobe.canvas.get_node("Next category").pressed.emit()

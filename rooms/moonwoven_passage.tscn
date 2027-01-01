@@ -1,124 +1,120 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cmghadd8nc1pd"]
 
-[ext_resource type="Script" path="res://rooms/moonwoven_passage.gd" id="1"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://props/moon_rune.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/moon_bridge.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="9"]
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="10"]
+[ext_resource type="Script" uid="uid://cbfiqhngsolxb" path="res://rooms/moonwoven_passage.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://dr65vrvn3dkiw" path="res://props/moon_rune.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://03ydm21d82qb" path="res://props/moon_bridge.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="6"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="7"]
+[ext_resource type="PackedScene" uid="uid://dxgrfiwkoib7c" path="res://ui/room_hud.tscn" id="8"]
+[ext_resource type="PackedScene" uid="uid://b62iob864knr1" path="res://props/hidden_watch.tscn" id="9"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="10"]
+[ext_resource type="PackedScene" uid="uid://cllbmudr7dwke" path="res://props/hook_ring.tscn" id="11_ring"]
+[ext_resource type="Shader" uid="uid://b3w1056tvits6" path="res://effects/ziggurat_water.gdshader" id="14_cux21"]
+[ext_resource type="PackedScene" uid="uid://dgc8wliei7ftf" path="res://props/swinging_lantern.tscn" id="sp_lantern"]
+[ext_resource type="PackedScene" uid="uid://cqm1tflrqnal0" path="res://props/orrery.tscn" id="sp_orrery"]
 
-[ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="11_ring"]
-[ext_resource type="PackedScene" path="res://props/swinging_lantern.tscn" id="sp_lantern"]
-[ext_resource type="PackedScene" path="res://props/orrery.tscn" id="sp_orrery"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ob540"]
+shader = ExtResource("14_cux21")
 
-[node name="MoonwovenPassage" type="Node2D"]
+[node name="MoonwovenPassage" type="Node2D" unique_id=514039329]
 script = ExtResource("1")
 room_name = "Moonwoven Passage"
-bounds = Rect2i(0,0,2600,1100)
-pits = Array[Rect2]([Rect2(760,800,320,300),Rect2(1620,800,320,300)])
+bounds = Rect2i(0, 0, 2600, 1100)
+pits = Array[Rect2]([Rect2(760, 800, 320, 300), Rect2(1620, 800, 320, 300)])
 backdrop_window_pattern = "W-W-W"
 
-
-
-
-
-[node name="LanternWest" parent="." instance=ExtResource("sp_lantern")]
+[node name="LanternWest" parent="." unique_id=1109242957 instance=ExtResource("sp_lantern")]
 position = Vector2(780, 0)
 chain_length = 320.0
-phase = 0.0
 
-[node name="LanternEast" parent="." instance=ExtResource("sp_lantern")]
+[node name="LanternEast" parent="." unique_id=232903444 instance=ExtResource("sp_lantern")]
 position = Vector2(1820, 0)
 chain_length = 300.0
 phase = 0.45
 
-[node name="WallLeft" parent="." instance=ExtResource("2")]
-position = Vector2(-40,0)
-size = Vector2(40,1100)
+[node name="WallLeft" parent="." unique_id=1871724147 instance=ExtResource("2")]
+position = Vector2(-40, 0)
+size = Vector2(40, 1100)
 look = 2
 
-[node name="WallRight" parent="." instance=ExtResource("2")]
-position = Vector2(2600,0)
-size = Vector2(40,1100)
+[node name="WallRight" parent="." unique_id=871405814 instance=ExtResource("2")]
+position = Vector2(2600, 0)
+size = Vector2(40, 1100)
 look = 2
 
-[node name="FloorWest" parent="." instance=ExtResource("2")]
-position = Vector2(0,800)
-size = Vector2(760,300)
+[node name="FloorWest" parent="." unique_id=995775273 instance=ExtResource("2")]
+position = Vector2(0, 800)
+size = Vector2(760, 300)
 look = 1
 
-[node name="FloorMiddle" parent="." instance=ExtResource("2")]
-position = Vector2(1080,800)
-size = Vector2(540,300)
+[node name="FloorMiddle" parent="." unique_id=619505211 instance=ExtResource("2")]
+position = Vector2(1080, 800)
+size = Vector2(540, 300)
 look = 1
 
-[node name="FloorEast" parent="." instance=ExtResource("2")]
-position = Vector2(1940,800)
-size = Vector2(660,300)
+[node name="FloorEast" parent="." unique_id=1149631724 instance=ExtResource("2")]
+position = Vector2(1940, 800)
+size = Vector2(660, 300)
 look = 1
 
-[node name="BridgeOne" parent="." instance=ExtResource("4")]
-position = Vector2(760,800)
-length = 320.0
+[node name="BridgeOne" parent="." unique_id=1668710921 instance=ExtResource("4")]
+position = Vector2(760, 800)
 
-[node name="BridgeTwo" parent="." instance=ExtResource("4")]
-position = Vector2(1620,800)
-length = 320.0
+[node name="BridgeTwo" parent="." unique_id=1892740171 instance=ExtResource("4")]
+position = Vector2(1620, 800)
 
-[node name="RuneOne" parent="." instance=ExtResource("3")]
-position = Vector2(1070,734)
+[node name="RuneOne" parent="." unique_id=1001254568 instance=ExtResource("3")]
+position = Vector2(1070, 734)
 
-[node name="RuneTwo" parent="." instance=ExtResource("3")]
-position = Vector2(1930,734)
+[node name="RuneTwo" parent="." unique_id=1006057333 instance=ExtResource("3")]
+position = Vector2(1930, 734)
 
-[node name="RuneThree" parent="." instance=ExtResource("3")]
-position = Vector2(2360,734)
+[node name="RuneThree" parent="." unique_id=1232243539 instance=ExtResource("3")]
+position = Vector2(2360, 734)
 
-[node name="Gate" parent="." instance=ExtResource("5")]
-position = Vector2(2470,800)
+[node name="Gate" parent="." unique_id=1076004521 instance=ExtResource("5")]
+position = Vector2(2470, 800)
 height = 300.0
 
-[node name="Pit" parent="." instance=ExtResource("6")]
-position = Vector2(0,1050)
-size = Vector2(2600,150)
+[node name="Pit" parent="." unique_id=1774468436 instance=ExtResource("6")]
+position = Vector2(0, 1050)
+size = Vector2(2600, 150)
 
-[node name="Exit" parent="." instance=ExtResource("6")]
-position = Vector2(2510,600)
+[node name="Exit" parent="." unique_id=2087673819 instance=ExtResource("6")]
+position = Vector2(2510, 600)
 kind = 1
-size = Vector2(80,200)
+size = Vector2(80, 200)
 
-[node name="Player" parent="." instance=ExtResource("7")]
-position = Vector2(200,800)
+[node name="Player" parent="." unique_id=1859328654 instance=ExtResource("7")]
+position = Vector2(200, 800)
 
-[node name="HiddenWatch" parent="." instance=ExtResource("9")]
-position = Vector2(2410,760)
+[node name="HiddenWatch" parent="." unique_id=2046799929 instance=ExtResource("9")]
+z_index = 2
+position = Vector2(2410, 760)
 watch_id = "moonwoven_passage"
 qualifies_for_trophy = false
-z_index = 2
 
-[node name="Atmosphere" type="CanvasLayer" parent="."]
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=653198955]
 script = ExtResource("10")
-light_world_positions = PackedVector2Array(390,300,1300,300,2240,300)
+light_world_positions = PackedVector2Array(390, 300, 1300, 300, 2240, 300)
 ray_intensity = 0.34
 ray_spread = 0.17
 smoke_opacity = 0.06
 fog_floor = 800.0
+smoke_tint = Color(0.65, 0.56, 0.79, 1)
 ambient_profile = "moon_threads"
-smoke_tint = Color(0.65,0.56,0.79,1)
 
-[node name="HUD" parent="." instance=ExtResource("8")]
-layer = 2
+[node name="HUD" parent="." unique_id=1632672684 instance=ExtResource("8")]
 next_room = "res://rooms/borrowed_light.tscn"
 
-[node name="ShortcutRing" parent="." instance=ExtResource("11_ring")]
-position = Vector2(1780,480)
+[node name="ShortcutRing" parent="." unique_id=180885660 instance=ExtResource("11_ring")]
+position = Vector2(1780, 480)
 chain_length = 170.0
 
-[node name="MoonOrrery" parent="." instance=ExtResource("sp_orrery")]
+[node name="MoonOrrery" parent="." unique_id=1752677310 instance=ExtResource("sp_orrery")]
+material = SubResource("ShaderMaterial_ob540")
 position = Vector2(1340, 380)
 radius = 290.0
 base_speed = 0.1

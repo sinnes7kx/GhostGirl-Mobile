@@ -11,6 +11,7 @@ const CARD_RECTS := [Rect2(438,175,294,397),Rect2(735,223,214,320),Rect2(954,223
 @export_range(0.05,0.6,0.01) var slide_seconds := 0.22
 var _current_origin := Vector2.ZERO
 var _previous_origin := Vector2.ZERO
+const LOCKED := -2   ## a variant of LOCKED-i is entry i of the catalogue, which she does not own yet
 var available := false
 var category := 0
 var _reference: Control
@@ -130,6 +131,14 @@ func _collect_variants(preferred: int) -> void:
 		var entry: Dictionary = _cos.item(str(_cos.owned[i].id))
 		if str(entry.get("slot",""))==SLOTS[category]:
 			_variants.append(i)
+	# After her own pieces come those she can still find: to look at, not to wear.
+	var held: Array[String] = []
+	for instance: Dictionary in _cos.owned:
+		held.append(str(instance.id))
+	for i in _cos.CATALOG.size():
+		var entry: Dictionary = _cos.CATALOG[i]
+		if entry.slot==SLOTS[category] and str(entry.id) not in held and not entry.get("secret",false) and not entry.get("preview_only",false) and _cos.cosmetic_art_available(str(entry.id)):
+			_variants.append(LOCKED-i)
 	_variant_position = maxi(0,_variants.find(preferred))
 
 func selected_index() -> int:
@@ -142,13 +151,15 @@ func _cycle_variant() -> void:
 	_render_details()
 	if _icon.visible:
 		_icon.modulate.a = 0.35
-		_icon.create_tween().tween_property(_icon,"modulate:a",1.0,0.18)
+		_icon.create_tween().tween_property(_icon,"modulate:a",0.85 if selected_index()<=LOCKED else 1.0,0.18)
 
 func _equip_selected() -> void:
 	if _variants.is_empty():
 		return
 	var slot: String = SLOTS[category]
 	var index := selected_index()
+	if index<=LOCKED:
+		return
 	if index<0:
 		_cos.unequip(slot)
 	else:
@@ -170,30 +181,40 @@ func _render_details() -> void:
 	_icon_backing.hide()
 	_icon.modulate = Color.WHITE
 	for i in 5:
-		_cards[i].tooltip_text = NAMES[posmod(category+i,5)] if i>0 else "Tap to browse owned "+NAMES[category]+" variants"
+		_cards[i].tooltip_text = NAMES[posmod(category+i,5)] if i>0 else "Tap to browse "+NAMES[category]+" variants"
 	var index := selected_index()
 	var equipped_index := int(_cos.equipped.get(SLOTS[category],-1))
-	_equip.disabled = index==equipped_index
-	_state.text = "✓  Equipped" if index==equipped_index else "Equip"
+	var locked := index<=LOCKED
+	_equip.disabled = index==equipped_index or locked
+	_equip.tooltip_text = ""
+	_state.text = "Not found yet" if locked else ("✓  Equipped" if index==equipped_index else "Equip")
 	_hint.text = "Tap card · %d / %d" % [_variant_position+1,_variants.size()] if _variants.size()>1 else ""
-	if index<0:
+	if index==-1:
 		_name.text = ["Rose Hook","Moonlight Spell","No headpiece","No wings","No trail"][category]
 		_detail.text = "Default"
 		# Default artwork already lives in the selected carousel strip.
 		return
-	var instance: Dictionary = _cos.owned[index]
+	var instance: Dictionary = {"id":_cos.CATALOG[LOCKED-index].id,"tint":0} if locked else _cos.owned[index]
 	var entry: Dictionary = _cos.item(str(instance.id))
 	_name.text = str(entry.get("name","Cosmetic"))
 	var tint_index := int(instance.get("tint",0))
 	_detail.text = str(entry.tints[tint_index][0])
+	if locked:
+		_equip.tooltip_text = _cos.unlock_requirement(entry)
+		_detail.text = "%s · %s" % [_cos.TIER_NAMES[int(entry.tier)],"earned in play" if entry.get("reward_only",false) or entry.has("requirement") else "Memory Chest"]
 	if not _cos.cosmetic_art_available(str(entry.id)):
 		_detail.text = "Artwork not installed"
 		return
 	# Framed inventory cards belong in the collection list, not this slot.
 	var texture: Texture2D = _cos.hook_texture_for(instance) if category==0 else _cos.wearable_texture(str(entry.id))
-	if category!=0 or str(entry.id) in ["hook_silver_thorn","hook_moonclasp"]:
+	if category>=2:
+		texture = _cos.wardrobe_icon(str(entry.id)) # the same size for all, and a trail with its pieces in the air
+	if category!=0 or _cos.painted_hook(str(entry.id)):
 		_icon.modulate = Color(str(entry.tints[tint_index][1]))
+	if locked:
+		_icon.modulate.a = 0.85
 	if texture!=null:
 		_icon.texture = texture
+		_icon.material = preload("res://effects/drifting_piece.gd").paint(_cos.drift(str(entry.id)))
 		_icon_backing.show()
 		_icon.show()

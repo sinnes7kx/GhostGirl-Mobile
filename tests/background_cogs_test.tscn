@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/background_cogs_test.gd" id="1"]
-[node name="BackgroundCogsTest" type="Node2D"]
+[gd_scene format=3 uid="uid://dljv2d5c4qgoq"]
+
+[ext_resource type="Script" uid="uid://bynp6ff3uv4ml" path="res://tests/background_cogs_test.gd" id="1"]
+
+[node name="BackgroundCogsTest" type="Node2D" unique_id=2051962758]
 script = ExtResource("1")

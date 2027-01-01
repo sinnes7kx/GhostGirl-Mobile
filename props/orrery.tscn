@@ -1,6 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cqm1tflrqnal0"]
 
-[ext_resource type="Script" path="res://props/orrery.gd" id="1"]
+[ext_resource type="Script" uid="uid://be25vmfrik2fl" path="res://props/orrery.gd" id="1"]
 
-[node name="Orrery" type="Node2D"]
+[node name="Orrery" type="Node2D" unique_id=392921595]
+texture_filter = 2
 script = ExtResource("1")

@@ -90,7 +90,6 @@ func _operations() -> void:
 func _sample() -> void:
 	var room := load("res://templates/chamber_example.tscn").instantiate() as KitChamber
 	add_child(room)
-	var p := room.get_node("Player") as Player
 	var gate := room.get_node("Gate") as Gate
 	var crate := room.get_node("Crate") as Crate
 	var air := room.get_node("Updraft") as Updraft

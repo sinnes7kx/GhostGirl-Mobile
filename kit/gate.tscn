@@ -1,6 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d3fuut4cdnobs"]
 
 [ext_resource type="PackedScene" path="res://props/gate.tscn" id="1"]
 
-[node name="Gate" instance=ExtResource("1")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3me50"]
+size = Vector2(30, 192)
+
+[node name="Gate" unique_id=345421119 instance=ExtResource("1")]
 height = 192.0
+
+[node name="CollisionShape2D" parent="." index="0"]
+position = Vector2(0, -96)
+shape = SubResource("RectangleShape2D_3me50")
+
+[node name="EditorPreview" parent="." index="1"]
+z_index = 25

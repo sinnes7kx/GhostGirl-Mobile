@@ -1,70 +1,69 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="4"]
+[gd_scene format=3 uid="uid://0edii1vqggnf"]
+
+[ext_resource type="Script" uid="uid://c7lmok4jqm002" path="res://rooms/room.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://props/moon_rune.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://props/moon_bridge.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://props/crate.tscn" id="10"]
-[ext_resource type="Texture2D" path="res://art/reflections/masonry.png" id="11"]
+[ext_resource type="PackedScene" uid="uid://dr65vrvn3dkiw" path="res://props/moon_rune.tscn" id="6"]
+[ext_resource type="PackedScene" uid="uid://03ydm21d82qb" path="res://props/moon_bridge.tscn" id="7"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="8"]
+[ext_resource type="PackedScene" uid="uid://by84syrgb5uw5" path="res://props/pressure_plate.tscn" id="9"]
+[ext_resource type="PackedScene" uid="uid://uw0fr1kym8hc" path="res://props/crate.tscn" id="10"]
+[ext_resource type="Texture2D" uid="uid://vtr00jqie5xr" path="res://art/reflections/masonry.png" id="11"]
 
-[node name="CircuitExample" type="Node2D"]
+[node name="CircuitExample" type="Node2D" unique_id=1708632114]
+self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1")
-self_modulate = Color(1,1,1,0)
 room_name = "Builder Circuit Example"
-bounds = Rect2i(0,0,1600,900)
+bounds = Rect2i(0, 0, 1600, 900)
 
-[node name="Backdrop" type="Sprite2D" parent="."]
+[node name="Backdrop" type="Sprite2D" parent="." unique_id=1023840915]
 z_index = -10
-centered = false
 texture_repeat = 2
 texture = ExtResource("11")
+centered = false
 region_enabled = true
-region_rect = Rect2(0,0,1600,900)
+region_rect = Rect2(0, 0, 1600, 900)
 
-[node name="LeftFloor" parent="." instance=ExtResource("2")]
-position = Vector2(0,700)
-size = Vector2(620,200)
+[node name="LeftFloor" parent="." unique_id=1876166583 instance=ExtResource("2")]
+position = Vector2(0, 700)
+size = Vector2(620, 200)
 surface_texture = ExtResource("11")
 
-[node name="RightFloor" parent="." instance=ExtResource("2")]
-position = Vector2(940,700)
-size = Vector2(660,200)
+[node name="RightFloor" parent="." unique_id=1718921535 instance=ExtResource("2")]
+position = Vector2(940, 700)
+size = Vector2(660, 200)
 surface_texture = ExtResource("11")
 
-[node name="Pit" parent="." instance=ExtResource("4")]
-position = Vector2(620,820)
-size = Vector2(320,100)
+[node name="Pit" parent="." unique_id=1785544540 instance=ExtResource("4")]
+position = Vector2(620, 820)
+size = Vector2(320, 100)
 
-[node name="Rune" parent="." instance=ExtResource("6")]
-position = Vector2(580,634)
+[node name="Rune" parent="." unique_id=1118288422 instance=ExtResource("6")]
+position = Vector2(580, 634)
 
-[node name="Bridge" parent="." instance=ExtResource("7")]
-position = Vector2(620,700)
-length = 320.0
+[node name="Bridge" parent="." unique_id=132619239 instance=ExtResource("7")]
+position = Vector2(620, 700)
 
-[node name="Crate" parent="." instance=ExtResource("10")]
-position = Vector2(1050,678)
+[node name="Crate" parent="." unique_id=108458233 instance=ExtResource("10")]
+position = Vector2(1050, 678)
 
-[node name="Plate" parent="." instance=ExtResource("9")]
-position = Vector2(1210,700)
+[node name="Plate" parent="." unique_id=1229745139 instance=ExtResource("9")]
+position = Vector2(1210, 700)
 
-[node name="Gate" parent="." instance=ExtResource("8")]
-position = Vector2(1400,700)
+[node name="Gate" parent="." unique_id=1720383399 instance=ExtResource("8")]
+position = Vector2(1400, 700)
 
-[node name="Exit" parent="." instance=ExtResource("4")]
-position = Vector2(1460,500)
+[node name="Exit" parent="." unique_id=1198326717 instance=ExtResource("4")]
+position = Vector2(1460, 500)
 kind = 1
-size = Vector2(100,200)
+size = Vector2(100, 200)
 
-[node name="Player" parent="." instance=ExtResource("3")]
-position = Vector2(160,700)
+[node name="Player" parent="." unique_id=310242073 instance=ExtResource("3")]
+position = Vector2(160, 700)
 
-[node name="HUD" parent="." instance=ExtResource("5")]
-layer = 2
+[node name="HUD" parent="." unique_id=1364803495 instance=ExtResource("5")]
 
 [connection signal="illuminated" from="Rune" to="Bridge" method="materialize"]
 [connection signal="changed" from="Plate" to="Gate" method="set_open"]

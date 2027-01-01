@@ -1,12 +1,16 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bai7ut7ntwyqs"]
 
-[ext_resource type="Shader" path="res://player/ghost_girl_layers.gdshader" id="1"]
-[ext_resource type="Texture2D" path="res://art/player/girl/idle_dress.png" id="2"]
-[ext_resource type="Texture2D" path="res://art/player/girl/idle_hair.png" id="3"]
+[ext_resource type="Shader" uid="uid://cirs835byxwaa" path="res://player/ghost_girl_layers.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://n63m0eppat8s" path="res://art/player/girl/idle_dress.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://clyy65bhpoyxq" path="res://art/player/girl/idle_hair.png" id="3"]
 
 [resource]
 shader = ExtResource("1")
 shader_parameter/dress = ExtResource("2")
 shader_parameter/hair = ExtResource("3")
+shader_parameter/use_other_body = false
+shader_parameter/use_shoes = false
 shader_parameter/dress_color = Color(1, 1, 1, 1)
 shader_parameter/hair_color = Color(1, 1, 1, 1)
+shader_parameter/shading = 1.0
+shader_parameter/cell = Vector2(200, 256)

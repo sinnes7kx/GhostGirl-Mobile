@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://ryktpp56h5mh"]
+
+[ext_resource type="PackedScene" uid="uid://csv6meh56wi6h" path="res://kit/pit.tscn" id="1_24rri"]
+[ext_resource type="Script" uid="uid://b641bvnilum2p" path="res://kit/pit.gd" id="2_impdp"]
+[ext_resource type="PackedScene" uid="uid://4vedc0syxlml" path="res://kit/wall.tscn" id="3_nlo56"]
+[ext_resource type="Script" uid="uid://cw1xwfqdw4hlp" path="res://props/block.gd" id="4_o3xhm"]
+[ext_resource type="PackedScene" uid="uid://cbky2lbg4gkb2" path="res://kit/floor.tscn" id="5_lthdq"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="6_mhgk5"]
+[ext_resource type="Script" uid="uid://c2h4q051vgvdn" path="res://player/player.gd" id="7_v867h"]
+[ext_resource type="PackedScene" uid="uid://dkg8gnd80t4cw" path="res://kit/updraft.tscn" id="8_ktlyy"]
+[ext_resource type="Script" uid="uid://do1vc32t4aaxr" path="res://kit/updraft.gd" id="9_n67xq"]
+[ext_resource type="PackedScene" uid="uid://cbv4d1c561q5i" path="res://kit/backdrop_hall.tscn" id="10_3lxoa"]
+[ext_resource type="Script" uid="uid://5dl16rs6kp1h" path="res://kit/backdrop.gd" id="11_xf63d"]
+
+[node name="Node2D" type="Node2D" unique_id=1945270370]
+
+[node name="Pit2" type="Area2D" parent="." unique_id=1753246217 instance=ExtResource("1_24rri")]
+position = Vector2(1024, 0)
+script = ExtResource("2_impdp")
+size = Vector2(576, 64)
+
+[node name="Floors & Walls" type="Node2D" parent="." unique_id=486541692]
+
+[node name="Wall2" type="StaticBody2D" parent="Floors & Walls" unique_id=1406995196 instance=ExtResource("3_nlo56")]
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(2176, -256)
+script = ExtResource("4_o3xhm")
+size = Vector2(64, 960)
+look = 2
+
+[node name="Wall" type="StaticBody2D" parent="Floors & Walls" unique_id=480341965 instance=ExtResource("3_nlo56")]
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(0, -320)
+script = ExtResource("4_o3xhm")
+size = Vector2(64, 256)
+look = 2
+
+[node name="Floor4" type="StaticBody2D" parent="Floors & Walls" unique_id=1781128397 instance=ExtResource("5_lthdq")]
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1472, 576)
+script = ExtResource("4_o3xhm")
+size = Vector2(704, 128)
+
+[node name="Floor3" type="StaticBody2D" parent="Floors & Walls" unique_id=1147451875 instance=ExtResource("5_lthdq")]
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(320, -64)
+script = ExtResource("4_o3xhm")
+size = Vector2(704, 128)
+
+[node name="Floor2" type="StaticBody2D" parent="Floors & Walls" unique_id=1206621228 instance=ExtResource("5_lthdq")]
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(1600, 0)
+script = ExtResource("4_o3xhm")
+size = Vector2(320, 64)
+
+[node name="Floor" type="StaticBody2D" parent="Floors & Walls" unique_id=1164025276 instance=ExtResource("5_lthdq")]
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(0, -64)
+script = ExtResource("4_o3xhm")
+size = Vector2(320, 64)
+
+[node name="Player" type="CharacterBody2D" parent="." unique_id=491776782 instance=ExtResource("6_mhgk5")]
+position = Vector2(88, -69)
+script = ExtResource("7_v867h")
+
+[node name="Updraft" type="Area2D" parent="." unique_id=490002534 instance=ExtResource("8_ktlyy")]
+position = Vector2(1088, -56)
+script = ExtResource("9_n67xq")
+
+[node name="Backdrop" type="Node2D" parent="." unique_id=1615883681 instance=ExtResource("10_3lxoa")]
+z_index = -10
+texture_filter = 2
+texture_repeat = 2
+position = Vector2(464, -568)
+script = ExtResource("11_xf63d")
+floors = PackedFloat32Array(10)

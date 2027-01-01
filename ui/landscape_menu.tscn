@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c1ea6ipiepbaf"]
 
-[ext_resource type="Script" path="res://ui/landscape_menu.gd" id="1"]
-[ext_resource type="Script" path="res://ui/reference_menu.gd" id="2"]
-[ext_resource type="Texture2D" path="res://art/menu/exact_main.webp" id="3"]
+[ext_resource type="Script" uid="uid://dpbddnta1qk3s" path="res://ui/landscape_menu.gd" id="1"]
+[ext_resource type="Script" uid="uid://dtpjemmu8cdy3" path="res://ui/reference_menu.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://bfhh4ffoix0jr" path="res://art/menu/exact_main.webp" id="3"]
 
 [sub_resource type="AtlasTexture" id="Atlas_Start"]
 atlas = ExtResource("3")
@@ -34,45 +34,50 @@ atlas = ExtResource("3")
 region = Rect2(758, 658, 430, 116)
 filter_clip = true
 
-[node name="LandscapeMenu" type="Control"]
-layout_mode = 0
+[node name="LandscapeMenu" type="Control" unique_id=1862809753]
+layout_mode = 3
+anchors_preset = 0
 offset_right = 1672.0
 offset_bottom = 941.0
 mouse_filter = 2
 script = ExtResource("1")
 
-[node name="Reference" type="Control" parent="."]
+[node name="Reference" type="Control" parent="." unique_id=1515852409]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("2")
 
-[node name="Shade" type="ColorRect" parent="Reference"]
+[node name="Shade" type="ColorRect" parent="Reference" unique_id=1896614707]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 color = Color(0.0627451, 0.0509804, 0.0901961, 1)
 
-[node name="Canvas" type="Control" parent="Reference"]
-layout_mode = 0
-offset_right = 1672.0
-offset_bottom = 941.0
-mouse_filter = 2
+[node name="Canvas" type="Control" parent="Reference" unique_id=1436739177]
 texture_filter = 2
+anchors_preset = 0
+offset_right = 1672.0
+offset_bottom = 941.0
+mouse_filter = 2
 
-[node name="Painting" type="TextureRect" parent="Reference/Canvas"]
+[node name="Painting" type="TextureRect" parent="Reference/Canvas" unique_id=1450158138]
 layout_mode = 0
 offset_right = 1672.0
 offset_bottom = 941.0
 mouse_filter = 2
+texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("3")
 
-[node name="Start" type="TextureButton" parent="Reference/Canvas"]
+[node name="Start" type="TextureButton" parent="Reference/Canvas" unique_id=1810781643]
 layout_mode = 0
 offset_left = 692.0
 offset_top = 224.0
@@ -83,7 +88,7 @@ texture_normal = SubResource("Atlas_Start")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Wardrobe" type="TextureButton" parent="Reference/Canvas"]
+[node name="Wardrobe" type="TextureButton" parent="Reference/Canvas" unique_id=355070196]
 layout_mode = 0
 offset_left = 596.0
 offset_top = 390.0
@@ -94,7 +99,7 @@ texture_normal = SubResource("Atlas_Wardrobe")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="BestTimes" type="TextureButton" parent="Reference/Canvas"]
+[node name="BestTimes" type="TextureButton" parent="Reference/Canvas" unique_id=1340220997]
 layout_mode = 0
 offset_left = 989.0
 offset_top = 390.0
@@ -105,7 +110,7 @@ texture_normal = SubResource("Atlas_BestTimes")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Settings" type="TextureButton" parent="Reference/Canvas"]
+[node name="Settings" type="TextureButton" parent="Reference/Canvas" unique_id=686477352]
 layout_mode = 0
 offset_left = 692.0
 offset_top = 524.0
@@ -116,7 +121,7 @@ texture_normal = SubResource("Atlas_Settings")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Shop" type="TextureButton" parent="Reference/Canvas"]
+[node name="Shop" type="TextureButton" parent="Reference/Canvas" unique_id=934848894]
 layout_mode = 0
 offset_left = 1158.0
 offset_top = 530.0
@@ -127,7 +132,7 @@ texture_normal = SubResource("Atlas_Shop")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Leave" type="TextureButton" parent="Reference/Canvas"]
+[node name="Leave" type="TextureButton" parent="Reference/Canvas" unique_id=883791452]
 layout_mode = 0
 offset_left = 758.0
 offset_top = 658.0

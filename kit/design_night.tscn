@@ -1,9 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://1bxspx6pc3eh"]
 
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="1"]
-[ext_resource type="Texture2D" path="res://art/reflections/night_glass.png" id="2"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://3gqnme21oa5q" path="res://art/effects/moon_glow.tres" id="2_6vwg3"]
 
-[node name="NightGlassBlock" instance=ExtResource("1")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6vwg3"]
 size = Vector2(128, 128)
-surface_texture = ExtResource("2")
-texture_tint = Color(1.25, 1.2, 1.5, 1)
+
+[node name="NightGlassBlock" unique_id=306178226 instance=ExtResource("1")]
+size = Vector2(128, 128)
+surface_texture = ExtResource("2_6vwg3")
+texture_tint = Color(1.315, 1.315, 1.315, 1)
+
+[node name="CollisionShape2D" parent="." index="0" unique_id=921811567]
+position = Vector2(64, 64)
+shape = SubResource("RectangleShape2D_6vwg3")

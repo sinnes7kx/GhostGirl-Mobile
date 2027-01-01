@@ -1,21 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b14cpreib47tb"]
 
-[ext_resource type="Script" path="res://ui/reference_menu.gd" id="1"]
-[ext_resource type="Script" path="res://ui/wardrobe_carousel.gd" id="2"]
-[ext_resource type="Texture2D" path="res://art/menu/exact_wardrobe_live.webp" id="3"]
-[ext_resource type="Texture2D" path="res://art/menu/wardrobe_item_backing.webp" id="4"]
-[ext_resource type="Texture2D" path="res://art/menu/wardrobe_carousel_0.webp" id="strip0"]
-[ext_resource type="Texture2D" path="res://art/menu/wardrobe_carousel_1.webp" id="strip1"]
-[ext_resource type="Texture2D" path="res://art/menu/wardrobe_carousel_2.webp" id="strip2"]
-[ext_resource type="Texture2D" path="res://art/menu/wardrobe_carousel_3.webp" id="strip3"]
-[ext_resource type="Texture2D" path="res://art/menu/wardrobe_carousel_4.webp" id="strip4"]
+[ext_resource type="Script" uid="uid://dtpjemmu8cdy3" path="res://ui/reference_menu.gd" id="1"]
+[ext_resource type="Script" uid="uid://d0iwho137tj2f" path="res://ui/wardrobe_carousel.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://dwxhhduy1j3o1" path="res://art/menu/exact_wardrobe_live.webp" id="3"]
+[ext_resource type="Texture2D" uid="uid://5vo3c0e7611p" path="res://art/menu/wardrobe_item_backing.webp" id="4"]
+[ext_resource type="Texture2D" uid="uid://dvpg25bwe737x" path="res://art/menu/wardrobe_carousel_0.webp" id="strip0"]
+[ext_resource type="Texture2D" uid="uid://ch32bbtikk3ka" path="res://art/menu/wardrobe_carousel_1.webp" id="strip1"]
+[ext_resource type="Texture2D" uid="uid://cbkg5x6y4jdjy" path="res://art/menu/wardrobe_carousel_2.webp" id="strip2"]
+[ext_resource type="Texture2D" uid="uid://b7e0vvl0kkwt" path="res://art/menu/wardrobe_carousel_3.webp" id="strip3"]
+[ext_resource type="Texture2D" uid="uid://c8kaeqyorwtyb" path="res://art/menu/wardrobe_carousel_4.webp" id="strip4"]
 
 [sub_resource type="SystemFont" id="Face"]
 font_names = PackedStringArray("Cormorant Garamond", "Garamond", "Georgia", "Noto Serif", "DejaVu Serif", "serif")
 font_italic = true
-
-[sub_resource type="SystemFont" id="Regular"]
-font_names = PackedStringArray("Cormorant Garamond", "Garamond", "Georgia", "Noto Serif", "DejaVu Serif", "serif")
+subpixel_positioning = 0
 
 [sub_resource type="StyleBoxEmpty" id="Empty"]
 
@@ -39,84 +37,77 @@ atlas = ExtResource("3")
 region = Rect2(1124, 651, 375, 85)
 filter_clip = true
 
-[node name="WardrobeMenu" type="Control"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
+[node name="WardrobeMenu" type="Control" unique_id=1787727203]
+layout_mode = 3
+anchors_preset = 0
 offset_right = 1672.0
 offset_bottom = 941.0
 script = ExtResource("1")
 
-[node name="Shade" type="ColorRect" parent="."]
+[node name="Shade" type="ColorRect" parent="." unique_id=101170054]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 color = Color(0.0627451, 0.0509804, 0.0901961, 1)
 
-[node name="Canvas" type="Control" parent="."]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 1672.0
-offset_bottom = 941.0
-mouse_filter = 2
+[node name="Canvas" type="Control" parent="." unique_id=244451205]
 texture_filter = 2
-
-[node name="Painting" type="TextureRect" parent="Canvas"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
+anchors_preset = 0
 offset_right = 1672.0
 offset_bottom = 941.0
-texture = ExtResource("3")
 mouse_filter = 2
+
+[node name="Painting" type="TextureRect" parent="Canvas" unique_id=301279895]
+layout_mode = 0
+offset_right = 1672.0
+offset_bottom = 941.0
+mouse_filter = 2
+texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CarouselBand" type="Control" parent="Canvas"]
-layout_mode = 0
+[node name="CarouselBand" type="Control" parent="Canvas" unique_id=145135851]
+clip_contents = true
+anchors_preset = 0
 offset_left = 438.0
 offset_top = 170.0
 offset_right = 1623.0
 offset_bottom = 590.0
 mouse_filter = 2
-clip_contents = true
 
-[node name="Previous" type="TextureRect" parent="Canvas/CarouselBand"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 1185.0
-offset_bottom = 420.0
-mouse_filter = 2
-expand_mode = 1
-texture = ExtResource("strip0")
+[node name="Previous" type="TextureRect" parent="Canvas/CarouselBand" unique_id=1494086774]
 visible = false
-
-[node name="Current" type="TextureRect" parent="Canvas/CarouselBand"]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 1185.0
 offset_bottom = 420.0
 mouse_filter = 2
-expand_mode = 1
 texture = ExtResource("strip0")
+expand_mode = 1
 
-[node name="ItemBacking" type="TextureRect" parent="Canvas"]
+[node name="Current" type="TextureRect" parent="Canvas/CarouselBand" unique_id=2059614984]
+layout_mode = 0
+offset_right = 1185.0
+offset_bottom = 420.0
+mouse_filter = 2
+texture = ExtResource("strip0")
+expand_mode = 1
+
+[node name="ItemBacking" type="TextureRect" parent="Canvas" unique_id=605981633]
+visible = false
 layout_mode = 0
 offset_left = 463.0
 offset_top = 285.0
 offset_right = 713.0
 offset_bottom = 538.0
 mouse_filter = 2
-expand_mode = 1
 texture = ExtResource("4")
-visible = false
+expand_mode = 1
 
-[node name="ItemIcon" type="TextureRect" parent="Canvas"]
+[node name="ItemIcon" type="TextureRect" parent="Canvas" unique_id=418535118]
 layout_mode = 0
 offset_left = 474.0
 offset_top = 295.0
@@ -126,97 +117,92 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CarouselCard0" type="Button" parent="Canvas"]
+[node name="CarouselCard0" type="Button" parent="Canvas" unique_id=695752910]
 layout_mode = 0
 offset_left = 438.0
 offset_top = 175.0
 offset_right = 732.0
 offset_bottom = 572.0
-text = ""
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("Empty")
-theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/pressed = SubResource("Empty")
-theme_override_styles/focus = SubResource("Empty")
+theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/hover_pressed = SubResource("Empty")
+theme_override_styles/focus = SubResource("Empty")
 
-[node name="CarouselCard1" type="Button" parent="Canvas"]
+[node name="CarouselCard1" type="Button" parent="Canvas" unique_id=651224363]
 layout_mode = 0
 offset_left = 735.0
 offset_top = 223.0
 offset_right = 949.0
 offset_bottom = 543.0
-text = ""
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("Empty")
-theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/pressed = SubResource("Empty")
-theme_override_styles/focus = SubResource("Empty")
+theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/hover_pressed = SubResource("Empty")
+theme_override_styles/focus = SubResource("Empty")
 
-[node name="CarouselCard2" type="Button" parent="Canvas"]
+[node name="CarouselCard2" type="Button" parent="Canvas" unique_id=273186237]
 layout_mode = 0
 offset_left = 954.0
 offset_top = 223.0
 offset_right = 1174.0
 offset_bottom = 543.0
-text = ""
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("Empty")
-theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/pressed = SubResource("Empty")
-theme_override_styles/focus = SubResource("Empty")
+theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/hover_pressed = SubResource("Empty")
+theme_override_styles/focus = SubResource("Empty")
 
-[node name="CarouselCard3" type="Button" parent="Canvas"]
+[node name="CarouselCard3" type="Button" parent="Canvas" unique_id=288221682]
 layout_mode = 0
 offset_left = 1178.0
 offset_top = 223.0
 offset_right = 1400.0
 offset_bottom = 543.0
-text = ""
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("Empty")
-theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/pressed = SubResource("Empty")
-theme_override_styles/focus = SubResource("Empty")
+theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/hover_pressed = SubResource("Empty")
+theme_override_styles/focus = SubResource("Empty")
 
-[node name="CarouselCard4" type="Button" parent="Canvas"]
+[node name="CarouselCard4" type="Button" parent="Canvas" unique_id=1569556547]
 layout_mode = 0
 offset_left = 1408.0
 offset_top = 223.0
 offset_right = 1621.0
 offset_bottom = 543.0
-text = ""
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("Empty")
-theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/pressed = SubResource("Empty")
-theme_override_styles/focus = SubResource("Empty")
+theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/hover_pressed = SubResource("Empty")
+theme_override_styles/focus = SubResource("Empty")
 
-[node name="AllCosmetics" type="Button" parent="Canvas"]
+[node name="AllCosmetics" type="Button" parent="Canvas" unique_id=308860406]
 layout_mode = 0
 offset_left = 924.0
 offset_top = 748.0
 offset_right = 1149.0
 offset_bottom = 795.0
-text = "All cosmetics"
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("Empty")
-theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/pressed = SubResource("Empty")
-theme_override_styles/focus = SubResource("Empty")
+theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/hover_pressed = SubResource("Empty")
+theme_override_styles/focus = SubResource("Empty")
+text = "All cosmetics"
 
-[node name="Previous category" type="TextureButton" parent="Canvas"]
+[node name="Previous category" type="TextureButton" parent="Canvas" unique_id=1100132686]
 layout_mode = 0
 offset_left = 378.0
 offset_top = 357.0
@@ -226,7 +212,7 @@ texture_normal = SubResource("Atlas0")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Next category" type="TextureButton" parent="Canvas"]
+[node name="Next category" type="TextureButton" parent="Canvas" unique_id=1215728741]
 layout_mode = 0
 offset_left = 1623.0
 offset_top = 352.0
@@ -236,7 +222,7 @@ texture_normal = SubResource("Atlas1")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Back" type="TextureButton" parent="Canvas"]
+[node name="Back" type="TextureButton" parent="Canvas" unique_id=2142617833]
 layout_mode = 0
 offset_left = 710.0
 offset_top = 826.0
@@ -246,7 +232,7 @@ texture_normal = SubResource("Atlas2")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Equip selection" type="TextureButton" parent="Canvas"]
+[node name="Equip selection" type="TextureButton" parent="Canvas" unique_id=962593265]
 layout_mode = 0
 offset_left = 1124.0
 offset_top = 651.0
@@ -256,62 +242,57 @@ texture_normal = SubResource("Atlas3")
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="ItemName" type="Label" parent="Canvas"]
+[node name="ItemName" type="Label" parent="Canvas" unique_id=1832722398]
 layout_mode = 0
 offset_left = 467.0
 offset_top = 620.0
 offset_right = 857.0
 offset_bottom = 662.0
-mouse_filter = 2
-horizontal_alignment = 1
-vertical_alignment = 1
+theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 29
-theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
 text = "Rose Hook"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="ItemDetail" type="Label" parent="Canvas"]
+[node name="ItemDetail" type="Label" parent="Canvas" unique_id=1541739991]
 layout_mode = 0
 offset_left = 479.0
 offset_top = 675.0
 offset_right = 844.0
 offset_bottom = 712.0
-mouse_filter = 2
-horizontal_alignment = 1
-vertical_alignment = 1
+theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 23
-theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
 text = "Default"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="EquipState" type="Label" parent="Canvas"]
+[node name="EquipState" type="Label" parent="Canvas" unique_id=1060355219]
 layout_mode = 0
 offset_left = 1170.0
 offset_top = 667.0
 offset_right = 1445.0
 offset_bottom = 712.0
-mouse_filter = 2
-horizontal_alignment = 1
-vertical_alignment = 1
+theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
 text = "✓  Equipped"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="VariantHint" type="Label" parent="Canvas"]
+[node name="VariantHint" type="Label" parent="Canvas" unique_id=1185594575]
 layout_mode = 0
 offset_left = 470.0
 offset_top = 721.0
 offset_right = 850.0
 offset_bottom = 755.0
-mouse_filter = 2
-horizontal_alignment = 1
-vertical_alignment = 1
+theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.9098, 0.8745, 0.9098, 1)
-text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Carousel" type="Node" parent="."]
+[node name="Carousel" type="Node" parent="." unique_id=1709238418]
 script = ExtResource("2")
 category_textures = Array[Texture2D]([ExtResource("strip0"), ExtResource("strip1"), ExtResource("strip2"), ExtResource("strip3"), ExtResource("strip4")])

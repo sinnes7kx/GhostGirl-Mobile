@@ -1,42 +1,42 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://rooms/room.gd" id="1"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="4"]
+[gd_scene format=3 uid="uid://dilruvei0x6hx"]
+
+[ext_resource type="Script" uid="uid://c7lmok4jqm002" path="res://rooms/room.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="5"]
-[ext_resource type="Texture2D" path="res://art/reflections/masonry.png" id="6"]
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="7"]
+[ext_resource type="Texture2D" uid="uid://vtr00jqie5xr" path="res://art/reflections/masonry.png" id="6"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="7"]
 
-[node name="CustomRoom" type="Node2D"]
+[node name="CustomRoom" type="Node2D" unique_id=1354418264]
+self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1")
-self_modulate = Color(1,1,1,0)
 room_name = "New Room"
-bounds = Rect2i(0,0,1600,900)
+bounds = Rect2i(0, 0, 1600, 900)
 
-[node name="Backdrop" type="Sprite2D" parent="."]
+[node name="Backdrop" type="Sprite2D" parent="." unique_id=1586309018]
 z_index = -10
-centered = false
 texture_repeat = 2
 texture = ExtResource("6")
+centered = false
 region_enabled = true
-region_rect = Rect2(0,0,1600,900)
+region_rect = Rect2(0, 0, 1600, 900)
 
-[node name="Floor" parent="." instance=ExtResource("2")]
-position = Vector2(0,700)
-size = Vector2(1600,200)
+[node name="Floor" parent="." unique_id=1867372227 instance=ExtResource("2")]
+position = Vector2(0, 700)
+size = Vector2(1600, 200)
 surface_texture = ExtResource("6")
 
-[node name="Player" parent="." instance=ExtResource("3")]
-position = Vector2(160,700)
+[node name="Player" parent="." unique_id=1311637259 instance=ExtResource("3")]
+position = Vector2(160, 700)
 
-[node name="Exit" parent="." instance=ExtResource("4")]
-position = Vector2(1440,500)
+[node name="Exit" parent="." unique_id=2089161921 instance=ExtResource("4")]
+position = Vector2(1440, 500)
 kind = 1
-size = Vector2(120,200)
+size = Vector2(120, 200)
 
-[node name="Atmosphere" type="CanvasLayer" parent="."]
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=1510325716]
 script = ExtResource("7")
 fog_floor = 700.0
 
-[node name="HUD" parent="." instance=ExtResource("5")]
-layer = 2
+[node name="HUD" parent="." unique_id=1644832006 instance=ExtResource("5")]

@@ -1,6 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cvdiruqawgbnw"]
 
 [ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="1"]
 
-[node name="PressurePlate" instance=ExtResource("1")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0vw08"]
+size = Vector2(128, 24)
+
+[node name="PressurePlate" unique_id=1723989977 instance=ExtResource("1")]
 width = 128.0
+
+[node name="CollisionShape2D" parent="." index="0"]
+shape = SubResource("RectangleShape2D_0vw08")
+
+[node name="EditorPreview" parent="." index="1"]
+z_index = 25

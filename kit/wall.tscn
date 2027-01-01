@@ -1,7 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://4vedc0syxlml"]
 
 [ext_resource type="PackedScene" path="res://props/block.tscn" id="1"]
 
-[node name="Wall" instance=ExtResource("1")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qjd7d"]
+size = Vector2(64, 256)
+
+[node name="Wall" unique_id=1406995196 instance=ExtResource("1")]
+texture_filter = 2
+texture_repeat = 2
 size = Vector2(64, 256)
 look = 2
+
+[node name="CollisionShape2D" parent="." index="0"]
+position = Vector2(32, 128)
+shape = SubResource("RectangleShape2D_qjd7d")
+
+[node name="EditorPreview" parent="." index="1"]
+z_index = 25

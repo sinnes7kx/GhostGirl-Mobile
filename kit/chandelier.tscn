@@ -1,12 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b6jsxgtjjhg7s"]
 
-[ext_resource type="Script" path="res://kit/chandelier.gd" id="1"]
-[ext_resource type="Script" path="res://kit/kit_preview.gd" id="2"]
+[ext_resource type="Script" uid="uid://dh2tos1o8tkp6" path="res://kit/chandelier.gd" id="1"]
+[ext_resource type="Script" uid="uid://cc7ew12ek6c86" path="res://kit/kit_preview.gd" id="2"]
 
-[node name="Chandelier" type="Node2D"]
+[node name="Chandelier" type="Node2D" unique_id=2089847254]
 script = ExtResource("1")
 chain_length = 320.0
 
-[node name="EditorPreview" type="Node2D" parent="."]
+[node name="EditorPreview" type="Node2D" parent="." unique_id=388801168]
+texture_filter = 2
+texture_repeat = 2
 script = ExtResource("2")
 kind = "chandelier"

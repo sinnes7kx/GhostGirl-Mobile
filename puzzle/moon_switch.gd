@@ -1,12 +1,16 @@
 class_name MoonSwitch
 extends Node2D
+
 ## A moon seal that flips every time an orb strikes it. Several seals can share
 ## one state through `shared_with`.
+
 signal flipped(on: bool)
 const GLOW := preload("res://art/effects/moon_glow.tres")
+
 @export var on := false
 @export var one_shot := false
 @export var shared_with: NodePath
+
 var _turn := 0.0
 var _flash := 0.0
 
@@ -41,7 +45,7 @@ func _process(delta: float) -> void:
 	_flash = move_toward(_flash, 0.0, delta * 2.0)
 	queue_redraw()
 
-func _draw() -> void:
+func _draw() -> void: 
 	var ink := Color("bcd0ff").lerp(Color("ffd08c"), _turn)
 	draw_texture_rect(GLOW, Rect2(-62, -62, 124, 124), false, Color(ink, 0.38 + _flash * 0.5))
 	draw_circle(Vector2.ZERO, 27, Color("1f1830"))

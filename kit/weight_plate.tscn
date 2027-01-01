@@ -1,7 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://1ku3eqm7hpro"]
 
 [ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="1"]
 
-[node name="WeightPlate" instance=ExtResource("1")]
+[node name="WeightPlate" unique_id=1851258441 instance=ExtResource("1")]
 width = 128.0
 player_can_activate = false
+
+[node name="EditorPreview" parent="." index="1"]
+z_index = 25

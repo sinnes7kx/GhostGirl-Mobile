@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/stopwatch_test.gd" id="1"]
-[node name="StopwatchTest" type="Node"]
+[gd_scene format=3 uid="uid://c3wxnaswhyfmv"]
+
+[ext_resource type="Script" uid="uid://bu3pik132psyu" path="res://tests/stopwatch_test.gd" id="1"]
+
+[node name="StopwatchTest" type="Node" unique_id=762443884]
 script = ExtResource("1")

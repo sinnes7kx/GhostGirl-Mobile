@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 func _show() -> void:
 	var own := material as ShaderMaterial
 	# Most of the arc is there on the very first frame: a throw answers at once.
-	own.set_shader_parameter("drawn", lerpf(0.45, 1.06, ease(clampf(_age / SWEEP, 0.0, 1.0), 0.45)))
+	own.set_shader_parameter("drawn", lerpf(0.45, .66, ease(clampf(_age / SWEEP, 0.0, 1.0), 0.45)))
 	var late := clampf((_age - SWEEP) / FADE, 0.0, 1.0)
 	own.set_shader_parameter("gone", late)
 	own.set_shader_parameter("light", 1.0 - late * late)
@@ -70,7 +70,7 @@ static func crescent() -> ArrayMesh:
 	for i in PIECES + 1:
 		var u := float(i) / PIECES
 		var way := Vector2.from_angle(lerpf(FROM, TO, u))
-		var full := pow(sin(PI * pow(u, 1.75)), 0.8) * THICKNESS if i > 0 and i < PIECES else 0.0
+		var full := pow(sin((PI / 2) * pow(u, 1.25)), 0.8) * THICKNESS if i > 0 and i < PIECES else 0.0
 		points.append_array([way * (1.0 - full), way])
 		uvs.append_array([Vector2(u, 0), Vector2(u, 1)])
 		if i < PIECES:

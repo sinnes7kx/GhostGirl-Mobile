@@ -107,6 +107,10 @@ static func _painting(texture: Texture2D, width: float, tint: Color, thickness: 
 	own.set_shader_parameter("softness", maxf(1.0, log(dims.x / 64.0) / log(2.0)))
 	return piece
 
+static func _drifting(piece: MeshInstance3D, seconds: float) -> MeshInstance3D:
+	(piece.material_override as ShaderMaterial).set_shader_parameter("drift", seconds)
+	return piece
+
 ## Waits for the model if it is still loading.
 func finish_loading() -> void:
 	if not _loading:
@@ -236,11 +240,11 @@ func _make(slot: String, id: String, instance: Dictionary, texture: Texture2D) -
 		"headpiece":
 			var made: bool = ACCESSORIES.MODELLED.has(id)
 			var paint := Color.WHITE.lerp(tint, 0.55 if made else 0.28)
-			var piece := _painting(texture, ACCESSORIES.MODELLED_SIZE if made else 38.0, paint, 0.05)
+			var piece := _drifting(_painting(texture, ACCESSORIES.MODELLED_SIZE if made else 38.0, paint, 0.05), Cosmetics.drift(id))
 			if is_modelled() and not id.begins_with("halo_"):
 				# The lace is wider than her head and lies over her hair.
 				(piece.material_override as ShaderMaterial).set_shader_parameter("wrap", HEAD_RADIUS * MODEL_SCALE * (1.0 if made else 1.75))
-				if id.begins_with("tiara_"):
+				if id.begins_with("tiara_") or id.begins_with("crown_") or id.begins_with("clockwork_"):
 					# Her sheets show one side of it; the other side is its mirror image.
 					var other := _painting(texture, ACCESSORIES.MODELLED_SIZE, paint, 0.05)
 					(other.material_override as ShaderMaterial).set_shader_parameter("wrap", HEAD_RADIUS * MODEL_SCALE)
@@ -249,9 +253,9 @@ func _make(slot: String, id: String, instance: Dictionary, texture: Texture2D) -
 					piece.add_child(other)
 			return piece
 		"companion":
-			return _painting(texture, 26.0, Color.WHITE.lerp(tint, 0.30), 0.07, 0.3)
+			return _drifting(_painting(texture, 26.0, Color.WHITE.lerp(tint, 0.30), 0.07, 0.3), Cosmetics.drift(id))
 		"spell_glow":
-			return _painting(texture, 24.0, Color(Color.WHITE.lerp(tint, 0.35), 0.9), 0.05, 1.0)
+			return _drifting(_painting(texture, 24.0, Color(Color.WHITE.lerp(tint, 0.35), 0.9), 0.05, 1.0), Cosmetics.drift(id))
 		"trail":
 			return _trail(id, texture, Color.WHITE.lerp(tint, 0.44))
 	var held: Dictionary = Cosmetics.hook_appearance_for(instance)
@@ -283,7 +287,7 @@ func _hook(held: Dictionary) -> Node3D:
 		used = Rect2(pixels.get_used_rect())
 	# held_hook.gd measures its size and its grip on the painted part, whatever margin the file has.
 	var longest := maxf(texture.get_width(), texture.get_height())
-	var piece := _painting(texture, 33.0 * longest / used.size.x, held.get("head_tint", Color.WHITE), 0.05)
+	var piece := _drifting(_painting(texture, 33.0 * longest / used.size.x, held.get("head_tint", Color.WHITE), 0.05), held.get("drift", 0.0))
 	var grip: Vector2 = used.position + held.get("grip", Vector2(0.13, 0.62)) * used.size - texture.get_size() * 0.5
 	var scale_of := (piece.mesh as PlaneMesh).size.x / texture.get_width()
 	piece.position = Vector3(-grip.x, grip.y, 0.0) * scale_of
@@ -293,7 +297,8 @@ func _hook(held: Dictionary) -> Node3D:
 	return hand
 
 func _trail(id: String, texture: Texture2D, tint: Color) -> Node3D:
-	var falling := id == "trail_rose_petals"
+	var stream: Dictionary = ACCESSORIES.STREAMS.get(id, {})
+	var falling: bool = id == "trail_rose_petals" or stream.get("falling", false)
 	var mote := PAINTED.particle(id)
 	var motes := CPUParticles3D.new()
 	var quad := QuadMesh.new()
@@ -304,6 +309,13 @@ func _trail(id: String, texture: Texture2D, tint: Color) -> Node3D:
 	paint.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	paint.vertex_color_use_as_albedo = true
 	paint.albedo_texture = mote if mote != null else texture
+	if not stream.is_empty():
+		paint.albedo_texture = texture
+		paint.particles_anim_h_frames = int(texture.get_width() / float(texture.get_height()))
+		paint.particles_anim_v_frames = 1
+		paint.particles_anim_loop = false
+		motes.anim_offset_max = 1.0
+		quad.size *= 1.3
 	quad.material = paint
 	motes.mesh = quad
 	motes.amount = 22
@@ -327,6 +339,11 @@ func _trail(id: String, texture: Texture2D, tint: Color) -> Node3D:
 	fade.offsets = PackedFloat32Array([0.0, 0.15, 0.6, 1.0])
 	fade.colors = PackedColorArray([Color(tint, 0.0), Color(tint, 0.85), Color(tint, 0.6), Color(tint, 0.0)])
 	motes.color_ramp = fade
+	if stream.has("rainbow"):
+		var colours := Gradient.new()
+		colours.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
+		colours.colors = PackedColorArray([Color("ffb0c8"), Color("ffe6a8"), Color("b0ffd8"), Color("a8d8ff"), Color("dcb8ff")])
+		motes.color_initial_ramp = colours
 	motes.position.y = 1.9 if falling else 0.25
 	return motes
 

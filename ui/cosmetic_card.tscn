@@ -1,20 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b8ak4pbfmx2it"]
 
-[ext_resource type="Texture2D" path="res://art/menu/wardrobe_card.webp" id="1"]
-[ext_resource type="Texture2D" path="res://art/menu/wardrobe_card_glow.webp" id="2"]
-[ext_resource type="Texture2D" path="res://art/parlour/wardrobe/hook_bleeding_heart.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://u1tlolluruii" path="res://art/menu/wardrobe_card.webp" id="1"]
+[ext_resource type="Texture2D" uid="uid://cy42vbodhuguf" path="res://art/menu/wardrobe_card_glow.webp" id="2"]
+[ext_resource type="Texture2D" uid="uid://drq0cbp8oa532" path="res://art/parlour/wardrobe/hook_bleeding_heart.png" id="3"]
 
 [sub_resource type="SystemFont" id="Face"]
 font_names = PackedStringArray("Cormorant Garamond", "Garamond", "Georgia", "Noto Serif", "DejaVu Serif", "serif")
 font_italic = true
+subpixel_positioning = 0
 
-[node name="CosmeticCard" type="Button"]
+[node name="CosmeticCard" type="Button" unique_id=1954497646]
 custom_minimum_size = Vector2(140, 182)
 offset_right = 140.0
 offset_bottom = 182.0
 flat = true
 
-[node name="Icon" type="TextureRect" parent="."]
+[node name="Icon" type="TextureRect" parent="." unique_id=817877860]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,43 +24,40 @@ offset_left = 3.0
 offset_top = 14.0
 offset_right = -3.0
 offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("3")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="UnknownIcon" type="Label" parent="."]
+[node name="UnknownIcon" type="Label" parent="." unique_id=217738326]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-mouse_filter = 2
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.75, 0.65, 0.83, 1)
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 57
-theme_override_colors/font_color = Color(0.75, 0.65, 0.83, 1)
 text = "?"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Frame" type="TextureRect" parent="."]
+[node name="Frame" type="TextureRect" parent="." unique_id=130539043]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("1")
 expand_mode = 1
 
-[node name="Glow" type="TextureRect" parent="."]
+[node name="Glow" type="TextureRect" parent="." unique_id=1009790962]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -69,11 +67,13 @@ offset_left = -4.0
 offset_top = -8.0
 offset_right = 4.0
 offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2")
 expand_mode = 1
 
-[node name="Rarity" type="Label" parent="."]
+[node name="Rarity" type="Label" parent="." unique_id=1472422760]
 layout_mode = 0
 offset_left = 14.0
 offset_top = 152.0
@@ -82,14 +82,14 @@ offset_bottom = 174.0
 theme_override_font_sizes/font_size = 13
 text = "◆"
 
-[node name="Mark" type="Label" parent="."]
+[node name="Mark" type="Label" parent="." unique_id=1528539428]
 visible = false
 layout_mode = 0
 offset_left = 104.0
 offset_top = 146.0
 offset_right = 126.0
 offset_bottom = 172.0
+theme_override_colors/font_color = Color(1, 0.86, 0.9, 1)
 theme_override_fonts/font = SubResource("Face")
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.86, 0.9, 1)
 text = "✓"

@@ -1,4 +1,6 @@
-[gd_scene load_steps=2 format=3]
-[ext_resource type="Script" path="res://tests/weighed_throw_fixture.gd" id="1"]
-[node name="ThrowFixture" type="Node"]
+[gd_scene format=3 uid="uid://davnrefopvm3"]
+
+[ext_resource type="Script" uid="uid://wemxxj4pxu4o" path="res://tests/weighed_throw_fixture.gd" id="1"]
+
+[node name="ThrowFixture" type="Node" unique_id=582953251]
 script = ExtResource("1")

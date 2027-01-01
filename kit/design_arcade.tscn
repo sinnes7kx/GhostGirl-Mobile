@@ -1,6 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://byc2xsxi23lxh"]
 
 [ext_resource type="PackedScene" path="res://props/block.tscn" id="1"]
 
-[node name="ArcadeBlock" instance=ExtResource("1")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_i634m"]
 size = Vector2(192, 192)
+
+[node name="ArcadeBlock" unique_id=175994904 instance=ExtResource("1")]
+texture_filter = 2
+texture_repeat = 2
+size = Vector2(192, 192)
+
+[node name="CollisionShape2D" parent="." index="0"]
+position = Vector2(96, 96)
+shape = SubResource("RectangleShape2D_i634m")
+
+[node name="EditorPreview" parent="." index="1"]
+z_index = 25

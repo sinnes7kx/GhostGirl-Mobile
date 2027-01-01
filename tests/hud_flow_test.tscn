@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/hud_flow_test.gd" id="1"]
-[node name="HUDFlowTest" type="Node"]
+[gd_scene format=3 uid="uid://ddj0ksbucyqi3"]
+
+[ext_resource type="Script" uid="uid://c8soeet0qp46r" path="res://tests/hud_flow_test.gd" id="1"]
+
+[node name="HUDFlowTest" type="Node" unique_id=699784713]
 script = ExtResource("1")

@@ -460,21 +460,50 @@ func launch_from_catapult(impulse: Vector2, steering: float = 0.0) -> bool:
 
 ## Leave a looking-glass (or a memory) at `at` with the given velocity. Fast
 ## sideways exits stay ballistic, so a long fall becomes a long flight.
-func pass_through_glass(at: Vector2, out: Vector2, steering: float) -> void:
+func pass_through_glass(
+	at: Vector2,
+	out: Vector2,
+	steering: float
+) -> void:
 	if hook_state != Hook.IDLE:
 		release_hook(false)
+
+	# Cancel temporary movement and casting states.
 	_casting = false
+	_cast_released = false
+
+	# Release any active object action safely.
+	if _object_phase != ObjectPhase.NONE:
+		_cancel_object_action()
+
+	# Move to the destination and reset interpolation.
 	global_position = at
 	reset_physics_interpolation()
+
+	# Apply the transformed outgoing velocity.
 	velocity = out
+
+	# Reset ground-contact and jump state.
 	_contact_speed = 0.0
 	_coyote_left = 0.0
+	_jump_buffer_left = 0.0
 	_jumped_since_ground = false
+
+	# Preserve fast horizontal portal momentum.
 	_catapult_active = absf(out.x) > walk_speed + 1.0
 	_catapult_steering = steering
 	_catapult_lateral_speed = absf(out.x)
+
+	# Update facing based on the outgoing horizontal direction.
 	if absf(out.x) > 1.0:
-		facing = signi(int(signf(out.x)))
+		facing = 1 if out.x > 0.0 else -1
+
+	# Reset visual interpolation artifacts.
+	_squash = Vector2.ONE
+
+	if is_instance_valid(_visuals):
+		_visuals.position = Vector2.ZERO
+		_visuals.scale = visual_scale
 
 ## Let go of a held object without throwing it.
 func drop_keepsake() -> void:
@@ -830,7 +859,7 @@ func _begin_pickup(crate: Crate) -> void:
 		_begin_object_action(ObjectPhase.PICKUP)
 
 
-func _begin_release(phase: int) -> void:
+func _begin_release(phase: ObjectPhase) -> void:
 	if not is_instance_valid(carried):
 		return
 	if not ObjectAnimation.has_art(_sprite):
@@ -842,7 +871,7 @@ func _begin_release(phase: int) -> void:
 	_begin_object_action(phase)
 
 
-func _begin_object_action(phase: int) -> void:
+func _begin_object_action(phase: ObjectPhase) -> void:
 	_hook_action.cancel()
 	_casting = false
 	_object_phase = phase
@@ -1165,7 +1194,12 @@ func _update_hook_trail() -> void:
 			_hook_trail.pop_front()
 
 
+const DRIFTING := preload("res://effects/drifting_piece.gd")
+var _drifting_head: Sprite2D
+
 func _draw() -> void:
+	if _drifting_head != null:
+		_drifting_head.hide()
 	if hook_state != Hook.IDLE and hook_state != Hook.WINDUP:
 		_draw_hook_tether()
 	elif hook_state == Hook.IDLE and carried == null and not _fading:
@@ -1242,7 +1276,14 @@ func _draw_hook_tether() -> void:
 	if head!=null:
 		var head_tint: Color = appearance.get("head_tint",Color.WHITE)
 		var shimmer := 0.035*pow(maxf(0.0,sin(_hook_fx_clock*TAU*0.5)),8.0)
-		draw_texture_rect(head,Rect2(-31.0,-14.0,35.0,28.0),false,head_tint.lerp(Color.WHITE,shimmer))
+		var area := Rect2(-31.0,-14.0,35.0,28.0)
+		if float(appearance.get("drift",0.0))>0.0:
+			if _drifting_head==null:
+				_drifting_head = DRIFTING.new()
+				add_child(_drifting_head)
+			_drifting_head.lay(head,area,to,head_angle,head_tint.lerp(Color.WHITE,shimmer),appearance.drift)
+		else:
+			draw_texture_rect(head,area,false,head_tint.lerp(Color.WHITE,shimmer))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -1336,6 +1377,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			return
 		get_viewport().set_input_as_handled()
+		
+
 
 func try_conjure_moonstone() -> bool:
 	if not conjuration_enabled or not spell_enabled or _fading or _cast_busy() or carried != null or hook_state != Hook.IDLE or _object_phase != ObjectPhase.NONE:

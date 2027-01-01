@@ -1,20 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://csv6meh56wi6h"]
 
-[ext_resource type="Script" path="res://kit/pit.gd" id="1"]
-[ext_resource type="Script" path="res://kit/kit_preview.gd" id="2"]
+[ext_resource type="Script" uid="uid://b641bvnilum2p" path="res://kit/pit.gd" id="1"]
+[ext_resource type="Script" uid="uid://cc7ew12ek6c86" path="res://kit/kit_preview.gd" id="2"]
 
-[sub_resource type="RectangleShape2D" id="Shape"]
-resource_local_to_scene = true
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cwr3b"]
 size = Vector2(256, 128)
 
-[node name="Pit" type="Area2D"]
+[node name="Pit" type="Area2D" unique_id=1753246217]
 script = ExtResource("1")
 size = Vector2(256, 128)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1285314716]
 position = Vector2(128, 64)
-shape = SubResource("Shape")
+shape = SubResource("RectangleShape2D_cwr3b")
 
-[node name="EditorPreview" type="Node2D" parent="."]
+[node name="EditorPreview" type="Node2D" parent="." unique_id=988368691]
+texture_filter = 2
+texture_repeat = 2
 script = ExtResource("2")
 kind = "pit"

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_prepass_alpha, shadows_disabled;
+#include "res://effects/colour_drift.gdshaderinc"
 // A painting raised into a rounded body. How far a spot stands out follows from how deep it lies
 // inside the outline, so every sheet, dress and hairstyle works without a model of its own.
 uniform sampler2D body : source_color, filter_linear_mipmap, repeat_disable, hint_default_transparent;
@@ -62,6 +63,7 @@ void fragment() {
 	float rest = min(locks.a, 1.0 - tails.a);
 	locks = vec4((tails.rgb * tails.a + locks.rgb * rest) / max(tails.a + rest, 0.0001), tails.a + rest);
 	vec4 paint = over(locks, over(texture(dress, at) * dress_color, skin)) * tint;
+	paint.rgb = drifted(paint.rgb, TIME);
 	// The moon stays where it is while she turns: cool light from the upper left, violet shade.
 	vec3 n = normalize(slope);
 	float lit = clamp(dot(n, normalize(vec3(-0.45, 0.55, 0.75))), 0.0, 1.0);

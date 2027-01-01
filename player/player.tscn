@@ -1,38 +1,60 @@
-[gd_scene format=3]
-[ext_resource type="Material" path="res://player/ghost_girl_layers.tres" id="9"]
-[ext_resource type="Script" path="res://player/player.gd" id="1"]
-[ext_resource type="Script" path="res://editor_support/prop_preview.gd" id="2"]
-[ext_resource type="SpriteFrames" path="res://player/ghost_girl_frames.tres" id="3"]
-[ext_resource type="Script" path="res://effects/cosmetic_accessories.gd" id="4"]
+[gd_scene format=3 uid="uid://64mc36lnts3p"]
+
+[ext_resource type="Script" uid="uid://c2h4q051vgvdn" path="res://player/player.gd" id="1"]
+[ext_resource type="Script" uid="uid://j6ldiv83g4tt" path="res://editor_support/prop_preview.gd" id="2"]
+[ext_resource type="SpriteFrames" uid="uid://ctjt31ffok4xa" path="res://player/ghost_girl_frames.tres" id="3"]
+[ext_resource type="Script" uid="uid://c4fchoiar28g" path="res://effects/cosmetic_accessories.gd" id="4"]
+[ext_resource type="Shader" uid="uid://nx4trtbixiur" path="res://player/player.gdshader" id="5_g6k8r"]
+[ext_resource type="Material" uid="uid://bai7ut7ntwyqs" path="res://player/ghost_girl_layers.tres" id="9"]
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
 resource_local_to_scene = true
 radius = 16.0
 height = 80.0
 
-[node name="Player" type="CharacterBody2D"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5w4q4"]
+render_priority = 0
+shader = ExtResource("5_g6k8r")
+shader_parameter/albedo_color = Color(1, 1, 1, 1)
+shader_parameter/rim_amount = 1.2
+shader_parameter/rim_width = 3.0
+shader_parameter/rim_meters = 0.012
+shader_parameter/sun_side_only = 0.0
+shader_parameter/rim_white = 0.25
+shader_parameter/depth_gap = 0.06
+shader_parameter/show_outline = false
+shader_parameter/shade_rim_amount = 0.5
+shader_parameter/through_color = Color(1, 0.6, 0.3, 1)
+shader_parameter/through_amount = 0.0
+shader_parameter/through_everywhere = 0.0
+
+[node name="Player" type="CharacterBody2D" unique_id=491776782]
 script = ExtResource("1")
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0,-40)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=672371894]
+position = Vector2(0, -40)
 shape = SubResource("CapsuleShape2D_player")
 
-[node name="Visuals" type="Node2D" parent="."]
+[node name="Visuals" type="Node2D" parent="." unique_id=9667033]
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visuals"]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visuals" unique_id=1541691669]
 texture_filter = 4
 material = ExtResource("9")
 scale = Vector2(0.43056, 0.43056)
 sprite_frames = ExtResource("3")
-animation = &"hook_idle_right"
+animation = &"hook_use_left"
 offset = Vector2(24, -122)
 
-[node name="CosmeticAccessories" type="Node2D" parent="."]
+[node name="CosmeticAccessories" type="Node2D" parent="." unique_id=1514111461]
 script = ExtResource("4")
 
-[node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(0,-90)
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1426950470]
+material = SubResource("ShaderMaterial_5w4q4")
+position = Vector2(0, -90)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
 
-[node name="EditorPreview" type="Node2D" parent="."]
+[node name="EditorPreview" type="Node2D" parent="." unique_id=1311405455]
+z_index = 25
 script = ExtResource("2")
 kind = "player"
