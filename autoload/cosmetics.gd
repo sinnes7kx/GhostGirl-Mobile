@@ -156,6 +156,13 @@ const CATALOG := [
 		"tints":[["Violet","ffffff"],["Rose","f3a7c8"],["Moon-blue","a8c0f5"]],"sku":""},
 	{"id":"companion_prism_butterfly","name":"Prism Butterfly","slot":"companion","tier":Tier.ROSE,"drift":24.0,
 		"tints":[["Aurora","ffffff"],["Dawn","ffc0d4"],["Lilac","cdb8ff"]],"sku":""},
+	# Eternal pieces with a shape of their own, drawn from 3D models by tools/character/studio/pet.py.
+	# `size`: how long a hook is in her hand, in world pixels (others are 33). `cells`: seen from all round, one picture per cell. `model`: the thing itself, for the 3D view.
+	{"id":"hook_soul_reaper","name":"Soul Reaper","slot":"hook","tier":Tier.ETERNAL,"grip":Vector2(0.42,0.5),"size":76.0,
+		"cells":Vector2i(8,6),"model":"res://art/parlour/world/hook_soul_reaper_model.glb",
+		"tints":[["Violet flame","ffffff"],["Blood moon","ff9aa8"],["Frostfire","a8d8ff"]],"sku":""},
+	{"id":"companion_little_reaper","name":"Little Reaper","slot":"companion","tier":Tier.ETERNAL,"cells":Vector2i(8,6),"size":42.0,
+		"tints":[["Violet","ffffff"],["Rose","ffb0d0"],["Moon-blue","a8c8ff"]],"sku":""},
 	# Headpieces of the same looks: tools/character/studio/examples/storybook_headpieces.json.
 	{"id":"crown_bramble_ruby","name":"Bramble Ruby Crown","slot":"headpiece","tier":Tier.MOONLIT,
 		"tints":[["Ruby","ffffff"],["Dusk","b8a2cb"],["Moon-blue","a3b8ea"]],"sku":""},
@@ -737,7 +744,7 @@ func hook_appearance_for(instance: Dictionary) -> Dictionary:
 			return {"head":_hook_head(0),"chain":CHAIN_COLORS[0]}
 		var texture := look_texture(str(instance.id))
 		return {"head":texture,"head_tint":Color.WHITE.lerp(look_tint(instance),0.30),"chain":CHAIN_COLORS[clampi(int(instance.get("chain_variant",0)),0,CHAIN_COLORS.size()-1)],
-			"grip":item(str(instance.id)).get("grip",BLADE_GRIP.grip),"grip_angle":BLADE_GRIP.grip_angle,"drift":drift(str(instance.id))}
+			"grip":item(str(instance.id)).get("grip",BLADE_GRIP.grip),"grip_angle":BLADE_GRIP.grip_angle,"drift":drift(str(instance.id)),"size":float(item(str(instance.id)).get("size",33.0)),"cells":cells(str(instance.id)),"model":str(item(str(instance.id)).get("model",""))}
 	return {
 		"head": _hook_head(int(instance.get("tint", 0))),
 		"chain": CHAIN_COLORS[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_COLORS.size()-1)]
@@ -820,6 +827,17 @@ func look_tint(instance: Dictionary, fallback: Color = Color.WHITE) -> Color:
 	var index := clampi(int(instance.get("tint",0)),0,entry.tints.size()-1)
 	return Color(str(entry.tints[index][1]))
 
+## How many pictures of itself a turning pet has, across and down.
+func cells(id: String) -> Vector2i:
+	return item(id).get("cells",Vector2i.ONE)
+
+## A piece on its own, for a reveal or a card: a turning pet or a trail of several pieces keeps many pictures in one file.
+func single_texture(id: String) -> Texture2D:
+	var texture := wearable_texture(id)
+	if texture!=null and (cells(id)!=Vector2i.ONE or texture.get_width()>texture.get_height()*3):
+		return wardrobe_icon(id)
+	return texture
+
 ## Seconds in which the colours of a piece go once round, or 0 for paint that stays as it is.
 func drift(id: String) -> float:
 	return float(item(id).get("drift",0.0))
@@ -881,7 +899,7 @@ func hook_texture_for(instance: Dictionary) -> Texture2D:
 	var id := str(instance.get("id",""))
 	if id.is_empty() or id=="hook_bleeding_heart":
 		return _hook_head(int(instance.get("tint",0)))
-	return look_texture(id)
+	return look_texture(id) if cells(id)==Vector2i.ONE else single_texture(id)
 
 func equipped_look() -> Dictionary:
 	var result := {}

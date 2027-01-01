@@ -87,7 +87,8 @@ func _piece(slot: String, texture: Texture2D, area: Rect2, at: Vector2, turn: fl
 func _draw() -> void:
 	for piece: Sprite2D in _pieces.values():
 		piece.hide()
-	if _hook!=null:
+	# A scythe is long enough to be seen in her hand; a small one beside it would only cross its blade.
+	if _hook!=null and held_hook._size<=40.0:
 		var at := size*hook_anchor
 		var dims := _hook.get_size()
 		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*minf(hook_size,size.x*0.25)

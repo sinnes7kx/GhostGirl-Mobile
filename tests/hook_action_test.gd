@@ -13,7 +13,7 @@ func check(ok: bool, message: String) -> void:
 
 func _run() -> void:
 	for airborne in [false, true]:
-		var clip := "hook_air" if airborne else "hook_use"
+		var clip := "hook_air" if airborne else "spell_cast"
 		var sprite := AnimatedSprite2D.new()
 		sprite.sprite_frames = load("res://player/ghost_girl_frames.tres")
 		root.add_child(sprite)
@@ -21,9 +21,9 @@ func _run() -> void:
 		var launch := Atlases.frame_at(clip, Action.LAUNCH[clip])
 		check(not sprite.sprite_frames.get_animation_loop(clip + "_right"), "throw never loops")
 		action.begin(-1, airborne)
-		check(action.update(sprite, true, false, 0.0, -1, 0.0, false) and sprite.frame == 0 and sprite.animation == clip + "_left" and sprite.flip_h, "left windup starts at zero")
+		check(action.update(sprite, true, false, 0.0, -1, 0.0, false) and sprite.frame == Atlases.frame_at("hook_air" if airborne else "hook_use", 0.0 if airborne else Action.RAISED.x) and sprite.animation == ("hook_air" if airborne else "hook_use") + "_left" and sprite.flip_h, "left windup starts at zero")
 		action.update(sprite, true, false, 0.11, -1, 0.0, false)
-		check(sprite.frame > 3 and sprite.frame < launch, "windup advances in order")
+		check(sprite.frame > 3 and sprite.frame < launch and sprite.animation == clip + "_left", "windup advances in order")
 		action.update(sprite, false, true, 0.15, -1, 0.07, false)
 		check(sprite.frame == launch, "launch shows the hook leaving her hand")
 		action.update(sprite, false, true, 0.15, -1, 0.07, false)

@@ -66,7 +66,7 @@ func hook_skin(id: String) -> void:
 	add_child(ring)
 	await frames(12)
 	check(player.is_on_floor() and player.candidate==ring,"normal hook target "+id)
-	check(Cosmetics.hook_appearance().head==Cosmetics.hook_texture_for(Cosmetics.worn_instance("hook")),"actual equipped hook art "+id)
+	check(Cosmetics.hook_appearance().head==(Cosmetics.hook_texture_for(Cosmetics.worn_instance("hook")) if Cosmetics.cells(id)==Vector2i.ONE else Cosmetics.look_texture(id)),"actual equipped hook art "+id)
 	check(player.fire_hook(),"actual hook windup "+id)
 	await frames(13)
 	check(player.hook_state==Player.Hook.FLYING,"hook in flight "+id)
