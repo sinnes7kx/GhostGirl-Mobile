@@ -7,7 +7,7 @@ const PAINTED_IDS := ["hook_silver_thorn","hook_moonclasp","wings_pale_moth","wi
 	"tiara_moon_pearl", "halo_crescent_stars", "horns_silver_imp", "comb_black_rose", "bow_moon_satin",
 	"hook_dark_matter", "hook_reaper_crescent", "hook_prism_aurora", "glow_orrery", "glow_void_rose", "glow_prism_swirl", "companion_lantern_moth", "companion_clockwork_owl", "companion_violet_butterfly", "companion_prism_butterfly",
 	"crown_bramble_ruby", "horns_violet_reaper", "horns_prism", "clockwork_crown", "trail_crimson_petals", "trail_violet_petals", "trail_prism_stardust", "trail_golden_hours",
-	"hook_soul_reaper", "companion_little_reaper"]
+	"hook_soul_reaper", "hook_rose_scythe", "wings_black_lace", "wings_rose_petal", "wings_frost", "wings_clockwork", "wings_stained_glass", "companion_little_reaper"]
 static var _cache: Dictionary = {}
 static func png(path: String) -> Texture2D:
 	if _cache.has(path):
@@ -89,8 +89,8 @@ static func particle(id: String) -> Texture2D:
 		for y in crop.get_height():
 			for x in crop.get_width():
 				var ink := crop.get_pixel(x,y)
-				var edge := minf(minf(float(x),47.0-float(x)),minf(float(y),47.0-float(y)))
-				ink.a *= smoothstep(0.0,7.0,edge)
+				# The nebula's haze fills the whole cut; a round fade leaves the star and its glow without a square.
+				ink.a *= 1.0-smoothstep(5.0,21.0,Vector2(x-24.0,y-23.5).length())
 				crop.set_pixel(x,y,ink)
 	else:
 		return source

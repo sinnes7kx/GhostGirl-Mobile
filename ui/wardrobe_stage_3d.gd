@@ -17,7 +17,8 @@ const SATIN := Color(1.34, 1.27, 1.17)               ## brings the grey cloth of
 const GOWN := preload("res://ui/wardrobe_gown.gdshader")
 const MODEL_SCALE := 62.0 / ATLASES.ART_SCALE / UNIT ## her sheets were rendered at 62 game pixels to a model unit
 const PAINTED_FROM := deg_to_rad(55.0)               ## how far she was turned for her sheets
-const HEAD_RADIUS := 0.155                           ## with hair, in model units
+const HEAD_WRAP := preload("res://effects/head_wrap.gd")
+const HEAD_MODELS := "res://art/parlour/models/"      ## made by tools/character/studio/head_models.py
 const CLIP := "hook_idle"
 const UNIT := 100.0              ## sheet pixels to one unit
 const AXIS := 88.0               ## the column of a cell she turns around
@@ -293,19 +294,33 @@ func _make(slot: String, id: String, instance: Dictionary, texture: Texture2D) -
 		"wings":
 			return _wings(id, texture, Color.WHITE.lerp(tint, 0.32))
 		"headpiece":
+			if HEAD_WRAP.has(id):
+				var bent := MeshInstance3D.new()
+				bent.mesh = HEAD_WRAP.solid(id, texture.get_size())
+				var paper := StandardMaterial3D.new()
+				paper.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				paper.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+				paper.cull_mode = BaseMaterial3D.CULL_DISABLED
+				paper.albedo_texture = texture
+				paper.albedo_color = Color.WHITE.lerp(tint, 0.28)
+				bent.material_override = paper
+				return bent
+			var path := HEAD_MODELS + id + ".glb"
+			if is_modelled() and ResourceLoader.exists(path):
+				# The thing itself, so that it is right from every side.
+				var shape := (load(path) as PackedScene).instantiate() as Node3D
+				var paint := ShaderMaterial.new()
+				paint.shader = preload("res://ui/wardrobe_headpiece.gdshader")
+				paint.set_shader_parameter("tint", Color.WHITE.lerp(tint, 0.55))
+				paint.set_shader_parameter("drift", Cosmetics.drift(id))
+				for part: MeshInstance3D in shape.find_children("*", "MeshInstance3D", true, false):
+					part.material_override = paint
+				# Curled flat against her head; her modelled hair is thicker than the head they were made on.
+				if id == "horns_ember":
+					shape.get_child(0).scale = Vector3(1.16, 1.0, 1.0)
+				return shape
 			var made: bool = ACCESSORIES.MODELLED.has(id)
-			var paint := Color.WHITE.lerp(tint, 0.55 if made else 0.28)
-			var piece := _drifting(_painting(texture, ACCESSORIES.MODELLED_SIZE if made else 38.0, paint, 0.05), Cosmetics.drift(id))
-			if is_modelled() and not id.begins_with("halo_"):
-				# The lace is wider than her head and lies over her hair.
-				(piece.material_override as ShaderMaterial).set_shader_parameter("wrap", HEAD_RADIUS * MODEL_SCALE * (1.0 if made else 1.75))
-				if id.begins_with("tiara_") or id.begins_with("crown_") or id.begins_with("clockwork_"):
-					# Her sheets show one side of it; the other side is its mirror image.
-					var other := _painting(texture, ACCESSORIES.MODELLED_SIZE, paint, 0.05)
-					(other.material_override as ShaderMaterial).set_shader_parameter("wrap", HEAD_RADIUS * MODEL_SCALE)
-					var turned := Basis(Vector3.UP, PAINTED_FROM * 2.0)
-					other.transform.basis = turned * Basis.from_scale(Vector3(-1.0, 1.0, 1.0))
-					piece.add_child(other)
+			var piece := _drifting(_painting(texture, ACCESSORIES.MODELLED_SIZE if made else 38.0, Color.WHITE.lerp(tint, 0.55 if made else 0.28), 0.05), Cosmetics.drift(id))
 			return piece
 		"companion":
 			var cells := Cosmetics.cells(id)
@@ -353,6 +368,9 @@ func _hook(held: Dictionary) -> Node3D:
 		var metal := ShaderMaterial.new()
 		metal.shader = preload("res://ui/wardrobe_weapon.gdshader")
 		metal.set_shader_parameter("tint", held.get("head_tint", Color.WHITE))
+		var flame: Variant = Cosmetics.item(str(look.hook.id)).get("flame")
+		if flame is Color:
+			metal.set_shader_parameter("flame", Vector3(flame.r, flame.g, flame.b))
 		for part: MeshInstance3D in whole.find_children("*", "MeshInstance3D", true, false):
 			part.material_override = metal
 		var fist := Node3D.new()
@@ -412,6 +430,8 @@ func _trail(id: String, texture: Texture2D, tint: Color) -> Node3D:
 		paint.particles_anim_loop = false
 		motes.anim_offset_max = 1.0
 		quad.size *= 1.3
+	if falling:
+		quad.size *= ACCESSORIES.PETALS
 	quad.material = paint
 	motes.mesh = quad
 	motes.amount = 22
@@ -488,28 +508,10 @@ func _bone(bone: String) -> Transform3D:
 func _place_on_model(slot: String, piece: Node3D, clip: Dictionary, cell: int) -> void:
 	match slot:
 		"headpiece":
-			var id := str(look.headpiece.id)
 			var crown := _bone("HaloPoint")
-			if id.begins_with("halo_") and not ACCESSORIES.MODELLED.has(id):
-				# A ring looks the same from every side.
-				piece.position = crown.origin + crown.basis.y * 0.20
-				piece.rotation = Vector3(0.0, -yaw, 0.0)
-				return
-			var viewer := Basis(Vector3.UP, -yaw)
-			if ACCESSORIES.MODELLED.get(id, {}).get("behind", false):
-				# Likewise a moon behind her head.
-				piece.basis = viewer
-				piece.position = crown.origin - viewer.z * 0.35
-				return
-			# Most were painted from where her sheets were; the lace is a picture of its front. One picture
-			# can't show a pair of horns from every side, so they keep facing us.
-			var facing := Basis.IDENTITY if id == "veil_black_lace" else Basis(Vector3.UP, -PAINTED_FROM)
-			if id.begins_with("horns_"):
-				facing = Basis(Vector3.UP, -PAINTED_FROM - yaw)
-			piece.basis = crown.basis * facing * (0.8 if id == "veil_black_lace" else 1.0)
-			piece.position = crown.origin
-			if id == "veil_black_lace":
-				piece.position += crown.basis.z * 0.06 - crown.basis.y * 0.20
+			var own: Dictionary = ACCESSORIES.head_of(_figure)
+			piece.basis = crown.basis * Basis.from_scale(Vector3.ONE * MODEL_SCALE * float(own.size))
+			piece.position = crown.origin + crown.basis.z * float(own.forward) * MODEL_SCALE
 		"wings":
 			var back := _bone("WingsPoint")
 			piece.transform = back
@@ -532,15 +534,17 @@ func _place(slot: String, piece: Node3D, clip: Dictionary, cell: int) -> void:
 	match slot:
 		"headpiece":
 			var id := str(look.headpiece.id)
+			if HEAD_WRAP.has(id):
+				var own: Dictionary = ACCESSORIES.head_of(_figure)
+				piece.position = _from_feet(Vector2(head.x, head.y))
+				piece.basis = Basis(Vector3.BACK, -head.z) * Basis(Vector3.UP, PAINTED_FROM) * Basis.from_scale(Vector3.ONE * MODEL_SCALE * float(own.size))
+				return
 			var up := Vector2.UP.rotated(head.z)
 			var lift := 0.0
 			var depth := girl_depth * 0.95
 			if ACCESSORIES.MODELLED.has(id):
 				if ACCESSORIES.MODELLED[id].get("behind", false):
 					depth = -girl_depth * 0.8
-			elif id.begins_with("halo_"):
-				lift = 9.0
-				depth = 0.0
 			else:
 				lift = -6.0
 			piece.position = _from_feet(Vector2(head.x, head.y) + up * lift, depth)

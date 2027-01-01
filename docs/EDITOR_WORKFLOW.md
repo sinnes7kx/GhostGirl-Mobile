@@ -7,7 +7,7 @@ Open root project.godot. These are live runtime resources, not mockups. All 73 r
 | Menu painting and hitboxes | ui/landscape_menu.tscn | Reference / Canvas / Painting → Texture. Select Start, Wardrobe, BestTimes, Settings, Shop or Leave → Layout position and size. |
 | Menu petals and mist | same scene, root LandscapeMenu | Inspector: Petal Count, Animated Mist, Alternate Painting. |
 | Player animation poses | player/player.tscn | Visuals / AnimatedSprite2D → Sprite Frames. Click shared player/ghost_girl_frames.tres to open SpriteFrames panel. Edit frame order and speed. |
-| Accessories | player/player.tscn | CosmeticAccessories → Inspector groups for headpiece, wings, companion and trail. Adjust normalized frame anchors, widths, floating offset/bob, lifetime and spacing. |
+| Accessories | player/player.tscn | CosmeticAccessories → Inspector groups for wings, companion and trail (headpieces: `effects/head_wrap.gd`, see CHARACTER_SHEETS.md). Adjust normalized frame anchors, widths, floating offset/bob, lifetime and spacing. |
 | Rooms | rooms/*.tscn | 2D editor: move platforms and interactables, edit exported parameters. |
 
 The approved menu painting has labels and decoration baked in. Moving a hitbox alone will not move its painted label. Change the artwork or its layout together if needed. Source size 1672×941. Scene-owned hitbox positions are used at runtime; scripts preserve aspect ratio and signals.

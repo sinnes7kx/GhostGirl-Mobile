@@ -65,3 +65,17 @@ A hairstyle (`slot: hairstyle`, `hair`) adds one more layer, `art/player/girl/ha
 
 See `tools/character/full_model/README.md`, and `tools/character/two_legs_model/README.md` for the two-legged skin. After new sheets, import the project and run
 `godot --headless --path . -s res://tools/build_girl_frames.gd`.
+
+## Headgear, wings and the scythes
+
+Nothing on her head is a flat picture in the Wardrobe's 3D view. Tiaras, crowns, horns, combs, the bow and the crescent halo
+are models in `art/parlour/models/` (made by `tools/character/studio/head_models.py`). The painted rings and the veil are
+bent round her head by `effects/head_wrap.gd`, which also gives the levels their two halves: one behind her, one in front.
+How high a ring floats, how wide it is and which way its ornament looks is in `RINGS`; the veil is in `VEILS`. Each girl's
+head has its own size in `HEADS` (`effects/cosmetic_accessories.gd`).
+
+Wings are drawn by `tools/character/studio/wings.py`. Its clockwork pair and the two crowns of `head_models.py` also need
+`crowns.py`, which comes with the custom cosmetics work.
+
+The Eternal scythes turn in her fist: 48 views in `art/parlour/world/`, and a model for the Wardrobe that stays out of git.
+`flame` in the catalogue is the colour its glowing parts give off. `tests/new_looks_test.tscn` checks all of this.

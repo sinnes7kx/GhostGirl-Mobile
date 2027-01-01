@@ -6,9 +6,13 @@ const ATLASES := preload("res://player/animation_atlases.gd")
 const WING_MESH := preload("res://effects/painted_wing_mesh.gd")
 const DRIFTING := preload("res://effects/drifting_piece.gd")
 const HEAD_LIGHT := preload("res://effects/headpiece_light.gdshader")
+const HEAD_WRAP := preload("res://effects/head_wrap.gd")
 ## Modelled on her own head by tools/character/full_model/head_pieces.py: the crown of her head is the
 ## middle of the picture and `MODELLED_SIZE` its width in world pixels, so they need no offset.
 const MODELLED_SIZE := 37.2
+## How the head of each figure differs from the first girl's, which every headpiece was made for:
+## size, and how far its crown lies towards her face (model units).
+const HEADS := {"two_legs": {"size": 0.89, "forward": -0.022}}
 ## behind: drawn behind her. halo: light around it. sweep: the gleam that runs over it. twinkle: sparks on its bright spots.
 const MODELLED := {
 	"tiara_moon_pearl": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
@@ -38,15 +42,11 @@ const STREAMS := {
 ## Which piece comes after which, and how large each one is.
 const STREAM_ORDER := [0, 5, 4, 1, 5, 2, 4, 5, 3, 5]
 const STREAM_SIZES := [14.0, 14.0, 14.0, 14.0, 13.0, 7.0]
+const PETALS := 0.74          ## petals against the other pieces of a trail
 const MAX_TRAIL := 24
 const MAX_STREAM := 40
 const TRAIL_LIFE := 1.15
 
-@export_group("Headpiece placement")
-## World pixels from the crown of her head, turning with it.
-@export var headpiece_offset := Vector2(0,6)
-@export_range(10.0,100.0,1.0) var headpiece_size := 38.0
-@export var halo_height := 9.0
 @export_group("Companion placement")
 @export_range(10.0,100.0,1.0) var companion_size := 26.0
 @export var companion_offset := Vector2(45.0,-8.0)
@@ -107,6 +107,7 @@ var _last_sample := Vector2.ZERO
 var _has_sample := false
 var _head_id := ""
 var _head_piece: Sprite2D
+var _head_wraps: Array[MeshInstance2D] = []   ## a ring or veil: what is behind her and what is in front
 var preview_motion := false
 var _sample_time := 0.0
 
@@ -173,6 +174,21 @@ func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_in
 	queue_redraw()
 
 func _configure_head() -> void:
+	for part in _head_wraps:
+		part.hide()
+	if head!=null and HEAD_WRAP.has(_head_id):
+		while _head_wraps.size()<2:
+			var half := MeshInstance2D.new()
+			half.name = "HeadFront" if _head_wraps.size()==1 else "HeadBack"
+			half.z_index = _head_wraps.size()-1
+			half.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			add_child(half)
+			_head_wraps.append(half)
+		for near in 2:
+			_head_wraps[near].mesh = HEAD_WRAP.flat(_head_id,head.get_size(),near==1)
+			_head_wraps[near].texture = head
+			_head_wraps[near].show()
+		_place_head()
 	if head==null or not MODELLED.has(_head_id):
 		if _head_piece!=null:
 			_head_piece.hide()
@@ -197,9 +213,22 @@ func _configure_head() -> void:
 func _place_head() -> void:
 	var anchor := _anchor("head",Vector2.ZERO,Vector2(0,-92))
 	var side := -1.0 if is_instance_valid(_sprite) and _sprite.flip_h else 1.0
-	var size := MODELLED_SIZE*_body_scale()/maxf(1.0,float(head.get_width()))
+	var own := head_of(ATLASES.figure_of(_sprite) if is_instance_valid(_sprite) else "")
+	var factor := _body_scale()
+	# Her face looks 55 degrees to the side on her sheets.
+	anchor.origin += anchor.x*side*float(own.forward)*sin(deg_to_rad(HEAD_WRAP.TURNED))*HEAD_WRAP.UNIT*factor
+	if HEAD_WRAP.has(_head_id):
+		for near in 2:
+			# Preserve painted values instead of crushing black lace into a flat tint. What is further off is a little darker.
+			_head_wraps[near].transform = Transform2D(anchor.get_rotation(),Vector2(side,1.0)*factor*float(own.size),0.0,anchor.origin)
+			_head_wraps[near].self_modulate = Color(Color.WHITE.lerp(head_tint,0.28)*(1.0 if near==1 else 0.78),self_modulate.a)
+		return
+	var size := MODELLED_SIZE*float(own.size)*factor/maxf(1.0,float(head.get_width()))
 	_head_piece.transform = Transform2D(anchor.get_rotation(),Vector2(size*side,size),0.0,anchor.origin)
 	_head_piece.self_modulate = Color(Color.WHITE.lerp(head_tint,0.55),self_modulate.a)
+
+static func head_of(figure: String) -> Dictionary:
+	return HEADS.get(figure,{"size":1.0,"forward":0.0})
 
 func _configure_wings() -> void:
 	if _wing_mesh==null:
@@ -242,7 +271,7 @@ func _process(delta: float) -> void:
 		_update_wings(delta,alpha)
 	if trail!=null:
 		_update_trail(delta,alpha)
-	if head!=null and MODELLED.has(_head_id):
+	if head!=null and (MODELLED.has(_head_id) or HEAD_WRAP.has(_head_id)):
 		_place_head()
 	queue_redraw()
 
@@ -318,10 +347,10 @@ func _update_trail(delta: float, alpha: float) -> void:
 		mote.duration = trail_lifetime+(0.20 if not rose else 0.0)+sin(phase)*0.15
 		mote.angle = phase
 		mote.spin = (1.7 if rose else 0.55)*cos(phase)
-		mote.extent = (13.0 if rose else 10.0)+sin(phase)*3.0
+		mote.extent = (13.0*PETALS if rose else 10.0)+sin(phase)*(2.0 if rose else 3.0)
 		if not stream.is_empty():
 			mote.piece = STREAM_ORDER[_serial%STREAM_ORDER.size()]
-			mote.extent = STREAM_SIZES[mote.piece]*(1.0+sin(phase)*0.2)
+			mote.extent = STREAM_SIZES[mote.piece]*(1.0+sin(phase)*0.2)*(PETALS if rose else 1.0)
 			if mote.piece>=4 or mote.piece in stream.get("upright",[]):
 				mote.angle = sin(phase)*0.2
 				mote.spin = 0.0
@@ -347,12 +376,10 @@ func _draw() -> void:
 				paint *= Color.from_hsv(fposmod(_clock/rainbow+mote.phase*0.13,1.0),0.38,1.0)
 			draw_texture_rect(picture,Rect2(-extent*0.5,extent),false,Color(paint,life*shimmer*(0.78 if _pieces.is_empty() else 0.95)))
 		draw_set_transform(Vector2.ZERO)
-	if head!=null and not MODELLED.has(_head_id):
-		var anchor := _anchor("head",headpiece_offset,Vector2(0,-92))
+	if head!=null and not MODELLED.has(_head_id) and not HEAD_WRAP.has(_head_id):
+		var anchor := _anchor("head",Vector2(0,6),Vector2(0,-92))
 		var dims := head.get_size()
-		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*headpiece_size*factor
-		if _head_id.begins_with("halo_"):
-			anchor.origin -= anchor.y.normalized()*(halo_height+headpiece_offset.y)*factor
+		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*38.0*factor
 		draw_set_transform(anchor.origin,anchor.get_rotation())
 		# Preserve painted values instead of crushing black lace into a flat tint.
 		draw_texture_rect(head,Rect2(-extent*0.5,extent),false,Color.WHITE.lerp(head_tint,0.28))

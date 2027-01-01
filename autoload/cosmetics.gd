@@ -161,6 +161,10 @@ const CATALOG := [
 	{"id":"hook_soul_reaper","name":"Soul Reaper","slot":"hook","tier":Tier.ETERNAL,"grip":Vector2(0.42,0.5),"size":76.0,
 		"cells":Vector2i(8,6),"model":"res://art/parlour/world/hook_soul_reaper_model.glb",
 		"tints":[["Violet flame","ffffff"],["Blood moon","ff9aa8"],["Frostfire","a8d8ff"]],"sku":""},
+	# `flame`: what glows on the model; violet unless it says so.
+	{"id":"hook_rose_scythe","name":"Rose Scythe","slot":"hook","tier":Tier.ETERNAL,"grip":Vector2(0.39,0.5),"size":82.0,
+		"cells":Vector2i(8,6),"model":"res://art/parlour/world/hook_rose_scythe_model.glb","flame":Color(0.74,0.27,0.48),
+		"tints":[["Rose","ffffff"],["Blood moon","ff9a9a"],["Orchid","e0b0ff"]],"sku":""},
 	{"id":"companion_little_reaper","name":"Little Reaper","slot":"companion","tier":Tier.ETERNAL,"cells":Vector2i(8,6),"size":42.0,
 		"tints":[["Violet","ffffff"],["Rose","ffb0d0"],["Moon-blue","a8c8ff"]],"sku":""},
 	# Headpieces of the same looks: tools/character/studio/examples/storybook_headpieces.json.
@@ -172,6 +176,17 @@ const CATALOG := [
 		"tints":[["Aurora","ffffff"],["Dawn","ffc0d4"],["Frost","b8e4ff"]],"sku":""},
 	{"id":"clockwork_crown","name":"Clockwork Crown","slot":"headpiece","tier":Tier.MOONLIT,
 		"tints":[["Brass","ffffff"],["Silver","c8d0ea"],["Copper","eaa890"]],"sku":""},
+	# Wings: tools/character/studio/wings.py.
+	{"id":"wings_black_lace","name":"Black Lace Wings","slot":"wings","tier":Tier.LACE,
+		"tints":[["Violet","ffffff"],["Wine","ff9ab4"],["Moon-blue","a8c8ff"]],"sku":""},
+	{"id":"wings_rose_petal","name":"Rose Petal Wings","slot":"wings","tier":Tier.ROSE,
+		"tints":[["Crimson","ffffff"],["Plum","b890e0"],["Blush","ffd8dc"]],"sku":""},
+	{"id":"wings_frost","name":"Frostglass Wings","slot":"wings","tier":Tier.ROSE,
+		"tints":[["Ice","ffffff"],["Lilac","d8b8ff"],["Rose","ffc0d8"]],"sku":""},
+	{"id":"wings_clockwork","name":"Clockwork Wings","slot":"wings","tier":Tier.MOONLIT,
+		"tints":[["Brass","ffffff"],["Silver","c8d0ea"],["Copper","eaa890"]],"sku":""},
+	{"id":"wings_stained_glass","name":"Cathedral Glass Wings","slot":"wings","tier":Tier.MOONLIT,
+		"tints":[["Rose window","ffffff"],["Dusk","c0a8f0"],["Dawn","ffd0b0"]],"sku":""},
 	# Trails of the same looks: tools/draw_trails.py.
 	{"id":"trail_crimson_petals","name":"Crimson Petals","slot":"trail","tier":Tier.ROSE,
 		"tints":[["Crimson","ffffff"],["Plum","c08ac8"],["Blush","ffd0d0"]],"sku":""},

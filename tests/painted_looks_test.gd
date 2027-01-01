@@ -5,6 +5,7 @@ const LOOKS := [
 	["hook_reaper_crescent","glow_void_rose","companion_violet_butterfly"],
 	["hook_prism_aurora","glow_prism_swirl","companion_prism_butterfly"],
 	["","glow_orrery","companion_clockwork_owl"],
+	["hook_rose_scythe","","companion_lantern_moth"],
 	["hook_soul_reaper","","companion_little_reaper"]]
 
 func _run() -> void:
@@ -57,6 +58,6 @@ func _run() -> void:
 		if not str(look[0]).is_empty(): await hook_skin(look[0])
 	cos.save_game()
 	cos.load_game()
-	check(cos.owned.size()==4 and cos.worn_instance("hook").id=="hook_soul_reaper","worn hook survives saving")
+	check(cos.owned.size()==5 and cos.worn_instance("hook").id=="hook_soul_reaper","worn hook survives saving")
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)

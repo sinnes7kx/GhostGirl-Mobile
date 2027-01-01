@@ -577,7 +577,7 @@ func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 	var painted_icon: Texture2D = _cos.wardrobe_icon(str(entry.id))
 	if painted_icon!=null:
 		icon.texture = painted_icon
-		icon.modulate = Color.WHITE
+		icon.modulate = tint
 		if icon.has_meta("girl_layers"):
 			icon.remove_meta("girl_layers")
 		icon.material = DRIFTING.paint(_cos.drift(str(entry.id)))
@@ -673,7 +673,7 @@ func _add_card(entry: Dictionary, index: int) -> void:
 	card.set_meta("owned_index",index)
 	var tint := int(_cos.owned[index].tint) if index >= 0 else 0
 	var icon := card.get_node("Icon") as TextureRect
-	(card.get_node("Rarity") as Label).add_theme_color_override("font_color",_cos.TIER_COLORS[int(entry.tier)])
+	_edge(card,_cos.TIER_COLORS[int(entry.tier)])
 	# The two secret hooks keep their surprise; every other look can be seen and tried on before it is earned.
 	if index == -2 and entry.get("secret",false):
 		icon.hide()
@@ -688,6 +688,12 @@ func _add_card(entry: Dictionary, index: int) -> void:
 		return
 	_set_icon(icon,entry,Color.WHITE.lerp(Color(str(entry.tints[tint][1])),0.55))
 	card.tooltip_text = "%s · %s" % [entry.name,entry.tints[tint][0]]
+	# Copies of one look differ by their tint alone, so each says which one it is.
+	if index >= 0:
+		var named := card.get_node("Tint") as Label
+		named.text = str(entry.tints[tint][0])
+		named.add_theme_color_override("font_color",Color.WHITE.lerp(Color(str(entry.tints[tint][1])),0.7))
+		named.show()
 	if index == -2:
 		icon.modulate = Color(0.74,0.71,0.82,0.85)
 	if not _store_mode and not _cos.fits(str(entry.slot),_cos.equipped_look()):
@@ -696,6 +702,21 @@ func _add_card(entry: Dictionary, index: int) -> void:
 	(card.get_node("Mark") as Label).visible = index>=0 and int(_cos.equipped.get(str(entry.slot),-1))==index
 	card.pressed.connect(func() -> void: _try_on(entry,tint,index))
 	_glow(card,str(entry.id)==_preview_id and (index<0 or index==_selected))
+
+## The border of a card in the colour of its rarity, with a breath of it inside.
+func _edge(card: Control, color: Color) -> void:
+	(card.get_node("Rarity") as Label).add_theme_color_override("font_color",color)
+	(card.get_node("Frame") as Control).self_modulate = color.lightened(0.12)
+	var border := StyleBoxFlat.new()
+	border.bg_color = Color(color,0.05)
+	border.border_color = Color(color,0.85)
+	border.set_border_width_all(2)
+	border.set_corner_radius_all(13)
+	border.shadow_color = Color(color,0.09)
+	border.shadow_size = 5
+	var edge := card.get_node("Edge") as Panel
+	edge.add_theme_stylebox_override("panel",border)
+	edge.show()
 
 func _glow(card: Control, on: bool) -> void:
 	(card.get_node("Glow") as Control).visible = on
