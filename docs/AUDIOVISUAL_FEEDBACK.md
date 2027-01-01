@@ -25,3 +25,13 @@ and ends where the floor ends. It is only drawn; nothing collides with it.
 `effects/window_mist.gdshader` lets night mist swell in from a point outside and sink over an edge (`sill`). The Weighed
 Door has two: `MistWindow` comes through the great window, behind the columns, and `MistPit` spills down into the pit.
 Both stay behind her, the rings and the spikes. `density` sets how thick each one is.
+
+## Portals
+
+`kit/portal.tscn` (pink) and `kit/portal-b.tscn` (blue, inherits the pink one and changes only its colours) are linked
+through `linked_portal`. Falling into one throws her, or a crate, out of the other at the same speed; `min_exit_speed`
+carries a slow step through. A portal faces along its own +X: rotate it -90 degrees and put its origin on the floor line.
+Both ends swell with light and play `portal_in` (a soft falling note) and `portal_out` (the same note rising).
+
+Never put `kit/kit_preview.gd` on a portal's picture. That script is for editor-only drawings and hides its node in play.
+`tests/portal_test.tscn` checks visibility, both directions, speed, sounds, stepping in and crates.

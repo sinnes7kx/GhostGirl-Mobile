@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://d4bmtdvl1hkmc"]
+
+[ext_resource type="PackedScene" uid="uid://bnh2ql6dyqdjm" path="res://kit/portal.tscn" id="1_base"]
+[ext_resource type="Shader" uid="uid://dr21wnlq1f700" path="res://kit/PortalEffect.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vc3me"]
+resource_local_to_scene = true
+shader = ExtResource("2_shader")
+shader_parameter/color_main = Color(0.16, 0.68, 1, 1)
+shader_parameter/color_core = Color(0.32, 0.5, 0.64, 1)
+shader_parameter/progress = 0.09
+shader_parameter/beam_width = 0.128
+shader_parameter/beam_height = 1.0
+shader_parameter/ground_y = 0.75
+shader_parameter/rect_aspect = 0.632
+shader_parameter/energy = 0.9
+shader_parameter/speed = 0.3
+shader_parameter/sparkle_amount = 0.35
+shader_parameter/rings = 1
+shader_parameter/ring_perspective = 0.21
+shader_parameter/ground_glow = 1.0
+shader_parameter/beam_soft = 1.0
+
+[node name="PortalB" instance=ExtResource("1_base")]
+
+[node name="Sprite2D" parent="." index="1"]
+material = SubResource("ShaderMaterial_vc3me")

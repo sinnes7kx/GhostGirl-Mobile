@@ -450,6 +450,7 @@ func chest_reason(source: String) -> String:
 	match source.get_slice(":", 0):
 		"shortcut": return "For leaving a room her own way. It holds something new while there is any."
 		"wing": return "For finishing a whole wing."
+		"test": return "Added for testing."
 	return "For %d pocket watches." % WATCHES_PER_CHEST
 
 func unlock_requirement(entry: Dictionary) -> String:
