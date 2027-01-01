@@ -65,7 +65,7 @@ func reset_to_bottom() -> void:
 	position.y = lower_y
 	queue_redraw()
 func has_rider() -> bool:
-	return player.is_on_floor() and absf(player.global_position.x - global_position.x) < PAINT.WIDTH * 0.5 - 5.0 and absf(player.global_position.y - global_position.y) < 4.0
+	return player.is_on_floor() and absf(player.global_position.x - global_position.x) < PAINT.WIDTH * absf(global_scale.x) * 0.5 - 5.0 and absf(player.global_position.y - global_position.y) < 4.0
 func _physics_process(delta: float) -> void:
 	if not powered:
 		return

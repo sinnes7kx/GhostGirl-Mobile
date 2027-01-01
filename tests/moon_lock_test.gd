@@ -73,7 +73,21 @@ func _run() -> void:
 		await frames(1)
 	print("upper ",p.position," lift ",lift.position," phase ",lift.phase)
 	check(lift.phase >= 0.999 and p.position.y < 440 and p.is_on_floor(), "real lift carries player to upper gallery")
-	await move_to(p,1065)
+	# The narrow lift leaves a gap to the gallery: run and jump it.
+	Input.action_press("move_right")
+	for i in 120:
+		await frames(1)
+		if p.position.x>lift.position.x+40.0:
+			break
+	Input.action_press("jump")
+	for i in 120:
+		await frames(1)
+		if p.position.x>=1085.0:
+			break
+	Input.action_release("jump")
+	Input.action_release("move_right")
+	await frames(30)
+	check(p.is_on_floor() and absf(p.position.y-430.0)<4.0,"jumps the gap to the upper gallery")
 	print("upper seal from ",p.position)
 	await cast()
 	check(room.upper_powered and ring.visible, "actual second cast reveals hook ring")
@@ -93,7 +107,7 @@ func _run() -> void:
 		if not tested_latch and p.hook_state == Player.Hook.SWINGING:
 			check(ring.visible, "permanently revealed ring remains visible while attached")
 			tested_latch = true
-		if not released and p.hook_state == Player.Hook.SWINGING and p.position.x > 1390 and p.velocity.x > 0:
+		if not released and p.hook_state == Player.Hook.SWINGING and p.position.x > ring.position.x + 150.0 and p.velocity.x > 0:
 			Input.action_press("jump")
 			await frames(1)
 			Input.action_release("jump")
