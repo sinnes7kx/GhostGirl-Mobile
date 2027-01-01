@@ -51,7 +51,7 @@ func _ready() -> void:
 	if not str(look.get("slot", "")) in ["dress", "hairstyle"]:
 		var mine := _instance()
 		_piece = TextureRect.new()
-		_piece.texture = Cosmetics.hook_texture_for(mine) if str(look.get("slot", "")) == "hook" else Cosmetics.wearable_texture(item_id)
+		_piece.texture = Cosmetics.hook_texture_for(mine) if str(look.get("slot", "")) == "hook" else Cosmetics.single_texture(item_id)
 		_piece.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_piece.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_piece.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -46,7 +46,6 @@ var _foot_side := false
 var _cast_released := false
 var _cast_facing := 1
 var _moon_arc: MoonArc
-const ARC_CENTER := Vector2(4.0, -58.0)  ## her shoulders: the arcs of her throws turn around them
 
 const SPEED := 260.0
 const ACCEL := 2200.0
@@ -252,6 +251,7 @@ func _ready() -> void:
 	cam.make_current()
 
 	_moon_arc = MoonArc.new()
+	_moon_arc.sprite = _sprite
 	add_child(_moon_arc)
 	move_child(_moon_arc, _visuals.get_index())  # behind her, so it never crosses her face
 
@@ -708,6 +708,9 @@ func _update_hook(delta: float) -> void:
 				return
 			facing = 1 if hook_target.global_position.x >= global_position.x else -1
 			_hook_windup += delta
+			var swung: float = _hook_action.swing_time(_hook_windup)
+			if swung >= 0.0:
+				_moon_arc.follow(_hook_action.clip, swung, facing)
 			if _hook_windup >= HookAction.WINDUP:
 				if hand_position().distance_to(hook_target.global_position) > hook_range or not _clear_line(hand_position(), hook_target):
 					release_hook(false)
@@ -716,7 +719,7 @@ func _update_hook(delta: float) -> void:
 				_hook_trail.clear()
 				hook_state = Hook.FLYING
 				_hook_audio.cue("launch", hook_tip)
-				_swing_arc(hook_target.global_position - hook_tip)
+				_moon_arc.follow(_hook_action.clip, HookAction.LAUNCH[_hook_action.clip], facing)
 		Hook.FLYING:
 			if not is_instance_valid(hook_target):
 				release_hook(false)
@@ -765,6 +768,8 @@ func _update_hook(delta: float) -> void:
 
 
 func release_hook(boost: bool) -> void:
+	if hook_state == Hook.WINDUP:
+		_moon_arc.stop()
 	if hook_state != Hook.IDLE:
 		_hook_cooldown = hook_cooldown
 	if hook_state != Hook.IDLE and not _fading and is_instance_valid(_hook_audio):
@@ -929,18 +934,13 @@ func throw() -> void:
 	var origin := throw_origin()
 	var launch := throw_velocity()
 	GameplayFeedback.play_at(self,"throw",origin,0.9)
-	_swing_arc(launch)
+	_moon_arc.follow("object_throw", ObjectAnimation.THROW_RELEASE, _object_facing if _object_phase == ObjectPhase.THROW else facing)
 	punch_squash(-0.4)
 	kick_camera(Vector2(float(facing), -0.3), 0.45)
 	crate.global_position = origin
 	PhysicsServer2D.body_set_state(crate.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, Transform2D(0.0, origin))
 	crate.linear_velocity = launch
 	PhysicsServer2D.body_set_state(crate.get_rid(), PhysicsServer2D.BODY_STATE_LINEAR_VELOCITY, launch)
-
-
-## A crescent of moonlight around a throw or a spell.
-func _swing_arc(aim: Vector2, tint := MoonArc.MOON) -> void:
-	_moon_arc.sweep(ARC_CENTER * Vector2(facing, 1.0), Vector2(absf(aim.x) * facing, aim.y), tint)
 
 
 func set_down() -> void:
@@ -1097,7 +1097,7 @@ func _release_moon_spell() -> void:
 	get_parent().add_child(orb)
 	orb.global_position = origin
 	orb.reset_physics_interpolation()
-	_swing_arc(orb.aim_axis, orb.moon_tint)
+	_moon_arc.follow("spell_cast", 0.08, _cast_facing, orb.moon_tint)
 	kick_camera(Vector2(-_cast_facing,-0.2),0.35)
 	GameplayFeedback.play_at(self,"spell_launch",origin,1.0,false)
 	moon_spell_cast.emit(origin, _cast_facing)
@@ -1115,6 +1115,8 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 	if is_instance_valid(_held_hook):
 		# Once thrown, the hook is drawn at the end of its chain instead.
 		_held_hook.set_allowed(hook_state == Hook.IDLE or hook_state == Hook.WINDUP)
+		if hook_state != Hook.WINDUP or not _hook_action.pushing:
+			_held_hook.swing = NAN
 	if _casting:
 		_idle_time = 0.0
 		return
@@ -1122,6 +1124,8 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 		if _object_phase != ObjectPhase.NONE:
 			match _object_phase:
 				ObjectPhase.THROW:
+					if _object_time < ObjectAnimation.RELEASE:
+						_moon_arc.follow("object_throw", ObjectAnimation.throw_time(_object_time), _object_facing)
 					ObjectAnimation.pose(_sprite, "object_throw", ObjectAnimation.throw_time(_object_time), _object_facing)
 				ObjectPhase.DROP:
 					ObjectAnimation.pose(_sprite, "object_pickup", ObjectAnimation.drop_time(_object_time), _object_facing)
@@ -1155,6 +1159,9 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 		pose_direction = _hook_action.direction if absf(dx) < 12.0 else (1 if dx > 0.0 else -1)
 	var walking := _is_walking()
 	if _hook_action.update(_sprite, windup, tethered, _hook_windup, pose_direction, delta, carried != null, walking or not is_on_floor()):
+		if windup and _hook_action.pushing and is_instance_valid(_held_hook):
+			_held_hook.slide = _hook_action.slide()
+			_held_hook.swing = _hook_action.shaft()
 		_idle_time = 0.0
 		return
 	# The end of a throw is only for show: anything else she does cuts it short.
@@ -1224,6 +1231,12 @@ func _draw_hook_aim() -> void:
 const COSMETIC_MOTION := preload("res://effects/cosmetic_motion.gd")
 const PAINTED_FX := preload("res://art/painted_texture_source.gd")
 
+func _seen_tip(tip: Vector2, hand_gap: Vector2) -> Vector2:
+	if hook_state!=Hook.FLYING:
+		return to_local(tip)
+	return to_local(tip)+hand_gap*(1.0-smoothstep(0.0,140.0,hand_position().distance_to(tip)))
+
+
 func _draw_hook_tether() -> void:
 	var from := to_local(hand_position())
 	var visuals := _sprite.get_parent() as Node2D
@@ -1231,7 +1244,15 @@ func _draw_hook_tether() -> void:
 		from = to_local(visuals.to_global(_hook_swing.grip(_sprite)))
 	else:
 		from = to_local(visuals.to_global(_hook_action.visual_hand(_sprite,visuals.to_local(hand_position()))))
-	var to := to_local(hook_tip)
+	# The chain is measured from a fixed point; what we see leaves her painted hand and joins the real path on the way.
+	var hand_gap := from-to_local(hand_position())
+	var to := _seen_tip(hook_tip,hand_gap)
+	var long_hook: Dictionary = Cosmetics.hook_appearance()
+	if hook_state==Hook.FLYING and long_hook.get("cells",Vector2i.ONE)!=Vector2i.ONE and is_instance_valid(hook_target):
+		# A scythe leaves her hands from where she held it, not from its head.
+		var ahead := float(long_hook.size)*(1.0-float(long_hook.grip.x)-HeldHook.SLIDE)
+		var left := to.distance_to(to_local(hook_target.global_position))
+		to = to.move_toward(to_local(hook_target.global_position),minf(ahead*(1.0-smoothstep(0.0,140.0,hand_position().distance_to(hook_tip))),left))
 	var distance := from.distance_to(to)
 	if distance < 1.0:
 		return
@@ -1242,7 +1263,7 @@ func _draw_hook_tether() -> void:
 	# Short, tapered flight trail. No persistent glow rope.
 	for i in range(1, _hook_trail.size()):
 		var strength := float(i) / float(HOOK_TRAIL_LIMIT)
-		draw_line(to_local(_hook_trail[i - 1]), to_local(_hook_trail[i]), Color(chain_tint.lerp(Color.WHITE, 0.4), strength * 0.26), 1.0 + strength * 2.0, true)
+		draw_line(_seen_tip(_hook_trail[i - 1],hand_gap), _seen_tip(_hook_trail[i],hand_gap), Color(chain_tint.lerp(Color.WHITE, 0.4), strength * 0.26), 1.0 + strength * 2.0, true)
 	# Draw a tension-aware curved metal chain between the real hand and tip.
 	# Fully latched hooks remain almost straight. No change to rope physics.
 	var slack := 0.85 if hook_state==Hook.FLYING else 0.10
@@ -1268,6 +1289,9 @@ func _draw_hook_tether() -> void:
 	var terminal := COSMETIC_MOTION.chain_point(from,to,bend,0.97)
 	var head_angle := (to-terminal).angle()
 	if hook_state==Hook.FLYING:
+		if is_instance_valid(hook_target):
+			# Just out of her hand the chain still hangs in a loop; the hook already points where it flies.
+			head_angle = lerp_angle((to_local(hook_target.global_position)-to).angle(),head_angle,smoothstep(50.0,150.0,distance))
 		head_angle += sin(_hook_fx_clock*TAU*3.0)*0.075
 	elif _hook_impact_left>0.0:
 		var hit_life := _hook_impact_left/HOOK_IMPACT_DURATION
@@ -1277,13 +1301,27 @@ func _draw_hook_tether() -> void:
 		var head_tint: Color = appearance.get("head_tint",Color.WHITE)
 		var shimmer := 0.035*pow(maxf(0.0,sin(_hook_fx_clock*TAU*0.5)),8.0)
 		var area := Rect2(-31.0,-14.0,35.0,28.0)
+		var long := float(appearance.get("size",33.0))
+		var part := Rect2(Vector2.ZERO,head.get_size())
+		var cells: Vector2i = appearance.get("cells",Vector2i.ONE)
+		if cells!=Vector2i.ONE:
+			# Thrown, it whirls round its own shaft; on the target its blade hangs down and hooks in.
+			var whirl := _hook_fx_clock*2.2 if hook_state==Hook.FLYING else sin(_hook_fx_clock*1.1)*0.04
+			part = HeldHook.part_at(cells,whirl)
+			part = Rect2(part.position*head.get_size(),part.size*head.get_size())
+			var tall := long*part.size.y/part.size.x
+			area = Rect2(4.0-long,-tall*(0.5 if hook_state==Hook.FLYING else 0.66),long,tall)
+		elif long>40.0:
+			# A scythe keeps its own shape; the blade, not the shaft, sits on the target.
+			var tall := long*float(head.get_height())/float(head.get_width())
+			area = Rect2(4.0-long,-tall*0.62,long,tall)
 		if float(appearance.get("drift",0.0))>0.0:
 			if _drifting_head==null:
 				_drifting_head = DRIFTING.new()
 				add_child(_drifting_head)
 			_drifting_head.lay(head,area,to,head_angle,head_tint.lerp(Color.WHITE,shimmer),appearance.drift)
 		else:
-			draw_texture_rect(head,area,false,head_tint.lerp(Color.WHITE,shimmer))
+			draw_texture_rect_region(head,area,part,head_tint.lerp(Color.WHITE,shimmer))
 	draw_set_transform(Vector2.ZERO)
 
 

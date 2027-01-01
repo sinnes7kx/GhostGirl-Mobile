@@ -1,6 +1,6 @@
 extends "res://tests/cosmetic_motion_render_test.gd"
 ## Every hook, spell, headpiece, pair of wings and trail that can be found shows on its Wardrobe card, owned or not.
-const NEW := [["hook_dark_matter","hook_reaper_crescent","hook_prism_aurora"],["glow_orrery","glow_void_rose","glow_prism_swirl"],
+const NEW := [["hook_dark_matter","hook_reaper_crescent","hook_prism_aurora","hook_soul_reaper"],["glow_orrery","glow_void_rose","glow_prism_swirl"],
 	["crown_bramble_ruby","horns_violet_reaper","horns_prism","clockwork_crown"],[],["trail_crimson_petals","trail_violet_petals","trail_prism_stardust","trail_golden_hours"]]
 
 func _run() -> void:

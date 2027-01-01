@@ -541,7 +541,7 @@ func completion_destination() -> String:
 	return "res://ui/main_menu.tscn"
 
 func _show_achievement_reward(drop: Dictionary, completed: Callable = Callable()) -> void:
-	var texture := Cosmetics.wearable_texture(str(drop.get("id","")))
+	var texture := Cosmetics.single_texture(str(drop.get("id","")))
 	if texture==null:
 		if completed.is_valid():
 			completed.call()

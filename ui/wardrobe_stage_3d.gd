@@ -253,6 +253,15 @@ func _make(slot: String, id: String, instance: Dictionary, texture: Texture2D) -
 					piece.add_child(other)
 			return piece
 		"companion":
+			var cells := Cosmetics.cells(id)
+			if cells != Vector2i.ONE:
+				var extent := Vector2.ONE * float(Cosmetics.item(id).size) / ATLASES.ART_SCALE / UNIT
+				var pet := _relief(extent, Vector2i(4, 4), 0.0)
+				var own := pet.material_override as ShaderMaterial
+				own.set_shader_parameter("body", texture)
+				own.set_shader_parameter("tint", Color.WHITE.lerp(tint, 0.30))
+				pet.set_meta("cells", cells)
+				return pet
 			return _drifting(_painting(texture, 26.0, Color.WHITE.lerp(tint, 0.30), 0.07, 0.3), Cosmetics.drift(id))
 		"spell_glow":
 			return _drifting(_painting(texture, 24.0, Color(Color.WHITE.lerp(tint, 0.35), 0.9), 0.05, 1.0), Cosmetics.drift(id))
@@ -280,6 +289,21 @@ func _wings(id: String, texture: Texture2D, tint: Color) -> Node3D:
 	return both
 
 func _hook(held: Dictionary) -> Node3D:
+	var path := str(held.get("model", ""))
+	if path != "" and ResourceLoader.exists(path):
+		# Its own origin is where she holds it, and it is one unit long.
+		var whole := (load(path) as PackedScene).instantiate() as Node3D
+		whole.scale = Vector3.ONE * float(held.size) / ATLASES.ART_SCALE / UNIT
+		whole.rotation.y = 0.5   # the end of the shaft passes in front of her skirt, not through it
+		var metal := ShaderMaterial.new()
+		metal.shader = preload("res://ui/wardrobe_weapon.gdshader")
+		metal.set_shader_parameter("tint", held.get("head_tint", Color.WHITE))
+		for part: MeshInstance3D in whole.find_children("*", "MeshInstance3D", true, false):
+			part.material_override = metal
+		var fist := Node3D.new()
+		fist.set_meta("angle", float(held.get("grip_angle", 0.21)))
+		fist.add_child(whole)
+		return fist
 	var texture: Texture2D = held.head
 	var used := Rect2(Vector2.ZERO, texture.get_size())
 	var pixels := texture.get_image()
@@ -287,7 +311,7 @@ func _hook(held: Dictionary) -> Node3D:
 		used = Rect2(pixels.get_used_rect())
 	# held_hook.gd measures its size and its grip on the painted part, whatever margin the file has.
 	var longest := maxf(texture.get_width(), texture.get_height())
-	var piece := _drifting(_painting(texture, 33.0 * longest / used.size.x, held.get("head_tint", Color.WHITE), 0.05), held.get("drift", 0.0))
+	var piece := _drifting(_painting(texture, float(held.get("size", 33.0)) * longest / used.size.x, held.get("head_tint", Color.WHITE), 0.05), held.get("drift", 0.0))
 	var grip: Vector2 = used.position + held.get("grip", Vector2(0.13, 0.62)) * used.size - texture.get_size() * 0.5
 	var scale_of := (piece.mesh as PlaneMesh).size.x / texture.get_width()
 	piece.position = Vector3(-grip.x, grip.y, 0.0) * scale_of
@@ -457,6 +481,10 @@ func _place(slot: String, piece: Node3D, clip: Dictionary, cell: int) -> void:
 			var angle := _clock * 0.45 + 2.4
 			piece.position = Vector3(cos(angle) * 1.05, 1.75 + sin(_clock * 2.0) * 0.08, sin(angle) * 0.85)
 			piece.rotation.y = -yaw
+			if piece.has_meta("cells"):
+				var cells: Vector2i = piece.get_meta("cells")
+				var part := ACCESSORIES.pet_cell(cells, _clock, 1)
+				((piece as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("region", Vector4(part.position.x, part.position.y, part.size.x, part.size.y))
 		"spell_glow":
 			var hands := Vector2(clip.hands[cell * 2], clip.hands[cell * 2 + 1])
 			piece.position = _from_feet(hands, girl_depth + 0.35) + Vector3(0.35, 0.42 + sin(_clock * 2.0) * 0.05, 0.0)

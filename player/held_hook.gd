@@ -5,8 +5,20 @@ const Atlases = preload("res://player/animation_atlases.gd")
 const HANDLE := preload("res://player/held_hook.gdshader")
 @export_range(10.0, 80.0, 1.0) var size := 33.0   ## width in world pixels
 var allowed := true
+var swing := NAN:   ## the angle of a weapon she swings with both arms, instead of the one of her fist
+	set(value):
+		if is_same(value, swing): return
+		swing = value
+		show_behind_parent = not is_nan(value)   # her hands, her hair and her body are all in front of it
+		queue_redraw()
 var _head: Texture2D
+var _size := 0.0   ## of a hook with a length of its own
+const SLIDE := 0.17   ## share of a long shaft she moves her hands up when she swings it
+var slide := 0.0
 var _tint := Color.WHITE
+var _cells := Vector2i.ONE   ## of a weapon drawn from all round its shaft
+var _clock := 0.0
+var _shown_cell := 0
 var _grip := Vector2(0.13, 0.62)
 var _angle := 0.0
 var _used := Rect2(0, 0, 1, 1)
@@ -27,14 +39,31 @@ func set_hook(look: Dictionary) -> void:
 	_tint = look.get("head_tint", Color.WHITE)
 	_grip = look.get("grip", Vector2(0.13, 0.62))
 	_angle = look.get("grip_angle", 0.21)
+	_size = look.get("size", 0.0)
 	(material as ShaderMaterial).set_shader_parameter("drift", look.get("drift", 0.0))
-	if _head != null:
+	_cells = look.get("cells", Vector2i.ONE)
+	_used = part_at(_cells, 0)
+	set_process(_cells != Vector2i.ONE)
+	if _head != null and _cells == Vector2i.ONE:
 		# The handle is measured on the painted part, whatever margin the file has.
 		var pixels := _head.get_image()
 		if pixels != null and (not pixels.is_compressed() or pixels.decompress() == OK):
 			_used = Rect2(pixels.get_used_rect())
 			_used = Rect2(_used.position / _head.get_size(), _used.size / _head.get_size())
 	queue_redraw()
+
+## The picture, as a share of the whole file, of a weapon rolled `turns` times round its shaft.
+static func part_at(cells: Vector2i, turns: float) -> Rect2:
+	var i := posmod(roundi(turns * cells.x * cells.y), cells.x * cells.y)
+	return Rect2(Vector2(i % cells.x, i / cells.x) / Vector2(cells), Vector2.ONE / Vector2(cells))
+
+## She rolls the shaft in her fist a little, so its blade comes towards us and goes back.
+func _process(delta: float) -> void:
+	_clock += delta
+	var part := part_at(_cells, sin(_clock * 1.1) * 0.11)
+	if part != _used:
+		_used = part
+		queue_redraw()
 
 func set_allowed(value: bool) -> void:
 	if value != allowed:
@@ -45,6 +74,8 @@ func set_allowed(value: bool) -> void:
 func strength() -> float:
 	if not allowed or _head == null or _sprite == null:
 		return 0.0
+	if not is_nan(swing):
+		return 1.0
 	return smoothstep(0.35, 0.7, float(Atlases.values(_sprite, "grip")[3]))
 
 ## While she runs or jumps her fist tips far back; the hook follows only part of the way,
@@ -68,12 +99,15 @@ func _draw() -> void:
 	var v := Atlases.values(_sprite, "grip")
 	var hand := Vector2(v[0], v[1]) / Atlases.ART_SCALE
 	var pixels := _used.size * _head.get_size()
-	var extent := pixels * (size / Atlases.ART_SCALE / pixels.x)
-	var turn := Transform2D(lean(base, float(v[2])) + _angle, hand)
+	var extent := pixels * ((_size if _size > 0.0 else size) / Atlases.ART_SCALE / pixels.x)
+	var turn := Transform2D(lean(base, float(v[2])) + _angle if is_nan(swing) else swing, hand)
+	var held := _grip
+	if _cells != Vector2i.ONE and not is_nan(swing):
+		held.x += SLIDE * slide
 	var side := Vector2(-1.0 if _sprite.flip_h else 1.0, 1.0)
 	var points := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	for corner: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]:
-		points.append((turn * ((corner - _grip) * extent)) * side)
+		points.append((turn * ((corner - held) * extent)) * side)
 		uvs.append(_used.position + corner * _used.size)
 	draw_colored_polygon(points, Color(_tint, shown), uvs, _head)

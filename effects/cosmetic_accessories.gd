@@ -74,6 +74,8 @@ class Mote:
 var head: Texture2D
 var companion: Texture2D
 var _companion_drift := 0.0
+var _companion_cells := Vector2i.ONE
+var _companion_own_size := 0.0
 var _drifting: Sprite2D
 var wings: Texture2D
 var trail: Texture2D
@@ -127,6 +129,14 @@ func set_motion(speed: Vector2, grounded: bool) -> void:
 	_motion_velocity = speed
 	_grounded = grounded
 
+## A pet drawn from all round: it looks the way she goes, sways a little, and now and then turns once about itself.
+## The part of its picture to show, as a share of the whole.
+static func pet_cell(cells: Vector2i, clock: float, way: int) -> Rect2:
+	var count := cells.x*cells.y
+	var turn := 25.0*way+18.0*sin(clock*0.8)+360.0*smoothstep(7.4,9.0,fposmod(clock,9.0))
+	var i := posmod(roundi((28.0-turn)*count/360.0),count)
+	return Rect2(Vector2(i%cells.x,i/cells.x)/Vector2(cells),Vector2.ONE/Vector2(cells))
+
 func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_instance: Dictionary = {}, trail_instance: Dictionary = {}) -> void:
 	_head_id = str(head_instance.get("id",""))
 	_wing_id = str(wing_instance.get("id",""))
@@ -134,6 +144,8 @@ func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_in
 	head = Cosmetics.wearable_texture(_head_id)
 	companion = Cosmetics.wearable_texture(str(companion_instance.get("id","")))
 	_companion_drift = Cosmetics.drift(str(companion_instance.get("id",""))) if companion!=null else 0.0
+	_companion_cells = Cosmetics.cells(str(companion_instance.get("id","")))
+	_companion_own_size = float(Cosmetics.item(str(companion_instance.get("id",""))).get("size",0.0))
 	if _drifting!=null:
 		_drifting.hide()
 	wings = Cosmetics.wearable_texture(_wing_id)
@@ -350,7 +362,11 @@ func _draw() -> void:
 		var dims := companion.get_size()
 		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*companion_size*factor
 		var tint := Color.WHITE.lerp(companion_tint,0.30)
-		if _companion_drift>0.0:
+		if _companion_cells!=Vector2i.ONE:
+			var part := pet_cell(_companion_cells,_clock,facing)
+			extent = Vector2.ONE*_companion_own_size*factor
+			draw_texture_rect_region(companion,Rect2(at-extent*0.5,extent),Rect2(part.position*dims,part.size*dims),tint)
+		elif _companion_drift>0.0:
 			if _drifting==null:
 				_drifting = DRIFTING.new()
 				add_child(_drifting)

@@ -570,6 +570,8 @@ func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 		return
 	var texture: Texture2D = _cos.look_texture(str(entry.id))
 	if texture!=null:
+		if _cos.cells(str(entry.id))!=Vector2i.ONE or texture.get_width()>texture.get_height()*3:
+			texture = _cos.wardrobe_icon(str(entry.id))
 		icon.texture = texture
 		icon.modulate = Color.WHITE
 	elif entry.slot in ["dress","hairstyle","shoes"]:

@@ -6,7 +6,8 @@ const CLOCKWORK := "res://art/clockwork_nave/"
 const PAINTED_IDS := ["hook_silver_thorn","hook_moonclasp","wings_pale_moth","wings_nocturne","trail_rose_petals","trail_moon_dust","glow_rose_spark","glow_pale_wisp","halo_thorn","halo_moon","companion_pale_moth","companion_rose_wisp","veil_black_lace", "halo_ink_spore", "trail_jade_pollen", "companion_lantern_slug", "halo_jade_caps", "companion_vesper_moth", "trail_ember_spores",
 	"tiara_moon_pearl", "halo_crescent_stars", "horns_silver_imp", "comb_black_rose", "bow_moon_satin",
 	"hook_dark_matter", "hook_reaper_crescent", "hook_prism_aurora", "glow_orrery", "glow_void_rose", "glow_prism_swirl", "companion_lantern_moth", "companion_clockwork_owl", "companion_violet_butterfly", "companion_prism_butterfly",
-	"crown_bramble_ruby", "horns_violet_reaper", "horns_prism", "clockwork_crown", "trail_crimson_petals", "trail_violet_petals", "trail_prism_stardust", "trail_golden_hours"]
+	"crown_bramble_ruby", "horns_violet_reaper", "horns_prism", "clockwork_crown", "trail_crimson_petals", "trail_violet_petals", "trail_prism_stardust", "trail_golden_hours",
+	"hook_soul_reaper", "companion_little_reaper"]
 static var _cache: Dictionary = {}
 static func png(path: String) -> Texture2D:
 	if _cache.has(path):
