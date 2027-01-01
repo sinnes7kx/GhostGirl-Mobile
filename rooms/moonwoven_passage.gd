@@ -1,5 +1,6 @@
 extends Room
 ## All three rune states are permanent for this attempt; falling never resets them.
+const FITTINGS := preload("res://art/fittings.gd")
 var shortcut_used := false
 var _shortcut_hooked := false
 @onready var player: Player = $Player
@@ -52,6 +53,5 @@ func _draw() -> void:
 	# The painted fallback hall (Room._draw) supplies the chamber; only the
 	# small brass rune posts are drawn here.
 	for x in [700.0,1550.0,2260.0]:
-		draw_line(Vector2(x,800),Vector2(x,747),Color("a98b70"),3.0,true)
-		draw_arc(Vector2(x,730),13,0,TAU,24,Color("b69a7f"),2.0,true)
-		draw_circle(Vector2(x,730),4,Color("c6b6e3"))
+		FITTINGS.bar(self,Vector2(x,744),56.0,8.0,Color(1.2,1.05,0.92))
+		FITTINGS.seal(self,Vector2(x,730),12.0,Color("c6b6e3"),0.0)

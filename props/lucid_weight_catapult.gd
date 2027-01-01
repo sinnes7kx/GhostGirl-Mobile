@@ -8,17 +8,41 @@ signal fired
 @export var reload_missed_cargo := false
 @export var retry_seconds := 2.4
 const STONE := preload("res://props/conjured_moonstone.gd")
-const DECK := preload("res://art/clockwork_nave/clock_deck.png")
+const PAINT := preload("res://art/launcher_paint.gd")
+const MOTION := preload("res://props/launcher_motion.gd")
+const THROW_X := 110.0
+const THROW_WIDTH := 90.0
 var launches := 0
 var _spent := false
-var _kick := 0.0
+var _motion := MOTION.new()
+var _pressed := false
+var _lamps: Array[Sprite2D] = []
 var _flight_age := -1.0
+@onready var _weight_art := get_node_or_null("WeightDeck") as Sprite2D
 @onready var _throw_art := get_node_or_null("ThrowDeck") as Sprite2D
-@onready var _throw_rest := _throw_art.rotation if is_instance_valid(_throw_art) else 0.0
 @onready var cargo := get_node_or_null(cargo_path) as Crate
 
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if not _has_painted_decks():
+		return
+	_throw_art.flip_h = launch_velocity.x<0.0
+	# The lamps are a second picture over each deck, so they can be tinted.
+	for deck: Sprite2D in [_weight_art,_throw_art]:
+		var lamps := Sprite2D.new()
+		lamps.name = "Lamps"
+		lamps.texture = PAINT.PAD_GLOW if deck==_weight_art else PAINT.PLATE_GLOW
+		lamps.hframes = deck.hframes
+		lamps.vframes = deck.vframes
+		lamps.offset = deck.offset
+		lamps.flip_h = deck.flip_h
+		deck.add_child(lamps)
+		_lamps.append(lamps)
+
+func _has_painted_decks() -> bool:
+	return is_instance_valid(_weight_art) and is_instance_valid(_throw_art) and _weight_art.texture==PAINT.PAD and _throw_art.texture==PAINT.PLATE
+
 func _physics_process(delta: float) -> void:
-	_kick = move_toward(_kick,0.0,delta*3.0)
 	if reload_missed_cargo and _flight_age >= 0.0 and is_instance_valid(cargo) and not cargo.freeze:
 		_flight_age += delta
 		if _flight_age > retry_seconds:
@@ -42,18 +66,36 @@ func _physics_process(delta: float) -> void:
 			launches += 1
 			cargo.sleeping = false
 			cargo.linear_velocity = launch_velocity
-			_kick = 1.0
+			_motion.fire()
 			_flight_age = 0.0
-			GameplayFeedback.play_at(self,"support",global_position)
+			GameplayFeedback.play_at(self,"launcher",to_global(Vector2(THROW_X,-6)),0.85)
 			fired.emit()
-	if is_instance_valid(_throw_art):
-		_throw_art.rotation = _throw_rest - _kick * 0.35
+	if loaded and not _pressed:
+		GameplayFeedback.play_at(self,"launcher_arm",global_position,0.8,false)
+	_pressed = loaded
+	_motion.update(delta,_cargo_waiting())
+	_show_pose()
 	queue_redraw()
 
-func _draw() -> void:
-	if is_instance_valid(_throw_art):
+func _cargo_waiting() -> bool:
+	if not is_instance_valid(cargo) or cargo.freeze:
+		return false
+	var offset := to_local(cargo.global_position)
+	return absf(offset.x-THROW_X)<30.0 and absf(offset.y+22.0)<8.0
+
+func _show_pose() -> void:
+	if _lamps.is_empty():
 		return
-	draw_texture_rect(DECK,Rect2(-width*0.5,-4,width,18),false,Color(0.82,0.75,1.0))
-	draw_set_transform(Vector2(110,0),-_kick*0.35)
-	draw_texture_rect(DECK,Rect2(-45,-4,90,18),false,Color(0.82,0.75,1.0))
-	draw_set_transform(Vector2.ZERO)
+	_weight_art.frame = 1 if _pressed else 0
+	_throw_art.frame = _motion.pose()
+	for i in 2:
+		_lamps[i].frame = [_weight_art,_throw_art][i].frame
+	_lamps[0].self_modulate = MOTION.ARMED if _pressed else Color(MOTION.REST,0.7)
+	_lamps[1].self_modulate = _motion.lamp(true)
+
+func _draw() -> void:
+	_motion.wash(self,Vector2(THROW_X,4),THROW_WIDTH,true)
+	if not _lamps.is_empty():
+		return
+	PAINT.pad(self,_pressed,MOTION.ARMED if _pressed else Color(MOTION.REST,0.7))
+	PAINT.plate(self,Vector2(THROW_X,0),THROW_WIDTH,-1.0 if launch_velocity.x<0.0 else 1.0,_motion.pose(),_motion.lamp(true))

@@ -1,5 +1,6 @@
 extends StaticBody2D
 ## Solid once revealed. The brief materialization is purely visual.
+const FITTINGS := preload("res://art/fittings.gd")
 @export var length := 320.0
 @export var initially_powered := false
 var active := false
@@ -55,20 +56,18 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if not active:
-		for x in range(0,int(length),24):
-			draw_line(Vector2(x,5),Vector2(x+10,5),Color(0.62,0.51,0.77,0.18),1.0,true)
+		# Asleep: only a breath of the railing, so the gap still reads as a gap.
+		FITTINGS.railing(self,Rect2(0,0,length,28),Color(0.62,0.54,0.92,0.17))
 		return
-	draw_rect(Rect2(0,0,length,28),Color("322a48"))
-	draw_rect(Rect2(0,0,length,6),Color("d4b481") if mechanically_supported else Color("c6b5ec"))
-	for x in range(0,int(length),32):
-		var w := minf(32.0,length-float(x))
-		draw_rect(Rect2(x+1,7,w-2,19),Color("77658f"))
-		draw_line(Vector2(x+3,10),Vector2(x+w-4,24),Color("b5a2d0"),1.0,true)
-	draw_line(Vector2(0,28),Vector2(length,28),Color("9480ba"),2.0,true)
+	var glow := Rect2(0,0,length,28).grow_individual(26,24,26,22)
 	if mechanically_supported:
-		for x in range(0,int(length),64):
-			var end := minf(float(x)+64.0,length)
-			draw_line(Vector2(x,28),Vector2((float(x)+end)*0.5,50),Color("b79a71"),4,true)
-			draw_line(Vector2((float(x)+end)*0.5,50),Vector2(end,28),Color("b79a71"),4,true)
+		FITTINGS.railing(self,Rect2(0,0,length,28),Color(1.12,0.98,0.84))
+		var braces := maxi(1,roundi(length/64.0))
+		for i in braces+1:
+			FITTINGS.bar(self,Vector2(lerpf(4.0,length-4.0,float(i)/float(braces)),24),22.0,7.0,Color(1.15,1.0,0.86))
+		FITTINGS.bar(self,Vector2(0,46),length,7.0,Color(1.15,1.0,0.86),true)
 	else:
-		draw_rect(Rect2(0,-5,length,10),Color(0.8,0.62,1.0,0.12+0.25*(1.0-_reveal)))
+		draw_texture_rect(FITTINGS.GLOW,glow,false,Color(0.77,0.60,1.0,0.30+0.55*(1.0-_reveal)))
+		FITTINGS.railing(self,Rect2(0,0,length,28),Color(1.18,1.10,1.36,0.35+0.65*_reveal))
+	# The edge she walks on.
+	draw_rect(Rect2(0,0,length,2),Color("e9c88f") if mechanically_supported else Color("e6d8ff"))

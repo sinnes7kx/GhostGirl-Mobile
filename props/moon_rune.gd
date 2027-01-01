@@ -1,12 +1,13 @@
 extends Node2D
 ## Permanent, one-use puzzle rune. No timers and no resource cost.
 signal illuminated
-const LIGHT := preload("res://effects/interaction_light.gd")
+const FITTINGS := preload("res://art/fittings.gd")
 var active := false
 @export var unlocked := true
 var _bloom := 0.0
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_to_group("moon_orb_target")
 	set_process(false)
 
@@ -41,16 +42,9 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 func _draw() -> void:
-	var ink := Color("efd6ff") if active else (Color("a99ac6") if unlocked else Color("52485e"))
-	draw_circle(Vector2.ZERO,32,Color("211a30"))
-	draw_arc(Vector2.ZERO,30,0,TAU,48,Color("b89b78"),3.0,true)
-	draw_arc(Vector2.ZERO,24,0,TAU,48,ink,1.5,true)
-	if active:
-		LIGHT.halo(self,Vector2.ZERO,Vector2(118,118),Color("bfa3ec"),0.40+_bloom*0.28)
-	for i in 6:
-		var axis := Vector2.from_angle(float(i)*TAU/6.0)
-		draw_line(axis*30.0,axis*36.0,Color("b89b78"),3.0,true)
-	draw_arc(Vector2.ZERO,13,PI*0.25,PI*1.75,32,ink,3.0,true)
-	draw_circle(Vector2(5,-3),6,Color("211a30"))
+	var ink := Color("efd6ff") if active else Color("a99ac6")
+	var metal := Color.WHITE if unlocked or active else Color(0.55,0.52,0.62)
+	FITTINGS.seal(self,Vector2.ZERO,30.0,ink if unlocked or active else Color(ink,0.25),0.75+_bloom*0.25 if active else 0.0,metal)
 	if _bloom>0.0:
-		draw_arc(Vector2.ZERO,35.0+(1.0-_bloom)*42.0,0,TAU,48,Color(ink,_bloom*0.75),2.0,true)
+		var reach := 35.0+(1.0-_bloom)*52.0
+		draw_texture_rect(FITTINGS.GLOW,Rect2(-Vector2.ONE*reach,Vector2.ONE*reach*2.0),false,Color(ink,_bloom*0.8))

@@ -4,6 +4,7 @@ extends Node2D
 ## petals around a glowing hub, the coloured glass pulsing and the tracery
 ## turning very slowly, with a soft shaft of light. Decorative only. Cathedral
 ## theme; place in a plain bay (backdrop_window_pattern "-").
+const FITTINGS := preload("res://art/fittings.gd")
 const GLASS := preload("res://art/reflections/night_glass.png")
 const GLOW := preload("res://art/clockwork_nave/lantern_glow.png")
 
@@ -20,7 +21,7 @@ var _clock := 0.0
 
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -35,19 +36,10 @@ func _draw() -> void:
 	draw_texture_rect(GLOW, Rect2(Vector2(-radius, -radius) * 1.15, Vector2(radius, radius) * 2.3), false, Color(glass_tint.lerp(Color.WHITE, 0.2), 0.16 * pulse))
 	# Glass disc, tinted.
 	draw_texture_rect(GLASS, Rect2(Vector2(-radius, -radius), Vector2(radius, radius) * 2.0), false, Color(glass_tint, 0.5 * pulse))
-	var rot := _clock * spin
-	# Petal tracery: a ring of pointed-arch lobes that slowly turns.
-	for i in petals:
-		var a := rot + float(i) / float(petals) * TAU
-		var c := Vector2(cos(a), sin(a)) * radius * 0.55
-		var lobe_r := radius * 0.3
-		draw_arc(c, lobe_r, 0.0, TAU, 28, Color(stone, 0.9), 5.0, true)
-		draw_arc(c, lobe_r, 0.0, TAU, 28, Color(glass_tint.lerp(Color.WHITE, 0.5), 0.5 * pulse), 2.0, true)
-		draw_line(Vector2.ZERO, c, Color(stone, 0.9), 5.0, true)
-	# Stone rim.
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 72, Color(stone.darkened(0.2)), 10.0, true)
-	draw_arc(Vector2.ZERO, radius - 6.0, 0.0, TAU, 72, Color(stone.lerp(Color.WHITE, 0.3), 0.7), 2.5, true)
+	# Carved tracery, turning so slowly that only the light gives it away.
+	draw_set_transform(Vector2.ZERO, _clock * spin)
+	FITTINGS.tracery(self, Vector2.ZERO, radius, Color(stone.lerp(Color.WHITE, 0.45), 0.97))
+	draw_set_transform(Vector2.ZERO)
 	# Glowing hub.
 	var hub := radius * 0.16
-	draw_circle(Vector2.ZERO, hub, Color(Color.WHITE.lerp(glass_tint, 0.3), pulse))
-	draw_arc(Vector2.ZERO, hub + 4.0, 0.0, TAU, 32, Color(stone, 0.9), 3.0, true)
+	draw_texture_rect(FITTINGS.GLOW, Rect2(Vector2(-hub, -hub) * 2.0, Vector2(hub, hub) * 4.0), false, Color(glass_tint.lerp(Color.WHITE, 0.4), 0.8 * pulse))

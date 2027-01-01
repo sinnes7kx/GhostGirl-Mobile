@@ -1,4 +1,5 @@
 extends Node2D
+const FITTINGS := preload("res://art/fittings.gd")
 const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 ## Presentation only: floors, rings, gate and receiver follow the existing puzzle bodies.
 const ART := "res://art/weighed_door/"
@@ -73,24 +74,12 @@ func _draw() -> void:
 	var powered := bool(room.get_node("MoonLift").powered)
 	var lit := bool(room.get("upper_revealed"))
 	for x in [1300.0,1600.0]:
-		draw_line(Vector2(x,345),Vector2(x,850),Color("3a3038"),8,true)
-		draw_line(Vector2(x,345),Vector2(x,850),Color("9b7e5d"),3,true)
-		for y in range(350,850,33):
-			draw_circle(Vector2(x,y),2.1,Color("c7a87c"))
+		FITTINGS.bar(self,Vector2(x,345),505.0,10.0,Color(1.1,0.98,0.9))
 	if powered:
 		draw_polyline(PackedVector2Array([Vector2(1240,839),Vector2(1300,839),Vector2(1300,350)]),Color(0.84,0.70,0.46,0.50),2,true)
 	var seal: Vector2 = room.get_node("MoonSeal").position
 	var ink := Color("e4d7ff") if lit else Color("aa9bbb")
-	if lit:
-		for i in range(4,0,-1):
-			draw_circle(seal,26+i*10,Color(0.65,0.50,1.0,0.045))
-	draw_circle(seal,24,Color("30283d"))
-	draw_arc(seal,24,0,TAU,48,Color("c3a880"),2,true)
-	draw_arc(seal,19,0,TAU,48,ink,1.3,true)
-	draw_arc(seal,12,PI*0.42,PI*1.72,32,ink,3,true)
-	for i in 4:
-		var a := TAU*float(i)/4 + PI/4
-		draw_circle(seal+Vector2(cos(a),sin(a))*29,2.1,ink)
+	FITTINGS.seal(self,seal,24.0,ink,0.85 if lit else 0.0)
 	for key in ["LowerRing","UpperRing"]:
 		var ring: HookRing = room.get_node(key)
 		if not ring.visible or not ring.highlighted:

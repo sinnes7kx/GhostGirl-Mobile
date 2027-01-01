@@ -1,5 +1,6 @@
 @tool
 extends Node2D
+const FITTINGS := preload("res://art/fittings.gd")
 const PROP_PAINT := preload("res://art/biome_prop_paint.gd")
 ## Painted archive, provisional observatory. Geometry remains independent.
 @export var stone_coping := false
@@ -81,11 +82,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 func _seal(pos: Vector2, lit: bool) -> void:
 	var ink := Color("e8d1ff") if lit else Color("aa9bbb")
-	if lit:
-		draw_circle(pos,35,Color(0.7,0.5,1.0,0.12))
-	draw_circle(pos,23,Color("32283f"))
-	draw_arc(pos,23,0,TAU,48,Color("ba9b71"),2,true)
-	draw_arc(pos,13,PI*0.4,PI*1.7,32,ink,3,true)
+	FITTINGS.seal(self,pos,24.0,ink,0.85 if lit else 0.0)
 ## The painted gallery at its own proportions: shallow floors crop its arches,
 ## deep ones repeat them in shadow.
 func _gallery(at: Vector2, dimensions: Vector2) -> void:
@@ -128,7 +125,7 @@ func _draw() -> void:
 		return
 	if gravity_room:
 		for x in [25.0,175.0]:
-			draw_line(Vector2(x,390),Vector2(x,850),Color("a18a69"),3,true)
+			FITTINGS.bar(self,Vector2(x,390),460.0,8.0,Color(1.1,0.98,0.9))
 		var cargo: Crate = room.get_node("Crate")
 		var plate: PressurePlate = room.get_node("Plate")
 		var weight := PROP_PAINT.installed("weight",cargo.prop_biome)
@@ -145,13 +142,13 @@ func _draw() -> void:
 	else:
 		for rail in [Vector3(150,620,1080),Vector3(1450,160,620)]:
 			for x in [rail.x-150,rail.x+150]:
-				draw_line(Vector2(x,rail.y),Vector2(x,rail.z),Color("8c7358"),4,true)
+				FITTINGS.bar(self,Vector2(x,rail.y),rail.z-rail.y,9.0,Color(1.1,0.98,0.9))
 		_seal(room.get_node("LowerSeal").position,bool(room.get("entry_powered")))
 		_seal(room.get_node("UpperSeal").position,int(room.get("stage")) >= 6)
 		var ring: HookRing = room.get_node("Ring")
-		draw_line(Vector2(870,190),Vector2(1400,190),Color("745e4c"),8,true)
+		FITTINGS.bar(self,Vector2(870,190),530.0,11.0,Color(1.1,0.98,0.9),true)
 		for x in [910.0,1290.0,1370.0]:
-			draw_circle(Vector2(x,190),8,Color("c3a77c"))
+			FITTINGS.seal(self,Vector2(x,190),7.0,Color("c6b6e3"),0.0)
 		if _ring_texture!=null:
 			draw_texture_rect(_ring_texture,Rect2(ring.position-Vector2(21,22),Vector2(42,44)),false,Color(1.5,1.3,1.5) if ring.highlighted else Color.WHITE)
 		var stage: int = room.get("stage")
