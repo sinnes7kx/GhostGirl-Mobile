@@ -27,6 +27,7 @@ var _preview_color := Color.WHITE
 var _preview_icon: TextureRect
 var _mirror: Control
 var _preview_look: Dictionary = {}
+var _preview_skin: Dictionary = {} ## the entry of Cosmetics.SKINS being looked at, if any
 var _preview_entry: Dictionary = {}
 var _tint_picker: OptionButton
 var _craft_button: Button
@@ -119,7 +120,7 @@ func _process(delta: float) -> void:
 	var clip := "stroll" if moving else "hook_idle"
 	_reflection.flip_h = not _ghost.flip_h
 	for sprite: Sprite2D in [_ghost, _reflection]:
-		ATLASES.show_cell(sprite, GIRL_FRAMES, clip + "_right", ATLASES.frame_at(clip, _time))
+		ATLASES.show_cell(sprite, GIRL_FRAMES, clip + "_right", ATLASES.frame_at(clip, _time, ATLASES.figure(_cos.clothes_for(_preview_look))))
 		sprite.offset = ATLASES.offset(-1 if sprite.flip_h else 1)
 		ATLASES.wear(sprite, _cos.clothes_for(_preview_look))
 	_layout_world()
@@ -288,7 +289,7 @@ func _build_ui() -> void:
 	_collection_back = _collection_canvas.get_node("Back")
 	_style_painted_button(_collection_back,null,_close_shop)
 	_collection_tabs = _collection_canvas.get_node("CategoryFilters")
-	for spec in [["All","*"],["Dresses","dress"],["Hair","hairstyle"],["Shoes","shoes"],["Hooks","hook"],["Spells","spell_glow"],["Accessories","accessories"]]:
+	for spec in [["All","*"],["Skins","skin"],["Dresses","dress"],["Hair","hairstyle"],["Shoes","shoes"],["Hooks","hook"],["Spells","spell_glow"],["Accessories","accessories"]]:
 		var filter_key: String = spec[1]
 		var tab := _collection_tabs.get_node(spec[0]) as Button
 		_style_authored_button(tab,_select_collection_filter.bind(filter_key))
@@ -489,6 +490,7 @@ func _close_shop() -> void:
 func _reset_preview() -> void:
 	_preview_id = ""
 	_preview_entry.clear()
+	_preview_skin = {}
 	_preview_look = _cos.equipped_look()
 	_preview_color = _cos.dress_color()
 	if is_instance_valid(_preview):
@@ -501,6 +503,8 @@ func _reset_preview() -> void:
 		_show_look()
 		_tint_picker.hide()
 		_sync_crafting()
+		if _cos.FITTED_SLOTS.any(func(slot: String) -> bool: return not _cos.fits(slot,_preview_look) and not _cos.worn_instance(slot).is_empty()):
+			_notice.text = WAITING
 
 ## Both views always wear the same look, so switching never changes what is being tried on.
 func _show_look() -> void:
@@ -518,7 +522,23 @@ func _fixed_owned(entry: Dictionary) -> bool:
 			return true
 	return false
 
+const WAITING := "Her own dress and hair wait for the other skin."
+const UNFIT := "Does not fit this skin yet."
+
+## The whole of her changes, so what she wears is kept and only what fits is shown.
+func _try_skin(entry: Dictionary) -> void:
+	_reset_preview()
+	_preview_skin = entry
+	_preview_id = "skin:"+str(entry.id)
+	_preview_look["skin"] = entry.id
+	_preview.text = entry.name
+	_details.text = "Skin"
+	_mark_card(_preview_id)
+	_show_look()
+	_sync_crafting()
+
 func _try_on(entry: Dictionary, tint: int = 0, owned_index: int = -1) -> void:
+	_preview_skin = {}
 	if not _cos.cosmetic_art_available(str(entry.id)):
 		# Nothing to try on, so she keeps what she has on.
 		_preview_id = str(entry.id)
@@ -534,6 +554,7 @@ func _try_on(entry: Dictionary, tint: int = 0, owned_index: int = -1) -> void:
 	tint = clampi(tint,0,entry.tints.size()-1)
 	_preview_id = str(entry.id)
 	_preview_entry = entry.duplicate(true)
+	_preview_look["skin"] = _cos.skin
 	_preview_look[str(entry.slot)] = {"id":entry.id,"tint":tint}
 	_preview_color = _cos.dress_color_for(_preview_look.get("dress",{}))
 	_selected = _owned_index(str(entry.id),tint) if owned_index<0 else owned_index
@@ -607,6 +628,10 @@ func _refresh_cards() -> void:
 		restore.disabled = true
 		_cards.add_child(restore)
 	else:
+		if _matches_slot("skin"):
+			for entry: Dictionary in _cos.SKINS:
+				if _cos.skin_available(str(entry.id)):
+					_add_skin_card(entry)
 		for i in _cos.owned.size():
 			var entry: Dictionary = _cos.item(_cos.owned[i].id)
 			if _matches_slot(str(entry.get("slot",""))):
@@ -623,6 +648,21 @@ func _refresh_cards() -> void:
 
 func _seen_count() -> int:
 	return _cos.CATALOG.filter(func(entry: Dictionary) -> bool: return _cos.has_seen(str(entry.id))).size()
+
+func _add_skin_card(entry: Dictionary) -> void:
+	var card := preload("res://ui/cosmetic_card.tscn").instantiate() as Button
+	_cards.add_child(card)
+	MENU_ART.FEEDBACK.attach(card)
+	card.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	var id := "skin:"+str(entry.id)
+	card.set_meta("cosmetic",id)
+	card.set_meta("owned_index",-1)
+	card.tooltip_text = "%s · Skin" % entry.name
+	(card.get_node("Rarity") as Label).hide()
+	_show_dress(card.get_node("Icon"),_cos.clothes_for({"skin":entry.id}))
+	(card.get_node("Mark") as Label).visible = _cos.skin==entry.id
+	card.pressed.connect(_try_skin.bind(entry))
+	_glow(card,id==_preview_id)
 
 func _add_card(entry: Dictionary, index: int) -> void:
 	var card := preload("res://ui/cosmetic_card.tscn").instantiate() as Button
@@ -650,6 +690,9 @@ func _add_card(entry: Dictionary, index: int) -> void:
 	card.tooltip_text = "%s · %s" % [entry.name,entry.tints[tint][0]]
 	if index == -2:
 		icon.modulate = Color(0.74,0.71,0.82,0.85)
+	if not _store_mode and not _cos.fits(str(entry.slot),_cos.equipped_look()):
+		icon.modulate = Color(0.6,0.57,0.7,0.4)
+		card.tooltip_text += " · "+UNFIT
 	(card.get_node("Mark") as Label).visible = index>=0 and int(_cos.equipped.get(str(entry.slot),-1))==index
 	card.pressed.connect(func() -> void: _try_on(entry,tint,index))
 	_glow(card,str(entry.id)==_preview_id and (index<0 or index==_selected))
@@ -677,6 +720,11 @@ func _owned_index(id: String, tint: int) -> int:
 	return found
 
 func _wear_selected() -> void:
+	if not _preview_skin.is_empty():
+		var skin := _preview_skin
+		_cos.choose_skin(str(skin.id))
+		_try_skin(skin)
+		return
 	if _store_mode or _selected<0:
 		return
 	var entry := _preview_entry.duplicate(true)
@@ -870,7 +918,11 @@ func _sync_crafting() -> void:
 	var reason: String = _cos.craft_status(id,_tint_picker.selected) if chosen else ""
 	_craft_button.visible = seen and not _store_mode and _selected<0
 	_craft_button.disabled = not chosen or not reason.is_empty()
-	_wear_button.visible = chosen and not _craft_button.visible
+	_wear_button.visible = (chosen or not _preview_skin.is_empty()) and not _craft_button.visible
+	if not _preview_skin.is_empty():
+		_wear_button.disabled = _cos.skin==_preview_skin.id
+		_wear_button.text = "Chosen" if _wear_button.disabled else "Choose"
+		_notice.text = str(_preview_skin.note)
 	if not chosen:
 		return
 	_notice.text = ""
@@ -888,6 +940,11 @@ func _sync_crafting() -> void:
 		_wear_button.disabled = true
 		_wear_button.text = "Not earned yet" if not _preview_entry.get("preview_only",false) else "Coming later"
 		_notice.text = _cos.unlock_requirement(_preview_entry)
+	if not _store_mode and not _cos.fits(str(_preview_entry.slot),_preview_look):
+		if _wear_button.visible:
+			_wear_button.disabled = true
+			_wear_button.text = "Other skin only"
+		_notice.text = UNFIT+(" It is kept for the other." if seen else "")
 
 func _craft_selected() -> void:
 	if _store_mode or _preview_entry.is_empty():

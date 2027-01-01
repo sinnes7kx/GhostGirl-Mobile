@@ -1183,7 +1183,7 @@ func _animate(_axis: float, delta: float = 0.0) -> void:
 		return
 	_idle_time += delta
 	var nails := _idle_time - nail_check_after
-	if nails >= AnimationAtlases.length("idle_nails"):
+	if nails >= AnimationAtlases.length("idle_nails", AnimationAtlases.figure_of(_sprite)):
 		_idle_time = 0.0
 	elif nails >= 0.0:
 		AnimationAtlases.pose(_sprite, "idle_nails", facing, nails)

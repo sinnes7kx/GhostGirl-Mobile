@@ -42,6 +42,17 @@ left side whichever way she faces. It reads slopes from the brightness of each l
 `Atlases.point(sprite, "head")`. Halos, wings, carried objects and the held hook follow these. The hook is never
 painted in: `player/held_hook.gd` puts the equipped one into her hand.
 
+## Skins
+
+A skin is another figure with sheets of its own in `art/player/girl/<skin>/`, the same cells, and its own points and clip
+lengths in a script like `player/ghost_girl_two_legs_sheets.gd`, listed in `SKINS` of `player/animation_atlases.gd` and of
+`autoload/cosmetics.gd`. The choice is saved in the Wardrobe's save as `skin`; older saves have none and show the first girl.
+Everyone has every skin from the start. Dresses, hairstyles and shoes are painted on the first girl, so a skin wears its own
+white dress and what is equipped waits. Hooks, spells, headpieces, wings, pets and trails go with every skin: ask for points
+through `Atlases.point`, `values` or `points`, never through `CLIPS`, and the right figure is used. Physics never uses them.
+In the Wardrobe's 3D view `player/ghost_girl_springs.gd` moves the two-legged girl's hair and skirt; in her sheets the hair is
+painted that way.
+
 ## Dresses
 
 A dress in the catalog with only `tints` recolours the white dress. One with `outfit` has a shape of its own and brings
@@ -52,5 +63,5 @@ A hairstyle (`slot: hairstyle`, `hair`) adds one more layer, `art/player/girl/ha
 
 `tools/character/bridal_dress.py` makes the lace gown (`bridal/`) and its bloodied twin (`bloody/`) from the finished sheets of the black gown; no 3D model needed.
 
-See `tools/character/full_model/README.md`. After new sheets, import the project and run
+See `tools/character/full_model/README.md`, and `tools/character/two_legs_model/README.md` for the two-legged skin. After new sheets, import the project and run
 `godot --headless --path . -s res://tools/build_girl_frames.gd`.

@@ -87,24 +87,25 @@ func _show() -> void:
 
 func _draw() -> void:
 	if _clip != "":
-		draw_mesh(streak(_clip), null)
+		draw_mesh(streak(_clip, Atlases.figure_of(sprite) if sprite != null else ""), null)
 
 ## Where her hand is at each of PIECES + 1 even moments of the swing, without the small tremble of single cells.
-static func path(clip: String) -> PackedVector2Array:
+static func path(clip: String, figure: String = "") -> PackedVector2Array:
 	var swing: Vector2 = SWINGS[clip]
 	var points := PackedVector2Array()
 	for i in PIECES + 1:
-		points.append(Atlases.offset_at(clip, "grip", lerpf(swing.x, swing.y, float(i) / PIECES), 1))
+		points.append(Atlases.offset_at(clip, "grip", lerpf(swing.x, swing.y, float(i) / PIECES), 1, figure))
 	for again in 10:
 		var before := points.duplicate()
 		for i in range(1, PIECES):
 			points[i] = (before[i - 1] + before[i] * 2.0 + before[i + 1]) * 0.25
 	return points
 
-static func streak(clip: String) -> ArrayMesh:
-	if _streaks.has(clip):
-		return _streaks[clip]
-	var hand := path(clip)
+static func streak(clip: String, figure: String = "") -> ArrayMesh:
+	var key := clip + ":" + figure
+	if _streaks.has(key):
+		return _streaks[key]
+	var hand := path(clip, figure)
 	var points := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	var order := PackedInt32Array()
@@ -125,5 +126,5 @@ static func streak(clip: String) -> ArrayMesh:
 	parts[Mesh.ARRAY_INDEX] = order
 	var made := ArrayMesh.new()
 	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parts)
-	_streaks[clip] = made
+	_streaks[key] = made
 	return made

@@ -2,14 +2,18 @@ extends Control
 ## The Wardrobe's 3D view. She and everything she wears are raised out of their own paintings
 ## (art/player/girl, art/parlour/world), so every cosmetic that exists in the game exists here.
 ## Drag to turn her, wheel or pinch to come closer, double tap to let go. Display only.
-## Her rigged model (MODEL) is the owner's file and not in the repository. Where it is installed she is that
-## model, turns all the way round and wears every dress. Hairstyles and shoes have no model yet: with those on,
+## Her rigged models are the owner's files and not in the repository: MODEL is she, LEGGY the two-legged skin in its
+## white dress, with springs in her hair. Where the one she is shown with is installed she is that model, turns all
+## the way round and wears every dress that fits. Hairstyles and shoes have no model yet: with those on,
 ## or without the file, she is raised from her sheets, which show one side of her and turn up to MAX_YAW.
 const ATLASES := preload("res://player/animation_atlases.gd")
 const ACCESSORIES := preload("res://effects/cosmetic_accessories.gd")
 const PAINTED := preload("res://art/painted_texture_source.gd")
 const RELIEF := preload("res://ui/wardrobe_relief.gdshader")
 const MODEL := "res://art/player/model/ghost_girl.glb"
+const LEGGY := "res://art/player/model/ghost_girl_two_legs.glb"
+const LEGGY_SKIN := "two_legs"
+const SATIN := Color(1.34, 1.27, 1.17)               ## brings the grey cloth of LEGGY to the white of her sheets
 const GOWN := preload("res://ui/wardrobe_gown.gdshader")
 const MODEL_SCALE := 62.0 / ATLASES.ART_SCALE / UNIT ## her sheets were rendered at 62 game pixels to a model unit
 const PAINTED_FROM := deg_to_rad(55.0)               ## how far she was turned for her sheets
@@ -37,6 +41,14 @@ var _girl: ShaderMaterial
 var _painted: MeshInstance3D
 var _model: Node3D               ## null until it is loaded, or for good without the file
 var _loading := false
+var _first: Node3D               ## MODEL
+var _first_bones: Skeleton3D
+var _leggy: Node3D               ## LEGGY, loaded when that skin is first looked at
+var _leggy_bones: Skeleton3D
+var _leggy_loading := false
+var _leggy_asked := false
+var _springs: GhostGirlSprings
+var _figure := ""                ## which set of sheets she is shown with
 var _skeleton: Skeleton3D
 var _dress_mesh: MeshInstance3D
 var _own_dress: Mesh
@@ -113,6 +125,7 @@ static func _drifting(piece: MeshInstance3D, seconds: float) -> MeshInstance3D:
 
 ## Waits for the model if it is still loading.
 func finish_loading() -> void:
+	_finish_leggy()
 	if not _loading:
 		return
 	_loading = false
@@ -127,14 +140,44 @@ func finish_loading() -> void:
 		push_warning("%s is not her rigged model; the Wardrobe shows her painted figure." % MODEL)
 		girl.free()
 		return
-	_model = girl
-	_model.name = "Model"
-	_model.rotation.y = PAINTED_FROM
-	_model.scale = Vector3.ONE * MODEL_SCALE
-	_turn.add_child(_model)
+	_first = girl
+	_first_bones = _skeleton
+	_stand(girl, "Model")
 	motion.play("idle")
 	motion.seek(0.0, true)
 	_prepare_gown()
+	set_look(look)
+
+func _stand(girl: Node3D, as_name: String) -> void:
+	girl.name = as_name
+	girl.rotation.y = PAINTED_FROM
+	girl.scale = Vector3.ONE * MODEL_SCALE
+	_turn.add_child(girl)
+
+func _finish_leggy() -> void:
+	if not _leggy_loading:
+		return
+	_leggy_loading = false
+	var scene := ResourceLoader.load_threaded_get(LEGGY) as PackedScene
+	var girl := scene.instantiate() as Node3D if scene != null else null
+	if girl == null:
+		return
+	var bones := girl.find_child("Skeleton3D", true, false) as Skeleton3D
+	var motion := girl.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var cloth := girl.find_child("Dress", true, false) as MeshInstance3D
+	if bones == null or motion == null or cloth == null or not motion.has_animation("idle"):
+		push_warning("%s is not her rigged model; the Wardrobe shows her painted figure." % LEGGY)
+		girl.free()
+		return
+	_leggy = girl
+	_leggy_bones = bones
+	var satin := cloth.get_active_material(0).duplicate() as StandardMaterial3D
+	satin.albedo_color = SATIN
+	cloth.material_override = satin
+	_stand(girl, "Leggy")
+	motion.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
+	motion.play("idle")
+	_springs = GhostGirlSprings.setup(bones, motion)
 	set_look(look)
 
 ## The dress once more, remembering where each spot was in the pose the first cell was painted in.
@@ -185,8 +228,19 @@ func set_look(value: Dictionary) -> void:
 	look = value.duplicate(true)
 	if _turn == null:
 		return
-	if _model != null:
-		_model.visible = look.get("hairstyle", {}).is_empty() and look.get("shoes", {}).is_empty()
+	_figure = ATLASES.figure(Cosmetics.clothes_for(look))
+	var leggy := _figure == LEGGY_SKIN
+	if leggy and not _leggy_asked:
+		_leggy_asked = true
+		_leggy_loading = ResourceLoader.exists(LEGGY) and ResourceLoader.load_threaded_request(LEGGY) == OK
+	if _leggy != null:
+		if leggy and not _leggy.visible:
+			_springs.reset()
+		_leggy.visible = leggy
+	if _first != null:
+		_first.visible = not leggy and look.get("hairstyle", {}).is_empty() and look.get("shoes", {}).is_empty()
+	_model = _leggy if leggy else _first
+	_skeleton = _leggy_bones if leggy else _first_bones
 	_painted.visible = not is_modelled()
 	if not is_modelled():
 		yaw = clampf(wrapf(yaw, -PI, PI), -MAX_YAW, MAX_YAW)
@@ -209,17 +263,18 @@ func set_look(value: Dictionary) -> void:
 
 func _dress(clothes: Dictionary) -> void:
 	var sheet: String = ATLASES.Sheets.CLIPS[CLIP].sheet
+	var figure: String = ATLASES.figure(clothes)
 	var outfit := str(clothes.outfit)
 	var hair := str(clothes.hair)
 	var shoes: Texture2D = ATLASES.texture(sheet, "body", str(clothes.shoes)) if clothes.shoes != "" else null
-	_girl.set_shader_parameter("body", ATLASES.texture(sheet, "body", outfit))
-	_girl.set_shader_parameter("dress", ATLASES.texture(sheet, "dress", outfit))
-	_girl.set_shader_parameter("hair", ATLASES.locks(sheet, outfit, hair))
+	_girl.set_shader_parameter("body", ATLASES.texture(sheet, "body", figure))
+	_girl.set_shader_parameter("dress", ATLASES.texture(sheet, "dress", figure))
+	_girl.set_shader_parameter("hair", ATLASES.locks(sheet, figure, hair))
 	_girl.set_shader_parameter("tie", ATLASES.texture(sheet, "tie", hair) if hair != "" else null)
 	_girl.set_shader_parameter("shoes", shoes)
 	_girl.set_shader_parameter("use_shoes", shoes != null)
 	_girl.set_shader_parameter("dress_color", clothes.color)
-	if _model == null:
+	if _first == null:
 		return
 	if outfit == "":
 		_dress_mesh.mesh = _own_dress
@@ -391,6 +446,8 @@ func _trail(id: String, texture: Texture2D, tint: Color) -> Node3D:
 func _process(delta: float) -> void:
 	if _loading and ResourceLoader.load_threaded_get_status(MODEL) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		finish_loading()
+	if _leggy_loading and ResourceLoader.load_threaded_get_status(LEGGY) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		_finish_leggy()
 	_clock += minf(delta, 0.1)
 	if not touched and is_modelled():
 		yaw = wrapf(yaw + delta * 0.35, -PI, PI)
@@ -406,8 +463,10 @@ func _animate() -> void:
 	var middle := Vector3(0.0, 1.16, 0.0)
 	_camera.position = middle + Vector3(0.0, sin(pitch), cos(pitch)) * distance
 	_camera.look_at_from_position(_camera.position, middle)
-	var clip: Dictionary = ATLASES.Sheets.CLIPS[CLIP]
-	var cell := ATLASES.frame_at(CLIP, _clock)
+	var clip := {}
+	for point: String in ["hands", "grip", "head", "back"]:
+		clip[point] = ATLASES.points(CLIP, point, _figure)
+	var cell := ATLASES.frame_at(CLIP, _clock, _figure)
 	if cell != _frame:
 		_frame = cell
 		var on_sheet := ATLASES.region(CLIP, cell)

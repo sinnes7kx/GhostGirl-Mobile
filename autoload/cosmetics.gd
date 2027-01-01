@@ -195,6 +195,13 @@ const CATALOG := [
 	{"id":"tiara_sky_tiara","name":"Sky Tiara","slot":"headpiece","tier":Tier.FADED,
 		"tints":[["Original","ffffff"]],"sku":""},
 ]
+## Her figures. Everyone has them from the start; they are no finds, so chests, Thread and odds know nothing of them.
+## Dresses, hairstyles and shoes are painted on one figure, the first. Everything else goes with each.
+const SKINS := [
+	{"id":"","name":"Ghost Girl","note":"She wears every dress, hairstyle and shoe."},
+	{"id":"two_legs","name":"Ghost Diva","note":"In her own white dress."},
+]
+const FITTED_SLOTS := ["dress","hairstyle","shoes"]
 ## Tint odds by index: the first tint is common, the last is rare.
 const TINT_ODDS := [70.0, 25.0, 5.0]
 const CHAIN_NAMES := ["Polished silver", "Moonlit silver", "Rose-gold silver"]
@@ -210,6 +217,7 @@ const PAINTED := preload("res://art/painted_texture_source.gd")
 
 var owned: Array[Dictionary] = []          ## rolled or bought instances
 var equipped: Dictionary = {}              ## slot -> instance index in `owned`
+var skin := ""                            ## which figure she is, one of SKINS; "" is the first
 var thread := 0
 var rolls_since_rose := 0
 var rolls_since_moonlit := 0
@@ -651,6 +659,21 @@ func unequip(slot: String) -> void:
 	equipped_changed.emit(slot)
 
 
+func skin_available(id: String) -> bool:
+	return SKINS.any(func(entry: Dictionary) -> bool: return entry.id == id) and (id == "" or ATLASES.has_set(id))
+
+## What she has equipped stays equipped, also what this figure cannot wear.
+func choose_skin(id: String) -> void:
+	if id == skin or not skin_available(id):
+		return
+	skin = id
+	save_game()
+	equipped_changed.emit("skin")
+
+## Whether a piece of this slot can be worn by the figure in `look`.
+func fits(slot: String, look: Dictionary) -> bool:
+	return slot not in FITTED_SLOTS or str(look.get("skin","")) == "" or not skin_available(str(look.skin))
+
 func describe(instance: Dictionary) -> String:
 	var entry := item(instance.id)
 	var tint_name: String = entry.tints[instance.tint][0]
@@ -759,7 +782,7 @@ func save_game() -> void:
 		push_warning("Wardrobe not saved: %s" % error_string(FileAccess.get_open_error()))
 		return
 	f.store_string(JSON.stringify({
-		"version": 1, "owned": owned, "equipped": equipped, "thread": thread,
+		"version": 1, "owned": owned, "equipped": equipped, "skin": skin, "thread": thread,
 		"rolls_since_rose": rolls_since_rose, "rolls_since_moonlit": rolls_since_moonlit,
 		"total_rolls": total_rolls,
 		"chests": chests, "chests_earned": chests_earned, "daily_watches": daily_watches, "last_daily": last_daily,
@@ -797,11 +820,15 @@ func load_game() -> void:
 		chests_earned.append(str(source))
 	daily_watches = maxi(0, int(data.get("daily_watches", 0)))
 	last_daily = str(data.get("last_daily", ""))
+	# Older saves have no skin: she is the girl she always was.
+	var chosen := str(data.get("skin", ""))
+	skin = chosen if SKINS.any(func(entry: Dictionary) -> bool: return entry.id == chosen) else ""
 
 
 func reset() -> void:
 	owned.clear()
 	equipped.clear()
+	skin = ""
 	thread = 0
 	rolls_since_rose = 0
 	rolls_since_moonlit = 0
@@ -905,6 +932,7 @@ func equipped_look() -> Dictionary:
 	var result := {}
 	for slot: String in ["dress","hook","spell_glow","headpiece","companion","wings","trail","hairstyle"]:
 		result[slot] = worn_instance(slot).duplicate(true)
+	result["skin"] = skin
 	return result
 
 ## What she wears, for AnimationAtlases.wear(). Missing sheets fall back to her own white dress.
@@ -912,7 +940,11 @@ func clothes_for(look: Dictionary) -> Dictionary:
 	var dress: Dictionary = look.get("dress", {})
 	var hair: Dictionary = look.get("hairstyle", {})
 	var shoes: Dictionary = look.get("shoes", {})
-	var result := {"outfit": "", "hair": "", "shoes": "", "color": dress_color_for(dress)}
+	var result := {"outfit": "", "hair": "", "shoes": "", "skin": "", "color": dress_color_for(dress)}
+	if not fits("dress", look):
+		result.skin = str(look.skin)
+		result.color = Color.WHITE
+		return result
 	if not dress.is_empty() and item(str(dress.id)).has("outfit") and cosmetic_art_available(str(dress.id)):
 		result.outfit = item(str(dress.id)).outfit
 	if not hair.is_empty() and cosmetic_art_available(str(hair.id)):

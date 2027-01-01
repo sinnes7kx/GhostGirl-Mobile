@@ -89,6 +89,14 @@ theme_override_font_sizes/font_size = 21
 toggle_mode = true
 text = "All"
 
+[node name="Skins" type="Button" parent="CategoryFilters" unique_id=1079564761]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = SubResource("Face")
+theme_override_font_sizes/font_size = 21
+toggle_mode = true
+text = "Skins"
+
 [node name="Dresses" type="Button" parent="CategoryFilters" unique_id=1079564760]
 layout_mode = 2
 size_flags_horizontal = 3
