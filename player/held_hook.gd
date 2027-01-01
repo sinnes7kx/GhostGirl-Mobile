@@ -2,6 +2,7 @@ extends Node2D
 ## The equipped hook, resting in Ghost Girl's hand. Lives under her sprite and uses the
 ## sheets' grip point; her fingers (and her body, when the hand is behind it) cover it.
 const Atlases = preload("res://player/animation_atlases.gd")
+const Drifting = preload("res://effects/drifting_piece.gd")
 const HANDLE := preload("res://player/held_hook.gdshader")
 @export_range(10.0, 80.0, 1.0) var size := 33.0   ## width in world pixels
 var allowed := true
@@ -40,7 +41,8 @@ func set_hook(look: Dictionary) -> void:
 	_grip = look.get("grip", Vector2(0.13, 0.62))
 	_angle = look.get("grip_angle", 0.21)
 	_size = look.get("size", 0.0)
-	(material as ShaderMaterial).set_shader_parameter("drift", look.get("drift", 0.0))
+	Drifting.apply(material as ShaderMaterial, look.get("shine", {}))
+	(material as ShaderMaterial).set_shader_parameter("views", Vector2(look.get("cells", Vector2i.ONE)))
 	_cells = look.get("cells", Vector2i.ONE)
 	_used = part_at(_cells, 0)
 	set_process(_cells != Vector2i.ONE)

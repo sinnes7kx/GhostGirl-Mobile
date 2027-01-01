@@ -42,7 +42,9 @@ const CATALOG := [
 		"tints": [["Silver", "e6e0ff"], ["Violet", "a99be0"], ["Eclipse", "ff9a6a"]], "sku": ""},
 	{"id": "dress_stained_glass", "name": "Stained-glass Dress", "slot": "dress", "tier": Tier.MOONLIT,
 		"tints": [["Cathedral", "b9adf0"], ["Rose window", "f08aa5"], ["Emerald", "8fd0b0"]], "sku": ""},
-	{"id": "hook_keeper_of_hours", "name": "Keeper of Hours", "slot": "hook", "tier": Tier.ETERNAL,
+	{"id": "hook_keeper_of_hours", "name": "Keeper of Hours", "slot": "hook", "tier": Tier.ETERNAL, "living": "clockwork", "light": "ffdc96",
+		"chain": {"name": "Gold and moonstone", "motion": 1, "deep": "2e1a10", "metal": "c98f36", "polish": "ffe7ac", "light": "cfc4ff"},
+		"strike": {"style": "dial", "light": "f2bd5e", "polish": "e9e2ff"},
 		"tints": [["Moonstone and antique gold", "e4d8c6"]], "sku": "", "secret": true},
 	{"id": "companion_midnight_watch", "name": "Midnight Watch Companion", "slot": "companion", "tier": Tier.ETERNAL,
 		"tints": [["Brass", "e3c47e"], ["Silver", "dcdce8"], ["Blackened", "4a4040"]], "sku": ""},
@@ -115,7 +117,7 @@ const CATALOG := [
 		"tints":[["Pearl","eee5f5"],["Lavender","bfa7e5"],["Moon-blue","a8c0eb"]],"sku":""},
 	{"id":"wings_nocturne","name":"Nocturne Wings","slot":"wings","tier":Tier.ROSE,"reward_only":true,
 		"tints":[["Dusk","b8a2cb"],["Wine","b388a6"],["Silver","d1c9df"]],"sku":""},
-	{"id":"hook_rose_gold_laureate","name":"Rose Gold Laureate","slot":"hook","tier":Tier.MOONLIT,"secret":true,"art_id":"hook_moonclasp",
+	{"id":"hook_rose_gold_laureate","name":"Rose Gold Laureate","slot":"hook","tier":Tier.MOONLIT,"secret":true,"art_id":"hook_moonclasp","living":"gleam","light":"ffe2d2",
 		"tints":[["Rose Gold","e6ab9a"]],"sku":""},
 	{"id":"trail_rose_petals","name":"Falling Rose Petals","slot":"trail","tier":Tier.FADED,
 		"tints":[["Rose","dca0c3"],["Wine","aa678c"],["Pearl","e9d8e9"]],"sku":""},
@@ -129,46 +131,53 @@ const CATALOG := [
 		"tints":[["Original","e2c6e8"],["Dusk","e4bfb0"],["Moonlight","b3d9d4"]],"sku":""},
 	{"id":"halo_jade_caps","name":"Jadecap Circlet","slot":"headpiece","tier":Tier.ROSE,"reward_only":true,"requirement":"Clear Velvet Reversal.","clear_room":"spore_velvet_reversal",
 		"tints":[["Original","b9ded5"],["Dusk","c8b3ee"],["Moonlight","eac3c2"]],"sku":""},
-	{"id":"companion_vesper_moth","name":"Vesper Moth","slot":"companion","tier":Tier.MOONLIT,"reward_only":true,"requirement":"Clear The Mycelium Heart.","clear_room":"spore_mycelium_heart",
+	{"id":"companion_vesper_moth","name":"Vesper Moth","slot":"companion","tier":Tier.MOONLIT,"reward_only":true,"requirement":"Clear The Mycelium Heart.","clear_room":"spore_mycelium_heart","living":"dust","light":"ffe0f4",
 		"tints":[["Original","cab1e8"],["Dusk","e2caaf"],["Moonlight","b2dadc"]],"sku":""},
-	{"id":"trail_ember_spores","name":"Ember Spores","slot":"trail","tier":Tier.MOONLIT,"reward_only":true,"requirement":"Find the off-route watch in Velvet Reversal.","watch":"spore_velvet_secret",
+	{"id":"trail_ember_spores","name":"Ember Spores","slot":"trail","tier":Tier.MOONLIT,"reward_only":true,"requirement":"Find the off-route watch in Velvet Reversal.","watch":"spore_velvet_secret","living":"flame","light":"ff8a4a",
 		"tints":[["Original","f6c0b4"],["Dusk","d8b2f3"],["Moonlight","e2d3ab"]],"sku":""},
 	# Cut from the four painted looks in art/concept/cosmetics/ by tools/cut_painted_gear.py.
 	# `grip`: where she holds a hook, as a share of its painted part. `spin`: how fast a round spell turns.
-	# `drift`: its colours wander once round the colour wheel in this many seconds (effects/colour_drift.gdshader).
-	{"id":"hook_dark_matter","name":"Dark Matter Hook","slot":"hook","tier":Tier.ETERNAL,"grip":Vector2(0.25,0.29),
+	# `drift`: prismatic; bands of colour pass over it in this many seconds (effects/colour_drift.gdshaderinc).
+	# `living`: how light moves on a rare piece, one of LIVING, and `light` its colour. The tier sets how strongly.
+	# `chain` and `strike`: an Eternal hook's own chain (effects/hook_chain.gdshaderinc) and its own
+	# effect where it bites (effects/eternal_strike.gd). Other hooks keep the silver chains and the sparks.
+	{"id":"hook_dark_matter","name":"Dark Matter Hook","slot":"hook","tier":Tier.ETERNAL,"grip":Vector2(0.25,0.29),"living":"void","light":"ff2c50",
+		"chain":{"name":"Black iron and blood rose","motion":2,"deep":"12040a","metal":"7a1230","polish":"ee5a74","light":"ff1f45"},
+		"strike":{"style":"collapse","light":"ff2448","polish":"ffc2ca"},
 		"tints":[["Blood rose","ffffff"],["Nightshade","a98cf0"],["Ash","b9b4c4"]],"sku":""},
-	{"id":"hook_reaper_crescent","name":"Reaper Crescent Hook","slot":"hook","tier":Tier.MOONLIT,"grip":Vector2(0.21,0.22),
+	{"id":"hook_reaper_crescent","name":"Reaper Crescent Hook","slot":"hook","tier":Tier.MOONLIT,"grip":Vector2(0.21,0.22),"living":"flame","light":"b06cff",
 		"tints":[["Violet","ffffff"],["Moon-blue","9fb8f5"],["Rose","f0a3c4"]],"sku":""},
-	{"id":"hook_prism_aurora","name":"Prism Aurora Hook","slot":"hook","tier":Tier.MOONLIT,"grip":Vector2(0.26,0.34),"drift":24.0,
+	{"id":"hook_prism_aurora","name":"Prism Aurora Hook","slot":"hook","tier":Tier.MOONLIT,"grip":Vector2(0.26,0.34),"drift":7.0,
 		"tints":[["Aurora","ffffff"],["Dawn","ffb8d0"],["Frost","a8e0ff"]],"sku":""},
-	{"id":"glow_orrery","name":"Keeper of Hours Orrery","slot":"spell_glow","tier":Tier.ETERNAL,"spin":0.7,
+	{"id":"glow_orrery","name":"Keeper of Hours Orrery","slot":"spell_glow","tier":Tier.ETERNAL,"spin":0.7,"living":"clockwork","light":"ffe6a6",
 		"tints":[["Antique gold","efcf8e"],["Moon silver","d5dcf2"],["Ember","ff9a5a"]],"sku":""},
-	{"id":"glow_void_rose","name":"Void Petals","slot":"spell_glow","tier":Tier.MOONLIT,"spin":-2.6,
+	{"id":"glow_void_rose","name":"Void Petals","slot":"spell_glow","tier":Tier.MOONLIT,"spin":-2.6,"living":"void","light":"b070ff",
 		"tints":[["Violet","a878f0"],["Wine","c8648c"],["Moon-blue","86a4f0"]],"sku":""},
-	{"id":"glow_prism_swirl","name":"Prism Swirl","slot":"spell_glow","tier":Tier.MOONLIT,"spin":2.4,"drift":24.0,
+	{"id":"glow_prism_swirl","name":"Prism Swirl","slot":"spell_glow","tier":Tier.MOONLIT,"spin":2.4,"drift":7.0,
 		"tints":[["Aurora","e6ccff"],["Dawn","ffb8d8"],["Frost","a8e6ff"]],"sku":""},
 	{"id":"companion_lantern_moth","name":"Lantern Moth","slot":"companion","tier":Tier.ROSE,
 		"tints":[["Crimson","ffffff"],["Lavender","c6b4ed"],["Amber","f0c890"]],"sku":""},
-	{"id":"companion_clockwork_owl","name":"Clockwork Owl","slot":"companion","tier":Tier.MOONLIT,
+	{"id":"companion_clockwork_owl","name":"Clockwork Owl","slot":"companion","tier":Tier.MOONLIT,"living":"clockwork","light":"ffdf9c",
 		"tints":[["Brass","ffffff"],["Silver","c8d0ea"],["Copper","eaa890"]],"sku":""},
 	{"id":"companion_violet_butterfly","name":"Violet Butterfly","slot":"companion","tier":Tier.LACE,
 		"tints":[["Violet","ffffff"],["Rose","f3a7c8"],["Moon-blue","a8c0f5"]],"sku":""},
-	{"id":"companion_prism_butterfly","name":"Prism Butterfly","slot":"companion","tier":Tier.ROSE,"drift":24.0,
+	{"id":"companion_prism_butterfly","name":"Prism Butterfly","slot":"companion","tier":Tier.ROSE,"drift":7.0,
 		"tints":[["Aurora","ffffff"],["Dawn","ffc0d4"],["Lilac","cdb8ff"]],"sku":""},
 	# Eternal pieces with a shape of their own, drawn from 3D models by tools/character/studio/pet.py.
 	# `size`: how long a hook is in her hand, in world pixels (others are 33). `cells`: seen from all round, one picture per cell. `model`: the thing itself, for the 3D view.
 	{"id":"hook_soul_reaper","name":"Soul Reaper","slot":"hook","tier":Tier.ETERNAL,"grip":Vector2(0.42,0.5),"size":76.0,
-		"cells":Vector2i(8,6),"model":"res://art/parlour/world/hook_soul_reaper_model.glb",
+		"cells":Vector2i(8,6),"model":"res://art/parlour/world/hook_soul_reaper_model.glb","living":"flame","light":"9a5cff",
+		"chain":{"name":"Chrome violet","motion":0,"deep":"1a0838","metal":"6a24d8","polish":"c9a2ff","light":"8a3cff"},
+		"strike":{"style":"souls","light":"7a34ff","polish":"e6d4ff"},
 		"tints":[["Violet flame","ffffff"],["Blood moon","ff9aa8"],["Frostfire","a8d8ff"]],"sku":""},
-	{"id":"companion_little_reaper","name":"Little Reaper","slot":"companion","tier":Tier.ETERNAL,"cells":Vector2i(8,6),"size":42.0,
+	{"id":"companion_little_reaper","name":"Little Reaper","slot":"companion","tier":Tier.ETERNAL,"cells":Vector2i(8,6),"size":42.0,"living":"flame","light":"a874ff",
 		"tints":[["Violet","ffffff"],["Rose","ffb0d0"],["Moon-blue","a8c8ff"]],"sku":""},
 	# Headpieces of the same looks: tools/character/studio/examples/storybook_headpieces.json.
 	{"id":"crown_bramble_ruby","name":"Bramble Ruby Crown","slot":"headpiece","tier":Tier.MOONLIT,
 		"tints":[["Ruby","ffffff"],["Dusk","b8a2cb"],["Moon-blue","a3b8ea"]],"sku":""},
 	{"id":"horns_violet_reaper","name":"Violet Reaper Horns","slot":"headpiece","tier":Tier.ROSE,
 		"tints":[["Violet","ffffff"],["Rose","f3a7c8"],["Moon-blue","a8c0f5"]],"sku":""},
-	{"id":"horns_prism","name":"Prism Horns","slot":"headpiece","tier":Tier.MOONLIT,"drift":24.0,
+	{"id":"horns_prism","name":"Prism Horns","slot":"headpiece","tier":Tier.MOONLIT,"drift":7.0,
 		"tints":[["Aurora","ffffff"],["Dawn","ffc0d4"],["Frost","b8e4ff"]],"sku":""},
 	{"id":"clockwork_crown","name":"Clockwork Crown","slot":"headpiece","tier":Tier.MOONLIT,
 		"tints":[["Brass","ffffff"],["Silver","c8d0ea"],["Copper","eaa890"]],"sku":""},
@@ -177,9 +186,9 @@ const CATALOG := [
 		"tints":[["Crimson","ffffff"],["Plum","c08ac8"],["Blush","ffd0d0"]],"sku":""},
 	{"id":"trail_violet_petals","name":"Violet Petals","slot":"trail","tier":Tier.ROSE,
 		"tints":[["Violet","ffffff"],["Moon-blue","a8c8ff"],["Orchid","ffb8ea"]],"sku":""},
-	{"id":"trail_prism_stardust","name":"Prism Stardust","slot":"trail","tier":Tier.MOONLIT,
+	{"id":"trail_prism_stardust","name":"Prism Stardust","slot":"trail","tier":Tier.MOONLIT,"drift":7.0,
 		"tints":[["Aurora","ffffff"],["Dawn","ffc8d8"],["Frost","c0e8ff"]],"sku":""},
-	{"id":"trail_golden_hours","name":"Golden Hours","slot":"trail","tier":Tier.MOONLIT,
+	{"id":"trail_golden_hours","name":"Golden Hours","slot":"trail","tier":Tier.MOONLIT,"living":"clockwork","light":"ffe6a6",
 		"tints":[["Gold","ffffff"],["Silver","d0d8f0"],["Copper","ffb898"]],"sku":""},
 	# Everyday pieces from the cosmetics studio, so that the commonest tier has more than one dress to give.
 	{"id":"dress_blue_stars","name":"Blue Stars Dress","slot":"dress","tier":Tier.FADED,"outfit":"blue_stars",
@@ -603,8 +612,9 @@ func has_seen(id: String) -> bool:
 
 func _owns_same_look(instance: Dictionary) -> bool:
 	for inst: Dictionary in owned:
+		# An Eternal hook brings its own chain, so the silver one rolled with it makes no difference.
 		if inst.id == instance.id and inst.tint == instance.tint and inst.wear == instance.wear \
-				and inst.shimmer == instance.shimmer and int(inst.get("chain_variant", 0)) == int(instance.get("chain_variant", 0)):
+				and inst.shimmer == instance.shimmer and (item(str(inst.id)).has("chain") or int(inst.get("chain_variant", 0)) == int(instance.get("chain_variant", 0))):
 			return true
 	return false
 
@@ -656,7 +666,7 @@ func describe(instance: Dictionary) -> String:
 	var tint_name: String = entry.tints[instance.tint][0]
 	var result := "%s · %s · %s%s" % [entry.name, tint_name, WEARS[instance.wear], " · Shimmer" if instance.shimmer else ""]
 	if entry.slot == "hook":
-		result += " · " + CHAIN_NAMES[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_NAMES.size()-1)]
+		result += " · " + str(entry.chain.name) if entry.has("chain") else " · " + CHAIN_NAMES[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_NAMES.size()-1)]
 	return result
 
 
@@ -734,21 +744,27 @@ func hook_appearance_for(instance: Dictionary) -> Dictionary:
 	if item(str(instance.id)).get("slot", "") != "hook":
 		return {"head": _hook_head(0), "chain": CHAIN_COLORS[0]}
 	if instance.id == SECRET_HOOK:
-		return {"head":secret_hook_texture(),"chain":Color("e5c692")}
+		return {"head":secret_hook_texture(),"chain":Color("e5c692")}.merged(_rare_look(SECRET_HOOK))
 	if instance.id==PRESTIGE_HOOK:
 		if cosmetic_art_available(PRESTIGE_HOOK):
-			return {"head":look_texture(PRESTIGE_HOOK),"head_tint":Color("e6ab9a"),"chain":Color("e6ab9a")}.merged(BLADE_GRIP)
+			return {"head":look_texture(PRESTIGE_HOOK),"head_tint":Color("e6ab9a"),"chain":Color("e6ab9a")}.merged(BLADE_GRIP).merged(_rare_look(PRESTIGE_HOOK))
 		return {"head":_hook_head(0),"chain":CHAIN_COLORS[0]}
 	if painted_hook(str(instance.id)):
 		if not cosmetic_art_available(str(instance.id)):
 			return {"head":_hook_head(0),"chain":CHAIN_COLORS[0]}
 		var texture := look_texture(str(instance.id))
 		return {"head":texture,"head_tint":Color.WHITE.lerp(look_tint(instance),0.30),"chain":CHAIN_COLORS[clampi(int(instance.get("chain_variant",0)),0,CHAIN_COLORS.size()-1)],
-			"grip":item(str(instance.id)).get("grip",BLADE_GRIP.grip),"grip_angle":BLADE_GRIP.grip_angle,"drift":drift(str(instance.id)),"size":float(item(str(instance.id)).get("size",33.0)),"cells":cells(str(instance.id)),"model":str(item(str(instance.id)).get("model",""))}
+			"grip":item(str(instance.id)).get("grip",BLADE_GRIP.grip),"grip_angle":BLADE_GRIP.grip_angle,"size":float(item(str(instance.id)).get("size",33.0)),"cells":cells(str(instance.id)),"model":str(item(str(instance.id)).get("model",""))}.merged(_rare_look(str(instance.id)))
 	return {
 		"head": _hook_head(int(instance.get("tint", 0))),
 		"chain": CHAIN_COLORS[clampi(int(instance.get("chain_variant", 0)), 0, CHAIN_COLORS.size()-1)]
 	}
+
+
+## The light on a hook, and for an Eternal one its own chain and strike.
+func _rare_look(id: String) -> Dictionary:
+	var entry := item(id)
+	return {"shine":shine(id),"links":entry.get("chain",{}),"strike":entry.get("strike",{})}
 
 
 # ---------------------------------------------------------------------------- save
@@ -838,7 +854,18 @@ func single_texture(id: String) -> Texture2D:
 		return wardrobe_icon(id)
 	return texture
 
-## Seconds in which the colours of a piece go once round, or 0 for paint that stays as it is.
+const LIVING := {"clockwork":1,"void":2,"flame":3,"dust":4,"gleam":5}   ## as numbered in colour_drift.gdshaderinc
+var _shines: Dictionary = {}
+## The moving light of a piece, ready for effects/drifting_piece.gd; empty for paint that stays as it is.
+func shine(id: String) -> Dictionary:
+	if not _shines.has(id):
+		var entry := item(id)
+		_shines[id] = {} if not entry.has("drift") and not entry.has("living") else {"drift":drift(id),
+			"living":int(LIVING.get(entry.get("living",""),0)),"liveliness":1.0 if int(entry.tier)==Tier.ETERNAL else 0.6,
+			"living_light":Color(str(entry.get("light","ffffff")))}
+	return _shines[id]
+
+## Seconds in which the colours of a prismatic piece pass over it, or 0.
 func drift(id: String) -> float:
 	return float(item(id).get("drift",0.0))
 

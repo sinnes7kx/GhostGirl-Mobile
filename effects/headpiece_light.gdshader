@@ -22,7 +22,7 @@ float hash(vec2 p) {
 
 void fragment() {
 	vec4 piece = texture(TEXTURE, UV);
-	piece.rgb = drifted(piece.rgb, TIME);
+	piece.rgb = alive(piece, UV, TIME);
 	vec3 lit = piece.rgb;
 	float l = luma(piece.rgb);
 	// The gleam passes in a second and then lets the piece rest.

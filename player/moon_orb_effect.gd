@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 		if cosmetic_style=="glow_rose_spark":
 			_painted_petal = PAINTED.particle("trail_rose_petals")
 		_spin = 2.0 if cosmetic_style=="glow_rose_spark" else float(Cosmetics.item(cosmetic_style).get("spin",0.0))
-		material = DRIFTING.paint(Cosmetics.drift(cosmetic_style))
+		material = DRIFTING.lit(Cosmetics.shine(cosmetic_style))
 		if cosmetic_style=="glow_pale_wisp" or (_spin!=0.0 and _painted_petal==null):
 			_painted_dust = PAINTED.particle("trail_moon_dust")
 		_launch_point = global_position

@@ -63,7 +63,7 @@ void fragment() {
 	float rest = min(locks.a, 1.0 - tails.a);
 	locks = vec4((tails.rgb * tails.a + locks.rgb * rest) / max(tails.a + rest, 0.0001), tails.a + rest);
 	vec4 paint = over(locks, over(texture(dress, at) * dress_color, skin)) * tint;
-	paint.rgb = drifted(paint.rgb, TIME);
+	paint.rgb = alive(paint, UV, TIME);
 	// The moon stays where it is while she turns: cool light from the upper left, violet shade.
 	vec3 n = normalize(slope);
 	float lit = clamp(dot(n, normalize(vec3(-0.45, 0.55, 0.75))), 0.0, 1.0);

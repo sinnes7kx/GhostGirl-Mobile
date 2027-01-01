@@ -215,6 +215,6 @@ func _render_details() -> void:
 		_icon.modulate.a = 0.85
 	if texture!=null:
 		_icon.texture = texture
-		_icon.material = preload("res://effects/drifting_piece.gd").paint(_cos.drift(str(entry.id)))
+		_icon.material = preload("res://effects/drifting_piece.gd").lit(_cos.shine(str(entry.id)))
 		_icon_backing.show()
 		_icon.show()

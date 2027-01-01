@@ -559,7 +559,7 @@ func _set_icon(icon: TextureRect, entry: Dictionary, tint: Color) -> void:
 		icon.modulate = Color.WHITE
 		if icon.has_meta("girl_layers"):
 			icon.remove_meta("girl_layers")
-		icon.material = DRIFTING.paint(_cos.drift(str(entry.id)))
+		icon.material = DRIFTING.lit(_cos.shine(str(entry.id)))
 		return
 	if icon.has_meta("girl_layers"):
 		icon.material = null
