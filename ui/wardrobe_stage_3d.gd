@@ -305,6 +305,23 @@ func _hook(held: Dictionary) -> Node3D:
 		fist.add_child(whole)
 		return fist
 	var texture: Texture2D = held.head
+	var cells: Vector2i = held.get("cells", Vector2i.ONE)
+	if cells != Vector2i.ONE:
+		# Its model is not installed: one of its painted views, held as held_hook.gd holds it.
+		var view := texture.get_size() / Vector2(cells)
+		var extent := view * (float(held.size) / view.x / ATLASES.ART_SCALE / UNIT)
+		var painted := _drifting(_relief(extent, Vector2i(32, 32), 0.05), held.get("drift", 0.0))
+		var own := painted.material_override as ShaderMaterial
+		own.set_shader_parameter("body", texture)
+		own.set_shader_parameter("tint", held.get("head_tint", Color.WHITE))
+		own.set_shader_parameter("region", Vector4(0.0, 0.0, 1.0 / cells.x, 1.0 / cells.y))
+		own.set_shader_parameter("softness", maxf(1.0, log(view.x / 64.0) / log(2.0)))
+		var middle: Vector2 = (Vector2(0.5, 0.5) - held.grip) * extent
+		painted.position = Vector3(middle.x, -middle.y, 0.0)
+		var palm := Node3D.new()
+		palm.set_meta("angle", float(held.get("grip_angle", 0.21)))
+		palm.add_child(painted)
+		return palm
 	var used := Rect2(Vector2.ZERO, texture.get_size())
 	var pixels := texture.get_image()
 	if pixels != null and (not pixels.is_compressed() or pixels.decompress() == OK):

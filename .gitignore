@@ -16,3 +16,7 @@ __pycache__/
 
 # Her 3D model is the owner's file: used where it is present, never published in this public repo.
 /art/player/model/
+
+# The Soul Reaper scythe's 3D model likewise; without it the Wardrobe shows a painted view.
+/art/parlour/world/hook_soul_reaper_model.glb
+/art/parlour/world/hook_soul_reaper_model.glb.import

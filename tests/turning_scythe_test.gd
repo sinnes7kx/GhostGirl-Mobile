@@ -68,10 +68,24 @@ func _run() -> void:
 	stage.finish_loading()
 	stage.touched = true
 	stage.set_look({"hook":cos.worn_instance("hook")})
-	check(not (stage.pieces.hook as Node3D).find_children("*","MeshInstance3D",true,false).is_empty() and (stage.pieces.hook as Node3D).get_child(0) is Node3D and not stage.pieces.hook.get_child(0) is MeshInstance3D,"a model in her hand in the 3D view")
-	for i in 4:
-		stage.yaw = -0.5+i*0.9
-		await frames(6)
-		await capture("stage_%d" % i)
+	# The model is the owner's file and not in the public repo; without it she holds one painted view.
+	if ResourceLoader.exists(str(cos.item(ID).model)):
+		check(not (stage.pieces.hook as Node3D).find_children("*","MeshInstance3D",true,false).is_empty() and not stage.pieces.hook.get_child(0) is MeshInstance3D,"a model in her hand in the 3D view")
+		for i in 4:
+			stage.yaw = -0.5+i*0.9
+			await frames(6)
+			await capture("stage_%d" % i)
+	var look: Dictionary = cos.hook_appearance_for(cos.worn_instance("hook"))
+	look.model = ""
+	var painted: Node3D = stage._hook(look)
+	var view: Vector4 = (painted.get_child(0) as MeshInstance3D).material_override.get_shader_parameter("region")
+	check(view.is_equal_approx(Vector4(0,0,1.0/cells.x,1.0/cells.y)),"without its model one painted view, not all of them")
+	painted.transform = stage.pieces.hook.transform
+	stage.pieces.hook.add_sibling(painted)
+	stage.pieces.hook.free()
+	stage.pieces.hook = painted
+	stage.yaw = 0.0
+	await frames(6)
+	await capture("stage_painted")
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)
