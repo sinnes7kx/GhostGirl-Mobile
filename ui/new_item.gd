@@ -6,15 +6,24 @@ const ATLASES := preload("res://player/animation_atlases.gd")
 const ART := preload("res://ui/menu_art.gd")
 const GOTHIC := preload("res://ui/gothic_theme.gd")
 const GLOW := preload("res://art/effects/moon_glow.tres")
+const RARITY := preload("res://effects/rarity.gd")
 const PAINTED := preload("res://art/painted_texture_source.gd")
 signal closed
 var item_id := ""
 var note := ""
 var given: Dictionary = {}
 var _clock := 0.0
+var _flow := 0.0
 var _girl: AnimatedSprite2D
 var _piece: TextureRect           ## hooks, halos, wings and the like are shown beside her
 var _light: Control
+var _rarity := -1                 ## of a piece out of a chest
+var _storm: ColorRect             ## the whole screen the moment it appears
+var _confetti: Array[MultiMeshInstance2D] = []
+const STORM := preload("res://effects/find_storm.gdshader")
+const AUDIO := preload("res://effects/chest_audio.gd")
+const LEVEL := [0.12, 0.32, 0.58, 0.82, 1.0]
+const PIECES := [14, 36, 90, 140, 210]
 var _petals: Control
 var _done := false
 var _words: Array[Label] = []
@@ -41,7 +50,30 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
-	_light = _layer(_draw_light)
+	if not given.is_empty():
+		_rarity = int(given.tier)
+		_storm = ColorRect.new()
+		_storm.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_storm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sky := ShaderMaterial.new()
+		sky.shader = STORM
+		sky.set_shader_parameter("veil", RARITY.VEIL)
+		sky.set_shader_parameter("tint", Cosmetics.TIER_COLORS[_rarity])
+		sky.set_shader_parameter("deep", RARITY.DEEP[_rarity])
+		sky.set_shader_parameter("level", LEVEL[_rarity])
+		sky.set_shader_parameter("middle", Vector2(0.5, 0.47))
+		_storm.material = sky
+		add_child(_storm)
+		var rays := TextureRect.new()
+		rays.texture = GLOW               # only a quad for the shader
+		rays.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rays.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rays.material = RARITY.light(_rarity, Cosmetics.TIER_COLORS[_rarity], 0.0)
+		_light = rays
+		add_child(_light)
+		_throw_confetti(0.62, false, Vector2(0.0, 0.55))      # behind her
+	else:
+		_light = _layer(_draw_light)
 	var look := Cosmetics.item(item_id)
 	_girl = AnimatedSprite2D.new()
 	_girl.sprite_frames = ATLASES.build()
@@ -56,9 +88,16 @@ func _ready() -> void:
 		_piece.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		_piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_piece.self_modulate = Cosmetics.look_tint(mine)
+		_piece.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if _rarity >= 0:
+			_piece.material = RARITY.shine(_rarity, Cosmetics.TIER_COLORS[_rarity], Cosmetics.drift(item_id))
 		_piece.modulate.a = 0.0
 		add_child(_piece)
-	_petals = _layer(_draw_petals)
+	if _rarity >= 0:
+		_throw_confetti(0.20, false, Vector2(0.55, 1.0))      # and in front, close by
+		_throw_confetti(0.18, true, Vector2(0.15, 0.75))
+	else:
+		_petals = _layer(_draw_petals)
 	var twice := bool(given.get("duplicate", false))
 	_text("Found again" if twice else "New item", 46, Color("ffe3cf"), 0.075, true)
 	_text(str(look.get("name", "")), 34, Color("f3d9ef") if given.is_empty() else Cosmetics.TIER_COLORS[int(given.tier)].lerp(Color.WHITE, 0.25), 0.735, true)
@@ -84,7 +123,7 @@ func _ready() -> void:
 	row.modulate.a = 0.0
 	_girl.modulate.a = 0.0
 	var enter := create_tween().set_parallel()
-	enter.tween_property(self, "modulate:a", 1.0, 0.25)
+	enter.tween_property(self, "modulate:a", 1.0, 0.25 if _rarity < 0 else 0.07)
 	enter.tween_property(_girl, "modulate:a", 1.0, 0.45).set_delay(0.30)
 	if _piece != null:
 		enter.tween_property(_piece, "modulate:a", 1.0, 0.45).set_delay(0.60)
@@ -93,7 +132,37 @@ func _ready() -> void:
 		_words[i].modulate.a = 0.0
 		enter.tween_property(_words[i], "modulate:a", 1.0, 0.40).set_delay([0.20, 0.75, 0.95][i])
 	enter.tween_property(row, "modulate:a", 1.0, 0.35).set_delay(1.15)
-	GameplayFeedback.play_over(get_tree(), "record")
+	if _rarity >= 0:
+		AUDIO.play(get_tree(), "reveal", _rarity)
+	else:
+		GameplayFeedback.play_over(get_tree(), "record")
+
+func _throw_confetti(share: float, sparks: bool, near: Vector2) -> void:
+	var some := RARITY.confetti(_rarity, ceili(PIECES[_rarity] * share), sparks, near)
+	add_child(some)
+	_confetti.append(some)
+
+## The great moment: everything here is moved by shaders and only told the time.
+func _blow(delta: float) -> void:
+	for some in _confetti:
+		var air := some.material as ShaderMaterial
+		air.set_shader_parameter("age", _clock)
+		air.set_shader_parameter("gone", _gone)
+		air.set_shader_parameter("screen", size)
+		air.set_shader_parameter("source", size * Vector2(0.5, 0.47))
+	if not _storm.visible:
+		return
+	_flow += delta * (0.10 + 0.9 * exp(-_clock * 2.0))
+	var hit: float = exp(-_clock * 6.0) * LEVEL[_rarity] * LEVEL[_rarity]
+	var sky := _storm.material as ShaderMaterial
+	sky.set_shader_parameter("aspect", size.x / maxf(1.0, size.y))
+	sky.set_shader_parameter("since", _clock)
+	sky.set_shader_parameter("flow", _flow)
+	sky.set_shader_parameter("punch", 0.085 * hit)
+	sky.set_shader_parameter("shake", Vector2(sin(_clock * 71.0), cos(_clock * 93.0)) * hit * 0.010)
+	var left := 1.0 - smoothstep(1.4, 3.2, _clock)
+	sky.set_shader_parameter("power", left)
+	_storm.visible = left > 0.0
 
 ## The piece she has just been given: the newest of its kind.
 func _instance() -> Dictionary:
@@ -158,6 +227,9 @@ func _place() -> void:
 	var tall := size.y * 0.50
 	_girl.scale = Vector2.ONE * tall / 250.0
 	_girl.position = Vector2(size.x * 0.5, size.y * (0.71 - 0.10 * _float))
+	if _rarity >= 0:
+		_light.size = Vector2.ONE * size.y * [0.9, 1.15, 1.6, 2.1, 2.5][_rarity]
+		_light.position = Vector2(size.x * 0.5, size.y * 0.47) - _light.size * 0.5
 	if _piece != null:
 		_girl.position.x -= size.y * 0.17
 		_piece.size = Vector2.ONE * size.y * 0.30
@@ -190,8 +262,12 @@ func _process(delta: float) -> void:
 	if _piece != null:
 		_piece.pivot_offset = _piece.size * 0.5
 		_piece.rotation = sin(_clock * 1.1) * 0.05
-	_light.queue_redraw()
-	_petals.queue_redraw()
+	if _rarity >= 0:
+		(_light.material as ShaderMaterial).set_shader_parameter("shown", (1.0 - exp(-_clock * 5.0)) * (1.0 + 0.9 * exp(-_clock * 2.2)))
+		_blow(delta)
+	else:
+		_light.queue_redraw()
+		_petals.queue_redraw()
 
 func _draw_light() -> void:
 	var opened := 1.0 - pow(1.0 - clampf(_clock / 0.7, 0.0, 1.0), 3.0)

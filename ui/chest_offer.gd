@@ -14,7 +14,6 @@ var _spot: Vector2
 var _large := 1.0
 var _asking := false
 var _got: Dictionary = {}
-
 func _init(earned: Array[String], host: Node, spot: Vector2, large: float = 1.0) -> void:
 	name = "ChestOffer"
 	sources = earned.duplicate()
@@ -42,6 +41,7 @@ func _next() -> void:
 	chest.position = _spot
 	chest.scale = Vector2.ONE * _large
 	chest.landed.connect(_ask)
+	chest.released.connect(_burst)
 	chest.opened.connect(_reveal)
 	_host.add_child(chest)
 
@@ -59,8 +59,23 @@ func _focus() -> void:
 		panel.open_button.grab_focus()
 
 func _process(_delta: float) -> void:
-	if _asking and Input.is_action_just_pressed("hand"):
-		open()
+	if Input.is_action_just_pressed("hand"):
+		if _asking:
+			open()
+		elif is_instance_valid(chest):
+			chest.hurry()
+
+## A tap anywhere while it opens hurries it along: nobody has to wait for the fifth chest.
+func _gui_input(event: InputEvent) -> void:
+	var press := event as InputEventMouseButton
+	if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT and is_instance_valid(chest):
+		chest.hurry()
+
+## The floor shakes with it: in a room her camera takes the blow. The great show is the card's.
+func _burst(tier: int) -> void:
+	var girl := _host.get_node_or_null("Player") if is_instance_valid(_host) else null
+	if tier > 0 and girl != null and girl.has_method("kick_camera"):
+		girl.kick_camera(Vector2.DOWN, 0.35 + 0.28 * tier)
 
 func open() -> void:
 	if not _asking:
@@ -72,7 +87,7 @@ func open() -> void:
 		chest.leave()
 		_next()
 		return
-	chest.open(Cosmetics.TIER_COLORS[int(_got.tier)])
+	chest.open(Cosmetics.TIER_COLORS[int(_got.tier)], int(_got.tier))
 
 func _reveal() -> void:
 	card = NEW_ITEM.new(str(_got.id), Cosmetics.describe_find(_got), _got)
