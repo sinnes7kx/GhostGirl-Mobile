@@ -135,13 +135,13 @@ func _cards() -> void:
 		var card := NEW_ITEM.new(str(find.id), Cosmetics.describe_find(find), find)
 		add_child(card)
 		var last := 0.0
-		for moment: float in [0.16, 0.45, 1.1, 3.0]:
+		for moment: float in [0.2, 0.62, 0.85, 1.2, 2.0, 3.6]:
 			await get_tree().create_timer(moment - last).timeout
 			last = moment
 			await shot("card_%d_%d" % [tier, roundi(moment * 100.0)])
-			if last == 0.45:
-				check(card._storm.visible and card._confetti.size() == 3, "%s fills the screen" % Cosmetics.TIER_NAMES[tier])
-		await get_tree().create_timer(0.4).timeout
+			if last == 0.85:
+				check(card._storm.visible and card._confetti.size() == (5 if tier >= 3 else 3), "%s fills the screen" % Cosmetics.TIER_NAMES[tier])
+		await until(func() -> bool: return not card._storm.visible, 400)
 		check(not card._storm.visible, "and it clears away again")
 		check((card._piece != null and card._piece.material != null) == (tier >= 2), "%s on its card" % Cosmetics.TIER_NAMES[tier])
 		card.queue_free()

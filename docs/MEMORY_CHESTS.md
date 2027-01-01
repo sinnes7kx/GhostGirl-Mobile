@@ -32,10 +32,13 @@ screen and painted confetti bursts out, hangs in the air and then flutters slowl
 | --- | --- | --- | --- | --- | --- |
 | Chest: builds up / rests before the card (s) | 0.34 / 0.34 | 0.44 / 0.38 | 0.62 / 0.42 | 0.84 / 0.48 | 1.10 / 0.55 |
 | Opening sound / reveal sound (s) | 1.1 / 0.9 | 1.5 / 1.45 | 2.0 / 2.0 | 2.7 / 2.55 | 3.6 / 3.1 |
-| Confetti | 14 glows | 36 sparks | 90, crimson petals | 140, violet petals | 210, golden gears and numerals |
+| Confetti | 14 glows | 36 sparks | 90, crimson petals | 140 and 40 more, violet petals | 210 and 118 more, golden gears and numerals |
 | Full-screen light | a breath | soft | strong | stronger, colours split | strongest, gold, rose and violet |
 | Shine on the item | none | none | passing gleam | gleam, rim of light | flowing gold, rim, winking sparks |
 
+- Eternal has a grand moment of its own, Moonlit about half of it and Rose a touch (`GRAND` in `effects/rarity.gd`): half
+  a second of dark while everything is drawn in, then a slam with two waves, deep red and gold light, a great painted
+  sign behind her (the orrery, the moon ring), a moment of slowed time and a second volley out of the lower corners.
 - Another tap (or the hand key) throws the lid open at once; one more goes straight to the find.
 - All rarities share **one** voice. The opening is a heavy low blow, then a harp figure and a breathy choir; rarer is
   higher in pitch, longer and deeper underneath. Around it are a latch, a hinge, a hum (`gather`) as long as the build-up

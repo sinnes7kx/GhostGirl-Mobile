@@ -11,7 +11,14 @@ const STAR_STRIP := preload("res://art/effects/confetti_prism_stardust.png")
 const STRIPS := [STAR_STRIP, STAR_STRIP, preload("res://art/effects/confetti_crimson_petals.png"), preload("res://art/effects/confetti_violet_petals.png"), preload("res://art/effects/confetti_golden_hours.png")]
 const CELLS := 6
 const FIRST_CELL := [5, 4, 0, 0, 0]          ## the plain ones only give glows and sparks
-const DEEP := [Color("6d6578"), Color("c9b6a2"), Color("8f1f4c"), Color("5d4bd0"), Color("e0679a")]
+const DEEP := [Color("6d6578"), Color("c9b6a2"), Color("8f1f4c"), Color("5d4bd0"), Color("c4203f")]
+## How much of the grand moment a find gets: the dark breath, the slam, the double wave, the emblem.
+const GRAND := [0.0, 0.0, 0.15, 0.5, 1.0]
+## Painting, where its middle is and how tall it stands, in screen heights.
+const EMBLEMS := {
+	3: ["res://art/parlour/world/halo_crescent_stars.png", Vector2(0.35, 0.622), 1.45],
+	4: ["res://art/parlour/world/glow_orrery.png", Vector2(0.5, 0.5), 0.95],
+}
 const SHINE_FROM := 2                        ## Rose is the first whose picture shines
 
 ## Light that streams from a middle. `upward` is 1 for a chest's mouth and 0 for all around.

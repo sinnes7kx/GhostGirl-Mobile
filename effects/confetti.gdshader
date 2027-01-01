@@ -6,6 +6,8 @@ render_mode unshaded;
 uniform float age = 0.0;
 uniform vec2 screen = vec2(1280.0, 720.0);
 uniform vec2 source = vec2(640.0, 340.0);   // where it bursts from, on the screen
+uniform vec2 aim = vec2(0.0, -0.45);        // which way the whole burst leans
+uniform float cone = 1.0;                   // 1 all around, less when it is fired like a cannon
 uniform float force = 1.0;
 uniform float large = 1.0;
 uniform float near_from = 0.0;              // which depths this layer has: 0 far, 1 close to her eyes
@@ -23,7 +25,7 @@ void vertex() {
 	float way = dice.x * 6.2831853;
 	// Thrown hard, and stopped by the air within a second; the light ones stop first.
 	float drag = mix(3.8, 2.4, depth);
-	vec2 throw_way = vec2(cos(way) * 1.35, sin(way) * 0.85 - 0.45);
+	vec2 throw_way = vec2(cos(way) * 1.35, sin(way) * 0.85) * cone + aim;
 	float pace = mix(0.45, 2.9, pow(dice.y, 0.7)) * force * mix(0.75, 1.25, depth);
 	vec2 at = source + throw_way * pace * tall * (1.0 - exp(-drag * age)) / drag;
 	// It only slowly remembers that it has to fall.
@@ -45,7 +47,7 @@ void vertex() {
 	float turn = phase + side * wild * mix(0.5, 1.5, dice.y) + 0.35 * flutter;
 	float over = phase * 2.0 + wild * mix(1.1, 2.6, dice.w);
 	float face = cos(over);
-	float extent = tall * mix(0.045, 0.150, depth * depth) * large * smoothstep(0.0, 0.18, age + 0.04);
+	float extent = tall * mix(0.045, 0.150, depth * depth) * large * smoothstep(0.0, 0.18, age + 0.04) * step(0.0, age);
 	vec2 body = corner * extent * vec2(1.0, mix(0.22, 1.0, abs(face)));
 	VERTEX = at + mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * body;
 	float glint = pow(abs(face), 24.0);
