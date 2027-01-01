@@ -33,16 +33,17 @@ func _run() -> void:
 	Input.action_release("move_right")
 	await frames(12)
 	check(bank._serial>before and bank._streams.has("step_a") and bank._streams.has("step_b"),"ground movement emits alternating quiet footsteps")
-	p.global_position = Vector2(700,800)
+	p.global_position = Vector2(350,896)
 	p.velocity = Vector2.ZERO
 	p.facing = 1
 	await frames(12)
+	var woven: bool = (room.get_node("Seal") as MoonSwitch).is_powered()
 	before = bank._serial
 	Input.action_press("spell")
 	await frames(2)
 	Input.action_release("spell")
 	await frames(90)
-	check(room.get_node("RuneOne").active and bank._serial>=before+3,"actual projectile contact emits hit and bridge cues")
+	check((room.get_node("Seal") as MoonSwitch).is_powered() != woven and bank._serial>=before+3,"actual projectile contact emits hit and bridge cues")
 	before = bank._serial
 	var gate := room.get_node("Gate") as Gate
 	gate.set_open(true)

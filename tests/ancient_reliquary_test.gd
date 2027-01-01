@@ -1,140 +1,107 @@
-extends Node
-var failures := 0
-func _ready() -> void:
-	_run.call_deferred()
-func check(ok: bool,label: String) -> void:
-	print(("PASS " if ok else "FAIL ")+label)
-	if not ok:
-		failures += 1
-func frames(n: int) -> void:
-	for i in n:
-		await get_tree().physics_frame
-func stand(p: Player,at: Vector2,facing: int=1) -> void:
-	p.global_position = at
-	p.velocity = Vector2.ZERO
-	p.facing = facing
-	await frames(15)
-func cast() -> void:
-	Input.action_press("spell")
-	await frames(2)
-	Input.action_release("spell")
-	await frames(90)
-func move_weight(c: Crate,at: Vector2) -> void:
-	c.global_position = at
-	PhysicsServer2D.body_set_state(c.get_rid(),PhysicsServer2D.BODY_STATE_TRANSFORM,Transform2D(0.0,at))
-	c.linear_velocity = Vector2.ZERO
-	c.sleeping = false
-	await frames(25)
-func _run() -> void:
-	var room := load("res://rooms/ancient_reliquary.tscn").instantiate() as Room
-	add_child(room)
-	var p := room.get_node("Player") as Player
-	var cargo := room.get_node("Counterweight") as Crate
-	var lift := room.get_node("Lift") as MoonLift
-	var gate := room.get_node("Gate") as Gate
-	var art := room.get_node("Architecture")
-	var cat := room.get_node("Catapult")
-	var launcher = room.get_node("CargoCatapult")
-	await frames(15)
-	check(p.is_on_floor() and not lift.powered and not gate.is_open,"grounded start with both circuits unpowered")
-	check(art._stone!=null and art._carved!=null and art._floor==art._carved,"coherent stone coping replaces checkerboard")
-	check(art._lamp_roots.size()==5,"integrated lanterns retained")
-	var installed := ResourceLoader.exists(art.PAINTING_PATH,"Texture2D")
-	check((art._painting!=null)==installed and art.PAINTING_RECT==Rect2(room.bounds),"registered painting or safe material fallback")
-	if installed:
-		check(art._painting.get_size()==Vector2(1600,1550),"memorial painting uses exact room dimensions")
-	check(room.get_node("CryptWest").position==Vector2(0,1300) and room.get_node("GalleryEast").position==Vector2(500,650) and room.get_node("DockCatch").position==Vector2(200,1370),"gallery and catch align with the widened lift shaft")
-	# Test a genuine unheld throw on each floor, including the old upper
-	# recovery threshold. Restore fixture positions for the circuit tests.
-	await stand(p,Vector2(520,1300))
-	await move_weight(cargo,Vector2(565,1278))
-	p.pick_up(cargo)
-	await frames(40)
-	Input.action_press("hand")
-	await frames(2)
-	Input.action_release("hand")
-	var recovered := false
-	for i in 100:
-		await frames(1)
-		recovered = recovered or cargo._respawning
-	check(not recovered and p.carried==null and not cargo.freeze,"lower throw never triggers false recovery")
-	await stand(p,Vector2(520,650))
-	await move_weight(cargo,Vector2(565,628))
-	check(not cargo._respawning and cargo.position.y<700.0,"upper gallery is valid cargo space")
-	p.pick_up(cargo)
-	await frames(40)
-	Input.action_press("hand")
-	await frames(2)
-	Input.action_release("hand")
-	recovered = false
-	for i in 100:
-		await frames(1)
-		recovered = recovered or cargo._respawning
-	check(not recovered and p.carried==null and cargo.position.y<700.0,"upper throw remains in the room")
-	await move_weight(cargo,Vector2(520,1278))
-	await stand(p,Vector2(850,1300))
-	await cast()
-	check(not room.lift_released,"unpowered seal rejects actual spell")
-	await move_weight(cargo,Vector2(700,1278))
-	check(room._a_live and not room._b_live,"first socket receives weight")
-	await cast()
-	check(room.lift_released and lift.powered,"actual moon projectile permanently releases lift")
-	await frames(900)
-	check(room.lift_released and lift.phase<0.01,"lift remains released and docked indefinitely")
-	check(launcher.powered and launcher.can_receive_moonlight(),"settled cube arms cargo catapult")
-	p.spell_range = 360.0
-	await stand(p,Vector2(150,1300))
-	await cast()
-	check(launcher.cargo_launches==0,"out-of-range spell cannot launch cargo")
-	p.spell_range = 720.0
-	await stand(p,Vector2(510,1300),-1)
-	await cast()
-	check(launcher.cargo_launches==0,"wrong-facing spell cannot launch cargo")
-	await stand(p,Vector2(510,1300))
-	var wall := Block.new()
-	wall.position = Vector2(600,1150)
-	wall.size = Vector2(20,150)
-	room.add_child(wall)
-	await frames(3)
-	await cast()
-	check(launcher.cargo_launches==0,"solid wall blocks remote catapult activation")
-	wall.queue_free()
-	await frames(3)
-	Input.action_press("spell")
-	await frames(2)
-	Input.action_release("spell")
-	check(launcher.cargo_launches==0,"remote cast does not launch before projectile contact")
-	await frames(25)
-	check(launcher.cargo_launches==1 and cargo.global_position.x>720.0 and cargo.global_position.y<1250.0 and p.is_on_floor(),"projectile contact launches physical cube, not player")
-	await frames(120)
-	print("cargo catapult landing ",cargo.global_position," velocity ",cargo.linear_velocity)
-	check(cargo.global_position.x>950.0 and absf(cargo.global_position.y-1278.0)<8.0 and cargo.linear_velocity.length()<35.0,"cube travels and settles on crypt floor")
-	await cast()
-	check(launcher.cargo_launches==1,"empty cradle does not fire")
-	# Place on the receiver to independently test its circuit (the catapult
-	# transports cargo near the socket, not an automatic plate snap).
-	await move_weight(cargo,Vector2(1280,1278))
-	check(not room._a_live and room._b_live and room.lift_released,"same weight powers other socket")
-	await stand(p,Vector2(350,1300))
-	await cast()
+extends "res://tests/level_driver.gd"
+## Level 12: up by adding the stone, and up again by taking it away.
+const ROOM := "res://rooms/ancient_reliquary.tscn"
+var scale_: Node2D
+
+func deck(side: int) -> float:
+	return scale_._decks[side].global_position.y
+
+func play() -> void:
+	await open(ROOM)
+	scale_ = room.get_node("Scale")
+	var seal := room.get_node("SealWest") as MoonSwitch
+	check(at_height(19) and not scale_.right_down, "the west deck waits at the floor")
+	await shot("l12_1_start")
+	await walk_to(690.0)
+	check(p.is_on_floor() and absf(p.position.y - deck(0)) < 5.0, "she steps onto it")
+	await cast(1)
+	await until(func() -> bool: return p.position.y < 772.0, 500)
+	await frames(30)
+	check(seal.is_powered() and p.position.y < 772.0, "the stone pulls the far deck down and her up")
+	await shot("l12_2_up")
+	await walk_to(300.0)
+	check(at_height(12), "off onto the gallery")
+	var rising := room.get_node("ClockDeck") as ClockDeck
+	await until(func() -> bool: return rising.position.y > 762.0, 900)
+	await walk_to(150.0)
+	await until(func() -> bool: return rising.position.y < 356.0, 900)
+	check(rising.rider() == p, "the clock deck carries her to the crown")
+	Input.action_press("move_right")
+	Input.action_press("jump")
+	await until(func() -> bool: return p.position.x > 330.0, 120)
+	Input.action_release("move_right")
+	Input.action_release("jump")
+	await land()
+	check(at_height(5.5), "onto the crown")
+	await cast(1, 110)
+	check(room.get_node("Crystal").is_powered(), "one crystal holds a weight")
+	await shot("l12_3_crown")
+	var cargo: Crate = null
+	for child in room.get_children():
+		if child is Crate:
+			cargo = child
+	await walk_to(cargo.position.x - 46.0)
+	await tap("hand")
+	await frames(60)
+	check(p.carried == cargo, "she takes it")
+	await walk_to(250.0)
+	await land()
+	check(p.position.y > 740.0, "down to the gallery")
+	await walk_to(700.0)
+	await frames(30)
+	check(absf(p.position.y - deck(0)) < 5.0 and deck(0) < 772.0, "even the two of them are lighter than the stone")
+	await tap("hand", 40)
+	await frames(70)
+	check(p.carried == null and absf(cargo.position.x - scale_._decks[0].global_position.x) < 120.0, "the weight stays on the west deck (x %d)" % int(cargo.position.x))
+	# Down by the edge, under the wall and onto the other deck.
+	await walk_to(560.0)
+	await walk_to(300.0)
+	await frames(10)
+	Input.action_press("move_left")
+	await until(func() -> bool: return p.position.y > 1000.0, 600)
+	Input.action_release("move_left")
+	await land()
+	await _east()
+	await shut()
+	await _without_weight()
+	await _watch()
+
+func _east() -> void:
+	await walk_to(1400.0)
+	check(absf(p.position.y - deck(1)) < 5.0 and deck(1) > 1180.0, "the stone holds the east deck down for her")
+	await shot("l12_4_east")
+	await cast(1)
+	await until(func() -> bool: return p.position.y < 772.0, 500)
+	await frames(30)
+	check(p.position.y < 772.0, "without the stone the crate outweighs her and up she goes")
+	await shot("l12_5_exit")
+	Input.action_press("move_right")
+	await until(func() -> bool: return room.is_solved, 400)
+	Input.action_release("move_right")
+	check(room.is_solved, "out by the east gallery")
+
+## Forgetting the crate costs nothing but the walk.
+func _without_weight() -> void:
+	await open(ROOM)
+	scale_ = room.get_node("Scale")
+	await walk_to(900.0)
+	await cast(1)
+	await until(func() -> bool: return deck(1) > 1185.0, 500)
+	await walk_to(1400.0)
+	await cast(1)
 	await frames(240)
-	check(lift.phase>0.99 and absf(p.position.y-650.0)<8.0,"actual spell transports rider")
-	await stand(p,Vector2(490,650),-1)
-	await cast()
-	check(cat.launches==0 and not room.seal_released,"unpowered catapult stays still")
-	await stand(p,Vector2(1000,650))
-	await cast()
-	check(room.seal_released and gate.is_open and not room.route_qualified,"normal puzzle opens exit independently of secret")
-	await stand(p,Vector2(490,650))
-	Input.action_press("spell")
-	await frames(2)
-	Input.action_release("spell")
-	check(cat.launches==1 and p._catapult_active,"explicit cast fires powered catapult")
-	await frames(90)
-	print("catapult landing ",p.position," floor ",p.is_on_floor())
-	check(p.is_on_floor() and absf(p.position.y-430.0)<8.0,"physical catapult arc lands on secret alcove")
-	check(room.route_qualified and room.get_node("HiddenWatch").visited_this_run,"optional catapult route qualifies stopwatch")
-	await stand(p,Vector2(1510,650))
-	check(room.is_solved,"actual exit completes room")
-	print("RESULT %d failures" % failures)
-	await preload("res://tests/test_shutdown.gd").finish(self,failures)
+	check(deck(1) > 1185.0 and p.position.y > 1180.0, "alone she only holds the deck down")
+	await walk_to(900.0)
+	await until(func() -> bool: return deck(0) > 1185.0, 500)
+	check(deck(0) > 1185.0, "and once she steps off the west deck comes back for her")
+	await shut()
+
+func _watch() -> void:
+	await open(ROOM)
+	await stand(Vector2(560, 352))
+	room.get_node("Crystal").receive_moonlight()
+	await frames(20)
+	await cast(1, 110)
+	await walk_to(820.0)
+	check(room.route_qualified, "behind the second crystal the watch is waiting")
+	await shut()

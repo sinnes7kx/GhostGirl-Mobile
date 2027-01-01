@@ -37,6 +37,7 @@ const ITEMS := [
 	["Moon magic","Lantern order (frieze)","res://kit/lantern_order.tscn"],
 	["Objects","Heavy block","res://props/sacristy_block.tscn"],
 	["Objects","Hidden stopwatch","res://props/hidden_watch.tscn"],
+	["Mechanisms","Balance scale","res://kit/balance_scale.tscn"],
 	["Backdrops","Painted hall","res://kit/backdrop_hall.tscn"],
 	["Backdrops","Moon garden (living)","res://kit/backdrop_moon_garden.tscn"],
 	["Backdrops","Bell cloister","res://kit/backdrop_bell_cloister.tscn"],

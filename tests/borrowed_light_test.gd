@@ -1,92 +1,107 @@
-extends Node
-var failures := 0
-func _ready() -> void:
-	_run.call_deferred()
-func check(ok: bool,label: String) -> void:
-	print(("PASS " if ok else "FAIL ")+label)
-	if not ok:
-		failures += 1
-func frames(n: int) -> void:
-	for i in n:
-		await get_tree().physics_frame
-func walk_to(p: Player,x: float) -> void:
-	var action := "move_right" if x>p.position.x else "move_left"
-	Input.action_press(action)
-	for i in 1000:
-		await frames(1)
-		if (p.position.x>=x if action=="move_right" else p.position.x<=x):
-			break
-	Input.action_release(action)
-	await frames(15)
-func cast() -> void:
-	Input.action_press("spell")
-	await frames(2)
-	Input.action_release("spell")
-	await frames(90)
-func stand(p: Player,at: Vector2,facing: int) -> void:
-	p.global_position = at
-	p.velocity = Vector2.ZERO
-	p.facing = facing
-	await frames(12)
-func _run() -> void:
-	var room := load("res://rooms/borrowed_light.tscn").instantiate() as Room
-	add_child(room)
-	var p := room.get_node("Player") as Player
-	var upper = room.get_node("UpperBridge")
-	var lower = room.get_node("LowerBridge")
+extends "res://tests/level_driver.gd"
+## Level 11: through the glass on a road of light, and then give the light back.
+const ROOM := "res://rooms/borrowed_light.tscn"
+
+func play() -> void:
+	await open(ROOM)
 	var gate := room.get_node("Gate") as Gate
-	var cargo := room.get_node("Counterweight") as Crate
-	await frames(15)
-	check(p.is_on_floor() and upper.active and not lower.active and not gate.is_open,"one source initially supplies crown only")
-	# Fixture positions exercise specific real-world interactions independently;
-	# traversal across both actual collision bridges is movement-driven.
-	await stand(p,Vector2(1300,2200),1)
-	await cast()
-	check(not upper.active and lower.active and upper._shape.disabled and not lower._shape.disabled,"projectile reroutes one supply; previous bridge loses collision")
-	await frames(900)
-	check(not upper.active and lower.active,"routing never expires")
-	await stand(p,Vector2(1300,2200),1)
-	await cast()
-	check(upper.active and not lower.active,"same projectile can freely restore prior route")
-	await stand(p,Vector2(2150,1500),1)
-	await cast()
-	check(not room.receiver_latched and not gate.is_open,"unpowered gallery receiver cannot be charged")
-	# Deliberately lose the crate on a lower floor, verify recovery.
-	var lost := Vector2(2300,1478)
-	cargo.global_position = lost
-	PhysicsServer2D.body_set_state(cargo.get_rid(),PhysicsServer2D.BODY_STATE_TRANSFORM,Transform2D(0.0,lost))
-	await frames(65)
-	check(cargo.global_position.distance_to(Vector2(2250,778))<12.0 and not room._recovering,"lost cargo returns to crown alcove")
-	await stand(p,Vector2(1330,800),1)
-	await walk_to(p,2195.0)
-	check(absf(p.position.y-800.0)<8.0,"crown bridge supports real walking")
-	Input.action_press("hand")
-	await frames(2)
-	Input.action_release("hand")
-	await frames(55)
-	check(p.carried==cargo,"physical counterweight picked up")
-	await walk_to(p,1344.0)
-	Input.action_press("hand")
-	await frames(65)
-	Input.action_release("hand")
-	await frames(65)
-	check(p.carried==null and room.support_latched and upper.mechanically_supported,"return cargo to plate installs mechanical support")
-	await stand(p,Vector2(1300,2200),1)
-	await cast()
-	check(not room.upper_route and upper.active and lower.active,"one live supply plus mechanical support enables both bridges")
-	await stand(p,Vector2(1330,1500),1)
-	await walk_to(p,2140.0)
-	check(absf(p.position.y-1500.0)<8.0,"gallery bridge supports real walking")
-	await cast()
-	check(room.receiver_latched and gate.is_open,"powered receiver opens crown exit")
-	await stand(p,Vector2(1300,2200),1)
-	await cast()
-	check(room.receiver_latched and not gate.is_open and upper.active and not lower.active,"exit requires live gallery supply; support persists")
-	await stand(p,Vector2(1300,2200),1)
-	await cast()
-	check(gate.is_open and upper.active and lower.active,"restoring supply restores exit without repeating solved tasks")
-	await stand(p,Vector2(1330,800),1)
-	await walk_to(p,2890.0)
-	check(room.is_solved,"supported bridge leads to actual exit")
-	print("RESULT %d failures" % failures)
-	await preload("res://tests/test_shutdown.gd").finish(self,failures)
+	var crown := room.get_node("GlassCrown") as LookingGlass
+	var well := room.get_node("GlassWell") as LookingGlass
+	var gallery := room.get_node("GlassGallery") as LookingGlass
+	var plate := room.get_node("Plate") as PressurePlate
+	var receiver := room.get_node("Receiver")
+	check(at_height(19) and not gate.is_open and gallery.open, "she starts beside the lamp")
+	await shot("l11_1_start")
+	Input.action_press("move_right")
+	await until(func() -> bool: return p.position.y < 900.0, 600)
+	await shot("l11_2_through")
+	await until(func() -> bool: return p.position.x > 530.0, 300)
+	Input.action_release("move_right")
+	await frames(20)
+	check(at_height(12), "walking the road she comes out of the glass one floor higher, still on it")
+	await hop(595.0)
+	await hop(660.0)
+	check(at_height(9.5), "up on the pulpit")
+	await cast(-1)
+	check(crown.open and not gallery.open, "from the pulpit the crown's glass is in reach, and takes the light")
+	await walk_to(700.0)
+	await walk_to(860.0)
+	await land()
+	await cast(1, 110)
+	var crate := room.get_node("Crystal")
+	check(crate.is_powered(), "the crystal breaks")
+	var cargo: Crate = null
+	for child in room.get_children():
+		if child is Crate:
+			cargo = child
+	await walk_to(cargo.position.x - 46.0)
+	await tap("hand")
+	await frames(60)
+	check(p.carried == cargo, "she takes the weight")
+	await walk_to(870.0)
+	await hop(800.0)
+	await hop(720.0)
+	check(at_height(9.5), "back over the pulpit with it in her arms")
+	await walk_to(570.0)
+	await land()
+	await walk_to(480.0)
+	await land()
+	check(at_height(19), "down past the gallery's edge with it")
+	Input.action_press("move_right")
+	await until(func() -> bool: return p.position.y < 500.0, 600)
+	await until(func() -> bool: return p.position.x > 850.0, 400)
+	Input.action_release("move_right")
+	await frames(20)
+	check(at_height(6) and p.carried == cargo, "the same road now leads to the crown, and the weight comes along")
+	await shot("l11_3_crown")
+	await walk_to(925.0)
+	await tap("hand", 40)
+	await frames(60)
+	check(plate.pressed and not gate.is_open and not receiver.is_powered(), "the weight is not enough: the gate wants the light")
+	await walk_to(1195.0)
+	Input.action_press("move_right")
+	await tap("jump", 8)
+	await tap("hook", 1)
+	await until(func() -> bool: return p.hook_state == Player.Hook.SWINGING, 60)
+	await until(func() -> bool: return p.position.x > 1560.0 and p.velocity.x > 60.0, 400)
+	await tap("jump")
+	await until(func() -> bool: return p.is_on_floor(), 200)
+	Input.action_release("move_right")
+	await frames(10)
+	check(at_height(6) and p.position.x > 1650.0, "over the gap on the chandelier")
+	await walk_to(2120.0)
+	await cast(1)
+	check(well.open and not crown.open, "she gives the light away")
+	await frames(20)
+	check(receiver.is_powered() and gate.is_open, "and the gate opens for it")
+	await shot("l11_4_well")
+	Input.action_press("move_right")
+	await until(func() -> bool: return room.is_solved, 500)
+	Input.action_release("move_right")
+	check(room.is_solved and not room.off_route, "out over the light well")
+	await shut()
+	await _watch()
+
+## Afterwards the road also leads into the light well, and back.
+func _watch() -> void:
+	await open(ROOM)
+	(room.get_node("GlassWell") as LookingGlass).receive_moonlight()
+	await frames(10)
+	Input.action_press("move_right")
+	await until(func() -> bool: return p.position.x > 2600.0, 600)
+	Input.action_release("move_right")
+	await frames(10)
+	await walk_to(1950.0)
+	check(room.route_qualified, "the watch hides in the room she had only looked into")
+	await shot("l11_5_watch")
+	await walk_to(2790.0)
+	await frames(10)
+	Input.action_press("move_right")
+	await until(func() -> bool: return p.position.x < 1700.0, 120)
+	Input.action_release("move_right")
+	await frames(10)
+	check(p.position.y > 1150.0, "the glass leads back to the lamp")
+	await walk_to(300.0)
+	await cast(1)
+	check((room.get_node("GlassGallery") as LookingGlass).open, "and beside the lamp the light can always be sent up again")
+	await shut()

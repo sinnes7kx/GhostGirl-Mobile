@@ -62,6 +62,12 @@ func _rebuild() -> void:
 	_layer(CLOUDS, 0.05, Vector2(0, -330), wide, 0.0032)
 	_layer(SPIRES, 0.12, Vector2(0, -250), wide)
 	_layer(GARDEN, 0.26, Vector2(0, -330), wide)
+	var ground := ColorRect.new()  # the trees stand on something however low the view goes
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ground.color = Color8(93, 58, 122)
+	ground.position = Vector2(0, 719)
+	ground.size = Vector2(wide, 900)
+	(_layers.back().node as Sprite2D).add_child(ground)
 	var above := 0.0
 	for floor_row in floors:
 		_arcade(above, floor_row * 64.0)

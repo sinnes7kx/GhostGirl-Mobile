@@ -21,6 +21,8 @@ const FLING_STEERING := 260.0
 		queue_redraw()
 ## Permanently awake: only its partner has to be chosen.
 @export var always_open := false
+## Awake when the room begins, but closes like any other pane.
+@export var starts_open := false
 static var _serials := 0
 var open := false
 var serial := 0
@@ -34,7 +36,7 @@ func _ready() -> void:
 	add_to_group("looking_glass")
 	add_to_group("moon_orb_target")
 	process_physics_priority = 10
-	if always_open:
+	if always_open or starts_open:
 		_open()
 
 func normal() -> Vector2:
