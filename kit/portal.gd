@@ -63,6 +63,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(linked_portal):
 		return
 	var bodies: Array = get_tree().get_nodes_in_group("carryable")
+	bodies.append_array(get_tree().get_nodes_in_group("conjured"))
 	bodies.append(get_parent().get_node_or_null("Player"))
 	for body: Node2D in bodies:
 		if body != null and body.get_parent() == get_parent():

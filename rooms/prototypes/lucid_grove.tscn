@@ -1,60 +1,139 @@
 [gd_scene format=3 uid="uid://fiu0v45g4k2p"]
 
-[ext_resource type="Script" uid="uid://5jpsgn2u4sek" path="res://rooms/prototypes/lucid_grove.gd" id="1"]
-[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="3"]
-[ext_resource type="PackedScene" uid="uid://by84syrgb5uw5" path="res://props/pressure_plate.tscn" id="4"]
-[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="5"]
-[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="7"]
-[ext_resource type="PackedScene" uid="uid://b0weyrl1o601e" path="res://props/fragile_tile.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://kit/backdrop_moon_garden.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://kit/floor.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://kit/wall.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://kit/gate.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://kit/weight_plate.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://kit/wire.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://kit/updraft.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://kit/portal.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://kit/portal-b.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://props/moon_bridge.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://kit/exit_door.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://kit/decor_candles.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="15"]
+[ext_resource type="Script" path="res://rooms/prototypes/lucid_grove.gd" id="16"]
 
-[node name="LucidGrovePrototype" type="Node2D" unique_id=133257301]
-script = ExtResource("1")
-biome = "Lucid"
+[node name="LucidGrovePrototype" type="Node2D"]
+script = ExtResource("16")
 room_name = "Beyond the Violet Veil"
-bounds = Rect2i(0, 0, 1280, 720)
-backdrop_wall_tint = Color(0.35, 0.31, 0.54, 1)
-backdrop_glass_tint = Color(0.48, 0.72, 0.83, 1)
+tiles = Vector2i(40, 21)
+biome = "Lucid"
 
-[node name="Floor" parent="." unique_id=1153529149 instance=ExtResource("2")]
-position = Vector2(0, 610)
-size = Vector2(1280, 110)
+[node name="Backdrop" parent="." instance=ExtResource("1")]
+position = Vector2(0, 0)
+floors = PackedFloat32Array(6, 12, 19)
+night = Color(0.66, 0.86, 0.94, 1)
+stone = Color(0.66, 0.66, 0.96, 1)
+petals = 18
+fireflies = 34
 
-[node name="WallLeft" parent="." unique_id=981386927 instance=ExtResource("2")]
-position = Vector2(-40, 0)
-size = Vector2(40, 720)
-look = 2
+[node name="LowerFloor" parent="." instance=ExtResource("2")]
+position = Vector2(0, 1216)
+size = Vector2(2560, 128)
 
-[node name="WallRight" parent="." unique_id=668276287 instance=ExtResource("2")]
-position = Vector2(1280, 0)
-size = Vector2(40, 720)
-look = 2
+[node name="WallGate" parent="." instance=ExtResource("3")]
+position = Vector2(550.4, 0)
+size = Vector2(51.2, 1024)
 
-[node name="CastingLedge" parent="." unique_id=377381236 instance=ExtResource("2")]
-position = Vector2(80, 490)
-size = Vector2(350, 32)
+[node name="Ledge" parent="." instance=ExtResource("2")]
+position = Vector2(960, 1024)
+size = Vector2(224, 192)
 
-[node name="FragileShelf" parent="." unique_id=2015242236 instance=ExtResource("8")]
-position = Vector2(430, 490)
+[node name="Alcove" parent="." instance=ExtResource("2")]
+position = Vector2(1376, 768)
+size = Vector2(352, 64)
 
-[node name="Plate" parent="." unique_id=618811022 instance=ExtResource("4")]
-position = Vector2(455, 610)
+[node name="CrownWest" parent="." instance=ExtResource("2")]
+position = Vector2(1376, 384)
+size = Vector2(480, 64)
+
+[node name="ShaftWall" parent="." instance=ExtResource("2")]
+position = Vector2(1984, 384)
+size = Vector2(64, 832)
+
+[node name="CrownEast" parent="." instance=ExtResource("2")]
+position = Vector2(2240, 384)
+size = Vector2(320, 832)
+
+[node name="Gate" parent="." instance=ExtResource("4")]
+position = Vector2(576, 1216)
+bars = true
+
+[node name="Plate" parent="." instance=ExtResource("5")]
+position = Vector2(646.4, 1216)
 width = 110.0
-player_can_activate = false
 
-[node name="Gate" parent="." unique_id=52908537 instance=ExtResource("5")]
-position = Vector2(960, 610)
-height = 300.0
+[node name="GateWire" parent="." instance=ExtResource("6")]
+inputs = Array[NodePath]([NodePath("../Plate")])
+outputs = Array[NodePath]([NodePath("../Gate")])
+lane_tiles = 1
+latched = true
 
-[node name="Exit" parent="." unique_id=1966907614 instance=ExtResource("6")]
-position = Vector2(1090, 440)
-kind = 1
-size = Vector2(120, 170)
+[node name="Updraft" parent="." instance=ExtResource("7")]
+position = Vector2(1280, 1216)
+size = Vector2(176, 832)
+rise_speed = 170.0
+lift_player = false
 
-[node name="Player" parent="." unique_id=1714303394 instance=ExtResource("3")]
-position = Vector2(405, 490)
+[node name="PortalWell" parent="." node_paths=PackedStringArray("linked_portal") instance=ExtResource("8")]
+position = Vector2(1920, 1216)
+rotation = -1.5707964
+linked_portal = NodePath("../PortalTower")
+
+[node name="PortalTower" parent="." node_paths=PackedStringArray("linked_portal") instance=ExtResource("9")]
+position = Vector2(2144, 1216)
+rotation = -1.5707964
+linked_portal = NodePath("../PortalWell")
+
+[node name="Shelf" parent="." instance=ExtResource("10")]
+position = Vector2(2048, 464)
+length = 192.0
+one_way = true
+initially_powered = true
+
+[node name="CrownPlate" parent="." instance=ExtResource("5")]
+position = Vector2(2144, 464)
+width = 170.0
+
+[node name="ExitGate" parent="." instance=ExtResource("4")]
+position = Vector2(2368, 384)
+
+[node name="WallExitLintel" parent="." instance=ExtResource("3")]
+position = Vector2(2348.8, 0)
+size = Vector2(38.4, 192)
+
+[node name="CrownWire" parent="." instance=ExtResource("6")]
+inputs = Array[NodePath]([NodePath("../CrownPlate")])
+outputs = Array[NodePath]([NodePath("../ExitGate")])
+lane_tiles = 1.5
+latched = true
+
+[node name="Exit" parent="." instance=ExtResource("11")]
+position = Vector2(2412.8, 192)
+
+[node name="CandlesA" parent="." instance=ExtResource("12")]
+position = Vector2(352, 1040)
+
+[node name="CandlesB" parent="." instance=ExtResource("12")]
+position = Vector2(1632, 1040)
+
+[node name="CandlesC" parent="." instance=ExtResource("12")]
+position = Vector2(1600, 208)
+
+[node name="HiddenWatch" parent="." instance=ExtResource("13")]
+position = Vector2(1632, 720)
+watch_id = "lucid_grove"
+reveal_on_proximity = true
+reveal_distance = 190.0
+
+[node name="Player" parent="." instance=ExtResource("14")]
+position = Vector2(128, 1216)
 conjuration_enabled = true
 
-[node name="HUD" parent="." unique_id=2063387759 instance=ExtResource("7")]
+[node name="HUD" parent="." instance=ExtResource("15")]
 next_room = "res://rooms/prototypes/lucid_beam_room.tscn"
+touch_spell_action = "conjure"

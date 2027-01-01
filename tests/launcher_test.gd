@@ -41,7 +41,9 @@ func _run() -> void:
 	add_child(room)
 	await frames(15)
 	var player: Player = room.get_node("Player")
-	var panel = room.get_node("Catapult")
+	var panel = load("res://props/moon_catapult.tscn").instantiate()
+	panel.position = Vector2(480, 1216)
+	room.add_child(panel)
 	room.set_physics_process(false)
 	room.set_process(false)
 	panel.powered = true

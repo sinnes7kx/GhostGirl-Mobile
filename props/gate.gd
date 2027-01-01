@@ -5,6 +5,8 @@ extends StaticBody2D
 
 @export var plate: NodePath
 @export var height := 220.0
+## Open bars: they stop her, crates and the hook, but not moonlight or what she conjures.
+@export var bars := false
 @export_range(0.05,5.0,0.05) var animation_duration := 0.6
 @export var bars_texture: Texture2D
 @export var retract_into_floor := false
@@ -28,6 +30,8 @@ var _clock := 0.0
 
 
 func _ready() -> void:
+	if bars:
+		collision_layer = 8
 	_gate_paint = PAINT.art("gate",prop_biome,bars_texture)
 	_shape = get_node_or_null("CollisionShape2D") as CollisionShape2D
 	if _shape==null:

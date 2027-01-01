@@ -13,10 +13,10 @@ const COLORS := [Color("bb8b63"),Color("c7c9db"),Color("dfbf77"),Color("d9a1a1")
 const TEXTURES := ["bronze","silver","gold","rose_gold"]
 # Provisional per-room targets in seconds: Silver, Gold, Rose Gold.
 # These are tuning data, never deadlines and never gate progression.
-const TARGETS := [[85,55,35],[100,65,43],[120,78,52],[130,85,56],[150,100,65],[165,110,73],[150,95,60],[175,115,75],[280,180,120],[145,95,60],[300,195,130],[140,90,60],[60,40,25],[60,40,25],[75,50,30],[90,60,40],[88,58,39],[95,65,42],[100,70,44],[110,74,47],[150,100,65]]
+const TARGETS := [[85,55,35],[100,65,43],[120,78,52],[130,85,56],[150,100,65],[165,110,73],[150,95,60],[175,115,75],[280,180,120],[110,65,32],[150,95,62],[170,110,75],[180,115,75],[60,40,25],[75,50,30],[90,60,40],[88,58,39],[95,65,42],[100,70,44],[110,74,47],[150,100,65]]
 # A rebuilt room gets a new layout number: old times no longer compare, so its
 # best restarts, while the stopwatch already earned there is kept.
-const LAYOUTS := {"weighed_door":2,"lantern_bride":3,"checkerboard_sacristy":3,"second_hand":2,"long_chain":2}
+const LAYOUTS := {"weighed_door":2,"lantern_bride":3,"checkerboard_sacristy":3,"second_hand":2,"long_chain":2,"moonwoven_passage":2,"borrowed_light":2,"ancient_reliquary":2,"lucid_grove":2}
 const DISPLAY_SLOTS := 6
 const DECORATIONS := ["None","Lantern","Clockwork gear","Carved stone"]
 const DECOR_PATHS := ["","res://art/clockwork_nave/lantern.png","res://art/clockwork_nave/background_cog.png","res://art/clockwork_nave/sacristy_stone.png"]

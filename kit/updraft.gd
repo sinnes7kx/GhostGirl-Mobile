@@ -75,7 +75,7 @@ func _lift_player(player: Player, delta: float) -> void:
 	player.velocity.y = speed - pull * delta
 
 func _lift_weight(body: RigidBody2D, delta: float) -> void:
-	if body.freeze or bool(body.get("_respawning")):
+	if body.freeze or body.get("_respawning") == true:
 		return
 	body.sleeping = false
 	var speed := _climb(to_local(body.global_position).y + Crate.SIZE * 0.5, body.linear_velocity.y, delta)

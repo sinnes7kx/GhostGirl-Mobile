@@ -1,62 +1,82 @@
-extends Node
-const STONE := preload("res://props/conjured_moonstone.gd")
-var failures := 0
+extends "res://tests/level_driver.gd"
+## Level 13: the conjured stone as a weight, a step, an elevator and a thrown thing.
+const ROOM := "res://rooms/prototypes/lucid_grove.tscn"
 
-func _ready() -> void:
-	_run.call_deferred()
+func conjure(way: int) -> RigidBody2D:
+	p.facing = way
+	await tap("conjure")
+	await frames(6)
+	return p._conjured_stone if is_instance_valid(p._conjured_stone) else null
 
-func check(ok: bool, label: String) -> void:
-	print(("PASS " if ok else "FAIL ")+label)
-	if not ok:
-		failures += 1
-
-func frames(n: int) -> void:
-	for i in n:
-		await get_tree().physics_frame
-
-func _run() -> void:
-	var room = preload("res://rooms/prototypes/lucid_grove.tscn").instantiate()
-	add_child(room)
-	var p: Player = room.get_node("Player")
-	await frames(30)
-	check(p.is_on_floor(),"safe grounded spawn")
-	p.facing = 1
-	Input.action_press("conjure")
-	await frames(2)
-	Input.action_release("conjure")
-	var stone: RigidBody2D = p.get("_conjured_stone")
-	check(is_instance_valid(stone),"actual input summons moonstone")
-	if not is_instance_valid(stone):
-		room.queue_free()
-		await frames(3)
-		get_tree().quit(1)
-		return
-	var initial := stone.global_position
-	check(stone.freeze and initial.x > p.global_position.x,"facing-relative frozen block")
-	var ledge: Block = room.get_node("CastingLedge")
-	check(initial.x-22.0 > ledge.global_position.x+ledge.size.x,"stone clears permanent ledge edge")
-	check(not p.try_conjure_moonstone(),"one active block limit")
-	await frames(120)
-	check(stone.freeze and stone.global_position.distance_to(initial)<0.1,"suspension holds position")
-	await frames(180)
-	check(not stone.freeze and bool(stone.get("released")),"gravity release")
-	check(bool(room.shelf.get("fallen")),"physical weight collapses fragile shelf")
-	print("Moonstone after drop: ",stone.global_position," velocity: ",stone.linear_velocity," plate: ",room.plate.global_position," pressed: ",room.plate.pressed)
-	check(room.latched and room.gate.is_open,"pressure plate latches gate")
-	await frames(650)
-	check(not is_instance_valid(stone),"temporary block expires")
-	check(room.gate.is_open,"gate stays open after expiration")
-	check(p.try_conjure_moonstone(),"repeatable summon")
-	await frames(920)
-	check(not is_instance_valid(p.get("_conjured_stone")),"second stone expires before exit traversal")
+func play() -> void:
+	await open(ROOM)
+	var gate := room.get_node("Gate") as Gate
+	check(at_height(19) and not gate.is_open, "she starts before a barred arch")
+	await shot("l13_1_start")
 	Input.action_press("move_right")
-	for i in 480:
-		await frames(1)
-		if room.is_solved:
-			break
+	await frames(160)
 	Input.action_release("move_right")
-	check(room.is_solved,"actual walking exit completes prototype")
-	room.queue_free()
-	await frames(3)
-	print("RESULT %d failures" % failures)
-	await preload("res://tests/test_shutdown.gd").finish(self,failures)
+	await frames(10)
+	var stone := await conjure(1)
+	check(stone != null and stone.position.x > 590.0, "she conjures a stone on the far side of the bars")
+	await frames(60)
+	check(stone.freeze, "it hangs for a breath")
+	await until(func() -> bool: return gate.is_open, 240)
+	check(gate.is_open, "then it falls on the plate and the bars rise")
+	await until(func() -> bool: return not is_instance_valid(p._conjured_stone), 900)
+	check(gate.is_open, "and they stay up when the stone is gone")
+	await walk_to(855.0)
+	await hop(900.0)
+	check(at_height(19), "the ledge is too high for a jump")
+	await walk_to(820.0)
+	stone = await conjure(1)
+	await hop(stone.position.x)
+	check(absf(p.position.y - (stone.position.y - 22.0)) < 4.0, "she stands on the hanging stone")
+	await shot("l13_2_step")
+	await hop(1010.0)
+	check(at_height(16), "and from it reaches the ledge")
+	await until(func() -> bool: return not is_instance_valid(p._conjured_stone), 1000)
+	await walk_to(1172.0)
+	stone = await conjure(1)
+	await hop(stone.position.x)
+	check(absf(p.position.y - (stone.position.y - 22.0)) < 4.0, "again onto a stone, over the wind")
+	await until(func() -> bool: return p.position.y < 900.0, 400)
+	await shot("l13_3_ride")
+	await until(func() -> bool: return p.position.y < 326.0, 900)
+	print("  ride ends at ", p.position, " stone ", stone.position if is_instance_valid(stone) else null)
+	check(p.position.y < 384.0, "the wind carries the stone, and the stone carries her")
+	await hop(1450.0)
+	check(at_height(6), "off onto the crown")
+	await until(func() -> bool: return not is_instance_valid(p._conjured_stone), 1000)
+	await walk_to(1848.0)
+	stone = await conjure(1)
+	await shot("l13_4_well")
+	var exit_gate := room.get_node("ExitGate") as Gate
+	await until(func() -> bool: return exit_gate.is_open, 700)
+	check(exit_gate.is_open, "dropped down the well it flies up onto the high plate")
+	await shot("l13_5_landed")
+	await walk_to(1790.0)
+	await hop(2010.0)
+	check(at_height(6), "over the well")
+	await walk_to(2100.0)
+	await frames(20)
+	await hop(2270.0)
+	Input.action_press("move_right")
+	await until(func() -> bool: return room.is_solved, 300)
+	Input.action_release("move_right")
+	check(room.is_solved and not room.off_route, "and out")
+	await shut()
+	await _fall()
+
+## Falling into the well herself only brings her to the closed gate.
+func _fall() -> void:
+	await open(ROOM)
+	await stand(Vector2(1800, 384))
+	await walk_to(1915.0)
+	await until(func() -> bool: return p.position.x > 2060.0, 400)
+	await land()
+	check(p.position.y < 470.0 and not (room.get_node("ExitGate") as Gate).is_open, "the well throws her up too, and the gate stays shut")
+	await walk_to(2090.0)
+	await hop(1990.0)
+	check(at_height(6), "she can climb out again")
+	await shut()

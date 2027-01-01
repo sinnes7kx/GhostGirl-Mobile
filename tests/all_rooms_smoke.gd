@@ -40,7 +40,11 @@ func _run() -> void:
 		if painting != null:
 			var camera_rect: Rect2i = room.camera_bounds if room.camera_bounds.has_area() else room.bounds
 			check(Rect2(camera_rect).encloses(painting.get_rect()),name_of_room + " camera bounds include full aligned painting")
-		check(atmosphere != null and hud != null and atmosphere.layer < hud.layer, name_of_room + " atmosphere below HUD")
+		if room is KitChamber:
+			var garden := room.get_node_or_null("Backdrop") as Node2D
+			check(garden != null and garden.z_index < 0 and garden.get_child_count() > 5 and hud != null, name_of_room + " living backdrop behind the room")
+		else:
+			check(atmosphere != null and hud != null and atmosphere.layer < hud.layer, name_of_room + " atmosphere below HUD")
 		if atmosphere!=null:
 			check(is_instance_valid(atmosphere._ambient) and not atmosphere._ambient._samples.is_empty() and atmosphere._ambient._samples.size()<=180,name_of_room+" bounded themed ambient effect")
 		for child in room.get_children():
