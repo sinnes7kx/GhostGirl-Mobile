@@ -15,7 +15,7 @@ var _lantern: Texture2D
 var _glow: Texture2D
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	OPTICS.soften(self)
 	_sign = OPTICS.texture("lift_sign")
 	_sign_down = OPTICS.texture("lift_sign_down")
 	_stone = load(STONE_PATH) as Texture2D

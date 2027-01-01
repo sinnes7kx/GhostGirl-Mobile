@@ -4,7 +4,7 @@ extends RefCounted
 const TILE := 64.0
 const SNAP := 32.0
 const WIRE := "res://kit/wire.tscn"
-const SOURCES := ["res://props/pressure_plate.gd", "res://puzzle/moon_switch.gd", "res://puzzle/moon_receiver.gd", "res://props/moon_rune.gd", "res://puzzle/candle_sconce.gd"]
+const SOURCES := ["res://props/pressure_plate.gd", "res://puzzle/moon_switch.gd", "res://puzzle/moon_receiver.gd", "res://props/moon_rune.gd", "res://puzzle/candle_sconce.gd", "res://kit/moon_crystal.gd", "res://kit/hanging_load.gd", "res://kit/clock_deck.gd", "res://kit/crystal_foothold.gd", "res://kit/moon_lantern.gd", "res://kit/lantern_order.gd"]
 const TARGETS := ["res://props/gate.gd", "res://props/moon_lift.gd", "res://props/moon_bridge.gd", "res://props/moon_catapult.gd", "res://puzzle/phase_block.gd", "res://puzzle/light_bridge.gd", "res://puzzle/moon_emitter.gd", "res://kit/updraft.gd"]
 
 static func _is_any(node: Node, paths: Array) -> bool:

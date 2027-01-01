@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/hanging_load.gd" id="1"]
+[ext_resource type="Script" path="res://kit/kit_preview.gd" id="2"]
+[ext_resource type="PackedScene" path="res://props/sacristy_block.tscn" id="3"]
+
+[node name="RailWeight" type="Node2D"]
+script = ExtResource("1")
+contents = ExtResource("3")
+stops = PackedFloat32Array(0, 2, 4)
+
+[node name="EditorPreview" type="Node2D" parent="."]
+script = ExtResource("2")
+kind = "load"

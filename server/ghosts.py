@@ -8,7 +8,7 @@ import secrets
 from urllib.parse import urlsplit, parse_qs
 
 COMPAT = "campaign-2026-12-26-v2"
-ROOMS = ("weighed_door","lantern_bride","checkerboard_sacristy","second_hand","moon_lock","long_chain","falling_weight","wandering_anchor","hall_of_reflections","moonwoven_passage","borrowed_light","ancient_reliquary","lucid_grove","lucid_beam_room","lucid_catapult_room","lucid_spore_room","spore_glasscap","spore_prism_sluice","spore_velvet_reversal","spore_mycelium_heart")
+ROOMS = ("weighed_door","lantern_bride","checkerboard_sacristy","second_hand","moon_lock","long_chain","falling_weight","wandering_anchor","hall_of_reflections","moonwoven_passage","borrowed_light","ancient_reliquary","lucid_grove","lucid_beam_room","lucid_catapult_room","lucid_spore_room","spore_glasscap","spore_prism_sluice","spore_velvet_reversal","spore_mycelium_heart","lamplighters_loft")
 # Animations and how many cells each has (player/ghost_girl_sheets.gd).
 CELLS = {"hook_idle":64, "idle_nails":64, "hook_walk":32, "stroll":32, "hook_jump":40, "fall":24, "land_tidy":40, "object_rest":24, "hook_swing":40, "hook_release":24, "hook_use":32, "hook_air":32, "spell_cast":40, "object_pickup":24, "object_carry":32, "object_throw":32}
 ANIMS = {a+"_"+d: n for a,n in CELLS.items() for d in ("right","left")}

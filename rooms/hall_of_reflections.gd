@@ -30,6 +30,7 @@ var _art: Dictionary = {}
 
 func _ready() -> void:
 	super._ready()
+	OPTICS.soften(self)
 	_art = OPTICS.load_set()
 	for i in MIRRORS.size():
 		add_spell_target(MIRRORS[i],_turn_mirror.bind(i),func() -> bool: return not is_solved)
