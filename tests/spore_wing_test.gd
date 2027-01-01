@@ -89,7 +89,7 @@ func run_to_exit(room: Room) -> void:
 	print("Exit feet: ",room.get_node("Player").position)
 	check(room.is_solved,"actual exit completes " + room.room_name)
 	var next := room.get_node_or_null("HUD/SporeContinue") as Button
-	check(next != null and next.text == ("Main menu" if room.scene_file_path == SCENES.back() else "Next room"),"clear shows the correct continuation")
+	check(next != null and next.text == ("Next room" if StopwatchRecords.next_scene(room.scene_file_path.get_file().get_basename()) != "res://ui/main_menu.tscn" else "Main menu"),"clear shows the correct continuation")
 	if is_instance_valid(next) and room.scene_file_path != SCENES.back():
 		var destination: String = room.get_node("HUD").next_room
 		var record_id := room.scene_file_path.get_file().get_basename()

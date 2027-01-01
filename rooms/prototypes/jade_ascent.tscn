@@ -173,6 +173,7 @@ texture = ExtResource("14")
 stream = ExtResource("15")
 volume_db = -20.0
 pitch_scale = 0.84
+bus = &"SFX"
 
 [node name="SocketII" parent="." unique_id=1893230872 instance=ExtResource("5")]
 position = Vector2(490, 1000)
@@ -190,6 +191,7 @@ texture = ExtResource("14")
 [node name="Chime" type="AudioStreamPlayer2D" parent="SocketII" unique_id=1705450272]
 stream = ExtResource("15")
 volume_db = -20.0
+bus = &"SFX"
 
 [node name="Lift" parent="." unique_id=573182780 instance=ExtResource("6")]
 position = Vector2(650, 1000)

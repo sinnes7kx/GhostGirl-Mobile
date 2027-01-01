@@ -304,6 +304,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="MenuMusic" type="AudioStreamPlayer" parent="." unique_id=1193490071]
+bus = &"Music"
 volume_db = -17.0
 
 [node name="LandscapeMenu" parent="." unique_id=1960039848 instance=ExtResource("3")]

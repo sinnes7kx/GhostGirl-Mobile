@@ -171,6 +171,7 @@ stream = ExtResource("14")
 volume_db = -20.0
 pitch_scale = 0.84
 max_distance = 1450.0
+bus = &"SFX"
 
 [node name="Inscription" type="Label" parent="SocketI" unique_id=659296504]
 offset_left = -102.0
@@ -203,6 +204,7 @@ texture = ExtResource("11")
 stream = ExtResource("14")
 volume_db = -20.0
 max_distance = 1450.0
+bus = &"SFX"
 
 [node name="Inscription" type="Label" parent="SocketII" unique_id=86668484]
 offset_left = -102.0
@@ -236,6 +238,7 @@ stream = ExtResource("14")
 volume_db = -20.0
 pitch_scale = 1.19
 max_distance = 1450.0
+bus = &"SFX"
 
 [node name="Inscription" type="Label" parent="SocketIII" unique_id=1668727370]
 offset_left = -102.0
