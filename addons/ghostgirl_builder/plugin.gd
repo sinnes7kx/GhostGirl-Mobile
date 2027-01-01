@@ -38,6 +38,7 @@ const ITEMS := [
 	["Objects","Heavy block","res://props/sacristy_block.tscn"],
 	["Objects","Hidden stopwatch","res://props/hidden_watch.tscn"],
 	["Backdrops","Painted hall","res://kit/backdrop_hall.tscn"],
+	["Backdrops","Moon garden (living)","res://kit/backdrop_moon_garden.tscn"],
 	["Backdrops","Bell cloister","res://kit/backdrop_bell_cloister.tscn"],
 	["Backdrops","Rose clocktower","res://kit/backdrop_rose_clocktower.tscn"],
 	["Backdrops","Glasscap grotto","res://kit/backdrop_glasscap_grotto.tscn"],

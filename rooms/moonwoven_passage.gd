@@ -1,57 +1,17 @@
-extends Room
-## All three rune states are permanent for this attempt; falling never resets them.
-const FITTINGS := preload("res://art/fittings.gd")
-var shortcut_used := false
-var _shortcut_hooked := false
+extends KitChamber
+## Two towers joined by a pair of portals, and floors that are woven on one side
+## whenever they are unravelled on the other. Every fall throws her higher in the
+## far tower, so the only way up is down. The same seal is a trapdoor for the weight.
 @onready var player: Player = $Player
 @onready var gate: Gate = $Gate
-@onready var watch: Node2D = $HiddenWatch
 
-func _ready() -> void:
-	super._ready()
-	$RuneTwo.unlocked = false
-	$RuneThree.unlocked = false
-	$RuneOne.illuminated.connect(func() -> void:
-		$BridgeOne.materialize()
-		$RuneTwo.unlocked = true
-		$RuneTwo.queue_redraw())
-	$RuneTwo.illuminated.connect(func() -> void:
-		$BridgeTwo.materialize()
-		$RuneThree.unlocked = true
-		$RuneThree.queue_redraw())
-	$RuneThree.illuminated.connect(func() -> void: gate.set_open(true))
-
-func _physics_process(_delta: float) -> void:
-	if $RuneOne.active and not $RuneTwo.active and player.hook_state == Player.Hook.SWINGING and player.hook_target == $ShortcutRing:
-		_shortcut_hooked = true
-	if _shortcut_hooked and not $RuneTwo.active and not shortcut_used and player.is_on_floor() and player.global_position.x>1960.0 and absf(player.global_position.y-800.0)<8.0:
-		shortcut_used = true
-		qualify_route()
-		$RuneThree.unlocked = true
-		$RuneThree.queue_redraw()
-		GameplayFeedback.play_at(self,"collect",player.global_position+Vector2(0,-45),0.7)
-	watch.update_reveal(player, $RuneThree.active)
-
-func _on_exit() -> void:
-	if $RuneOne.active and ($RuneTwo.active or shortcut_used) and $RuneThree.active and gate.is_open:
-		super._on_exit()
+## True while the floors of the west tower are woven.
+func west_woven() -> bool:
+	return ($Seal as MoonSwitch).is_powered()
 
 func puzzle_hint() -> String:
-	if not $RuneOne.active:
-		return "Face the far moon rune and cast. Moonlight travels across the gap."
-	if not $RuneTwo.active and not shortcut_used:
-		return "Illuminate the next rune, or look up for another way across."
-	if not $RuneThree.active:
-		return "The far bank is reached. Cast toward the final seal."
-	return "The passage is open."
-
-func watch_count() -> String:
-	return "1/1" if watch.collected else "0/1"
-
-func _draw() -> void:
-	super._draw()
-	# The painted fallback hall (Room._draw) supplies the chamber; only the
-	# small brass rune posts are drawn here.
-	for x in [700.0,1550.0,2260.0]:
-		FITTINGS.bar(self,Vector2(x,744),56.0,8.0,Color(1.2,1.05,0.92))
-		FITTINGS.seal(self,Vector2(x,730),12.0,Color("c6b6e3"),0.0)
+	if gate.is_open:
+		return "The gate stands open, high in the far tower. A longer fall flies higher."
+	if ($Weight as HangingLoad).is_cut:
+		return "The weight rests on woven moonlight. The seal that wove it can let it go."
+	return "One seal weaves every floor of this tower, and unravels the other tower's."

@@ -3,6 +3,8 @@ extends StaticBody2D
 const FITTINGS := preload("res://art/fittings.gd")
 @export var length := 320.0
 @export var initially_powered := false
+## Rise through it from below and land on top.
+@export var one_way := false
 var active := false
 var mechanically_supported := false
 var _reveal := 0.0
@@ -21,6 +23,7 @@ func _ready() -> void:
 	_shape.shape = rect
 	_shape.position = Vector2(length*0.5,14)
 	_shape.disabled = true
+	_shape.one_way_collision = one_way
 	set_process(false)
 	if initially_powered:
 		set_powered(true)

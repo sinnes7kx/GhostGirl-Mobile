@@ -1,101 +1,73 @@
-extends Node
-var failures := 0
-func _ready() -> void:
-	_run.call_deferred()
-func check(ok: bool,label: String) -> void:
-	print(("PASS " if ok else "FAIL ")+label)
-	if not ok:
-		failures += 1
-func frames(n: int) -> void:
-	for i in n:
-		await get_tree().physics_frame
-func walk_to(p: Player,x: float) -> void:
-	var action := "move_right" if x>p.position.x else "move_left"
-	Input.action_press(action)
-	for i in 900:
-		await frames(1)
-		if (p.position.x>=x if action=="move_right" else p.position.x<=x):
-			break
-	Input.action_release(action)
-	await frames(15)
-func cast() -> void:
-	Input.action_press("spell")
-	await frames(2)
-	Input.action_release("spell")
-	await frames(90)
-func _run() -> void:
-	var room := load("res://rooms/moonwoven_passage.tscn").instantiate() as Room
-	add_child(room)
-	var p := room.get_node("Player") as Player
-	var rune := room.get_node("RuneOne")
-	var bridge := room.get_node("BridgeOne")
-	await frames(15)
-	check(p.is_on_floor() and not bridge.active and bridge._shape.disabled,"starts grounded with real missing bridge")
-	await cast()
-	check(not rune.active,"out-of-range projectile cannot unlock rune")
-	await walk_to(p,700.0)
-	var wall := Block.new()
-	wall.position = Vector2(840,650)
-	wall.size = Vector2(20,150)
-	room.add_child(wall)
-	await frames(3)
-	await cast()
-	check(not rune.active and not bridge.active,"solid wall blocks moonlight projectile")
-	wall.queue_free()
-	await frames(3)
-	p.facing = -1
-	await cast()
-	check(not rune.active,"wrong-facing spell misses rune")
-	p.facing = 1
-	await cast()
-	check(rune.active and bridge.active and not bridge._shape.disabled,"confirmed projectile contact creates real bridge collision")
-	await frames(900)
-	check(rune.active and bridge.active and not bridge._shape.disabled,"magic bridge never expires")
-	await walk_to(p,1510.0)
-	check(absf(p.position.y-800.0)<8.0 and p.position.x>1450.0,"player walks across materialized bridge")
-	await walk_to(p,1560.0)
-	await cast()
-	check(room.get_node("RuneTwo").active and room.get_node("BridgeTwo").active,"second projectile completes another bridge")
-	await walk_to(p,2270.0)
-	check(absf(p.position.y-800.0)<8.0,"second bridge supports real traversal")
-	await cast()
-	check(room.get_node("RuneThree").active and room.get_node("Gate").is_open,"final rune opens real gate")
-	await walk_to(p,2550.0)
-	check(room.is_solved,"complete level by ordinary movement and spell input")
-	check(not room.route_qualified,"ordinary route remains valid but does not award shortcut trophy")
-	room.queue_free()
-	await frames(5)
-	room = load("res://rooms/moonwoven_passage.tscn").instantiate() as Room
-	add_child(room)
-	p = room.get_node("Player") as Player
-	await frames(15)
-	await walk_to(p,700.0)
-	await cast()
-	await walk_to(p,1550.0)
-	check(p.candidate==room.get_node("ShortcutRing"),"optional overhead shortcut is hook reachable")
-	Input.action_press("hook")
-	await frames(1)
-	Input.action_release("hook")
+extends "res://tests/level_driver.gd"
+## Level 10: the weight through the trapdoor, then up the two towers by falling.
+const ROOM := "res://rooms/moonwoven_passage.tscn"
+
+func play() -> void:
+	await open(ROOM)
+	var seal := room.get_node("Seal") as MoonSwitch
+	var load_ := room.get_node("Weight") as HangingLoad
+	var plate := room.get_node("Plate") as PressurePlate
+	var gate := room.get_node("Gate") as Gate
+	var low := room.get_node("WestLow")
+	check(at_height(14) and not low.active and not gate.is_open, "she starts on the west bank, the way unwoven")
+	await shot("l10_1_start")
+	await walk_to(350.0)
+	await cast(1)
+	check(low.active and not room.get_node("EastLow").active, "the seal weaves this tower and unravels the far one")
+	await walk_to(880.0)
+	check(at_height(14), "she walks over into the loom hall")
+	await cast(1, 100)
+	check(load_.is_cut and not plate.pressed, "the cut weight is caught by the woven floor")
+	await shot("l10_2_weight")
+	await cast(-1, 90)
+	check(not seal.is_powered() and plate.pressed and gate.is_open, "the seal lets it fall through onto the plate")
+	await walk_to(780.0)
+	await walk_to(590.0, 120)
+	await shot("l10_3_fall")
+	await until(func() -> bool: return p.position.x > 1500.0, 200)
+	print("  flying out at ", p.velocity)
+	await land()
+	check(at_height(12.75), "the first fall lands her on the low floor of the east tower")
+	await shot("l10_4_east")
+	await cast(1, 20)
+	await until(func() -> bool: return p.position.x < 1000.0, 200)
+	await land()
+	check(at_height(11), "the floor lets her go, and the west tower catches her higher")
+	await cast(1, 20)
+	await until(func() -> bool: return p.position.x > 1500.0, 200)
+	await land()
+	check(at_height(8.75), "and the east tower higher still")
+	await shot("l10_5_top")
 	Input.action_press("move_right")
-	var released := false
-	for i in 400:
-		await frames(1)
-		if not released and p.hook_state==Player.Hook.SWINGING and p.position.x>1830.0 and p.velocity.x>0.0:
-			Input.action_press("jump")
-			await frames(1)
-			Input.action_release("jump")
-			released = true
-		if p.position.x>2060.0 and p.is_on_floor():
-			break
+	await until(func() -> bool: return room.is_solved, 400)
 	Input.action_release("move_right")
-	await frames(15)
-	check(released and room.shortcut_used and room.route_qualified and not room.get_node("BridgeTwo").active,"actual swing route skips inactive second bridge and qualifies stopwatch")
-	if room.shortcut_used:
-		await walk_to(p,2270.0)
-		await cast()
-		await walk_to(p,2550.0)
-		check(room.is_solved,"shortcut route reaches real exit")
-	else:
-		check(false,"shortcut route not completed")
-	print("RESULT %d failures" % failures)
-	await preload("res://tests/test_shutdown.gd").finish(self,failures)
+	check(room.is_solved and not room.off_route, "out through the open gate")
+	await shut()
+	await _secret()
+	await _recover()
+
+func _secret() -> void:
+	await open(ROOM)
+	await stand(Vector2(1850, 560))
+	await cast(1, 20)
+	await until(func() -> bool: return p.position.x < 1000.0, 200)
+	print("  rising at ", p.velocity)
+	await land()
+	check(at_height(7.75), "one fall more reaches the gallery nobody can see from below")
+	await shot("l10_6_secret")
+	await walk_to(140.0)
+	check(room.route_qualified and room.get_node("HiddenWatch").collected, "where the watch is hidden")
+	await shut()
+
+## Falling beside the portals, or arriving with the wrong floors woven, never strands her.
+func _recover() -> void:
+	await open(ROOM)
+	await walk_to(440.0)
+	await land()
+	check(at_height(20), "beside the portal there is a floor to stand on")
+	await hop(700.0)
+	await walk_to(1504.0)
+	await until(func() -> bool: return at_height(14), 500)
+	check(at_height(14), "the lift takes her back to the loom hall")
+	await walk_to(1300.0)
+	await shut()
