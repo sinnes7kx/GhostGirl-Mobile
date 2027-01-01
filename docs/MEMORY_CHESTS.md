@@ -26,3 +26,7 @@ the odds plate in `ui/reward_panel.gd`. The two paintings in `art/memory_chest/`
 Debug builds (the editor and debug exports) have a **+ Chest (test)** button in the Parlour, the Wardrobe and the pause
 menu, and **F9** does the same anywhere. It is `ui/chest_tester.gd`, added by `autoload/controls.gd`; release builds never
 have it. Test chests are extra and use up no earned chest, but what is opened is really added to that wardrobe save.
+
+## Common pieces
+
+Faded is rolled by about half of all chests, so it needs the widest choice. It has twelve pieces: the Ash-grey Mourning Dress, six from the cosmetics studio (Blue Stars, Black Dot, Violet Braid, Little Black Horns, Night Horns, Sky Tiara), and five simple ones that used to be Lace (pigtails, bob, Rose Spark, Moon-satin Bow, rose petals). Pieces already owned keep the tier they were found with.

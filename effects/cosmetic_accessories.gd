@@ -23,6 +23,9 @@ const MODELLED := {
 	"horns_violet_reaper": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
 	"horns_prism": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
 	"clockwork_crown": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
+	"horns_black_imp_horns": {"halo": 0.0, "sweep": 0.45, "twinkle": 0.25},
+	"horns_night_horns": {"halo": 0.0, "sweep": 0.45, "twinkle": 0.25},
+	"tiara_sky_tiara": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
 }
 ## Trails of several pieces (tools/draw_trails.py): four that float, a glint and a speck of dust.
 ## falling: they sink like petals. upright: these keep the right way up. rainbow: seconds for one round of colours.

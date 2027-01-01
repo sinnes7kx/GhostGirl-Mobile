@@ -80,17 +80,17 @@ def icons():
     painted('hook_bleeding_heart', 'icons/hook_default.png', caption); painted('dress_moonlace', 'icons/dress_moonlace.png', inside); painted('dress_mourning', 'dress_mourning.png', (.03, .02, .97, .98)); painted('dress_moth_wing', 'dress_moth_wing.png', (.14, .03, .97, .98))
     painted('glow_lunar_requiem', 'glow_lunar_requiem.png', (.05, .05, .95, .95)); painted('companion_midnight_watch', 'companion_midnight_watch.png', (.10, .03, .98, .98)); painted('ribbon_bone_lace', 'ribbon_bone_lace.png', (.05, .03, .98, .97))
     bow = load(PARLOUR, 'icons/bow_moon_satin.png').crop((95, 95, 417, 417)); bow.putalpha(bow.getchannel('B').point(lambda v: max(0, min(255, (v - 104) * 8)))); finish('bow_moon_satin', bow)   # seen from the front
-    bright = dict(comb_black_rose=1.45, halo_ink_spore=1.55, veil_black_lace=1.45, halo_thorn=1.25, companion_vesper_moth=1.2, wings_nocturne=1.25, horns_silver_imp=1.15, horns_ember=1.2)
+    bright = dict(comb_black_rose=1.45, halo_ink_spore=1.55, veil_black_lace=1.45, halo_thorn=1.25, companion_vesper_moth=1.2, wings_nocturne=1.25, horns_silver_imp=1.15, horns_ember=1.2, horns_black_imp_horns=1.5, horns_night_horns=1.25)
     for f in sorted(os.listdir(os.path.join(PARLOUR, 'world'))):
         n = f[:-4]
         if f.endswith('.png') and not os.path.exists(os.path.join(PARLOUR, 'wardrobe', f)) or n in bright: finish(n, load(PARLOUR, 'world', f), light=bright.get(n, 1.0))
-    for n, s in dict(dress_patchwork='patchwork', dress_gothic='gothic', dress_bridal='bridal', dress_bloody='bloody').items(): finish(n, worn(s, cell(s, 'idle_dress.png')), 292, 1.2 if s == 'gothic' else 1.06)
+    for n, s in dict(dress_patchwork='patchwork', dress_gothic='gothic', dress_bridal='bridal', dress_bloody='bloody', dress_black_dot='black_dot_dress', dress_blue_stars='blue_stars').items(): finish(n, worn(s, cell(s, 'idle_dress.png')), 292, 1.25 if s == 'black_dot_dress' else 1.2 if s == 'gothic' else 1.06)
     for n, rgb in dict(dress_stained_glass='b9adf0', dress_rose_mourning='8e536d').items():        # her white dress in their colour, as it is worn
         im = cell('idle_dress.png'); c = tuple(round(255 + (int(rgb[i:i + 2], 16) - 255) * .55) for i in (0, 2, 4)); a = im.getchannel('A'); im = ImageChops.multiply(im.convert('RGB'), Image.new('RGB', im.size, c)).convert('RGBA'); im.putalpha(a); finish(n, worn('', im), 292)
-    for s in ('bob', 'braid', 'bun', 'curls', 'pigtails'):
+    for s in ('bob', 'braid', 'bun', 'curls', 'pigtails', 'violet_braid'):
         im = cell('idle_body.png'); im = Image.alpha_composite(im, cell('hair', s, 'idle_hair.png') if s != 'pigtails' else cell('idle_hair.png'))
         if s == 'pigtails': im = Image.alpha_composite(im, cell('hair', s, 'idle_tie.png'))
-        im.putalpha(ImageChops.multiply(im.getchannel('A'), soft_box(im.size, (0, 0, 200, 74 if s != 'braid' else 84), 3))) if s in ('bob', 'bun', 'curls') else im.putalpha(ImageChops.multiply(im.getchannel('A'), ImageChops.lighter(soft_box(im.size, (0, 0, 200, 76), 2), (cell('hair', s, 'idle_hair.png') if s != 'pigtails' else cell('idle_hair.png')).getchannel('A'))))
+        im.putalpha(ImageChops.multiply(im.getchannel('A'), soft_box(im.size, (0, 0, 200, 74 if 'braid' not in s else 84), 3))) if s in ('bob', 'bun', 'curls') else im.putalpha(ImageChops.multiply(im.getchannel('A'), ImageChops.lighter(soft_box(im.size, (0, 0, 200, 76), 2), (cell('hair', s, 'idle_hair.png') if s != 'pigtails' else cell('idle_hair.png')).getchannel('A'))))
         finish('hair_' + s, im, 270)
     for s in ('glass', 'ivory', 'patch', 'rose'):
         im = cell('shoes', s, 'idle_body.png'); im.putalpha(ImageChops.multiply(im.getchannel('A'), soft_box(im.size, (0, 200, 200, 262), 5))); finish('shoes_' + s, im, 230, 1.7 if s == 'rose' else 1.12)

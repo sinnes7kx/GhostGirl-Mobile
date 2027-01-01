@@ -80,6 +80,7 @@ func _odds() -> void:
 	var close := true
 	for t in odds.size():
 		close = close and absf(counts[t]/40.0-odds[t])<2.5
+	check(Cosmetics.chest_pool(Cosmetics.Tier.FADED).size()>=10,"the commonest tier has at least ten different pieces to give")
 	check(close,"what is rolled matches what is shown: %s" % [counts])
 	var promised := Cosmetics.CATALOG.filter(func(entry: Dictionary) -> bool: return Cosmetics.unlock_requirement(entry).contains("find in a Memory Chest"))
 	check(wearable and not promised.is_empty() and promised.all(func(entry: Dictionary) -> bool: return found.has(entry.id)),"every one of the %d pieces said to be in a chest really comes out of one" % promised.size())
