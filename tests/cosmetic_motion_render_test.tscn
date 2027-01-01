@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/cosmetic_motion_render_test.gd" id="1"]
-[node name="CosmeticMotionRenderTest" type="Node2D"]
+[gd_scene format=3 uid="uid://byfhbkag7vag3"]
+
+[ext_resource type="Script" uid="uid://boefwobdywymh" path="res://tests/cosmetic_motion_render_test.gd" id="1"]
+
+[node name="CosmeticMotionRenderTest" type="Node2D" unique_id=230056416]
 script = ExtResource("1")

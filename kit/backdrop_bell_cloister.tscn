@@ -1,9 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ym1xq57onnej"]
 
-[ext_resource type="Script" path="res://kit/backdrop.gd" id="1"]
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/long_chain.jpg" id="2"]
+[ext_resource type="Script" uid="uid://5dl16rs6kp1h" path="res://kit/backdrop.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://c8l1jrvtr05se" path="res://art/clockwork_nave/long_chain.jpg" id="2"]
 
-[node name="Backdrop" type="Node2D"]
+[node name="Backdrop" type="Node2D" unique_id=1668730962]
 z_index = -10
+texture_filter = 2
+texture_repeat = 2
 script = ExtResource("1")
 picture = ExtResource("2")
+floors = PackedFloat32Array(10)

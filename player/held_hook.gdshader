@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://effects/colour_drift.gdshaderinc"
 // `nearer` marks everything in the cell that is closer to us than her palm.
 uniform sampler2D nearer : filter_linear, repeat_disable, hint_default_black;
 uniform vec2 cell;
@@ -11,5 +12,6 @@ void vertex() {
 }
 
 void fragment() {
+	COLOR.rgb = drifted(COLOR.rgb, TIME);
 	COLOR.a *= 1.0 - texture(nearer, (cell + at) / sheet).r;
 }

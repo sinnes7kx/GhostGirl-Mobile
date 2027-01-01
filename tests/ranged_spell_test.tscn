@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/ranged_spell_test.gd" id="1"]
-[node name="RangedSpellTest" type="Node"]
+[gd_scene format=3 uid="uid://cqaxio0ptgat5"]
+
+[ext_resource type="Script" uid="uid://cyueqf51k3gxf" path="res://tests/ranged_spell_test.gd" id="1"]
+
+[node name="RangedSpellTest" type="Node" unique_id=1857825018]
 script = ExtResource("1")

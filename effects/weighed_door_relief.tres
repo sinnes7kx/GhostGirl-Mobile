@@ -1,6 +1,8 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://5s8cjc7v1n14"]
 
-[ext_resource type="Shader" path="res://effects/painted_depth.gdshader" id="1"]
+[ext_resource type="Shader" uid="uid://davyrd7ugsoev" path="res://effects/painted_depth.gdshader" id="1"]
 
 [resource]
 shader = ExtResource("1")
+shader_parameter/eye = Vector2(0, 0)
+shader_parameter/draught = 5.0

@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/daily_moon_test.gd" id="1"]
-[node name="DailyMoonTest" type="Node"]
+[gd_scene format=3 uid="uid://dn77cj7yvmypg"]
+
+[ext_resource type="Script" uid="uid://b2bad53aj3c6v" path="res://tests/daily_moon_test.gd" id="1"]
+
+[node name="DailyMoonTest" type="Node" unique_id=220555694]
 script = ExtResource("1")

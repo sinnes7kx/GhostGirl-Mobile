@@ -1,9 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bxvg60hkwrlyt"]
 
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="1"]
-[ext_resource type="Texture2D" path="res://art/reflections/carved_stone.png" id="2"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://vtr00jqie5xr" path="res://art/reflections/masonry.png" id="3_ioke5"]
 
-[node name="PillarBlock" instance=ExtResource("1")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b34ln"]
 size = Vector2(64, 192)
-surface_texture = ExtResource("2")
-texture_tint = Color(0.86, 0.8, 0.95, 1)
+
+[node name="PillarBlock" unique_id=846276590 instance=ExtResource("1")]
+size = Vector2(64, 192)
+look = 2
+surface_texture = ExtResource("3_ioke5")
+texture_tint = Color(0.662452, 0.66245246, 0.66245216, 1)
+
+[node name="CollisionShape2D" parent="." index="0" unique_id=921811567]
+visible = false
+position = Vector2(32, 96)
+shape = SubResource("RectangleShape2D_b34ln")

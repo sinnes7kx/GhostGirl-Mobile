@@ -1,67 +1,65 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://nhmlqrb2jcyj"]
 
-[ext_resource type="Script" path="res://rooms/prototypes/lucid_catapult_room.gd" id="1"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="6"]
+[ext_resource type="Script" uid="uid://d0gwo8dhfjw7l" path="res://rooms/prototypes/lucid_catapult_room.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://by84syrgb5uw5" path="res://props/pressure_plate.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://props/lucid_weight_catapult.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://props/crate.tscn" id="9"]
+[ext_resource type="PackedScene" uid="uid://if037xo2sjsl" path="res://props/lucid_weight_catapult.tscn" id="8"]
+[ext_resource type="PackedScene" uid="uid://uw0fr1kym8hc" path="res://props/crate.tscn" id="9"]
 
-[node name="LucidCatapultRoom" type="Node2D"]
+[node name="LucidCatapultRoom" type="Node2D" unique_id=1928912166]
 script = ExtResource("1")
 biome = "Lucid"
 room_name = "The Amethyst Hollow"
-bounds = Rect2i(0,0,1280,720)
-backdrop_wall_tint = Color(0.35,0.31,0.54,1)
-backdrop_glass_tint = Color(0.48,0.72,0.83,1)
+bounds = Rect2i(0, 0, 1280, 720)
+backdrop_wall_tint = Color(0.35, 0.31, 0.54, 1)
+backdrop_glass_tint = Color(0.48, 0.72, 0.83, 1)
 
-[node name="Floor" parent="." instance=ExtResource("2")]
-position = Vector2(0,610)
-size = Vector2(1280,110)
+[node name="Floor" parent="." unique_id=360763700 instance=ExtResource("2")]
+position = Vector2(0, 610)
+size = Vector2(1280, 110)
 
-[node name="WallLeft" parent="." instance=ExtResource("2")]
-position = Vector2(-40,0)
-size = Vector2(40,720)
+[node name="WallLeft" parent="." unique_id=1267976826 instance=ExtResource("2")]
+position = Vector2(-40, 0)
+size = Vector2(40, 720)
 look = 2
 
-[node name="WallRight" parent="." instance=ExtResource("2")]
-position = Vector2(1280,0)
-size = Vector2(40,720)
+[node name="WallRight" parent="." unique_id=389053844 instance=ExtResource("2")]
+position = Vector2(1280, 0)
+size = Vector2(40, 720)
 look = 2
 
-[node name="CastingLedge" parent="." instance=ExtResource("2")]
-position = Vector2(80,490)
-size = Vector2(350,32)
+[node name="CastingLedge" parent="." unique_id=1894383319 instance=ExtResource("2")]
+position = Vector2(80, 490)
+size = Vector2(350, 32)
 
-[node name="Launcher" parent="." instance=ExtResource("8")]
-position = Vector2(463,610)
+[node name="Launcher" parent="." unique_id=1950085234 instance=ExtResource("8")]
+position = Vector2(463, 610)
 cargo_path = NodePath("../Cargo")
-launch_velocity = Vector2(420,-550)
 
-[node name="Cargo" parent="." instance=ExtResource("9")]
-position = Vector2(573,588)
+[node name="Cargo" parent="." unique_id=1849563349 instance=ExtResource("9")]
+position = Vector2(573, 588)
 
-[node name="Plate" parent="." instance=ExtResource("4")]
-position = Vector2(835,610)
+[node name="Plate" parent="." unique_id=331656795 instance=ExtResource("4")]
+position = Vector2(835, 610)
 width = 180.0
 player_can_activate = false
 
-[node name="Gate" parent="." instance=ExtResource("5")]
-position = Vector2(960,610)
+[node name="Gate" parent="." unique_id=218935817 instance=ExtResource("5")]
+position = Vector2(960, 610)
 height = 300.0
 
-[node name="Exit" parent="." instance=ExtResource("6")]
-position = Vector2(1090,440)
-size = Vector2(120,170)
+[node name="Exit" parent="." unique_id=25763918 instance=ExtResource("6")]
+position = Vector2(1090, 440)
 kind = 1
+size = Vector2(120, 170)
 
-[node name="Player" parent="." instance=ExtResource("3")]
-position = Vector2(405,490)
+[node name="Player" parent="." unique_id=884116550 instance=ExtResource("3")]
+position = Vector2(405, 490)
 conjuration_enabled = true
 
-[node name="HUD" parent="." instance=ExtResource("7")]
-layer = 2
+[node name="HUD" parent="." unique_id=813123444 instance=ExtResource("7")]
 next_room = "res://rooms/prototypes/lucid_spore_room.tscn"

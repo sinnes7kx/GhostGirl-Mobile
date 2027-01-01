@@ -1,19 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://4f1vxsyi6256"]
 
-[ext_resource type="Script" path="res://props/block.gd" id="1"]
-[ext_resource type="Script" path="res://editor_support/prop_preview.gd" id="2"]
+[ext_resource type="Script" uid="uid://cw1xwfqdw4hlp" path="res://props/block.gd" id="1"]
+[ext_resource type="Script" uid="uid://j6ldiv83g4tt" path="res://editor_support/prop_preview.gd" id="2"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_prop"]
-resource_local_to_scene = true
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_gr2m4"]
 size = Vector2(200, 100)
 
-[node name="Block" type="StaticBody2D"]
+[node name="Block" type="StaticBody2D" unique_id=1551523111]
+texture_filter = 2
+texture_repeat = 2
 script = ExtResource("1")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=921811567]
 position = Vector2(100, 50)
-shape = SubResource("RectangleShape2D_prop")
+shape = SubResource("RectangleShape2D_gr2m4")
 
-[node name="EditorPreview" type="Node2D" parent="."]
+[node name="EditorPreview" type="Node2D" parent="." unique_id=1312537218]
+z_index = 25
 script = ExtResource("2")
-kind = "block"

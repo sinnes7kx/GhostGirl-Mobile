@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/m04_touch_layout_test.gd" id="1"]
-[node name="M04TouchLayoutTest" type="Node"]
+[gd_scene format=3 uid="uid://coyi5yf4vnff"]
+
+[ext_resource type="Script" uid="uid://ba4t7ln12g6fp" path="res://tests/m04_touch_layout_test.gd" id="1"]
+
+[node name="M04TouchLayoutTest" type="Node" unique_id=2107343829]
 script = ExtResource("1")

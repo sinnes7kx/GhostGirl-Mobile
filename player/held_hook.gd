@@ -27,6 +27,7 @@ func set_hook(look: Dictionary) -> void:
 	_tint = look.get("head_tint", Color.WHITE)
 	_grip = look.get("grip", Vector2(0.13, 0.62))
 	_angle = look.get("grip_angle", 0.21)
+	(material as ShaderMaterial).set_shader_parameter("drift", look.get("drift", 0.0))
 	if _head != null:
 		# The handle is measured on the painted part, whatever margin the file has.
 		var pixels := _head.get_image()

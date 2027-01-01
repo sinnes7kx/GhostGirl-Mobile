@@ -1,9 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cnbyhk8nobar0"]
 
-[ext_resource type="Script" path="res://props/backdrop_cog.gd" id="1"]
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/background_cog.png" id="2"]
+[ext_resource type="Script" uid="uid://he2bn42y2xfa" path="res://props/backdrop_cog.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bbr2xs3kl0rxh" path="res://art/clockwork_nave/background_cog.png" id="2"]
 
-[node name="BackdropCog" type="Sprite2D"]
+[node name="BackdropCog" type="Sprite2D" unique_id=2016276421]
 modulate = Color(0.62, 0.57, 0.72, 1)
+texture_filter = 4
 texture = ExtResource("2")
 script = ExtResource("1")

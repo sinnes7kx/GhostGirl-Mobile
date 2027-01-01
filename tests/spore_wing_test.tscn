@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://7p6apdslccp7"]
 
-[ext_resource type="Script" path="res://tests/spore_wing_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://4eci5oecgtoy" path="res://tests/spore_wing_test.gd" id="1"]
 
-[node name="SporeWingTest" type="Node"]
+[node name="SporeWingTest" type="Node" unique_id=965681210]
 script = ExtResource("1")

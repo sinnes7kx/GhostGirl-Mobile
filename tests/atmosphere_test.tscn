@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/atmosphere_test.gd" id="1"]
-[node name="AtmosphereTest" type="Node2D"]
+[gd_scene format=3 uid="uid://dngbuogys22ri"]
+
+[ext_resource type="Script" uid="uid://o2lncm2u14u4" path="res://tests/atmosphere_test.gd" id="1"]
+
+[node name="AtmosphereTest" type="Node2D" unique_id=2087440229]
 script = ExtResource("1")

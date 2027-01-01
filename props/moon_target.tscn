@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://props/moon_target.gd" id="1"]
-[node name="MoonTarget" type="Node2D"]
+[gd_scene format=3 uid="uid://jgp1sqvbc854"]
+
+[ext_resource type="Script" uid="uid://dooqc2ty84xvl" path="res://props/moon_target.gd" id="1"]
+
+[node name="MoonTarget" type="Node2D" unique_id=458195341]
 script = ExtResource("1")

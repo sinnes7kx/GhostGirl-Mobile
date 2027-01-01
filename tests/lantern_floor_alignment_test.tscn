@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/lantern_floor_alignment_test.gd" id="1"]
-[node name="LanternFloorAlignmentTest" type="Node"]
+[gd_scene format=3 uid="uid://bbkcbcdxhddv6"]
+
+[ext_resource type="Script" uid="uid://yygg2ry6llig" path="res://tests/lantern_floor_alignment_test.gd" id="1"]
+
+[node name="LanternFloorAlignmentTest" type="Node" unique_id=1972268881]
 script = ExtResource("1")

@@ -5,7 +5,7 @@ extends Node2D
 ## gravity/anchor/clock rooms. Several at different `phase` values read as a
 ## row of clock escapements.
 const GLOW := preload("res://art/clockwork_nave/lantern_glow.png")
-const WEIGHT := preload("res://art/biome_props/gothic_weight.png")
+const WEIGHT := preload("res://art/wandering_anchor/rose_pendulum.webp")
 const CHAIN := preload("res://art/weighed_door/chain.png")
 
 @export_range(120.0, 1200.0, 1.0) var rod_length := 520.0:

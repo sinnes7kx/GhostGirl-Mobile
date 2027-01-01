@@ -1,58 +1,65 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cto4qohd0gd73"]
 
-[ext_resource type="Material" path="res://effects/world_palette.tres" id="world_grade"]
-[ext_resource type="Script" path="res://rooms/lantern_bride.gd" id="1_room"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2_block"]
-[ext_resource type="PackedScene" path="res://props/crate.tscn" id="3_crate"]
-[ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="4_ring"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="6_gate"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="7_zone"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="8_player"]
-[ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="9_hud"]
-[ext_resource type="Script" path="res://rooms/lantern_bride_art.gd" id="10_art"]
+[ext_resource type="Script" uid="uid://8i4wrwqk6o7" path="res://rooms/lantern_bride.gd" id="1_room"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2_block"]
+[ext_resource type="PackedScene" uid="uid://uw0fr1kym8hc" path="res://props/crate.tscn" id="3_crate"]
+[ext_resource type="PackedScene" uid="uid://cllbmudr7dwke" path="res://props/hook_ring.tscn" id="4_ring"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="6_gate"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="7_zone"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="8_player"]
+[ext_resource type="PackedScene" uid="uid://dxgrfiwkoib7c" path="res://ui/room_hud.tscn" id="9_hud"]
+[ext_resource type="Script" uid="uid://c2ef4cbqc3vn7" path="res://rooms/lantern_bride_art.gd" id="10_art"]
+[ext_resource type="Texture2D" uid="uid://nr1w3648ansm" path="res://art/lantern_bride/hall.jpg" id="11_hall"]
+[ext_resource type="PackedScene" uid="uid://b62iob864knr1" path="res://props/hidden_watch.tscn" id="12_watch"]
+[ext_resource type="Texture2D" uid="uid://c2vc0lhj5ehlu" path="res://art/clockwork_nave/lantern.png" id="13_lantern"]
+[ext_resource type="Texture2D" uid="uid://d2lglif0hogat" path="res://art/clockwork_nave/lantern_glow.png" id="14_halo"]
+[ext_resource type="Texture2D" uid="uid://b4l3iw5kar68p" path="res://art/weighed_door/gate_bars.png" id="16_bars"]
+[ext_resource type="Texture2D" uid="uid://rtfkrx5vvsq1" path="res://art/weighed_door/gate_header.png" id="17_header"]
+[ext_resource type="Texture2D" uid="uid://bfrlfbak255ho" path="res://art/ui/watch.png" id="20_watch"]
+[ext_resource type="Shader" uid="uid://dwcrddvfrkk3w" path="res://effects/lantern_chapel_light.gdshader" id="21_light"]
+[ext_resource type="Script" uid="uid://bku75dx0b8ywm" path="res://props/animated_scenery.gd" id="22_motion"]
+[ext_resource type="Script" uid="uid://bcr3qqa0b470m" path="res://puzzle/lantern_light.gd" id="23_light"]
+[ext_resource type="Script" uid="uid://drxlcbl6wm5xi" path="res://puzzle/lace_block.gd" id="24_lace"]
+[ext_resource type="Script" uid="uid://ddv1hdqk7ote3" path="res://puzzle/lantern_ring.gd" id="25_ring"]
+[ext_resource type="Script" uid="uid://0qrmxm7rgxc6" path="res://puzzle/candle_sconce.gd" id="26_candles"]
+[ext_resource type="Script" uid="uid://cnb01j6hddd0i" path="res://props/hidden_petal.gd" id="27_petal"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
+[ext_resource type="Material" uid="uid://brfd4hud61a8u" path="res://effects/world_palette.tres" id="world_grade"]
 
-[ext_resource type="Texture2D" path="res://art/lantern_bride/hall.jpg" id="11_hall"]
-
-[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="12_watch"]
-
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="99_atmos"]
-
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/lantern.png" id="13_lantern"]
-[ext_resource type="Texture2D" path="res://art/clockwork_nave/lantern_glow.png" id="14_halo"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/gate_bars.png" id="16_bars"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/gate_header.png" id="17_header"]
-[ext_resource type="Texture2D" path="res://art/ui/watch.png" id="20_watch"]
-[ext_resource type="Shader" path="res://effects/lantern_chapel_light.gdshader" id="21_light"]
-[ext_resource type="Script" path="res://props/animated_scenery.gd" id="22_motion"]
-[ext_resource type="Script" path="res://puzzle/lantern_light.gd" id="23_light"]
-[ext_resource type="Script" path="res://puzzle/lace_block.gd" id="24_lace"]
-[ext_resource type="Script" path="res://puzzle/lantern_ring.gd" id="25_ring"]
-[ext_resource type="Script" path="res://puzzle/candle_sconce.gd" id="26_candles"]
-[ext_resource type="Script" path="res://props/hidden_petal.gd" id="27_petal"]
-[sub_resource type="ShaderMaterial" id="ChapelDarkness"]
-resource_local_to_scene = true
-shader = ExtResource("21_light")
 [sub_resource type="CanvasItemMaterial" id="HaloBlend"]
 blend_mode = 1
 
 [sub_resource type="Gradient" id="MoteLifetime"]
-offsets = PackedFloat32Array(0,0.18,0.58,1)
-colors = PackedColorArray(1,1,1,0,1,1,1,0.65,1,1,1,0.44,1,1,1,0)
+offsets = PackedFloat32Array(0, 0.18, 0.58, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.65, 1, 1, 1, 0.44, 1, 1, 1, 0)
 
-[node name="LanternBride" type="Node2D"]
+[sub_resource type="ShaderMaterial" id="ChapelDarkness"]
+resource_local_to_scene = true
+shader = ExtResource("21_light")
+shader_parameter/room_size = Vector2(1600, 1000)
+shader_parameter/lamp = Vector2(365, 590)
+shader_parameter/candle_a = Vector2(1090, 330)
+shader_parameter/candle_b = Vector2(1395, 430)
+shader_parameter/candle_energy = Vector2(0, 0)
+shader_parameter/lamp_energy = 1.0
+shader_parameter/darkness = 0.62
+shader_parameter/lamp_radius = 250.0
+shader_parameter/dusk_from = 800.0
+shader_parameter/dusk_full = 1310.0
+
+[node name="LanternBride" type="Node2D" unique_id=403358696]
 self_modulate = Color(1, 1, 1, 0)
 script = ExtResource("1_room")
 room_name = "Lantern Bride"
-shortcut_surprise = true
-bounds = Rect2i(0,0,2180,820)
-camera_bounds = Rect2i(0,24,2180,820)
-camera_zoom = 1.0
+bounds = Rect2i(0, 0, 2180, 820)
 pits = Array[Rect2]([Rect2(1085, 630, 331, 90)])
+camera_bounds = Rect2i(0, 24, 2180, 820)
+shortcut_surprise = true
 
-[node name="HallPainting" type="TextureRect" parent="."]
-material = ExtResource("world_grade")
+[node name="HallPainting" type="TextureRect" parent="." unique_id=1880592367]
 z_index = -10
 texture_filter = 2
+material = ExtResource("world_grade")
 offset_top = 24.0
 offset_right = 2180.0
 offset_bottom = 844.0
@@ -61,219 +68,213 @@ texture = ExtResource("11_hall")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="WallLeft" parent="." instance=ExtResource("2_block")]
+[node name="WallLeft" parent="." unique_id=1228328137 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(-40, -200)
 size = Vector2(40, 1020)
 look = 2
 
-[node name="WallRight" parent="." instance=ExtResource("2_block")]
+[node name="WallRight" parent="." unique_id=1246466943 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(2180, -200)
 size = Vector2(40, 1020)
 look = 2
 
-[node name="FloorLeft" parent="." instance=ExtResource("2_block")]
+[node name="FloorLeft" parent="." unique_id=936042070 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(0, 620)
 size = Vector2(1085, 200)
 
-[node name="FloorRight" parent="." instance=ExtResource("2_block")]
+[node name="FloorRight" parent="." unique_id=1611062551 instance=ExtResource("2_block")]
 self_modulate = Color(1, 1, 1, 0)
 position = Vector2(1416, 620)
 size = Vector2(764, 200)
 
-[node name="Ring" parent="." instance=ExtResource("4_ring")]
+[node name="Ring" parent="." unique_id=1372677133 instance=ExtResource("4_ring")]
 position = Vector2(1245, 300)
 script = ExtResource("25_ring")
 chain_length = 300.0
 
-[node name="GateRing" parent="." instance=ExtResource("4_ring")]
+[node name="GateRing" parent="." unique_id=674209461 instance=ExtResource("4_ring")]
 position = Vector2(1869, 140)
 chain_length = 140.0
 
-[node name="NearLace" type="StaticBody2D" parent="."]
+[node name="NearLace" type="StaticBody2D" parent="." unique_id=1191448999]
 position = Vector2(944, 520)
 script = ExtResource("24_lace")
 size = Vector2(96, 14)
 
-[node name="ChasmLace" type="StaticBody2D" parent="."]
+[node name="ChasmLace" type="StaticBody2D" parent="." unique_id=108701412]
 position = Vector2(1277, 340)
 script = ExtResource("24_lace")
 size = Vector2(120, 14)
 threads = 160.0
 
-[node name="FarLaceLow" type="StaticBody2D" parent="."]
+[node name="FarLaceLow" type="StaticBody2D" parent="." unique_id=1959186505]
 position = Vector2(1621, 545)
 script = ExtResource("24_lace")
 size = Vector2(80, 14)
 
-[node name="FarLaceHigh" type="StaticBody2D" parent="."]
+[node name="FarLaceHigh" type="StaticBody2D" parent="." unique_id=517333384]
 position = Vector2(1476, 465)
 script = ExtResource("24_lace")
 size = Vector2(80, 14)
 threads = 120.0
 
-[node name="HighCandles" type="Node2D" parent="."]
+[node name="HighCandles" type="Node2D" parent="." unique_id=53062574]
 position = Vector2(1446, 290)
 script = ExtResource("26_candles")
 
-[node name="LowCandles" type="Node2D" parent="."]
+[node name="LowCandles" type="Node2D" parent="." unique_id=1548498491]
 position = Vector2(1701, 430)
 script = ExtResource("26_candles")
 
-[node name="RecallSeal" type="Marker2D" parent="."]
+[node name="RecallSeal" type="Marker2D" parent="." unique_id=654753877]
 position = Vector2(888, 425)
 
-[node name="Gate" parent="." instance=ExtResource("6_gate")]
-self_modulate = Color(1,1,1,0)
+[node name="Gate" parent="." unique_id=1676142524 instance=ExtResource("6_gate")]
+self_modulate = Color(1, 1, 1, 0)
 position = Vector2(2049, 620)
-height = 220.0
 
-[node name="Pit" parent="." instance=ExtResource("7_zone")]
+[node name="Bars" type="Sprite2D" parent="Gate" unique_id=1039126633]
+position = Vector2(-36.6667, -220)
+scale = Vector2(0.244444, 0.244444)
+texture = ExtResource("16_bars")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 300, 900)
+
+[node name="Header" type="Sprite2D" parent="Gate" unique_id=144911136]
+z_index = 1
+position = Vector2(0, -225)
+scale = Vector2(0.29, 0.29)
+texture = ExtResource("17_header")
+
+[node name="Pit" parent="." unique_id=1952489703 instance=ExtResource("7_zone")]
 position = Vector2(0, 760)
 size = Vector2(2180, 160)
 
-[node name="Exit" parent="." instance=ExtResource("7_zone")]
+[node name="Exit" parent="." unique_id=1157103742 instance=ExtResource("7_zone")]
 position = Vector2(2085, 300)
 kind = 1
 size = Vector2(95, 320)
 
-[node name="Crate" parent="." instance=ExtResource("3_crate")]
-self_modulate = Color(1,1,1,0)
+[node name="Crate" parent="." unique_id=1279131391 instance=ExtResource("3_crate")]
+self_modulate = Color(1, 1, 1, 0)
 position = Vector2(735, 598)
 
-[node name="Player" parent="." instance=ExtResource("8_player")]
-position = Vector2(430, 620)
-
-[node name="Atmosphere" type="CanvasLayer" parent="."]
-script = ExtResource("99_atmos")
-light_world_positions = PackedVector2Array(420,120,1230,110,1650,130)
-ray_intensity = 0.1
-ray_spread = 0.12
-smoke_opacity = 0.06
-fog_floor = 620.0
-mist_sources = Array[Vector3]([Vector3(0,550,1), Vector3(1426,590,-1), Vector3(2180,540,-1)])
-seep_opacity = 0.18
-ambient_profile = "chapel_embers"
-smoke_tint = Color(0.69,0.60,0.53,1)
-
-[node name="HUD" parent="." instance=ExtResource("9_hud")]
-layer = 2
-next_room = "res://rooms/checkerboard_sacristy.tscn"
-
-[node name="EnvironmentArt" type="Node2D" parent="."]
-script = ExtResource("10_art")
-
-[node name="HiddenWatch" parent="." instance=ExtResource("12_watch")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(200, 580)
-z_index = 2
-
-[node name="HiddenPetal" type="Node2D" parent="."]
-position = Vector2(2044, 330)
-script = ExtResource("27_petal")
-petal_id = "lantern_bride"
-
-[node name="LanternLight" type="Node2D" parent="Crate"]
+[node name="LanternLight" type="Node2D" parent="Crate" unique_id=111205867]
 script = ExtResource("23_light")
 radius = 235.0
 
-[node name="PaintedLantern" type="Sprite2D" parent="Crate"]
-texture = ExtResource("13_lantern")
+[node name="PaintedLantern" type="Sprite2D" parent="Crate" unique_id=1724957676]
 z_index = 2
-position = Vector2(0,-4)
-scale = Vector2(0.65,0.65)
+position = Vector2(0, -4)
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("13_lantern")
 
-[node name="LanternHalo" type="Sprite2D" parent="Crate"]
-texture = ExtResource("14_halo")
-material = SubResource("HaloBlend")
-position = Vector2(0,-7)
-scale = Vector2(0.78,0.78)
-self_modulate = Color(1,0.79,0.57,0.23)
+[node name="LanternHalo" type="Sprite2D" parent="Crate" unique_id=386770159]
+self_modulate = Color(1, 0.79, 0.57, 0.23)
 z_index = 1
-
-[node name="Bars" type="Sprite2D" parent="Gate"]
-texture = ExtResource("16_bars")
-centered = false
-position = Vector2(-36.6667,-220)
-scale = Vector2(0.244444,0.244444)
-region_enabled = true
-region_rect = Rect2(0,0,300,900)
-
-[node name="Header" type="Sprite2D" parent="Gate"]
-texture = ExtResource("17_header")
-z_index = 1
-position = Vector2(0,-225)
-scale = Vector2(0.29,0.29)
-
-[node name="PaintedWatch" type="Sprite2D" parent="HiddenWatch"]
-texture = ExtResource("20_watch")
-visible = false
-scale = Vector2(0.24,0.24)
-
-[node name="Darkness" type="ColorRect" parent="EnvironmentArt"]
-material = SubResource("ChapelDarkness")
-z_index = -2
-offset_right = 2180.0
-offset_bottom = 1000.0
-mouse_filter = 2
-
-[node name="BrideCandleGlow" type="Sprite2D" parent="EnvironmentArt"]
-texture = ExtResource("14_halo")
 material = SubResource("HaloBlend")
-position = Vector2(740,433)
-scale = Vector2(0.5,0.5)
-self_modulate = Color(1,0.72,0.50,0.10)
-z_index = -3
-script = ExtResource("22_motion")
-flicker_strength = 0.22
-drift_pixels = Vector2(1.1,1.6)
-drift_period = 6.5
-
-[node name="LeftWallGlow" type="Sprite2D" parent="EnvironmentArt"]
+position = Vector2(0, -7)
+scale = Vector2(0.78, 0.78)
 texture = ExtResource("14_halo")
-material = SubResource("HaloBlend")
-position = Vector2(196,264)
-scale = Vector2(0.78,0.78)
-self_modulate = Color(1,0.72,0.50,0.10)
-z_index = -3
-script = ExtResource("22_motion")
-flicker_strength = 0.22
-drift_pixels = Vector2(1.1,1.6)
-drift_period = 6.5
 
-[node name="FarWallGlow" type="Sprite2D" parent="EnvironmentArt"]
-texture = ExtResource("14_halo")
-material = SubResource("HaloBlend")
-position = Vector2(1884,275)
-scale = Vector2(0.78,0.78)
-self_modulate = Color(1,0.72,0.50,0.10)
-z_index = -3
-script = ExtResource("22_motion")
-flicker_strength = 0.22
-drift_pixels = Vector2(1.1,1.6)
-drift_period = 6.5
-
-[node name="LanternMotes" type="CPUParticles2D" parent="Crate"]
-position = Vector2(0,-18)
+[node name="LanternMotes" type="CPUParticles2D" parent="Crate" unique_id=273416875]
+self_modulate = Color(1, 1, 1, 0.66)
 z_index = 3
-emitting = true
-amount = 8
+material = SubResource("HaloBlend")
+position = Vector2(0, -18)
+texture = ExtResource("14_halo")
 lifetime = 2.4
 local_coords = true
-texture = ExtResource("14_halo")
-material = SubResource("HaloBlend")
 emission_shape = 1
 emission_sphere_radius = 15.0
-direction = Vector2(0,-1)
+direction = Vector2(0, -1)
 spread = 28.0
-gravity = Vector2(0,-3)
+gravity = Vector2(0, -3)
 initial_velocity_min = 6.0
 initial_velocity_max = 13.0
 scale_amount_min = 0.012
 scale_amount_max = 0.026
-color = Color(1,0.80,0.58,0.7)
+color = Color(1, 0.8, 0.58, 0.7)
 color_ramp = SubResource("MoteLifetime")
-self_modulate = Color(1,1,1,0.66)
 
+[node name="Player" parent="." unique_id=1044808769 instance=ExtResource("8_player")]
+position = Vector2(430, 620)
+
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=375237951]
+script = ExtResource("99_atmos")
+light_world_positions = PackedVector2Array(420, 120, 1230, 110, 1650, 130)
+ray_intensity = 0.1
+ray_spread = 0.12
+smoke_opacity = 0.06
+mist_sources = Array[Vector3]([Vector3(0, 550, 1), Vector3(1426, 590, -1), Vector3(2180, 540, -1)])
+seep_opacity = 0.18
+smoke_tint = Color(0.69, 0.6, 0.53, 1)
+ambient_profile = "chapel_embers"
+
+[node name="HUD" parent="." unique_id=639701729 instance=ExtResource("9_hud")]
+next_room = "res://rooms/checkerboard_sacristy.tscn"
+
+[node name="EnvironmentArt" type="Node2D" parent="." unique_id=823200817]
+script = ExtResource("10_art")
+
+[node name="Darkness" type="ColorRect" parent="EnvironmentArt" unique_id=1928403473]
+z_index = -2
+material = SubResource("ChapelDarkness")
+offset_right = 2180.0
+offset_bottom = 1000.0
+mouse_filter = 2
+
+[node name="BrideCandleGlow" type="Sprite2D" parent="EnvironmentArt" unique_id=1056264141]
+self_modulate = Color(1, 0.72, 0.5, 0.1)
+z_index = -3
+material = SubResource("HaloBlend")
+position = Vector2(740, 433)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("14_halo")
+script = ExtResource("22_motion")
+drift_pixels = Vector2(1.1, 1.6)
+drift_period = 6.5
+flicker_strength = 0.22
+
+[node name="LeftWallGlow" type="Sprite2D" parent="EnvironmentArt" unique_id=1419856936]
+self_modulate = Color(1, 0.72, 0.5, 0.1)
+z_index = -3
+material = SubResource("HaloBlend")
+position = Vector2(196, 264)
+scale = Vector2(0.78, 0.78)
+texture = ExtResource("14_halo")
+script = ExtResource("22_motion")
+drift_pixels = Vector2(1.1, 1.6)
+drift_period = 6.5
+flicker_strength = 0.22
+
+[node name="FarWallGlow" type="Sprite2D" parent="EnvironmentArt" unique_id=1899350178]
+self_modulate = Color(1, 0.72156864, 0.5019608, 1)
+z_index = -3
+material = SubResource("HaloBlend")
+position = Vector2(1884, 275)
+scale = Vector2(0.78, 0.78)
+texture = ExtResource("14_halo")
+script = ExtResource("22_motion")
+drift_pixels = Vector2(1.1, 1.6)
+drift_period = 6.5
+flicker_strength = 0.22
+
+[node name="HiddenWatch" parent="." unique_id=990301932 instance=ExtResource("12_watch")]
+self_modulate = Color(1, 1, 1, 0)
+z_index = 2
+position = Vector2(200, 580)
+
+[node name="PaintedWatch" type="Sprite2D" parent="HiddenWatch" unique_id=150549887]
+visible = false
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("20_watch")
+
+[node name="HiddenPetal" type="Node2D" parent="." unique_id=669288287]
+position = Vector2(2044, 330)
+script = ExtResource("27_petal")
+petal_id = "lantern_bride"

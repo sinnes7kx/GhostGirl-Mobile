@@ -1,9 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dy8iooy4cpvs4"]
 
-[ext_resource type="Script" path="res://kit/decor.gd" id="1"]
+[ext_resource type="Script" uid="uid://cxprne8aadick" path="res://kit/decor.gd" id="1"]
 
-[node name="Arch" type="Node2D"]
+[node name="Arch" type="Node2D" unique_id=1694354370]
 z_index = -2
+texture_filter = 2
+texture_repeat = 2
 script = ExtResource("1")
 kind = 2
 size = Vector2(192, 256)

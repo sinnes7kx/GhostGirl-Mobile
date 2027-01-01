@@ -6,6 +6,7 @@ const TARGET_RADIUS := 25.0
 const IMPACT_TIME := 0.64
 const GLOW := preload("res://art/effects/moon_glow.tres")
 const SPARKS := preload("res://effects/spark_burst.gd")
+const DRIFTING := preload("res://effects/drifting_piece.gd")
 const MAX_TRAIL_POINTS := 36
 @export var moon_tint := Color("c6afff")
 @export_range(0.1,0.6,0.01) var trail_seconds := 0.26
@@ -18,6 +19,7 @@ var _launch_set := false
 var _visual_age := 0.0
 var cosmetic_style := ""
 var _painted_spell: Texture2D
+var _spin := 0.0   ## turns a second in radians for a round spell; the others point where they fly
 var _painted_petal: Texture2D
 var _painted_dust: Texture2D
 const PAINTED := preload("res://art/painted_texture_source.gd")
@@ -41,7 +43,9 @@ func _physics_process(delta: float) -> void:
 		_painted_spell = PAINTED.world(cosmetic_style) if not cosmetic_style.is_empty() else null
 		if cosmetic_style=="glow_rose_spark":
 			_painted_petal = PAINTED.particle("trail_rose_petals")
-		elif cosmetic_style=="glow_pale_wisp":
+		_spin = 2.0 if cosmetic_style=="glow_rose_spark" else float(Cosmetics.item(cosmetic_style).get("spin",0.0))
+		material = DRIFTING.paint(Cosmetics.drift(cosmetic_style))
+		if cosmetic_style=="glow_pale_wisp" or (_spin!=0.0 and _painted_petal==null):
 			_painted_dust = PAINTED.particle("trail_moon_dust")
 		_launch_point = global_position
 		_launch_set = true
@@ -252,9 +256,9 @@ func _draw() -> void:
 	if _painted_spell!=null:
 		var rose := cosmetic_style=="glow_rose_spark"
 		var extent := Vector2(55.0,55.0)*effect_scale*(0.95+0.07*sin(_age*9.0))
-		if not rose:
+		if _spin==0.0:
 			extent.y *= 1.18+0.12*sin(_age*10.0)
-		draw_set_transform(Vector2.ZERO,_age*2.0 if rose else _axis().angle()+PI*0.5+sin(_age*7.0)*0.10)
+		draw_set_transform(Vector2.ZERO,_age*_spin if _spin!=0.0 else _axis().angle()+PI*0.5+sin(_age*7.0)*0.10)
 		draw_texture_rect(_painted_spell,Rect2(-extent*0.5,extent),false,Color(Color.WHITE.lerp(moon_tint,0.25),0.94))
 		if rose and _painted_petal!=null:
 			for i in 4:

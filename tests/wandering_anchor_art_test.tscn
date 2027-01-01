@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/wandering_anchor_art_test.gd" id="1"]
-[node name="WanderingAnchorArtTest" type="Node"]
+[gd_scene format=3 uid="uid://lsg5is0he34h"]
+
+[ext_resource type="Script" uid="uid://dkux8orw1en7n" path="res://tests/wandering_anchor_art_test.gd" id="1"]
+
+[node name="WanderingAnchorArtTest" type="Node" unique_id=351286839]
 script = ExtResource("1")

@@ -1,11 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dr65vrvn3dkiw"]
 
-[ext_resource type="Script" path="res://props/moon_rune.gd" id="1"]
-[ext_resource type="Script" path="res://editor_support/prop_preview.gd" id="2"]
+[ext_resource type="Script" uid="uid://dac6bwi3r53xc" path="res://props/moon_rune.gd" id="1"]
+[ext_resource type="Script" uid="uid://j6ldiv83g4tt" path="res://editor_support/prop_preview.gd" id="2"]
 
-[node name="MoonRune" type="Node2D"]
+[node name="MoonRune" type="Node2D" unique_id=1222481840]
 script = ExtResource("1")
 
-[node name="EditorPreview" type="Node2D" parent="."]
+[node name="EditorPreview" type="Node2D" parent="." unique_id=632413073]
+z_index = 25
 script = ExtResource("2")
 kind = "moon_rune"

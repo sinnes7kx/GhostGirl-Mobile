@@ -1,26 +1,25 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c4g0t8y22gkyx"]
 
+[ext_resource type="Script" uid="uid://cky26rvo3l56f" path="res://ui/wardrobe_mirror.gd" id="1"]
+[ext_resource type="SpriteFrames" uid="uid://ctjt31ffok4xa" path="res://player/ghost_girl_frames.tres" id="2"]
+[ext_resource type="Script" uid="uid://c4fchoiar28g" path="res://effects/cosmetic_accessories.gd" id="3"]
 [ext_resource type="Material" path="res://player/ghost_girl_layers.tres" id="9"]
-[ext_resource type="Script" path="res://ui/wardrobe_mirror.gd" id="1"]
-[ext_resource type="SpriteFrames" path="res://player/ghost_girl_frames.tres" id="2"]
-[ext_resource type="Script" path="res://effects/cosmetic_accessories.gd" id="3"]
 
-[node name="WardrobeMirror" type="Control"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
+[node name="WardrobeMirror" type="Control" unique_id=270499701]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
 offset_right = 208.0
 offset_bottom = 235.0
 mouse_filter = 2
-clip_contents = true
 script = ExtResource("1")
 
-[node name="Stage" type="Node2D" parent="."]
+[node name="Stage" type="Node2D" parent="." unique_id=987037194]
 z_index = 1
 position = Vector2(104, 192.7)
 scale = Vector2(1.386667, 1.386667)
 
-[node name="Body" type="AnimatedSprite2D" parent="Stage"]
+[node name="Body" type="AnimatedSprite2D" parent="Stage" unique_id=497830632]
 texture_filter = 4
 material = ExtResource("9")
 scale = Vector2(0.43056, 0.43056)
@@ -28,5 +27,5 @@ sprite_frames = ExtResource("2")
 animation = &"hook_idle_right"
 offset = Vector2(24, -122)
 
-[node name="Accessories" type="Node2D" parent="Stage"]
+[node name="Accessories" type="Node2D" parent="Stage" unique_id=1594548553]
 script = ExtResource("3")

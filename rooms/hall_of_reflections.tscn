@@ -1,128 +1,122 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://btevsc0k5wi0"]
 
-[ext_resource type="Script" path="res://rooms/hall_of_reflections.gd" id="1"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://props/reflection_lift.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="6"]
+[ext_resource type="Script" uid="uid://bcgxbl01de7jq" path="res://rooms/hall_of_reflections.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://ct70o1uvlrymk" path="res://props/reflection_lift.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="8"]
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="9"]
+[ext_resource type="PackedScene" uid="uid://b62iob864knr1" path="res://props/hidden_watch.tscn" id="8"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="9"]
+[ext_resource type="Script" uid="uid://dxb1kqhphp5mp" path="res://rooms/reflections_architecture.gd" id="10"]
+[ext_resource type="PackedScene" uid="uid://brjpali256amk" path="res://props/optical_grille.tscn" id="11"]
+[ext_resource type="PackedScene" uid="uid://bxnrny8f6o281" path="res://props/moon_prism.tscn" id="12"]
 
-[ext_resource type="Script" path="res://rooms/reflections_architecture.gd" id="10"]
-[ext_resource type="PackedScene" path="res://props/optical_grille.tscn" id="11"]
-
-[ext_resource type="PackedScene" path="res://props/moon_prism.tscn" id="12"]
-
-[node name="HallOfReflections" type="Node2D"]
+[node name="HallOfReflections" type="Node2D" unique_id=1286951463]
 script = ExtResource("1")
 room_name = "Hall of Reflections"
-bounds = Rect2i(0,0,1440,1120)
-camera_zoom = 1.0
+bounds = Rect2i(0, 0, 1440, 1120)
 
-[node name="Architecture" type="Node2D" parent="."]
+[node name="Architecture" type="Node2D" parent="." unique_id=1962478437]
 z_index = -10
+texture_filter = 2
+texture_repeat = 2
 script = ExtResource("10")
 
-[node name="WallLeft" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(-40,0)
-size = Vector2(40,1120)
+[node name="WallLeft" parent="." unique_id=367460749 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(-40, 0)
+size = Vector2(40, 1120)
 look = 2
 
-[node name="WallRight" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(1440,0)
-size = Vector2(40,1120)
+[node name="WallRight" parent="." unique_id=1923632539 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1440, 0)
+size = Vector2(40, 1120)
 look = 2
 
-[node name="Ceiling" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(0,-40)
-size = Vector2(1440,40)
+[node name="Ceiling" parent="." unique_id=929435054 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(0, -40)
+size = Vector2(1440, 40)
 look = 2
 
-[node name="SanctuaryFloor" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(0,980)
-size = Vector2(720,140)
+[node name="SanctuaryFloor" parent="." unique_id=869408614 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(0, 980)
+size = Vector2(720, 140)
 look = 1
 
-[node name="SanctuaryFloorEastBank" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(1020,980)
-size = Vector2(420,140)
+[node name="SanctuaryFloorEastBank" parent="." unique_id=812324739 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1020, 980)
+size = Vector2(420, 140)
 look = 1
 
-[node name="SanctuaryFloorDockCatch" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(720,1050)
-size = Vector2(300,70)
+[node name="SanctuaryFloorDockCatch" parent="." unique_id=1180909697 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(720, 1050)
+size = Vector2(300, 70)
 look = 1
 
-[node name="UpperGalleryWest" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(0,490)
-size = Vector2(580,56)
-look = 0
+[node name="UpperGalleryWest" parent="." unique_id=599973959 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(0, 490)
+size = Vector2(580, 56)
 
-[node name="UpperGrille" parent="." instance=ExtResource("11")]
-position = Vector2(580,490)
+[node name="UpperGrille" parent="." unique_id=1491646803 instance=ExtResource("11")]
+position = Vector2(580, 490)
 
-[node name="UpperGalleryEast" parent="." instance=ExtResource("2")]
-self_modulate = Color(1,1,1,0)
-position = Vector2(1020,490)
-size = Vector2(420,56)
-look = 0
+[node name="UpperGalleryEast" parent="." unique_id=1215833882 instance=ExtResource("2")]
+self_modulate = Color(1, 1, 1, 0)
+position = Vector2(1020, 490)
+size = Vector2(420, 56)
 
-[node name="EntryLift" parent="." instance=ExtResource("3")]
-position = Vector2(870,980)
+[node name="EntryLift" parent="." unique_id=547782411 instance=ExtResource("3")]
+position = Vector2(870, 980)
 lower_y = 980.0
 upper_y = 490.0
 travel_seconds = 2.2
 
-[node name="Gate" parent="." instance=ExtResource("4")]
-position = Vector2(115,490)
-height = 220.0
+[node name="Gate" parent="." unique_id=510733685 instance=ExtResource("4")]
+position = Vector2(115, 490)
 
-[node name="PrismGate" parent="." instance=ExtResource("4")]
+[node name="PrismGate" parent="." unique_id=488990112 instance=ExtResource("4")]
+position = Vector2(365, 490)
 approach_distance = 0.0
-position = Vector2(365,490)
-height = 220.0
 
-[node name="Exit" parent="." instance=ExtResource("5")]
-position = Vector2(15,290)
+[node name="Exit" parent="." unique_id=1063300913 instance=ExtResource("5")]
+position = Vector2(15, 290)
 kind = 1
-size = Vector2(76,200)
+size = Vector2(76, 200)
 
-[node name="Pit" parent="." instance=ExtResource("5")]
-position = Vector2(0,1120)
-size = Vector2(1440,160)
+[node name="Pit" parent="." unique_id=539973584 instance=ExtResource("5")]
+position = Vector2(0, 1120)
+size = Vector2(1440, 160)
 
-[node name="Player" parent="." instance=ExtResource("6")]
-position = Vector2(380,980)
+[node name="Player" parent="." unique_id=1366112033 instance=ExtResource("6")]
+position = Vector2(380, 980)
 
-[node name="HiddenWatch" parent="." instance=ExtResource("8")]
-position = Vector2(1320,450)
-watch_id = "hall_of_reflections"
+[node name="HiddenWatch" parent="." unique_id=1774396625 instance=ExtResource("8")]
 z_index = 2
+position = Vector2(1320, 450)
+watch_id = "hall_of_reflections"
 
-[node name="MoonPrism" parent="." instance=ExtResource("12")]
-position = Vector2(285,468)
+[node name="MoonPrism" parent="." unique_id=1211102426 instance=ExtResource("12")]
 z_index = 1
+position = Vector2(285, 468)
 
-[node name="Atmosphere" type="CanvasLayer" parent="."]
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=88185805]
 script = ExtResource("9")
-light_world_positions = PackedVector2Array(335,95,1130,110,180,900)
+light_world_positions = PackedVector2Array(335, 95, 1130, 110, 180, 900)
 ray_intensity = 0.13
 smoke_opacity = 0.025
 fog_floor = 980.0
-mist_sources = Array[Vector3]([Vector3(0,920,1), Vector3(1440,440,-1)])
+mist_sources = Array[Vector3]([Vector3(0, 920, 1), Vector3(1440, 440, -1)])
 seep_opacity = 0.025
+smoke_tint = Color(0.58, 0.66, 0.84, 1)
 ambient_profile = "mirror_glints"
-smoke_tint = Color(0.58,0.66,0.84,1)
 
-[node name="HUD" parent="." instance=ExtResource("7")]
-layer = 2
+[node name="HUD" parent="." unique_id=473349134 instance=ExtResource("7")]
 next_room = "res://rooms/moonwoven_passage.tscn"

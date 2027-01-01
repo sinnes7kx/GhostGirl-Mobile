@@ -1,4 +1,6 @@
-[gd_scene format=3]
-[ext_resource type="Script" path="res://tests/lucid_grove_test.gd" id="1"]
-[node name="LucidGroveTest" type="Node"]
+[gd_scene format=3 uid="uid://qb6hmg6liiu8"]
+
+[ext_resource type="Script" uid="uid://ddcyxppnhk3wt" path="res://tests/lucid_grove_test.gd" id="1"]
+
+[node name="LucidGroveTest" type="Node" unique_id=1753813532]
 script = ExtResource("1")

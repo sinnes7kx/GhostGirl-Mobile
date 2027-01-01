@@ -1,293 +1,285 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://duudttjmjromq"]
 
-[ext_resource type="Script" path="res://rooms/prototypes/spore_trial.gd" id="1"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="6"]
+[ext_resource type="Script" uid="uid://bly4i0frfsy5y" path="res://rooms/prototypes/spore_trial.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://by84syrgb5uw5" path="res://props/pressure_plate.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://props/spore_mushroom.tscn" id="8"]
-[ext_resource type="Texture2D" path="res://art/lucid/heart.webp" id="9"]
-[ext_resource type="Shader" path="res://effects/spore_sea_light.gdshader" id="11"]
-[ext_resource type="Texture2D" path="res://art/effects/moon_glow.tres" id="12"]
-[ext_resource type="Texture2D" path="res://art/reflections/carved_stone.png" id="13"]
-[ext_resource type="Texture2D" path="res://art/weighed_door/gate_header.png" id="14"]
-[ext_resource type="Script" path="res://props/lucid_beam.gd" id="15"]
+[ext_resource type="PackedScene" uid="uid://b0rj8j55fxbqy" path="res://props/spore_mushroom.tscn" id="8"]
+[ext_resource type="Texture2D" uid="uid://ceplq1cqcq8n2" path="res://art/lucid/heart.webp" id="9"]
+[ext_resource type="Shader" uid="uid://boyi4j0u2xlfj" path="res://effects/spore_sea_light.gdshader" id="11"]
+[ext_resource type="Texture2D" uid="uid://3gqnme21oa5q" path="res://art/effects/moon_glow.tres" id="12"]
+[ext_resource type="Texture2D" uid="uid://8pwc0h655w2a" path="res://art/reflections/carved_stone.png" id="13"]
+[ext_resource type="Texture2D" uid="uid://rtfkrx5vvsq1" path="res://art/weighed_door/gate_header.png" id="14"]
+[ext_resource type="Script" uid="uid://b2edfle18notf" path="res://props/lucid_beam.gd" id="15"]
+[ext_resource type="PackedScene" uid="uid://c3gwfsa7ry6rh" path="res://props/spore_vent.tscn" id="16"]
+[ext_resource type="PackedScene" uid="uid://cllbmudr7dwke" path="res://props/hook_ring.tscn" id="17"]
 
-[ext_resource type="PackedScene" path="res://props/spore_vent.tscn" id="16"]
-[ext_resource type="PackedScene" path="res://props/hook_ring.tscn" id="17"]
+[sub_resource type="ShaderMaterial" id="PaintingLight"]
+shader = ExtResource("11")
+shader_parameter/dream_depth = 0.95
+shader_parameter/spore_colour = Color(0.76, 0.92, 0.59, 1)
+shader_parameter/drift_amount = 0.43
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_spores"]
 blend_mode = 1
 
 [sub_resource type="Gradient" id="Fade"]
-offsets = PackedFloat32Array(0,0.22,0.70,1)
-colors = PackedColorArray(1,1,1,0,1,1,1,0.9,1,1,1,0.72,1,1,1,0)
+offsets = PackedFloat32Array(0, 0.22, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0.72, 1, 1, 1, 0)
 
-[sub_resource type="ShaderMaterial" id="PaintingLight"]
-shader = ExtResource("11")
-shader_parameter/dream_depth = 0.95
-shader_parameter/drift_amount = 0.43
-shader_parameter/spore_colour = Color(0.76,0.92,0.59,1)
-
-[node name="HeartRoom" type="Node2D"]
+[node name="HeartRoom" type="Node2D" unique_id=588342938]
 script = ExtResource("1")
-room_name = "The Mycelium Heart"
+casting_sites = PackedVector2Array(405, 485)
+cargo_caps = Array[NodePath]([NodePath("RelayCap")])
+reward_caps = Array[NodePath]([NodePath("RiftCap"), NodePath("HeartCap")])
+sockets = Array[NodePath]([NodePath("HeartSocket")])
+beams = Array[NodePath]([NodePath("HeartBeam")])
+same_stone_required = true
+spore_colour = Color(0.76, 0.92, 0.59, 1)
 biome = "Lucid"
-bounds = Rect2i(0,-80,1850,800)
+room_name = "The Mycelium Heart"
+bounds = Rect2i(0, -80, 1850, 800)
 camera_zoom = 1.178
 max_cover_crop = 0.25
 wall_catwalks_enabled = false
-spore_colour = Color(0.76,0.92,0.59,1)
-casting_sites = PackedVector2Array(405,485)
-sockets = Array[NodePath]([NodePath("HeartSocket")])
-cargo_caps = Array[NodePath]([NodePath("RelayCap")])
-reward_caps = Array[NodePath]([NodePath("RiftCap"), NodePath("HeartCap")])
-beams = Array[NodePath]([NodePath("HeartBeam")])
-same_stone_required = true
 
-[node name="CavernPainting" type="TextureRect" parent="."]
+[node name="CavernPainting" type="TextureRect" parent="." unique_id=1346518569]
+modulate = Color(0.66, 0.6906, 0.7552, 1)
 z_index = -10
-offset_left = 0.0
+material = SubResource("PaintingLight")
 offset_top = -80.0
 offset_right = 1850.0
 offset_bottom = 720.0
-modulate = Color(0.6599999999999999,0.6906,0.7552,1)
-material = SubResource("PaintingLight")
 mouse_filter = 2
 texture = ExtResource("9")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="DistantSpores" type="CPUParticles2D" parent="."]
+[node name="DistantSpores" type="CPUParticles2D" parent="." unique_id=116609519]
 z_index = -5
-position = Vector2(925,317)
 material = SubResource("CanvasItemMaterial_spores")
+position = Vector2(925, 317)
 amount = 94
+texture = ExtResource("12")
 lifetime = 15.0
 preprocess = 15.0
-texture = ExtResource("12")
 emission_shape = 3
-emission_rect_extents = Vector2(980.5,290)
-direction = Vector2(1,-0.65)
+emission_rect_extents = Vector2(980.5, 290)
+direction = Vector2(1, -0.65)
 spread = 47.0
-gravity = Vector2(-1.52,-1.615)
-initial_velocity_min = 6.00
-initial_velocity_max = 19.00
+gravity = Vector2(-1.52, -1.615)
+initial_velocity_min = 6.0
+initial_velocity_max = 19.0
 scale_amount_min = 0.023
 scale_amount_max = 0.065
-color = Color(0.76,0.92,0.59,0.56)
+color = Color(0.76, 0.92, 0.59, 0.56)
 color_ramp = SubResource("Fade")
 
-[node name="NearSpores" type="CPUParticles2D" parent="."]
+[node name="NearSpores" type="CPUParticles2D" parent="." unique_id=1813980507]
 z_index = 2
-position = Vector2(925,425)
 material = SubResource("CanvasItemMaterial_spores")
+position = Vector2(925, 425)
 amount = 61
+texture = ExtResource("12")
 lifetime = 9.0
 preprocess = 9.0
-texture = ExtResource("12")
 emission_shape = 3
-emission_rect_extents = Vector2(980.5,250)
-direction = Vector2(-0.7,-0.65)
+emission_rect_extents = Vector2(980.5, 250)
+direction = Vector2(-0.7, -0.65)
 spread = 47.0
-gravity = Vector2(-1.52,-1.615)
-initial_velocity_min = 9.30
+gravity = Vector2(-1.52, -1.615)
+initial_velocity_min = 9.3
 initial_velocity_max = 29.45
 scale_amount_min = 0.033
 scale_amount_max = 0.095
-color = Color(0.76,0.92,0.59,0.41)
+color = Color(0.76, 0.92, 0.59, 0.41)
 color_ramp = SubResource("Fade")
 
-[node name="Floor" instance=ExtResource("2") parent="."]
-position = Vector2(0,610)
-size = Vector2(1210,110)
+[node name="Floor" parent="." unique_id=1059710846 instance=ExtResource("2")]
+position = Vector2(0, 610)
+size = Vector2(1210, 110)
 look = 1
 
-[node name="FarFloor" instance=ExtResource("2") parent="."]
-position = Vector2(1460,610)
-size = Vector2(390,110)
+[node name="FarFloor" parent="." unique_id=1963228274 instance=ExtResource("2")]
+position = Vector2(1460, 610)
+size = Vector2(390, 110)
 look = 1
 
-[node name="WallLeft" instance=ExtResource("2") parent="."]
-position = Vector2(-40,-80)
-size = Vector2(40,832)
+[node name="WallLeft" parent="." unique_id=452715608 instance=ExtResource("2")]
+position = Vector2(-40, -80)
+size = Vector2(40, 832)
 look = 2
 
-[node name="WallRight" instance=ExtResource("2") parent="."]
-position = Vector2(1850,-80)
-size = Vector2(40,832)
+[node name="WallRight" parent="." unique_id=2059418926 instance=ExtResource("2")]
+position = Vector2(1850, -80)
+size = Vector2(40, 832)
 look = 2
 
-[node name="RecoveryStep" instance=ExtResource("2") parent="."]
-position = Vector2(15,553)
-size = Vector2(78,24)
+[node name="RecoveryStep" parent="." unique_id=1126834293 instance=ExtResource("2")]
+position = Vector2(15, 553)
+size = Vector2(78, 24)
 look = 1
 one_way = true
 
-[node name="CastingLedge" instance=ExtResource("2") parent="."]
-position = Vector2(84,490)
-size = Vector2(346,40)
+[node name="CastingLedge" parent="." unique_id=676416739 instance=ExtResource("2")]
+position = Vector2(84, 490)
+size = Vector2(346, 40)
 look = 1
 
-[node name="RelayCap" parent="." instance=ExtResource("8")]
-position = Vector2(463,610)
+[node name="RelayCap" parent="." unique_id=1330533802 instance=ExtResource("8")]
 z_index = 1
+position = Vector2(463, 610)
 player_enabled = false
-cargo_enabled = true
-cargo_impulse = Vector2(420,-550)
-glow_tint = Color(0.76,0.92,0.59,1)
+glow_tint = Color(0.76, 0.92, 0.59, 1)
 
-[node name="CapLight" type="Sprite2D" parent="RelayCap"]
+[node name="CapLight" type="Sprite2D" parent="RelayCap" unique_id=2069584833]
 material = SubResource("CanvasItemMaterial_spores")
+position = Vector2(0, -8)
+scale = Vector2(1.48, 0.66)
 texture = ExtResource("12")
-position = Vector2(0,-8)
-scale = Vector2(1.48,0.66)
 
-[node name="HeartBeam" type="Node2D" parent="."]
-position = Vector2(463,255)
+[node name="HeartBeam" type="Node2D" parent="." unique_id=1597013737]
 z_index = 1
+position = Vector2(463, 255)
 script = ExtResource("15")
-endpoint = Vector2(0,255)
+endpoint = Vector2(0, 255)
 required_seconds = 0.55
 repeatable = true
 
-[node name="HeartSocketLedge" instance=ExtResource("2") parent="."]
-position = Vector2(780,525)
-size = Vector2(170,32)
+[node name="HeartSocketLedge" parent="." unique_id=718707652 instance=ExtResource("2")]
+position = Vector2(780, 525)
+size = Vector2(170, 32)
 look = 1
 
-[node name="HeartSocket" instance=ExtResource("4") parent="."]
-position = Vector2(848,525)
+[node name="HeartSocket" parent="." unique_id=1170764518 instance=ExtResource("4")]
+position = Vector2(848, 525)
 width = 124.0
 player_can_activate = false
 
-[node name="Charged" type="Sprite2D" parent="HeartSocket"]
+[node name="Charged" type="Sprite2D" parent="HeartSocket" unique_id=1361910730]
 visible = false
+self_modulate = Color(0.76, 0.92, 0.59, 0.94)
 material = SubResource("CanvasItemMaterial_spores")
+position = Vector2(0, -4)
+scale = Vector2(1, 0.34)
 texture = ExtResource("12")
-position = Vector2(0,-4)
-scale = Vector2(1.0,0.34)
-self_modulate = Color(0.76,0.92,0.59,0.94)
 
-[node name="GateFrame" type="Node2D" parent="."]
-position = Vector2(985,610)
+[node name="GateFrame" type="Node2D" parent="." unique_id=1291460994]
+position = Vector2(985, 610)
 
-[node name="LeftTrack" type="TextureRect" parent="GateFrame"]
+[node name="LeftTrack" type="TextureRect" parent="GateFrame" unique_id=1421526129]
+modulate = Color(0.61, 0.53, 0.69, 1)
 offset_left = -73.0
 offset_top = -310.0
 offset_right = -58.0
-offset_bottom = 0.0
-modulate = Color(0.61,0.53,0.69,1)
 mouse_filter = 2
 texture = ExtResource("13")
 expand_mode = 1
 
-[node name="RightTrack" type="TextureRect" parent="GateFrame"]
+[node name="RightTrack" type="TextureRect" parent="GateFrame" unique_id=894945739]
+modulate = Color(0.61, 0.53, 0.69, 1)
 offset_left = 58.0
 offset_top = -310.0
 offset_right = 73.0
-offset_bottom = 0.0
-modulate = Color(0.61,0.53,0.69,1)
 mouse_filter = 2
 texture = ExtResource("13")
 expand_mode = 1
 
-[node name="Lintel" type="TextureRect" parent="GateFrame"]
+[node name="Lintel" type="TextureRect" parent="GateFrame" unique_id=1154128653]
+modulate = Color(0.61, 0.53, 0.69, 1)
 offset_left = -76.0
 offset_top = -315.0
 offset_right = 76.0
 offset_bottom = -299.0
-modulate = Color(0.61,0.53,0.69,1)
 mouse_filter = 2
 texture = ExtResource("14")
 expand_mode = 1
 
-[node name="Sill" type="TextureRect" parent="GateFrame"]
+[node name="Sill" type="TextureRect" parent="GateFrame" unique_id=1520014454]
+modulate = Color(0.61, 0.53, 0.69, 1)
 offset_left = -74.0
 offset_top = -6.0
 offset_right = 74.0
 offset_bottom = 7.0
-modulate = Color(0.61,0.53,0.69,1)
 mouse_filter = 2
 texture = ExtResource("14")
 expand_mode = 1
 
-[node name="Gate" instance=ExtResource("5") parent="."]
-position = Vector2(985,610)
+[node name="Gate" parent="." unique_id=1449860187 instance=ExtResource("5")]
+position = Vector2(985, 610)
 height = 300.0
 retract_into_floor = true
 
-[node name="RiftCap" parent="." instance=ExtResource("8")]
-position = Vector2(1150,610)
+[node name="RiftCap" parent="." unique_id=1623185689 instance=ExtResource("8")]
 z_index = 1
+position = Vector2(1150, 610)
 player_enabled = false
 cargo_enabled = false
-player_impulse = Vector2(280,-1110)
 air_steering = 235.0
-glow_tint = Color(0.76,0.92,0.59,1)
+player_impulse = Vector2(280, -1110)
+glow_tint = Color(0.76, 0.92, 0.59, 1)
 
-[node name="CapLight" type="Sprite2D" parent="RiftCap"]
+[node name="CapLight" type="Sprite2D" parent="RiftCap" unique_id=942115688]
 material = SubResource("CanvasItemMaterial_spores")
+position = Vector2(0, -8)
+scale = Vector2(1.48, 0.66)
 texture = ExtResource("12")
-position = Vector2(0,-8)
-scale = Vector2(1.48,0.66)
 
-[node name="RiftLedge" instance=ExtResource("2") parent="."]
-position = Vector2(1460,390)
-size = Vector2(165,44)
+[node name="RiftLedge" parent="." unique_id=1629164793 instance=ExtResource("2")]
+position = Vector2(1460, 390)
+size = Vector2(165, 44)
 look = 1
 
-[node name="HeartCap" parent="." instance=ExtResource("8")]
-position = Vector2(1538,390)
+[node name="HeartCap" parent="." unique_id=1449322100 instance=ExtResource("8")]
 z_index = 1
+position = Vector2(1538, 390)
 player_enabled = false
 cargo_enabled = false
-player_impulse = Vector2(180,-870)
 air_steering = 235.0
-glow_tint = Color(0.76,0.92,0.59,1)
+player_impulse = Vector2(180, -870)
+glow_tint = Color(0.76, 0.92, 0.59, 1)
 
-[node name="CapLight" type="Sprite2D" parent="HeartCap"]
+[node name="CapLight" type="Sprite2D" parent="HeartCap" unique_id=1937075229]
 material = SubResource("CanvasItemMaterial_spores")
+position = Vector2(0, -8)
+scale = Vector2(1.48, 0.66)
 texture = ExtResource("12")
-position = Vector2(0,-8)
-scale = Vector2(1.48,0.66)
 
-[node name="ExitBalcony" instance=ExtResource("2") parent="."]
-position = Vector2(1700,226)
-size = Vector2(150,46)
+[node name="ExitBalcony" parent="." unique_id=453465466 instance=ExtResource("2")]
+position = Vector2(1700, 226)
+size = Vector2(150, 46)
 look = 1
 
-[node name="Exit" instance=ExtResource("6") parent="."]
-position = Vector2(1785,92)
-size = Vector2(55,134)
+[node name="Exit" parent="." unique_id=2124783547 instance=ExtResource("6")]
+position = Vector2(1785, 92)
 kind = 1
+size = Vector2(55, 134)
 
-[node name="Rift" instance=ExtResource("6") parent="."]
-position = Vector2(1210,721)
-size = Vector2(250,210)
-kind = 0
+[node name="Rift" parent="." unique_id=1997140701 instance=ExtResource("6")]
+position = Vector2(1210, 721)
+size = Vector2(250, 210)
 
-[node name="WindRing" instance=ExtResource("17") parent="."]
-position = Vector2(1342,244)
+[node name="WindRing" parent="." unique_id=2032302001 instance=ExtResource("17")]
+position = Vector2(1342, 244)
 chain_length = 240.0
 
-[node name="WindVent" instance=ExtResource("16") parent="."]
-position = Vector2(1327,708)
+[node name="WindVent" parent="." unique_id=2084183970 instance=ExtResource("16")]
+position = Vector2(1327, 708)
 ring_path = NodePath("../WindRing")
 sway_degrees = 23.0
 sway_period = 3.7
 
-[node name="Player" instance=ExtResource("3") parent="."]
-position = Vector2(311,490)
-camera_follow_offset = Vector2(0,-108)
-camera_smoothing = 7.5
-camera_kick = 2.5
+[node name="Player" parent="." unique_id=440578339 instance=ExtResource("3")]
+position = Vector2(311, 490)
 conjuration_enabled = true
 conjuration_hold_seconds = 0.94
 conjuration_released_seconds = 2.7
+camera_follow_offset = Vector2(0, -108)
+camera_smoothing = 7.5
+camera_kick = 2.5
 
-[node name="HUD" parent="." instance=ExtResource("7")]
-layer = 2
+[node name="HUD" parent="." unique_id=1642700954 instance=ExtResource("7")]
 touch_spell_action = "conjure"

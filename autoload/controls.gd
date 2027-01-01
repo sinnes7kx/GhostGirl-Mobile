@@ -25,7 +25,7 @@ func _enter_tree() -> void:
 			InputMap.add_action(action, 0.2)
 		for key: int in ACTIONS[action]:
 			var ev := InputEventKey.new()
-			ev.physical_keycode = key
+			ev.physical_keycode = key as Key
 			InputMap.action_add_event(action, ev)
 
 const FEEDBACK := preload("res://ui/menu_feedback.gd")

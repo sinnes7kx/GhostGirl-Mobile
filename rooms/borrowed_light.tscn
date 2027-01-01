@@ -1,191 +1,180 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dt6xfswvp71ef"]
 
-[ext_resource type="Script" path="res://rooms/borrowed_light.gd" id="1"]
-[ext_resource type="PackedScene" path="res://props/block.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://props/reflection_lift.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://props/moon_bridge.tscn" id="4"]
-[ext_resource type="PackedScene" path="res://props/moon_router.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://props/moon_rune.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://props/crate.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://props/pressure_plate.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://props/gate.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://props/zone.tscn" id="10"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="11"]
+[ext_resource type="Script" uid="uid://cxtlcou7pvx8" path="res://rooms/borrowed_light.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://4f1vxsyi6256" path="res://props/block.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://ct70o1uvlrymk" path="res://props/reflection_lift.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://03ydm21d82qb" path="res://props/moon_bridge.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://cinaf0gkqi3p6" path="res://props/moon_router.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://dr65vrvn3dkiw" path="res://props/moon_rune.tscn" id="6"]
+[ext_resource type="PackedScene" uid="uid://uw0fr1kym8hc" path="res://props/crate.tscn" id="7"]
+[ext_resource type="PackedScene" uid="uid://by84syrgb5uw5" path="res://props/pressure_plate.tscn" id="8"]
+[ext_resource type="PackedScene" uid="uid://dpcwnyxeyn5uc" path="res://props/gate.tscn" id="9"]
+[ext_resource type="PackedScene" uid="uid://d0fylrkpf2rme" path="res://props/zone.tscn" id="10"]
+[ext_resource type="PackedScene" uid="uid://64mc36lnts3p" path="res://player/player.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://ui/room_hud.tscn" id="12"]
-[ext_resource type="PackedScene" path="res://props/hidden_watch.tscn" id="13"]
-[ext_resource type="Script" path="res://effects/atmosphere_layer.gd" id="14"]
-[ext_resource type="PackedScene" path="res://props/swinging_lantern.tscn" id="sp_lantern"]
-[ext_resource type="PackedScene" path="res://props/rose_window.tscn" id="sp_rose"]
+[ext_resource type="PackedScene" uid="uid://b62iob864knr1" path="res://props/hidden_watch.tscn" id="13"]
+[ext_resource type="Script" uid="uid://cleraj0cr324q" path="res://effects/atmosphere_layer.gd" id="14"]
+[ext_resource type="PackedScene" uid="uid://dgc8wliei7ftf" path="res://props/swinging_lantern.tscn" id="sp_lantern"]
+[ext_resource type="PackedScene" uid="uid://jtafyabq0p6d" path="res://props/rose_window.tscn" id="sp_rose"]
 
-[node name="BorrowedLight" type="Node2D"]
+[node name="BorrowedLight" type="Node2D" unique_id=343429854]
 script = ExtResource("1")
 room_name = "Cathedral of Borrowed Light"
-bounds = Rect2i(0,0,3000,2450)
+bounds = Rect2i(0, 0, 3000, 2450)
 backdrop_window_pattern = "W-"
 
-
-
-
-
-
-
-
-
-
-[node name="LanternCrownA" parent="." instance=ExtResource("sp_lantern")]
+[node name="LanternCrownA" parent="." unique_id=590108886 instance=ExtResource("sp_lantern")]
 position = Vector2(1250, 0)
 chain_length = 280.0
 phase = 0.1
 
-[node name="LanternCrownB" parent="." instance=ExtResource("sp_lantern")]
+[node name="LanternCrownB" parent="." unique_id=95854170 instance=ExtResource("sp_lantern")]
 position = Vector2(2250, 0)
 chain_length = 220.0
 phase = 0.6
 
-[node name="LanternGallery" parent="." instance=ExtResource("sp_lantern")]
+[node name="LanternGallery" parent="." unique_id=655376556 instance=ExtResource("sp_lantern")]
 position = Vector2(250, 870)
 chain_length = 260.0
 phase = 0.35
 
-[node name="WallLeft" parent="." instance=ExtResource("2")]
-position = Vector2(-40,0)
-size = Vector2(40,2450)
+[node name="WallLeft" parent="." unique_id=2091968038 instance=ExtResource("2")]
+position = Vector2(-40, 0)
+size = Vector2(40, 2450)
 look = 2
 
-[node name="WallRight" parent="." instance=ExtResource("2")]
-position = Vector2(3000,0)
-size = Vector2(40,2450)
+[node name="WallRight" parent="." unique_id=1332970126 instance=ExtResource("2")]
+position = Vector2(3000, 0)
+size = Vector2(40, 2450)
 look = 2
 
-[node name="Ceiling" parent="." instance=ExtResource("2")]
-position = Vector2(0,-40)
-size = Vector2(3000,40)
+[node name="Ceiling" parent="." unique_id=1353798363 instance=ExtResource("2")]
+position = Vector2(0, -40)
+size = Vector2(3000, 40)
 look = 2
 
-[node name="SourceFloor" parent="." instance=ExtResource("2")]
-position = Vector2(0,2200)
-size = Vector2(250,250)
+[node name="SourceFloor" parent="." unique_id=1111950678 instance=ExtResource("2")]
+position = Vector2(0, 2200)
+size = Vector2(250, 250)
 look = 1
 
-[node name="SourceFloorEastBank" parent="." instance=ExtResource("2")]
-position = Vector2(550,2200)
-size = Vector2(2450,250)
+[node name="SourceFloorEastBank" parent="." unique_id=1640810270 instance=ExtResource("2")]
+position = Vector2(550, 2200)
+size = Vector2(2450, 250)
 look = 1
 
-[node name="SourceFloorDockCatch" parent="." instance=ExtResource("2")]
-position = Vector2(250,2270)
-size = Vector2(300,180)
+[node name="SourceFloorDockCatch" parent="." unique_id=369427528 instance=ExtResource("2")]
+position = Vector2(250, 2270)
+size = Vector2(300, 180)
 look = 1
 
-[node name="GalleryWest" parent="." instance=ExtResource("2")]
-position = Vector2(0,1500)
-size = Vector2(250,70)
+[node name="GalleryWest" parent="." unique_id=944405842 instance=ExtResource("2")]
+position = Vector2(0, 1500)
+size = Vector2(250, 70)
 look = 1
 
-[node name="GalleryCenter" parent="." instance=ExtResource("2")]
-position = Vector2(550,1500)
-size = Vector2(400,70)
+[node name="GalleryCenter" parent="." unique_id=1260886563 instance=ExtResource("2")]
+position = Vector2(550, 1500)
+size = Vector2(400, 70)
 look = 1
 
-[node name="CrownDockCatch" parent="." instance=ExtResource("2")]
-position = Vector2(950,1570)
-size = Vector2(300,20)
+[node name="CrownDockCatch" parent="." unique_id=1558681429 instance=ExtResource("2")]
+position = Vector2(950, 1570)
+size = Vector2(300, 20)
 look = 1
 
-[node name="GalleryNear" parent="." instance=ExtResource("2")]
-position = Vector2(1250,1500)
-size = Vector2(200,70)
+[node name="GalleryNear" parent="." unique_id=947615140 instance=ExtResource("2")]
+position = Vector2(1250, 1500)
+size = Vector2(200, 70)
 look = 1
 
-[node name="GalleryEast" parent="." instance=ExtResource("2")]
-position = Vector2(1810,1500)
-size = Vector2(1190,70)
+[node name="GalleryEast" parent="." unique_id=1891749440 instance=ExtResource("2")]
+position = Vector2(1810, 1500)
+size = Vector2(1190, 70)
 look = 1
 
-[node name="CrownWest" parent="." instance=ExtResource("2")]
-position = Vector2(0,800)
-size = Vector2(950,70)
+[node name="CrownWest" parent="." unique_id=788358638 instance=ExtResource("2")]
+position = Vector2(0, 800)
+size = Vector2(950, 70)
 look = 1
 
-[node name="CrownNear" parent="." instance=ExtResource("2")]
-position = Vector2(1250,800)
-size = Vector2(200,70)
+[node name="CrownNear" parent="." unique_id=2116134326 instance=ExtResource("2")]
+position = Vector2(1250, 800)
+size = Vector2(200, 70)
 look = 1
 
-[node name="CrownEast" parent="." instance=ExtResource("2")]
-position = Vector2(1810,800)
-size = Vector2(1190,70)
+[node name="CrownEast" parent="." unique_id=1583122513 instance=ExtResource("2")]
+position = Vector2(1810, 800)
+size = Vector2(1190, 70)
 look = 1
 
-[node name="EntryLift" parent="." instance=ExtResource("3")]
-position = Vector2(400,2200)
+[node name="EntryLift" parent="." unique_id=744500558 instance=ExtResource("3")]
+position = Vector2(400, 2200)
 lower_y = 2200.0
 upper_y = 1500.0
 
-[node name="CrownLift" parent="." instance=ExtResource("3")]
-position = Vector2(1100,1500)
+[node name="CrownLift" parent="." unique_id=877518019 instance=ExtResource("3")]
+position = Vector2(1100, 1500)
 lower_y = 1500.0
 upper_y = 800.0
 
-[node name="UpperBridge" parent="." instance=ExtResource("4")]
-position = Vector2(1450,800)
+[node name="UpperBridge" parent="." unique_id=2129270654 instance=ExtResource("4")]
+position = Vector2(1450, 800)
 length = 360.0
 
-[node name="LowerBridge" parent="." instance=ExtResource("4")]
-position = Vector2(1450,1500)
+[node name="LowerBridge" parent="." unique_id=505534348 instance=ExtResource("4")]
+position = Vector2(1450, 1500)
 length = 360.0
 
-[node name="Router" parent="." instance=ExtResource("5")]
-position = Vector2(1450,2134)
+[node name="Router" parent="." unique_id=1311320191 instance=ExtResource("5")]
+position = Vector2(1450, 2134)
 
-[node name="GalleryReceiver" parent="." instance=ExtResource("6")]
-position = Vector2(2300,1434)
+[node name="GalleryReceiver" parent="." unique_id=1318438652 instance=ExtResource("6")]
+position = Vector2(2300, 1434)
 
-[node name="Counterweight" parent="." instance=ExtResource("7")]
-position = Vector2(2250,778)
+[node name="Counterweight" parent="." unique_id=1732725907 instance=ExtResource("7")]
+position = Vector2(2250, 778)
 
-[node name="Plate" parent="." instance=ExtResource("8")]
-player_can_activate = false
-position = Vector2(1300,800)
+[node name="Plate" parent="." unique_id=1601674484 instance=ExtResource("8")]
+position = Vector2(1300, 800)
 width = 130.0
+player_can_activate = false
 
-[node name="Gate" parent="." instance=ExtResource("9")]
-position = Vector2(2700,800)
+[node name="Gate" parent="." unique_id=1378028514 instance=ExtResource("9")]
+position = Vector2(2700, 800)
 height = 300.0
 
-[node name="Exit" parent="." instance=ExtResource("10")]
-position = Vector2(2820,600)
+[node name="Exit" parent="." unique_id=1913271498 instance=ExtResource("10")]
+position = Vector2(2820, 600)
 kind = 1
-size = Vector2(100,200)
+size = Vector2(100, 200)
 
-[node name="Player" parent="." instance=ExtResource("11")]
-position = Vector2(200,2200)
+[node name="Player" parent="." unique_id=1911299456 instance=ExtResource("11")]
+position = Vector2(200, 2200)
 
-[node name="HiddenWatch" parent="." instance=ExtResource("13")]
-position = Vector2(620,760)
-watch_id = "borrowed_light"
+[node name="HiddenWatch" parent="." unique_id=882555894 instance=ExtResource("13")]
 z_index = 2
+position = Vector2(620, 760)
+watch_id = "borrowed_light"
 
-[node name="Atmosphere" type="CanvasLayer" parent="."]
+[node name="Atmosphere" type="CanvasLayer" parent="." unique_id=162351807]
 script = ExtResource("14")
-light_world_positions = PackedVector2Array(500,1500,1750,1500,750,800,2300,800)
-ray_intensity = 0.32
+light_world_positions = PackedVector2Array(500, 1500, 1750, 1500, 750, 800, 2300, 800)
 ray_spread = 0.17
 smoke_opacity = 0.05
 fog_floor = 2200.0
+smoke_tint = Color(0.7, 0.65, 0.55, 1)
 ambient_profile = "cathedral"
-smoke_tint = Color(0.70,0.65,0.55,1)
 
-[node name="HUD" parent="." instance=ExtResource("12")]
-layer = 2
+[node name="HUD" parent="." unique_id=328140955 instance=ExtResource("12")]
 next_room = "res://rooms/ancient_reliquary.tscn"
 
-[node name="RoseWindow" parent="." instance=ExtResource("sp_rose")]
+[node name="RoseWindow" parent="." unique_id=1841625903 instance=ExtResource("sp_rose")]
 position = Vector2(1480, 1120)
 radius = 360.0
 petals = 10
 
-[node name="RoseWindowCrown" parent="." instance=ExtResource("sp_rose")]
+[node name="RoseWindowCrown" parent="." unique_id=1110444948 instance=ExtResource("sp_rose")]
 position = Vector2(2300, 430)
 radius = 220.0
 spin = -0.05
