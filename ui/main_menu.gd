@@ -85,7 +85,7 @@ func _ready() -> void:
 		levels.add_item(StopwatchRecords.NAMES[i],i)
 	levels.item_selected.connect(func(_index: int) -> void: _personal())
 	$Content/Main/Start.pressed.connect(_start)
-	$Content/Main/First/Wardrobe.pressed.connect(_open_parlour.bind("wardrobe"))
+	$Content/Main/First/Wardrobe.pressed.connect(_open_parlour.bind(""))
 	$Content/Main/First/BestTimes.pressed.connect(_open_times)
 	$Content/Main/Second/Settings.pressed.connect(_open_settings)
 	$Content/Main/Second/Shop.pressed.connect(_open_parlour.bind("shop"))
@@ -105,7 +105,7 @@ func _ready() -> void:
 	_setup_settings()
 	_reference_settings = $SettingsMenu
 	if _reference_settings.configure("exact_settings"):
-		_reference_settings.build_settings(_home,_open_parlour.bind("shop"),_open_parlour.bind("wardrobe"))
+		_reference_settings.build_settings(_home,_open_parlour.bind("shop"),_open_parlour.bind(""))
 	_reference_settings.hide()
 	_reference_records = REFERENCE.new()
 	add_child(_reference_records)
@@ -159,7 +159,7 @@ func _exit_tree() -> void:
 func _portrait_action(action: String) -> void:
 	match action:
 		"Start": _start()
-		"Wardrobe": _open_parlour("wardrobe")
+		"Wardrobe": _open_parlour("")   # her room in the attic; the wardrobe itself stands in it
 		"BestTimes": _open_times()
 		"Settings": _open_settings()
 		"Shop": _open_parlour("shop")

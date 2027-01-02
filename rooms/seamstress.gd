@@ -185,6 +185,7 @@ var _wardrobe_name: Label
 var _wardrobe_detail: Label
 var _wardrobe_state: Label
 var _direct_entry := false
+const RARITY := preload("res://effects/rarity.gd")
 const CHEST_OFFER := preload("res://ui/chest_offer.gd")
 var _chest_offer: Control
 var _chest_nav: Button
@@ -390,7 +391,7 @@ func _open_chests() -> void:
 	_shop.hide()
 	var art_rect := _paint_rect()
 	var spot := art_rect.position + art_rect.size * Vector2(0.53,0.775)
-	_chest_offer = CHEST_OFFER.new(_cos.chests,self,spot,maxf(0.25,art_rect.size.y/720.0)*1.35)
+	_chest_offer = CHEST_OFFER.new(_cos.chests,self,spot,maxf(0.25,art_rect.size.y/720.0)*1.45)
 	add_child(_chest_offer)
 	_chest_offer.finished.connect(func() -> void:
 		_reset_preview()
@@ -694,6 +695,9 @@ func _add_card(entry: Dictionary, index: int) -> void:
 		named.text = str(entry.tints[tint][0])
 		named.add_theme_color_override("font_color",Color.WHITE.lerp(Color(str(entry.tints[tint][1])),0.7))
 		named.show()
+	# Her own rare pieces shine; the ones still to be found wait quietly.
+	if index>=0 and int(entry.tier)>=RARITY.SHINE_FROM and not icon.has_meta("girl_layers"):
+		icon.material = RARITY.shine(int(entry.tier),_cos.TIER_COLORS[int(entry.tier)],_cos.shine(str(entry.id)))
 	if index == -2:
 		icon.modulate = Color(0.74,0.71,0.82,0.85)
 	if not _store_mode and not _cos.fits(str(entry.id),_cos.equipped_look()):
@@ -776,6 +780,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			viewport.set_input_as_handled()
 
 # ---------------------------------------------------------------------------- personal trophy cabinet
+const TROPHY_TALL := 46.0          ## a stopwatch in the cabinet, whatever the size of its painting
 func _build_display() -> void:
 	_display_backing = NinePatchRect.new()
 	_display_backing.texture = load("res://art/ui/panel.png") as Texture2D
@@ -786,6 +791,7 @@ func _build_display() -> void:
 	add_child(_display_backing)
 	for i in StopwatchRecords.DISPLAY_SLOTS:
 		var piece := Sprite2D.new()
+		piece.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(piece)
 		_display_pieces.append(piece)
 	for i in 2:
@@ -803,7 +809,8 @@ func _layout_display(rect: Rect2) -> void:
 	for i in _display_pieces.size():
 		var piece := _display_pieces[i]
 		piece.position = center+Vector2(float(i%3-1)*65.0, -40.0 if i<3 else 37.0)*k
-		piece.scale = Vector2.ONE*0.43*k
+		if piece.texture!=null:
+			piece.scale = Vector2.ONE*(TROPHY_TALL*k/maxf(1.0,piece.texture.get_height()))
 	for i in _decoration_pieces.size():
 		var piece := _decoration_pieces[i]
 		piece.position = rect.position+rect.size*Vector2(0.58+0.25*float(i),0.66)

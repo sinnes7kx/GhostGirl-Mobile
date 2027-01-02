@@ -3,6 +3,7 @@ extends Node2D
 const LIGHT := preload("res://effects/interaction_light.gd")
 const WATCH_ART := preload("res://art/trophies/stopwatch_gold.png")
 const PICKUP_FX := preload("res://effects/watch_pickup.gd")
+const PICKUP_REACH := 45.0
 const SAVE_PATH := "user://clockwork_watches.cfg"
 @export var watch_id := "lantern_bride"
 @export var save_path := SAVE_PATH
@@ -12,7 +13,8 @@ const SAVE_PATH := "user://clockwork_watches.cfg"
 ## Optional generic behavior for new rooms; existing authored puzzles retain their reveal rules.
 @export var reveal_on_proximity := false
 @export var reveal_distance := 110.0
-@export_range(1.0,3.0,0.1) var visual_size := 2.0
+## Size of the picture only. She picks it up within PICKUP_REACH however small it is drawn.
+@export_range(0.3,3.0,0.05) var visual_size := 0.75
 @export_range(0.5,5.0,0.1) var half_turn_seconds := 1.8
 @export_range(0.0,12.0,0.5) var bob_height := 4.0
 @export_range(1.0,8.0,0.1) var bob_period := 2.8
@@ -30,6 +32,7 @@ func _ready() -> void:
 	collected = bool(_config.get_value("watches", watch_id, false))
 	visible = false
 	z_index = 12
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	set_process(false)
 	set_physics_process(high_ledge_route or reveal_on_proximity)
 
@@ -53,7 +56,7 @@ func update_reveal(player: Player, lit: bool) -> void:
 		var hud := get_parent().get_node_or_null("HUD")
 		if hud != null and hud.has_method("show_secret_revealed"):
 			hud.call_deferred("show_secret_revealed")
-	if revealed and not visited_this_run and global_position.distance_to(player.global_position+Vector2(0,-40))<45.0:
+	if revealed and not visited_this_run and global_position.distance_to(player.global_position+Vector2(0,-40))<PICKUP_REACH:
 		visited_this_run = true
 		if qualifies_for_trophy and get_parent() is Room:
 			(get_parent() as Room).qualify_route()
@@ -65,7 +68,7 @@ func update_reveal(player: Player, lit: bool) -> void:
 			hide()
 	if collected:
 		return
-	if revealed and global_position.distance_to(player.global_position + Vector2(0,-40)) < 45.0:
+	if revealed and global_position.distance_to(player.global_position + Vector2(0,-40)) < PICKUP_REACH:
 		collected = true
 		_play_pickup()
 		GameplayFeedback.play_at(self,"collect",global_position)
@@ -97,7 +100,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not revealed or visited_this_run:
 		return
-	LIGHT.halo(self,_bob_offset,Vector2(63,63) * visual_size,Color("eed09c"),0.46)
+	LIGHT.halo(self,_bob_offset,Vector2(84,84) * visual_size,Color("eed09c"),0.46)
 	for side in [-1.0,1.0]:
 		LIGHT.diamond(self,_bob_offset + Vector2(15.0*side,-8) * visual_size,1.8 * visual_size,Color("ffe5b6",0.76))
 	# Rotate only the illustration; the world position and pickup radius stay fixed.

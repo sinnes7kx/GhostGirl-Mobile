@@ -27,7 +27,7 @@ func _run() -> void:
 	check(hud._title.text=="Secret revealed!" and hud._title_plate.visible and hud._title_material.get_shader_parameter("plaque_shadow")==Color("462432"),"rose gold title announcement")
 	watch.update_reveal(p,false)
 	check(watch.revealed,"revelation stays latched")
-	check(watch.is_processing() and is_equal_approx(watch.visual_size,2.0),"revealed watch animates at double size")
+	check(watch.is_processing() and watch.visual_size<1.0 and watch.PICKUP_REACH>=45.0,"revealed watch animates, small, with its full pickup reach")
 	# Sample the actual animation callback deterministically, independently of
 	# rendering frame rate. The physics pickup origin must never move.
 	var origin: Vector2 = watch.global_position
