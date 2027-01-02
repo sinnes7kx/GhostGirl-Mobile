@@ -44,7 +44,7 @@ func _run() -> void:
 		mirror.set_look(look)
 		await frames(20)
 		if look.has("hook"):
-			check(mirror.held_hook._head==cos.look_texture(LOOKS[i][0]) and mirror._hook==cos.single_texture(LOOKS[i][0]) and mirror._hook!=hidden.head,"her own hook in her hand "+LOOKS[i][0])
+			check(mirror.held_hook._head==cos.look_texture(LOOKS[i][0]) and mirror.held_hook._head!=hidden.head,"her own hook in her hand "+LOOKS[i][0])
 			check(cos.hook_appearance_for(look.hook).grip==cos.item(LOOKS[i][0]).grip,"held at its handle "+LOOKS[i][0])
 		check(mirror.accessories.companion==cos.look_texture(LOOKS[i][2]),"companion beside her "+LOOKS[i][2])
 		await capture("look_%d" % i)

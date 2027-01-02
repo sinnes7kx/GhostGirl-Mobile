@@ -91,6 +91,9 @@ var _hook_impact_direction := Vector2.RIGHT
 var _hook_impact_left := 0.0
 var _hook_fx_clock := 0.0
 const SparkBurst = preload("res://effects/spark_burst.gd")
+const EternalStrike = preload("res://effects/eternal_strike.gd")
+const HookChain = preload("res://effects/hook_chain.gd")
+var _own_chain: HookChain   ## of an Eternal hook
 ## Physics ticks everything about her stands still when the hook bites: the moment the
 ## clash is read. A press during it is never lost; it simply ends the hold.
 const LATCH_HOLD := 4
@@ -392,7 +395,11 @@ func _clash(ticks: int, strength: float) -> void:
 	_hold_length = maxi(1, ticks)
 	_zoom_punch = 0.028 * strength
 	if show_feedback_particles:
-		SparkBurst.strike(self, hook_tip, _hook_impact_direction, (Cosmetics.hook_appearance().chain as Color).lerp(Color("ffc27a"), 0.6), strength)
+		var hook: Dictionary = Cosmetics.hook_appearance()
+		if not hook.get("strike", {}).is_empty():
+			EternalStrike.strike(self, hook_tip, _hook_impact_direction, hook.strike, hook.get("head_tint", Color.WHITE), strength)
+			return
+		SparkBurst.strike(self, hook_tip, _hook_impact_direction, (hook.chain as Color).lerp(Color("ffc27a"), 0.6), strength)
 
 
 ## Remember early presses briefly so a tap made a few frames before it becomes
@@ -1207,6 +1214,8 @@ var _drifting_head: Sprite2D
 func _draw() -> void:
 	if _drifting_head != null:
 		_drifting_head.hide()
+	if _own_chain != null:
+		_own_chain.hide()
 	if hook_state != Hook.IDLE and hook_state != Hook.WINDUP:
 		_draw_hook_tether()
 	elif hook_state == Hook.IDLE and carried == null and not _fading:
@@ -1260,6 +1269,15 @@ func _draw_hook_tether() -> void:
 	var head: Texture2D = appearance.head
 	var chain_tint: Color = appearance.chain
 	var chain: Texture2D = preload("res://art/ui/chain.png")
+	var links: Dictionary = appearance.get("links",{})
+	if not links.is_empty():
+		if _own_chain==null:
+			_own_chain = HookChain.new()
+			_own_chain.name = "OwnChain"
+			_own_chain.show_behind_parent = true   # the hook at its end covers it
+			add_child(_own_chain)
+		_own_chain.set_look(links,appearance.get("head_tint",Color.WHITE))
+		_own_chain.points[0] = from
 	# Short, tapered flight trail. No persistent glow rope.
 	for i in range(1, _hook_trail.size()):
 		var strength := float(i) / float(HOOK_TRAIL_LIMIT)
@@ -1279,6 +1297,10 @@ func _draw_hook_tether() -> void:
 	for k in segments:
 		var fraction := float(k+1)/float(segments)
 		var next := COSMETIC_MOTION.chain_point(from,to,bend,fraction)+across*hum*sin(fraction*PI*3.0-beat)*sin(fraction*PI)
+		if not links.is_empty():
+			_own_chain.points[k+1] = next
+			previous = next
+			continue
 		var length := previous.distance_to(next)
 		var link_angle := (next-previous).angle()
 		var glint := pow(maxf(0.0,cos(float(k)*1.17-_hook_fx_clock*TAU)),6.0)
@@ -1286,6 +1308,8 @@ func _draw_hook_tether() -> void:
 		draw_set_transform(previous,link_angle)
 		draw_texture_rect_region(chain,Rect2(0,-4.5,length+0.5,9),Rect2(0,0,chain.get_width(),chain.get_height()),metal)
 		previous = next
+	if not links.is_empty():
+		_own_chain.lay(segments)
 	var terminal := COSMETIC_MOTION.chain_point(from,to,bend,0.97)
 	var head_angle := (to-terminal).angle()
 	if hook_state==Hook.FLYING:
@@ -1306,7 +1330,7 @@ func _draw_hook_tether() -> void:
 		var cells: Vector2i = appearance.get("cells",Vector2i.ONE)
 		if cells!=Vector2i.ONE:
 			# Thrown, it whirls round its own shaft; on the target its blade hangs down and hooks in.
-			var whirl := _hook_fx_clock*2.2 if hook_state==Hook.FLYING else sin(_hook_fx_clock*1.1)*0.04
+			var whirl := _hook_fx_clock*2.2 if hook_state==Hook.FLYING else 0.0
 			part = HeldHook.part_at(cells,whirl)
 			part = Rect2(part.position*head.get_size(),part.size*head.get_size())
 			var tall := long*part.size.y/part.size.x
@@ -1315,11 +1339,11 @@ func _draw_hook_tether() -> void:
 			# A scythe keeps its own shape; the blade, not the shaft, sits on the target.
 			var tall := long*float(head.get_height())/float(head.get_width())
 			area = Rect2(4.0-long,-tall*0.62,long,tall)
-		if float(appearance.get("drift",0.0))>0.0:
+		if not appearance.get("shine",{}).is_empty():
 			if _drifting_head==null:
 				_drifting_head = DRIFTING.new()
 				add_child(_drifting_head)
-			_drifting_head.lay(head,area,to,head_angle,head_tint.lerp(Color.WHITE,shimmer),appearance.drift)
+			_drifting_head.lay(head,area,to,head_angle,head_tint.lerp(Color.WHITE,shimmer),appearance.shine,part)
 		else:
 			draw_texture_rect_region(head,area,part,head_tint.lerp(Color.WHITE,shimmer))
 	draw_set_transform(Vector2.ZERO)
@@ -1328,6 +1352,8 @@ func _draw_hook_tether() -> void:
 func _draw_hook_impact() -> void:
 	if _hook_impact_left <= 0.0:
 		return
+	if show_feedback_particles and not Cosmetics.hook_appearance().get("strike", {}).is_empty():
+		return   # an Eternal hook has a strike of its own (_clash)
 	var life := _hook_impact_left / HOOK_IMPACT_DURATION
 	var age := 1.0 - life
 	var origin := to_local(_hook_impact_origin)
