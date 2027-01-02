@@ -34,7 +34,7 @@ func _run() -> void:
 func rules() -> void:
 	for entry: Dictionary in cos.CATALOG:
 		var id := str(entry.id)
-		var prism := "prism" in id
+		var prism: bool = "prism" in id and entry.slot!="shoes"   # the stockings have their rainbow painted on
 		check(prism==(cos.drift(id)>0.0),"prismatic pieces and only they shift colour "+id)
 		if entry.has("living"):
 			check(entry.tier>=cos.Tier.MOONLIT and cos.LIVING.has(entry.living),"only rare pieces have living light "+id)
