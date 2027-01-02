@@ -43,15 +43,17 @@ func _run() -> void:
 	var hook = player._held_hook
 	hook.set_process(false)
 	player._sprite.pause()
+	Engine.time_scale = 0.0   # her colours shimmer with time; only the turn may differ
+	await frames(6)
 	var drawn: Array[Image] = []
 	for step in [0.0,0.0,2.25,2.5]:
 		(hook.material as ShaderMaterial).set_shader_parameter("rolled",step)
 		await frames(2)
 		await RenderingServer.frame_post_draw
 		drawn.append(get_viewport().get_texture().get_image().get_region(Rect2i(480,300,360,300)))
-		await capture("angle_%d" % drawn.size())
 	var still := apart(drawn[0],drawn[1])
 	check(apart(drawn[2],drawn[3])>still+40 and apart(drawn[0],drawn[2])>apart(drawn[2],drawn[3]),"every angle between two pictures is drawn (%d, %d, %d)" % [still,apart(drawn[2],drawn[3]),apart(drawn[0],drawn[2])])
+	Engine.time_scale = 1.0
 	hook.set_process(true)
 	player._sprite.play()
 	check(player.fire_hook(),"throws it")
