@@ -4,6 +4,8 @@ const Atlases := preload("res://player/animation_atlases.gd")
 const SAVE := "user://test_skin.json"
 const LEGS := "two_legs"
 const OWN := "dress_black_lace"      ## a dress only she has
+## Everything made for her alone.
+const HERS := [OWN,"shoes_violet_stripes","shoes_prism_stripes","shoes_rose_lace_boots"]
 var failures := 0
 
 func _ready() -> void:
@@ -87,7 +89,7 @@ func _run() -> void:
 		if entry.slot not in Cosmetics.FITTED_SLOTS:
 			check(fits,id+" goes with each")
 			continue
-		check(fits==(own=="" or Atlases.has_set(own)) and (Cosmetics.fits(id,{"skin":""})==(id!=OWN)),id+(" fits her" if fits else " is the first girl's"))
+		check(fits==(own=="" or Atlases.has_set(own)) and (Cosmetics.fits(id,{"skin":""})==(id not in HERS)),id+(" fits her" if fits else " is the first girl's"))
 		var clothes: Dictionary = Cosmetics.clothes_for({entry.slot:{"id":id,"tint":1 if own=="" else 0},"skin":LEGS})
 		if not fits:
 			check(clothes.outfit=="" and clothes.hair=="" and clothes.shoes=="" and clothes.color==Color.WHITE,id+" is left off her")
@@ -108,7 +110,9 @@ func _run() -> void:
 			right = right and (layer!="tie" or shown(sprite,"hair")==Atlases.texture(sheet,"hair",LEGS))
 			right = right and Atlases.texture(sheet,layer,own).get_size()==Atlases.CELL*8.0 and Atlases.front_of(sprite,sheet)==Atlases.texture(sheet,"front",LEGS)
 		check(right and Atlases.figure_of(sprite)==LEGS and Atlases.clothes_of(sprite)==clothes,id+" is worn by her in every move")
-	check(Cosmetics.fits(OWN,{"skin":LEGS}) and Cosmetics.cosmetic_art_available(OWN),"the black lace gown is hers")
+	for id: String in HERS:
+		check(Cosmetics.fits(id,{"skin":LEGS}) and Cosmetics.cosmetic_art_available(id),id+" is hers")
+		check(ResourceLoader.exists("res://art/parlour/wardrobe/"+id+".png"),id+" has an icon")
 	# heels raise her and everything she carries; stockings do not
 	Atlases.wear(sprite,{"skin":LEGS})
 	Atlases.select(sprite,"hook_idle",1)

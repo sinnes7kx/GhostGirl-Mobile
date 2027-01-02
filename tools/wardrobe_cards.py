@@ -99,10 +99,19 @@ def icons():
     storybook()
 
 
+def made(*path):
+    """What has sheets in a folder of hers so far."""
+    at = os.path.join(GIRL, *path); return sorted(d for d in os.listdir(at) if os.path.isdir(os.path.join(at, d))) if os.path.isdir(at) else []
+
+
 def storybook():
     """The looks made from models, on the figure they were made for. Also alone: wardrobe_cards.py storybook"""
-    for figure, s in (('two_legs', 'black_lace'),):
+    for figure, s in (('two_legs', d) for d in ('black_lace', 'burgundy', 'pale_blue') if d in made('two_legs')):
         im = Image.alpha_composite(Image.alpha_composite(cell(figure, 'idle_body.png'), cell(figure, s, 'idle_dress.png')), cell(figure, 'idle_hair.png')); im.putalpha(ImageChops.multiply(im.getchannel('A'), soft_box(im.size, (0, 0, 200, 214), 4))); finish('dress_' + s, im, 292, 1.10)
+    for figure, s in (('two_legs', h) for h in made('two_legs', 'hair')):      # her head in it, without the dress
+        im = Image.alpha_composite(cell(figure, 'idle_body.png'), cell(figure, 'hair', s, 'idle_hair.png')); im.putalpha(ImageChops.multiply(im.getchannel('A'), soft_box(im.size, (0, 0, 200, 92), 4))); finish('hair_' + s, im, 264, 1.10)
+    for figure, s in (('two_legs', h) for h in made('two_legs', 'shoes')):
+        im = cell(figure, 'shoes', s, 'idle_body.png'); im.putalpha(ImageChops.multiply(im.getchannel('A'), soft_box(im.size, (0, 170, 200, 262), 4))); finish('shoes_' + s, im, 250, 1.15)
 
 
 if __name__ == '__main__':

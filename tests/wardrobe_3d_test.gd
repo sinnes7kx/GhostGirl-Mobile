@@ -60,7 +60,7 @@ func _run() -> void:
 	var rollable := []
 	for tier in Cosmetics.TIER_NAMES.size():
 		rollable.append_array(Cosmetics.items_of_tier(tier))
-	check(not rollable.any(func(entry: Dictionary) -> bool: return entry.slot=="shoes"),"unfinished shoes are never rolled")
+	check(not rollable.any(func(entry: Dictionary) -> bool: return entry.slot=="shoes" and not Cosmetics.SKINS.any(func(figure: Dictionary) -> bool: return hub.ATLASES.has_set(Cosmetics.piece_set(entry.id,figure.id)))),"unfinished shoes are never rolled")
 	# wearing through the big button
 	Cosmetics._grant_achievement("dress_gothic","test")
 	hub._try_on(Cosmetics.item("dress_gothic"))
