@@ -38,7 +38,15 @@ func _run() -> void:
 	old.store_string(JSON.stringify({"version":1,"owned":ids.map(piece),"equipped":worn,"thread":7,"rolls_since_rose":1,"rolls_since_moonlit":2,"total_rolls":3}))
 	old.close()
 	Cosmetics.load_game()
-	check(Cosmetics.skin=="" and Cosmetics.owned.size()==ids.size() and Cosmetics.equipped.size()==worn.size() and Cosmetics.thread==7,"an old save loads whole and shows the first girl")
+	check(Cosmetics.skin==LEGS and Cosmetics.owned.size()==ids.size() and Cosmetics.equipped.size()==worn.size() and Cosmetics.thread==7,"an old save loads whole and shows the main girl")
+	Cosmetics.save_path = "user://no_such_save.json"
+	Cosmetics.load_game()
+	check(Cosmetics.skin==LEGS and Cosmetics.owned.is_empty(),"a new game starts as the main girl")
+	Cosmetics.save_path = SAVE
+	Cosmetics.load_game()
+	Cosmetics.choose_skin("")
+	Cosmetics.load_game()
+	check(Cosmetics.skin=="","choosing the first girl is remembered")
 	var before: Dictionary = Cosmetics.clothes_for(Cosmetics.equipped_look())
 	check(before.outfit=="gothic" and before.hair=="hair/bun" and before.skin=="","in the dress and hair she wore")
 

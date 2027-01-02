@@ -9,6 +9,7 @@ func _run() -> void:
 	var cos := get_tree().root.get_node("Cosmetics")
 	cos.save_path = "user://turning_scythe_fixture.json"
 	cos.reset()
+	cos.skin = OS.get_environment("GHOST_GIRL_SKIN")   # two_legs: the same on Ghost Diva
 	cos.owned.append({"id":ID,"tier":4,"tint":0,"wear":0,"shimmer":false,"roll_seed":1})
 	cos.equip(cos.owned.size()-1)
 	var sheet: Texture2D = cos.look_texture(ID)
@@ -35,9 +36,9 @@ func _run() -> void:
 	var seen := {}
 	for i in 360:
 		await frames(1)
-		seen[player._held_hook._used.position] = true
+		seen[snappedf(player._held_hook.turned,0.001)] = true
 		if i%60==0: await capture("held_%d" % (i/60))
-	check(seen.size()>=8,"it rolls in her fist, %d views" % seen.size())
+	check(seen.size()>=300,"it rolls in her fist on every frame, %d angles in 360 frames" % seen.size())
 	check(player.fire_hook(),"throws it")
 	var poses := []
 	var behind := true

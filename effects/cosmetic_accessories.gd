@@ -32,11 +32,11 @@ const MODELLED := {
 	"tiara_sky_tiara": {"halo": 0.35, "sweep": 0.75, "twinkle": 1.0},
 }
 ## Trails of several pieces (tools/draw_trails.py): four that float, a glint and a speck of dust.
-## falling: they sink like petals. upright: these keep the right way up. rainbow: seconds for one round of colours.
+## falling: they sink like petals. upright: these keep the right way up.
 const STREAMS := {
 	"trail_crimson_petals": {"falling": true},
 	"trail_violet_petals": {"falling": true},
-	"trail_prism_stardust": {"rainbow": 24.0},
+	"trail_prism_stardust": {"falling": false},
 	"trail_golden_hours": {"upright": [1, 3]},
 }
 ## Which piece comes after which, and how large each one is.
@@ -73,7 +73,8 @@ class Mote:
 	var piece := 0
 var head: Texture2D
 var companion: Texture2D
-var _companion_drift := 0.0
+var _companion_shine: Dictionary = {}
+var _trail_shine: Dictionary = {}
 var _companion_cells := Vector2i.ONE
 var _companion_own_size := 0.0
 var _drifting: Sprite2D
@@ -144,7 +145,8 @@ func set_look(head_instance: Dictionary, companion_instance: Dictionary, wing_in
 	_trail_id = str(trail_instance.get("id",""))
 	head = Cosmetics.wearable_texture(_head_id)
 	companion = Cosmetics.wearable_texture(str(companion_instance.get("id","")))
-	_companion_drift = Cosmetics.drift(str(companion_instance.get("id",""))) if companion!=null else 0.0
+	_companion_shine = Cosmetics.shine(str(companion_instance.get("id",""))) if companion!=null else {}
+	_trail_shine = Cosmetics.shine(_trail_id)
 	_companion_cells = Cosmetics.cells(str(companion_instance.get("id","")))
 	_companion_own_size = float(Cosmetics.item(str(companion_instance.get("id",""))).get("size",0.0))
 	if _drifting!=null:
@@ -206,7 +208,7 @@ func _configure_head() -> void:
 	_head_piece.z_index = -1 if look.get("behind",false) else 0
 	for part in ["halo","sweep","twinkle"]:
 		(_head_piece.material as ShaderMaterial).set_shader_parameter(part,look[part])
-	(_head_piece.material as ShaderMaterial).set_shader_parameter("drift",Cosmetics.drift(_head_id))
+	DRIFTING.apply(_head_piece.material as ShaderMaterial,Cosmetics.shine(_head_id))
 	_head_piece.show()
 	_place_head()
 
@@ -362,7 +364,8 @@ func _update_trail(delta: float, alpha: float) -> void:
 func _draw() -> void:
 	var factor := _body_scale()
 	if _particle_tex!=null:
-		var rainbow: float = STREAMS.get(_trail_id,{}).get("rainbow",0.0)
+		var rainbow := float(_trail_shine.get("drift",0.0))
+		var living := int(_trail_shine.get("living",0))
 		for mote: Mote in _trail_points:
 			var picture := _particle_tex if _pieces.is_empty() else _pieces[mote.piece]
 			var progress := clampf(mote.age/mote.duration,0.0,1.0)
@@ -373,7 +376,13 @@ func _draw() -> void:
 			draw_set_transform(to_local(mote.at),mote.angle)
 			var paint := Color.WHITE.lerp(trail_tint,0.44)
 			if rainbow>0.0:
-				paint *= Color.from_hsv(fposmod(_clock/rainbow+mote.phase*0.13,1.0),0.38,1.0)
+				paint *= Color.from_hsv(fposmod(mote.age*0.45-_clock/rainbow+mote.phase*0.13,1.0),0.55,1.0)
+			elif living==Cosmetics.LIVING.flame:
+				# An ember: nearly white when it leaves her, then its own colour, then ash.
+				paint = (paint*1.5).lerp(paint*Color(_trail_shine.living_light),smoothstep(0.05,0.40,progress)).lerp(paint*Color("6a5470"),smoothstep(0.55,0.95,progress))
+			elif living==Cosmetics.LIVING.clockwork:
+				# All of them flash together, once for every tick.
+				paint = paint.lerp(_trail_shine.living_light as Color,0.4)*(0.88+0.9*exp(-fposmod(_clock*2.0,1.0)*5.0))
 			draw_texture_rect(picture,Rect2(-extent*0.5,extent),false,Color(paint,life*shimmer*(0.78 if _pieces.is_empty() else 0.95)))
 		draw_set_transform(Vector2.ZERO)
 	if head!=null and not MODELLED.has(_head_id) and not HEAD_WRAP.has(_head_id):
@@ -389,14 +398,15 @@ func _draw() -> void:
 		var dims := companion.get_size()
 		var extent := dims/maxf(1.0,maxf(dims.x,dims.y))*companion_size*factor
 		var tint := Color.WHITE.lerp(companion_tint,0.30)
+		var part := Rect2(Vector2.ZERO,dims)
 		if _companion_cells!=Vector2i.ONE:
-			var part := pet_cell(_companion_cells,_clock,facing)
+			part = pet_cell(_companion_cells,_clock,facing)
+			part = Rect2(part.position*dims,part.size*dims)
 			extent = Vector2.ONE*_companion_own_size*factor
-			draw_texture_rect_region(companion,Rect2(at-extent*0.5,extent),Rect2(part.position*dims,part.size*dims),tint)
-		elif _companion_drift>0.0:
+		if not _companion_shine.is_empty():
 			if _drifting==null:
 				_drifting = DRIFTING.new()
 				add_child(_drifting)
-			_drifting.lay(companion,Rect2(-extent*0.5,extent),at,0.0,Color(tint,self_modulate.a),_companion_drift)
+			_drifting.lay(companion,Rect2(-extent*0.5,extent),at,0.0,Color(tint,self_modulate.a),_companion_shine,part)
 		else:
-			draw_texture_rect(companion,Rect2(at-extent*0.5,extent),false,tint)
+			draw_texture_rect_region(companion,Rect2(at-extent*0.5,extent),part,tint)

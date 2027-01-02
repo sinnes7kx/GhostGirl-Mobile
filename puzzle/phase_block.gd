@@ -6,6 +6,9 @@ const PAINTED := preload("res://art/painted_surfaces.gd")
 @export var size := Vector2(140, 26)
 @export var solid_when_powered := true
 @export var tint := Color("ffd08c")
+## Your own picture instead of the painted ledge, and how wide one repeat of it is (0 stretches it).
+@export var surface_texture: Texture2D
+@export_range(0.0, 1024.0, 8.0, "or_greater") var texture_size := 128.0
 var powered := false
 var _shape: CollisionShape2D
 var _here := 0.0
@@ -51,7 +54,10 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	if _here > 0.0:
-		PAINTED.ledge(self, rect, PAINTED.MASONRY, Color(0.62, 0.56, 0.72, _here), Color(tint.lerp(Color.WHITE, 0.4), _here))
+		if surface_texture != null:
+			PAINTED.picture(self, rect, surface_texture, texture_size, Color(1, 1, 1, _here))
+		else:
+			PAINTED.ledge(self, rect, PAINTED.MASONRY, Color(0.62, 0.56, 0.72, _here), Color(tint.lerp(Color.WHITE, 0.4), _here))
 		draw_texture_rect(GLOW, rect.grow_individual(18, 18, 18, 10), false, Color(tint, 0.34 * _here))
 	if _here < 1.0:
 		var ghost := 1.0 - _here

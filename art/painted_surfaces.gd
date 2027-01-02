@@ -8,6 +8,7 @@ const MASONRY := preload("res://art/reflections/masonry.png")
 const CARVED := preload("res://art/reflections/carved_stone.png")
 const NIGHT_GLASS := preload("res://art/reflections/night_glass.png")
 const GALLERY := preload("res://art/clockwork_nave/moon_gallery.png")
+const QUATREFOIL := preload("res://art/clockwork_nave/sacristy_stone.png")
 const SPIKES := preload("res://art/weighed_door/spikes.png")
 const LANTERN := preload("res://art/clockwork_nave/lantern.png")
 const LANTERN_GLOW := preload("res://art/clockwork_nave/lantern_glow.png")
@@ -51,6 +52,33 @@ static func wall(item: CanvasItem, rect: Rect2) -> void:
 	var edge := minf(12.0, rect.size.x * 0.5)
 	item.draw_texture_rect(CARVED, Rect2(rect.position, Vector2(edge, rect.size.y)), true, Color(0.55, 0.5, 0.62))
 	item.draw_texture_rect(CARVED, Rect2(rect.position + Vector2(rect.size.x - edge, 0.0), Vector2(edge, rect.size.y)), true, Color(0.30, 0.27, 0.36))
+
+
+## Any picture over a rectangle: repeated every `tile` world pixels across, or stretched once if that is 0.
+static func picture(item: CanvasItem, rect: Rect2, texture: Texture2D, tile: float, tint: Color) -> void:
+	if tile <= 0.0:
+		item.draw_texture_rect(texture, rect, false, tint)
+		return
+	var shrink := Vector2.ONE * tile / float(texture.get_width())
+	item.draw_set_transform(rect.position, 0.0, shrink)
+	item.draw_texture_rect(texture, Rect2(Vector2.ZERO, rect.size / shrink), true, tint)
+	item.draw_set_transform(Vector2.ZERO)
+
+
+## One material all over, `tile` world pixels wide however large the block is, with a lit top edge to
+## stand on and a dark rim, so that it reads as solid in front of any backdrop.
+static func slab(item: CanvasItem, size: Vector2, material: Texture2D, tile: float, tint: Color) -> void:
+	if size.x <= 0.0 or size.y <= 0.0:
+		return
+	var shrink := Vector2(tile, tile) / material.get_size()
+	item.draw_set_transform(Vector2.ZERO, 0.0, shrink)
+	item.draw_texture_rect(material, Rect2(Vector2.ZERO, size / shrink), true, tint)
+	item.draw_set_transform(Vector2.ZERO)
+	var lip := minf(7.0, size.y * 0.3)
+	item.draw_rect(Rect2(Vector2(0.0, size.y - lip), Vector2(size.x, lip)), Color(0.05, 0.03, 0.09, 0.45))
+	item.draw_rect(Rect2(Vector2.ONE, size - Vector2(2.0, 2.0)), Color(0.07, 0.05, 0.11, 0.9), false, 2.0)
+	item.draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, lip)), Color(0.72, 0.66, 0.84, 0.35))
+	item.draw_line(Vector2(0.0, 1.0), Vector2(size.x, 1.0), Color("cbbdd0"), 2.0, true)
 
 
 ## A dark shaft fading into the deep, with painted iron spikes at the bottom.

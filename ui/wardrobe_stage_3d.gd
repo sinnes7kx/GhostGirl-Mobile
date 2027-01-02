@@ -9,6 +9,10 @@ extends Control
 const ATLASES := preload("res://player/animation_atlases.gd")
 const ACCESSORIES := preload("res://effects/cosmetic_accessories.gd")
 const PAINTED := preload("res://art/painted_texture_source.gd")
+const DRIFTING := preload("res://effects/drifting_piece.gd")
+const CHAIN := preload("res://effects/hook_chain.gd")
+const STRIKE := preload("res://effects/eternal_strike.gd")
+const CHAIN_3D := preload("res://ui/wardrobe_chain.gdshader")
 const RELIEF := preload("res://ui/wardrobe_relief.gdshader")
 const MODEL := "res://art/player/model/ghost_girl.glb"
 const LEGGY := "res://art/player/model/ghost_girl_two_legs.glb"
@@ -120,8 +124,8 @@ static func _painting(texture: Texture2D, width: float, tint: Color, thickness: 
 	own.set_shader_parameter("softness", maxf(1.0, log(dims.x / 64.0) / log(2.0)))
 	return piece
 
-static func _drifting(piece: MeshInstance3D, seconds: float) -> MeshInstance3D:
-	(piece.material_override as ShaderMaterial).set_shader_parameter("drift", seconds)
+static func _drifting(piece: MeshInstance3D, shine: Dictionary) -> MeshInstance3D:
+	DRIFTING.apply(piece.material_override as ShaderMaterial, shine)
 	return piece
 
 ## Waits for the model if it is still loading.
@@ -264,6 +268,7 @@ func set_look(value: Dictionary) -> void:
 		pieces[slot] = piece
 	_frame = -1
 	_animate()
+	_show_strike()
 
 func _dress(clothes: Dictionary) -> void:
 	var sheet: String = ATLASES.Sheets.CLIPS[CLIP].sheet
@@ -323,25 +328,60 @@ func _make(slot: String, id: String, instance: Dictionary, texture: Texture2D) -
 					shape.get_child(0).scale = Vector3(1.16, 1.0, 1.0)
 				return shape
 			var made: bool = ACCESSORIES.MODELLED.has(id)
-			var piece := _drifting(_painting(texture, ACCESSORIES.MODELLED_SIZE if made else 38.0, Color.WHITE.lerp(tint, 0.55 if made else 0.28), 0.05), Cosmetics.drift(id))
+			var piece := _drifting(_painting(texture, ACCESSORIES.MODELLED_SIZE if made else 38.0, Color.WHITE.lerp(tint, 0.55 if made else 0.28), 0.05), Cosmetics.shine(id))
 			return piece
 		"companion":
 			var cells := Cosmetics.cells(id)
 			if cells != Vector2i.ONE:
 				var extent := Vector2.ONE * float(Cosmetics.item(id).size) / ATLASES.ART_SCALE / UNIT
-				var pet := _relief(extent, Vector2i(4, 4), 0.0)
+				var pet := _drifting(_relief(extent, Vector2i(4, 4), 0.0), Cosmetics.shine(id))
 				var own := pet.material_override as ShaderMaterial
 				own.set_shader_parameter("body", texture)
 				own.set_shader_parameter("tint", Color.WHITE.lerp(tint, 0.30))
 				pet.set_meta("cells", cells)
 				return pet
-			return _drifting(_painting(texture, 26.0, Color.WHITE.lerp(tint, 0.30), 0.07, 0.3), Cosmetics.drift(id))
+			return _drifting(_painting(texture, 26.0, Color.WHITE.lerp(tint, 0.30), 0.07, 0.3), Cosmetics.shine(id))
 		"spell_glow":
-			return _drifting(_painting(texture, 24.0, Color(Color.WHITE.lerp(tint, 0.35), 0.9), 0.05, 1.0), Cosmetics.drift(id))
+			return _drifting(_painting(texture, 24.0, Color(Color.WHITE.lerp(tint, 0.35), 0.9), 0.05, 1.0), Cosmetics.shine(id))
 		"trail":
 			return _trail(id, texture, Color.WHITE.lerp(tint, 0.44))
 	var held: Dictionary = Cosmetics.hook_appearance_for(instance)
-	return _hook(held)
+	var hook := _hook(held)
+	if not held.get("links", {}).is_empty():
+		hook.add_child(_chain(held))
+	return hook
+
+const CHAIN_LONG := 42.0 / ATLASES.ART_SCALE / UNIT
+## An Eternal hook's own chain hangs from her hand.
+func _chain(held: Dictionary) -> MeshInstance3D:
+	var strip := PlaneMesh.new()
+	strip.orientation = PlaneMesh.FACE_Z
+	strip.size = Vector2(20.0 * 0.8 / ATLASES.ART_SCALE / UNIT, CHAIN_LONG)
+	strip.subdivide_depth = 12
+	strip.center_offset.y = -CHAIN_LONG * 0.5
+	var own := ShaderMaterial.new()
+	own.shader = CHAIN_3D
+	own.set_shader_parameter("links", CHAIN.LINKS)
+	own.set_shader_parameter("stretches", 2.0)
+	own.set_shader_parameter("loose", 2.0)
+	own.set_shader_parameter("tint", held.get("head_tint", Color.WHITE))
+	CHAIN.dress(own, held.links)
+	var hanging := MeshInstance3D.new()
+	hanging.name = "OwnChain"
+	hanging.mesh = strip
+	hanging.material_override = own
+	return hanging
+
+var _struck := ""
+## Trying on an Eternal hook shows once how it bites, in front of its blade.
+func _show_strike() -> void:
+	var instance: Dictionary = look.get("hook", {})
+	var held := Cosmetics.hook_appearance_for(instance)
+	var which := str([instance.get("id", ""), instance.get("tint", 0)])
+	if which != _struck and not held.get("strike", {}).is_empty() and pieces.has("hook") and is_visible_in_tree():
+		var at := _camera.unproject_position((pieces.hook as Node3D).global_position) + Vector2(size.y * 0.06, 0.0)
+		STRIKE.strike(self, global_position + at, Vector2(0.9, -0.5), held.strike, held.get("head_tint", Color.WHITE), 1.0)
+	_struck = which
 
 ## Two halves on a hinge between her shoulder blades, so they beat towards and away from us.
 func _wings(id: String, texture: Texture2D, tint: Color) -> Node3D:
@@ -386,7 +426,7 @@ func _hook(held: Dictionary) -> Node3D:
 		# Its model is not installed: one of its painted views, held as held_hook.gd holds it.
 		var view := texture.get_size() / Vector2(cells)
 		var extent := view * (float(held.size) / view.x / ATLASES.ART_SCALE / UNIT)
-		var painted := _drifting(_relief(extent, Vector2i(32, 32), 0.05), held.get("drift", 0.0))
+		var painted := _drifting(_relief(extent, Vector2i(32, 32), 0.05), held.get("shine", {}))
 		var own := painted.material_override as ShaderMaterial
 		own.set_shader_parameter("body", texture)
 		own.set_shader_parameter("tint", held.get("head_tint", Color.WHITE))
@@ -404,7 +444,7 @@ func _hook(held: Dictionary) -> Node3D:
 		used = Rect2(pixels.get_used_rect())
 	# held_hook.gd measures its size and its grip on the painted part, whatever margin the file has.
 	var longest := maxf(texture.get_width(), texture.get_height())
-	var piece := _drifting(_painting(texture, float(held.get("size", 33.0)) * longest / used.size.x, held.get("head_tint", Color.WHITE), 0.05), held.get("drift", 0.0))
+	var piece := _drifting(_painting(texture, float(held.get("size", 33.0)) * longest / used.size.x, held.get("head_tint", Color.WHITE), 0.05), held.get("shine", {}))
 	var grip: Vector2 = used.position + held.get("grip", Vector2(0.13, 0.62)) * used.size - texture.get_size() * 0.5
 	var scale_of := (piece.mesh as PlaneMesh).size.x / texture.get_width()
 	piece.position = Vector3(-grip.x, grip.y, 0.0) * scale_of
@@ -415,6 +455,7 @@ func _hook(held: Dictionary) -> Node3D:
 
 func _trail(id: String, texture: Texture2D, tint: Color) -> Node3D:
 	var stream: Dictionary = ACCESSORIES.STREAMS.get(id, {})
+	var shine: Dictionary = Cosmetics.shine(id)
 	var falling: bool = id == "trail_rose_petals" or stream.get("falling", false)
 	var mote := PAINTED.particle(id)
 	var motes := CPUParticles3D.new()
@@ -458,7 +499,10 @@ func _trail(id: String, texture: Texture2D, tint: Color) -> Node3D:
 	fade.offsets = PackedFloat32Array([0.0, 0.15, 0.6, 1.0])
 	fade.colors = PackedColorArray([Color(tint, 0.0), Color(tint, 0.85), Color(tint, 0.6), Color(tint, 0.0)])
 	motes.color_ramp = fade
-	if stream.has("rainbow"):
+	if int(shine.get("living", 0)) == Cosmetics.LIVING.flame:
+		# Embers: bright, then their own colour, then ash.
+		fade.colors = PackedColorArray([Color(tint * 1.5, 0.0), Color(tint * 1.5, 0.95), Color(tint * (shine.living_light as Color), 0.7), Color(tint * Color("6a5470"), 0.0)])
+	if float(shine.get("drift", 0.0)) > 0.0:
 		var colours := Gradient.new()
 		colours.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
 		colours.colors = PackedColorArray([Color("ffb0c8"), Color("ffe6a8"), Color("b0ffd8"), Color("a8d8ff"), Color("dcb8ff")])
@@ -495,11 +539,15 @@ func _animate() -> void:
 		var on_sheet := ATLASES.region(CLIP, cell)
 		var whole := ATLASES.CELL * ATLASES.COLUMNS
 		_girl.set_shader_parameter("region", Vector4(on_sheet.position.x / whole.x, on_sheet.position.y / whole.y, on_sheet.size.x / whole.x, on_sheet.size.y / whole.y))
+	var hanging := pieces.hook.get_node_or_null("OwnChain") as Node3D if pieces.has("hook") else null
 	for slot: String in pieces:
 		if is_modelled() and slot in ["headpiece", "wings", "hook", "spell_glow"]:
 			_place_on_model(slot, pieces[slot], clip, cell)
 		else:
 			_place(slot, pieces[slot], clip, cell)
+	if hanging != null:
+		# Straight down whatever the hook does, and turned towards us.
+		hanging.transform.basis = (pieces.hook as Node3D).basis.orthonormalized().inverse() * Basis(Vector3.UP, -yaw)
 
 ## A point of her rig in the space she turns in; only its lean is kept, not the bone's own axes.
 func _bone(bone: String) -> Transform3D:

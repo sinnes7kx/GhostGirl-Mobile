@@ -17,7 +17,7 @@ One tile is 64 px. She jumps about two tiles high and clears a gap of about thre
 - **Moon crystal**: her spell breaks it and frees the weight inside. A crystal wall is the same with nothing inside. See `MOON_CRYSTAL.md`.
 - **Moon magic**: hanging weights, clock decks, footholds and lanterns that her spell works. See `MOON_MAGIC_PIECES.md`.
 - **Backdrops** fill the chamber without stretching. Use one per chamber. The painted hall takes window rows from `Floors`, in tiles from the top.
-- **Design blocks** are solid; **Scenery** is not.
+- **Block** is the one solid piece for floors, walls, ledges and platforms. Set its Size, choose its **Look** in the Inspector (Checker, Wall, Bricks, Smooth Stone, Quatrefoil, Night Glass) and tick **One Way** for a platform she can jump up through. The older ready-made blocks in `kit/` (floor, wall, ledge, platform, `design_*`) are only kept for the rooms that use them. **Scenery** is not solid.
 
 Pieces live in `kit/`; `tests/kit_test.tscn` plays the sample with real input.
 
@@ -29,7 +29,8 @@ Pieces live in `kit/`; `tests/kit_test.tscn` plays the sample with real input.
 
 ## What is editable
 - Player root: Movement, Rose Hook, Object Handling, Moon Spell, Presentation groups, visual scale, sound gain and particle toggle. Its native collision, visuals and camera children are editable in the shared scene. Animation frames remain assembled by the runtime atlas script. These are per-scene overrides. Change the shared player.tscn for default changes across levels.
-- Block: Size, Look, Surface Texture and Texture Tint. Use a Sprite2D or TextureRect for painted backgrounds.
+- **Your own picture on a piece:** put the picture in `art/`, select the piece and drag the picture onto its texture slot in the Inspector. Blocks and phase blocks have Surface Texture with Texture Size (how wide one repeat is; 0 stretches it), scenery (window, column, arch, candles, lace, moonlight) has Picture. Gates, plates, crates, lifts, hook rings and mushrooms have their own slots. Clear the slot to get the painted look back. To change every block of a kind at once, set it in the prefab scene instead of in the room.
+- Block: Size, Look, One Way, Surface Texture, Texture Size and Texture Tint. Use a Sprite2D or TextureRect for painted backgrounds.
 - Gate: Height, Plate NodePath, Animation Duration, Bars Texture.
 - Plate: Width, Surface Texture; Crate: built-in mass, Friction, Bounce, Surface Texture.
 - Hook ring: Chain Length, Ring Texture, Chain Texture (defaults prefer user's silver PNGs when present).

@@ -17,6 +17,11 @@ const PAINT := preload("res://kit/kit_paint.gd")
 	set(value):
 		tint = value
 		queue_redraw()
+## Your own picture instead of the painted piece; it fills `size`.
+@export var picture: Texture2D:
+	set(value):
+		picture = value
+		queue_redraw()
 var _clock := 0.0
 
 func _ready() -> void:
@@ -28,6 +33,9 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if picture != null:
+		draw_texture_rect(picture, Rect2(Vector2.ZERO, size), false, tint)
+		return
 	var foot := Vector2(size.x * 0.5, size.y)
 	match kind:
 		Kind.WINDOW:

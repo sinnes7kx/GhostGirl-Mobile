@@ -2,10 +2,7 @@
 extends EditorPlugin
 const OPS := preload("res://kit/kit_ops.gd")
 const ITEMS := [
-	["Structure","Floor","res://kit/floor.tscn"],
-	["Structure","Wall","res://kit/wall.tscn"],
-	["Structure","Platform (jump through)","res://kit/platform.tscn"],
-	["Structure","Stone ledge","res://kit/ledge.tscn"],
+	["Structure","Block (floor, wall, ledge, platform)","res://props/block.tscn"],
 	["Structure","Pit with spikes","res://kit/pit.tscn"],
 	["Structure","Exit door","res://kit/exit_door.tscn"],
 	["Structure","Player spawn","res://player/player.tscn"],
@@ -59,12 +56,6 @@ const ITEMS := [
 	["Scenery","Orrery","res://props/orrery.tscn"],
 	["Scenery","Turning cog","res://props/backdrop_cog.tscn"],
 	["Scenery","Animated texture","res://props/animated_scenery.tscn"],
-	["Design blocks","Stone","res://kit/design_stone.tscn"],
-	["Design blocks","Gothic arcade","res://kit/design_arcade.tscn"],
-	["Design blocks","Quatrefoil","res://kit/design_quatrefoil.tscn"],
-	["Design blocks","Night glass","res://kit/design_night.tscn"],
-	["Design blocks","Pillar","res://kit/design_pillar.tscn"],
-	["Other","Plain block","res://props/block.tscn"],
 	["Other","Reset zone","res://props/zone.tscn"],
 	["Other","Plain exit zone","res://props/zone.tscn"],
 	["Other","Repeatable spell receiver","res://props/moon_target.tscn"],
@@ -148,6 +139,8 @@ func _insert(title: String,path: String) -> void:
 	if title.begins_with("Plain exit"):
 		node.set("kind",1)
 		node.name = "Exit"
+	if title.begins_with("Block"):
+		node.set("texture_size",128.0)   # a picture of your own repeats at once
 	var place := _view_center(root)
 	for selected in selection.get_selected_nodes():
 		if selected is Node2D and selected!=root:
