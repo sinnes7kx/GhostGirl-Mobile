@@ -74,6 +74,12 @@ const CATALOG := [
 	# Made for Ghost Diva from a model; only the layer it changes. Her skin at the neckline is in it, so it has one tint.
 	{"id": "dress_black_lace", "name": "Black Lace Gown", "slot": "dress", "tier": Tier.ROSE, "outfit": "black_lace",
 		"tints": [["Black lace","ffffff"]], "sku": ""},
+	{"id": "shoes_violet_stripes", "name": "Violet Striped Stockings", "slot": "shoes", "tier": Tier.LACE, "shoes": "violet_stripes",
+		"tints": [["Violet","ffffff"]], "sku": ""},
+	{"id": "shoes_prism_stripes", "name": "Prism Striped Stockings", "slot": "shoes", "tier": Tier.ROSE, "shoes": "prism_stripes",
+		"tints": [["Rainbow","ffffff"]], "sku": ""},
+	{"id": "shoes_rose_lace_boots", "name": "Rose Lace Boots", "slot": "shoes", "tier": Tier.ROSE, "shoes": "rose_lace_boots",
+		"tints": [["Crimson and lace","ffffff"]], "sku": ""},
 	# Shoes are drawn only for standing and walking so far: `preview_only` keeps them to the Wardrobe's
 	# mirror, never rolled or worn in play, until art/player/girl/shoes/ covers every sheet.
 	{"id": "shoes_ivory", "name": "Ivory Ribbon Shoes", "slot": "shoes", "tier": Tier.LACE, "shoes": "ivory", "preview_only": true,
@@ -230,7 +236,7 @@ const CATALOG := [
 const MAIN_SKIN := "two_legs"   ## who a new game, or a save from before there were skins, starts as
 const SKINS := [
 	{"id":"","name":"Ghost Girl","note":"Most dresses and all hairstyles are made for her."},
-	{"id":"two_legs","name":"Ghost Diva","note":"Her own white dress in every colour, the Black Lace Gown and Ribbon Pigtails."},
+	{"id":"two_legs","name":"Ghost Diva","note":"Her own white dress in every colour, the Black Lace Gown, Ribbon Pigtails, lace boots and stockings."},
 ]
 const FITTED_SLOTS := ["dress","hairstyle","shoes"]
 ## Tint odds by index: the first tint is common, the last is rare.
@@ -962,7 +968,7 @@ const CARD_ONLY_LOOKS := ["ribbon_bone_lace","companion_midnight_watch","glow_lu
 func cosmetic_art_available(id: String) -> bool:
 	var entry := item(id)
 	if entry.has("shoes"):
-		return ATLASES.texture("idle","body","shoes/"+str(entry.shoes))!=null
+		return SKINS.any(func(figure: Dictionary) -> bool: return ATLASES.texture("idle","body",piece_set(id, str(figure.id)))!=null)
 	if entry.has("outfit") or entry.has("hair"):
 		return SKINS.any(func(figure: Dictionary) -> bool: return ATLASES.has_set(piece_set(id, str(figure.id))))
 	id = _art_id(id)

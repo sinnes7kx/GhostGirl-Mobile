@@ -51,6 +51,10 @@ Everyone has every skin from the start. Dresses, hairstyles and shoes are painte
 skin lies in its folder (`<skin>/<outfit>/`, `<skin>/hair/<hair>/`, `<skin>/shoes/<shoes>/`), and `Cosmetics.fits` asks whether
 it is there. What does not fit waits, and she wears her own instead. Hooks, spells, headpieces, wings, pets and trails go with every skin: ask for points
 through `Atlases.point`, `values` or `points`, never through `CLIPS`, and the right figure is used. Physics never uses them.
+Made for Ghost Diva alone (`two_legs/`, 2027-01-02): the dress `black_lace`, and the shoes `violet_stripes` and `prism_stripes` (stockings,
+no heel) and `rose_lace_boots`. The shoes come from Ghost Girl Studio. A dress brings only its `*_dress.png`, a hairstyle its `*_hair.png`, shoes
+their `*_body.png`, of which the game shows the legs. Shoes that exist for one figure only are offered and can be found like any other piece;
+`preview_only` stays on the four older pairs until they cover every sheet.
 In the Wardrobe's 3D view `player/ghost_girl_springs.gd` moves the two-legged girl's hair and skirt; in her sheets the hair is
 painted that way.
 
