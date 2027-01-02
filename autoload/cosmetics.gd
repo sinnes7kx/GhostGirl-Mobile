@@ -218,7 +218,7 @@ const CATALOG := [
 ## Everything else goes with each.
 const SKINS := [
 	{"id":"","name":"Ghost Girl","note":"Most dresses and all hairstyles are made for her."},
-	{"id":"two_legs","name":"Ghost Diva","note":"Her own white dress in every colour, and the Black Lace Gown."},
+	{"id":"two_legs","name":"Ghost Diva","note":"Her own white dress in every colour, the Black Lace Gown and Ribbon Pigtails."},
 ]
 const FITTED_SLOTS := ["dress","hairstyle","shoes"]
 ## Tint odds by index: the first tint is common, the last is rare.
