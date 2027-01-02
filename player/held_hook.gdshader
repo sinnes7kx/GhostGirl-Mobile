@@ -7,7 +7,7 @@ uniform vec2 sheet = vec2(1600.0, 2048.0);
 uniform float mirror = 1.0;
 uniform vec2 views = vec2(1.0);
 // A weapon seen from all round its shaft: how many pictures it has rolled, and where its shaft lies in one.
-uniform float turned = 0.0;
+uniform float rolled = 0.0;
 uniform float shaft = 0.5;
 varying vec2 at;
 varying vec4 tint;
@@ -34,8 +34,8 @@ void fragment() {
 	vec2 here = fract(UV * views);
 	if (views.x > 1.0) {
 		here = UV * views;
-		float angle = turned / (views.x * views.y) * 6.2831853;
-		vec4 seen = mix(view(TEXTURE, here, floor(turned), angle), view(TEXTURE, here, floor(turned) + 1.0, angle), fract(turned));
+		float angle = rolled / (views.x * views.y) * 6.2831853;
+		vec4 seen = mix(view(TEXTURE, here, floor(rolled), angle), view(TEXTURE, here, floor(rolled) + 1.0, angle), fract(rolled));
 		COLOR = vec4(seen.rgb / max(seen.a, 0.001), seen.a) * tint;
 	}
 	COLOR.rgb = alive(COLOR, here, TIME);

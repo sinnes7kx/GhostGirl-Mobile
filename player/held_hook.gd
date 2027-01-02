@@ -44,7 +44,7 @@ func set_hook(look: Dictionary) -> void:
 	Drifting.apply(material as ShaderMaterial, look.get("shine", {}))
 	(material as ShaderMaterial).set_shader_parameter("views", Vector2(look.get("cells", Vector2i.ONE)))
 	(material as ShaderMaterial).set_shader_parameter("shaft", _grip.y)
-	(material as ShaderMaterial).set_shader_parameter("turned", 0.0)
+	(material as ShaderMaterial).set_shader_parameter("rolled", 0.0)
 	_cells = look.get("cells", Vector2i.ONE)
 	_used = part_at(_cells, 0)
 	set_process(_cells != Vector2i.ONE)
@@ -66,7 +66,7 @@ static func part_at(cells: Vector2i, turns: float) -> Rect2:
 func _process(delta: float) -> void:
 	_clock += delta
 	turned = sin(_clock * 1.1) * 0.11 * _cells.x * _cells.y
-	(material as ShaderMaterial).set_shader_parameter("turned", turned)
+	(material as ShaderMaterial).set_shader_parameter("rolled", turned)
 
 func set_allowed(value: bool) -> void:
 	if value != allowed:

@@ -39,6 +39,21 @@ func _run() -> void:
 		seen[snappedf(player._held_hook.turned,0.001)] = true
 		if i%60==0: await capture("held_%d" % (i/60))
 	check(seen.size()>=300,"it rolls in her fist on every frame, %d angles in 360 frames" % seen.size())
+	# What is drawn, not only what is counted: a quarter of a picture further round already looks different.
+	var hook = player._held_hook
+	hook.set_process(false)
+	player._sprite.pause()
+	var drawn: Array[Image] = []
+	for step in [0.0,0.0,2.25,2.5]:
+		(hook.material as ShaderMaterial).set_shader_parameter("rolled",step)
+		await frames(2)
+		await RenderingServer.frame_post_draw
+		drawn.append(get_viewport().get_texture().get_image().get_region(Rect2i(480,300,360,300)))
+		await capture("angle_%d" % drawn.size())
+	var still := apart(drawn[0],drawn[1])
+	check(apart(drawn[2],drawn[3])>still+40 and apart(drawn[0],drawn[2])>apart(drawn[2],drawn[3]),"every angle between two pictures is drawn (%d, %d, %d)" % [still,apart(drawn[2],drawn[3]),apart(drawn[0],drawn[2])])
+	hook.set_process(true)
+	player._sprite.play()
 	check(player.fire_hook(),"throws it")
 	var poses := []
 	var behind := true
@@ -90,3 +105,13 @@ func _run() -> void:
 	await capture("stage_painted")
 	print("RESULT %d failures" % failures)
 	await preload("res://tests/test_shutdown.gd").finish(self,failures)
+
+## How many points differ between two pictures.
+static func apart(a: Image, b: Image) -> int:
+	var count := 0
+	for y in a.get_height():
+		for x in a.get_width():
+			var p := a.get_pixel(x,y)
+			var q := b.get_pixel(x,y)
+			if absf(p.r-q.r)+absf(p.g-q.g)+absf(p.b-q.b)>0.06: count += 1
+	return count
