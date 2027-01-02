@@ -98,11 +98,14 @@ func _run() -> void:
 		Atlases.prepare(clothes)
 		Atlases.wear(sprite,clothes)
 		var layer: String = {"dress":"dress","hairstyle":"hair","shoes":"body"}[entry.slot]
+		if id=="hair_pigtails":
+			layer = "tie"      # tied into her own long hair
 		var right := true
 		for base: String in Atlases.Sheets.CLIPS:
 			Atlases.select(sprite,base,1)
 			var sheet: String = Atlases.Sheets.CLIPS[base].sheet
 			right = right and shown(sprite,"shoes" if layer=="body" else layer)==Atlases.texture(sheet,layer,own) and shown(sprite,"other_body")==Atlases.texture(sheet,"body",LEGS)
+			right = right and (layer!="tie" or shown(sprite,"hair")==Atlases.texture(sheet,"hair",LEGS))
 			right = right and Atlases.texture(sheet,layer,own).get_size()==Atlases.CELL*8.0 and Atlases.front_of(sprite,sheet)==Atlases.texture(sheet,"front",LEGS)
 		check(right and Atlases.figure_of(sprite)==LEGS and Atlases.clothes_of(sprite)==clothes,id+" is worn by her in every move")
 	check(Cosmetics.fits(OWN,{"skin":LEGS}) and Cosmetics.cosmetic_art_available(OWN),"the black lace gown is hers")
