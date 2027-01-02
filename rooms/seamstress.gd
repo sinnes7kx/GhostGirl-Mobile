@@ -121,7 +121,7 @@ func _process(delta: float) -> void:
 	_reflection.flip_h = not _ghost.flip_h
 	for sprite: Sprite2D in [_ghost, _reflection]:
 		ATLASES.show_cell(sprite, GIRL_FRAMES, clip + "_right", ATLASES.frame_at(clip, _time, ATLASES.figure(_cos.clothes_for(_preview_look))))
-		sprite.offset = ATLASES.offset(-1 if sprite.flip_h else 1)
+		sprite.offset = ATLASES.offset(-1 if sprite.flip_h else 1, _cos.clothes_for(_preview_look).shoes)
 		ATLASES.wear(sprite, _cos.clothes_for(_preview_look))
 	_layout_world()
 
@@ -503,7 +503,7 @@ func _reset_preview() -> void:
 		_show_look()
 		_tint_picker.hide()
 		_sync_crafting()
-		if _cos.FITTED_SLOTS.any(func(slot: String) -> bool: return not _cos.fits(slot,_preview_look) and not _cos.worn_instance(slot).is_empty()):
+		if _cos.FITTED_SLOTS.any(func(slot: String) -> bool: return not _cos.worn_instance(slot).is_empty() and not _cos.fits(str(_cos.worn_instance(slot).id),_preview_look)):
 			_notice.text = WAITING
 
 ## Both views always wear the same look, so switching never changes what is being tried on.
@@ -522,7 +522,7 @@ func _fixed_owned(entry: Dictionary) -> bool:
 			return true
 	return false
 
-const WAITING := "Her own dress and hair wait for the other skin."
+const WAITING := "What does not fit her waits for the other skin."
 const UNFIT := "Does not fit this skin yet."
 
 ## The whole of her changes, so what she wears is kept and only what fits is shown.
@@ -696,7 +696,7 @@ func _add_card(entry: Dictionary, index: int) -> void:
 		named.show()
 	if index == -2:
 		icon.modulate = Color(0.74,0.71,0.82,0.85)
-	if not _store_mode and not _cos.fits(str(entry.slot),_cos.equipped_look()):
+	if not _store_mode and not _cos.fits(str(entry.id),_cos.equipped_look()):
 		icon.modulate = Color(0.6,0.57,0.7,0.4)
 		card.tooltip_text += " · "+UNFIT
 	(card.get_node("Mark") as Label).visible = index>=0 and int(_cos.equipped.get(str(entry.slot),-1))==index
@@ -961,7 +961,7 @@ func _sync_crafting() -> void:
 		_wear_button.disabled = true
 		_wear_button.text = "Not earned yet" if not _preview_entry.get("preview_only",false) else "Coming later"
 		_notice.text = _cos.unlock_requirement(_preview_entry)
-	if not _store_mode and not _cos.fits(str(_preview_entry.slot),_preview_look):
+	if not _store_mode and not _cos.fits(str(_preview_entry.id),_preview_look):
 		if _wear_button.visible:
 			_wear_button.disabled = true
 			_wear_button.text = "Other skin only"

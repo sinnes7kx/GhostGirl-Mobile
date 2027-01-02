@@ -69,16 +69,20 @@ func _run() -> void:
 	check(not sprite.is_playing() and sprite.frame == int(clips.spell_cast.count) - 1, "cast completes once on last frame")
 	check(not Atlases.select(sprite, "no_such_clip", 1) and sprite.animation == "hook_idle_right", "unknown action falls back to idle")
 	for entry: Dictionary in Cosmetics.CATALOG:
-		if not (entry.has("outfit") or entry.has("hair")):
+		if Cosmetics.piece_set(entry.id) == "" or entry.get("preview_only", false):
 			continue
-		var set_name: String = entry.outfit if entry.has("outfit") else "hair/" + String(entry.hair)
+		var skin := ""      # the figure it was made for
+		for figure: Dictionary in Cosmetics.SKINS:
+			if not Cosmetics.fits(entry.id, {"skin": skin}):
+				skin = figure.id
+		var set_name: String = Cosmetics.piece_set(entry.id, skin)
 		check(Atlases.has_set(set_name), String(entry.id) + " has all its sheets")
-		var clothes: Dictionary = Cosmetics.clothes_for({entry.slot: {"id": entry.id, "tint": 0}})
+		var clothes: Dictionary = Cosmetics.clothes_for({entry.slot: {"id": entry.id, "tint": 0}, "skin": skin})
 		Atlases.prepare(clothes)
 		Atlases.wear(sprite, clothes)
 		Atlases.select(sprite, "hook_walk", 1)
-		var layer := "dress" if entry.has("outfit") else ("tie" if entry.hair == "pigtails" else "hair")
-		var shown := (sprite.material as ShaderMaterial).get_shader_parameter(layer) as Texture2D
+		var layer := "dress" if entry.has("outfit") else "body" if entry.has("shoes") else ("tie" if entry.hair == "pigtails" else "hair")
+		var shown := (sprite.material as ShaderMaterial).get_shader_parameter("shoes" if entry.has("shoes") else layer) as Texture2D
 		check(shown != null and shown == Atlases.texture("walk", layer, set_name) and shown.get_size() == Atlases.CELL * 8.0, String(entry.id) + " is worn in motion")
 		check(Atlases.clothes_of(sprite) == clothes, "an echo can copy " + String(entry.id))
 	var stage := Node2D.new()

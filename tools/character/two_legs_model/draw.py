@@ -34,21 +34,21 @@ def cell(G,pt,seed):
                 if dx==0 and dy==0 or dx*dx+dy*dy>18: continue
                 j=I[np.clip(y+dy,0,h-1),np.clip(x+dx,0,w-1)];g=j>=0;j=np.where(g,j,0);wt=g*np.exp(-((n-n[j])**2).sum(1)/.06)*(abs(z-z[j])<.03);num+=wt[:,None]*v[j];den+=wt
         return num/den[:,None]
-    def shade(t,b,k,ix):
+    def shade(t,b,k,ix,around=full):
         f=F[t];p=(P[f]*b[...,None]).sum(1);n=(N[f]*b[...,None]).sum(1);n/=np.linalg.norm(n,axis=1)[:,None]+1e-9;tri=P[f];g=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);g/=np.linalg.norm(g,axis=1)[:,None]+1e-12
         s=np.sign(g@D+1e-9)[:,None];g=g*s;n=n*np.sign((n*g).sum(1)+1e-9)[:,None];o=(p+g*.0025).astype('f4');c=np.zeros((len(t),3));uv=(m.UV[f]*b[...,None]).sum(1);al=np.zeros((len(t),3))
         for i,T in enumerate(LIN): q=m.mat[t]==i;th,tw=T.shape[:2];al[q]=T[(uv[q,1]%1*th).astype(int)%th,(uv[q,0]%1*tw).astype(int)%tw]
         al=al*np.array(TONE)[k];al=np.where((k==1)[:,None],np.minimum(al,[.84,.82,.93]),al)
         V=[];S_=[]
         for e,d,col in sun:
-            d=rz(a+np.radians(55),d);d=np.array([d[0],d[2],-d[1]]);j=nrm3(d+rng.normal(size=p.shape)*.11);cs=np.clip((n*d).sum(1),0,1);q=np.flatnonzero((cs>0)&((g@d)>0));sh=np.zeros(len(t));sh[q]=full.run(o[q],j[q].astype('f4'),output=0)<0;V.append(sh);S_.append((e/np.pi*cs)[:,None]*np.array(col))
+            d=rz(a+np.radians(55),d);d=np.array([d[0],d[2],-d[1]]);j=nrm3(d+rng.normal(size=p.shape)*.11);cs=np.clip((n*d).sum(1),0,1);q=np.flatnonzero((cs>0)&((g@d)>0));sh=np.zeros(len(t));sh[q]=around.run(o[q],j[q].astype('f4'),output=0)<0;V.append(sh);S_.append((e/np.pi*cs)[:,None]*np.array(col))
         ao=np.zeros(len(t))
-        for _ in range(3): j=nrm3(n+nrm3(rng.normal(size=p.shape))*.999);j=j+g*np.maximum(0,-2*(j*g).sum(1))[:,None];ao+=full.run(o,j.astype('f4'),output=0)<0
+        for _ in range(3): j=nrm3(n+nrm3(rng.normal(size=p.shape))*.999);j=j+g*np.maximum(0,-2*(j*g).sum(1))[:,None];ao+=around.run(o,j.astype('f4'),output=0)<0
         V=smooth(ix,n,p@D,np.stack(V+[ao/3],1));c=S_[0]*V[:,:1]+S_[1]*V[:,1:2];ao=V[:,2];return al*(c+amb*(ao+(1-ao)*.30)[:,None])
     ia,ta,ba,za=hit(full,None,O,ray);ka=kind(ta,ba);io,to,bo,_=hit(nohair,nf,O,ray);ko=kind(to,bo)
     sel=ka!=2;cA=shade(ta,ba,ka,ia);buf=lambda:np.zeros((h*w,4))
     al=buf();al[ia]=np.c_[srgb(cA),np.ones(len(ia))];look=np.full(h*w,-1);look[ia]=ta;same=look[io]==to
-    cO=np.zeros((len(io),3));cO[same]=al[io[same],:3];cO[~same]=srgb(shade(to[~same],bo[~same],ko[~same],io[~same]))
+    cO=np.zeros((len(io),3));cO[same]=al[io[same],:3];cO[~same]=srgb(shade(to[~same],bo[~same],ko[~same],io[~same],nohair))      # what her hair hides is lit without it, for other hairstyles
     bd=buf();bd[io]=np.c_[cO,np.ones(len(io))];md=buf();md[io[ko==1],3]=1;mh=buf();mh[ia[ka==2],3]=1
     # body alone: look past the dress, twice at most
     b_=buf();q=ko!=1;b_[io[q]]=bd[io[q]];idx=io[~q];

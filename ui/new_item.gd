@@ -48,7 +48,7 @@ func _ready() -> void:
 	add_child(_girl)
 	ATLASES.select(_girl, "hook_idle", 1)
 	ATLASES.wear(_girl, _clothes(look))
-	if not str(look.get("slot", "")) in ["dress", "hairstyle"]:
+	if not str(look.get("slot", "")) in ["dress", "hairstyle", "shoes"]:
 		var mine := _instance()
 		_piece = TextureRect.new()
 		_piece.texture = Cosmetics.hook_texture_for(mine) if str(look.get("slot", "")) == "hook" else Cosmetics.single_texture(item_id)
@@ -105,14 +105,18 @@ func _instance() -> Dictionary:
 	return {"id": item_id, "tint": 0}
 
 func _clothes(look: Dictionary) -> Dictionary:
+	var slot := str(look.get("slot", ""))
+	if slot not in Cosmetics.FITTED_SLOTS:
+		return Cosmetics.clothes_for(Cosmetics.equipped_look())
+	# On the figure she is now, or on the one it was made for.
+	var worn := {slot: _instance(), "skin": Cosmetics.skin}
+	for figure: Dictionary in Cosmetics.SKINS:
+		if not Cosmetics.fits(item_id, worn):
+			worn.skin = figure.id
+	var clothes := Cosmetics.clothes_for(worn)
 	if look.has("outfit"):
-		return {"outfit": str(look.outfit), "hair": "", "color": Color.WHITE}
-	match str(look.get("slot", "")):
-		"dress":
-			return Cosmetics.clothes_for({"dress": _instance()})
-		"hairstyle":
-			return Cosmetics.clothes_for({"hairstyle": _instance()})
-	return Cosmetics.clothes_for(Cosmetics.equipped_look())
+		clothes.color = Color.WHITE
+	return clothes
 
 func _layer(paint: Callable) -> Control:
 	var layer := Control.new()

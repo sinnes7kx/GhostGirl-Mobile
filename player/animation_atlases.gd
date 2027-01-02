@@ -11,6 +11,9 @@ const CELL := Sheets.CELL
 const COLUMNS := 8
 const ORIGIN := Sheets.ORIGIN      ## her feet inside a cell
 const ART_SCALE := Sheets.SCALE
+## Shoes with heels are drawn this much below her bare feet, so she stands that much higher in them.
+const HEEL := 5.0
+const STOCKINGS := ["violet_stripes", "prism_stripes"]      ## worn without shoes
 ## Skins: other figures with sheets of their own in DIR/<skin>/, the same cells, and their own points and clip lengths.
 const SKINS := {"two_legs": TwoLegs.CLIPS}
 static var _textures: Dictionary = {}
@@ -37,14 +40,15 @@ static func build() -> SpriteFrames:
 				frames.add_frame(name, atlas, maxf(0.05, (next - clip.time[i]) * speed))
 	return frames
 
-## `set_name` is "" for her white dress, an outfit ("patchwork"), a skin ("two_legs") or a hairstyle ("hair/pigtails").
+## `set_name` is "" for her white dress, an outfit ("patchwork"), a skin ("two_legs"), a hairstyle ("hair/pigtails")
+## or shoes ("shoes/ivory"). What was made for a skin lies in that skin's folder: "two_legs/hair/lilac_reverie".
 static func texture(sheet: String, layer: String, set_name: String = "") -> Texture2D:
 	var path := DIR + (set_name + "/" if set_name != "" else "") + sheet + "_" + layer + ".png"
 	if not _textures.has(path):
 		_textures[path] = load(path) if ResourceLoader.exists(path) else null
 	return _textures[path] as Texture2D
 
-## Whether every sheet of an outfit or hairstyle is installed.
+## Whether every sheet of a skin, outfit, hairstyle or pair of shoes is installed.
 static func has_set(set_name: String) -> bool:
 	# Asked for every frame by whoever draws her, so the files are only looked for once.
 	if not _complete.has(set_name):
@@ -52,22 +56,40 @@ static func has_set(set_name: String) -> bool:
 	return _complete[set_name]
 
 static func _find_set(set_name: String) -> bool:
-	var styled := set_name.begins_with("hair/")
+	# A skin is a whole figure. An outfit needs its dress; body and hair only where they differ from her own.
+	var layers := ["dress"]
+	var needed := 1
+	if SKINS.has(set_name):
+		layers = ["body", "dress", "hair"]
+		needed = 3
+	elif "hair/" in set_name:
+		layers = ["hair", "tie"]
+	elif "shoes/" in set_name:
+		layers = ["body"]
 	for base: String in Sheets.CLIPS:
 		var there := 0
-		for layer: String in ["hair", "tie"] if styled else ["body", "dress", "hair"]:
+		for layer: String in layers:
 			there += int(ResourceLoader.exists(DIR + set_name + "/" + String(Sheets.CLIPS[base].sheet) + "_" + layer + ".png"))
-		if there < (1 if styled else 3):
+		if there < needed:
 			return false
 	return true
 
+## A layer of what she wears: the outfit's own, else that of the figure below it.
+static func layer(sheet: String, kind: String, clothes: Dictionary) -> Texture2D:
+	var outfit := String(clothes.get("outfit", ""))
+	var own := texture(sheet, kind, outfit) if outfit != "" else null
+	if own != null:
+		return own
+	return texture(sheet, kind, String(clothes.get("skin", "")))
+
 ## Her hair on one sheet: a hairstyle with a `hair` layer of its own takes the place of her long hair,
 ## one with only a `tie` layer is tied into it.
-static func locks(sheet: String, outfit: String, hair: String) -> Texture2D:
+static func locks(sheet: String, clothes: Dictionary) -> Texture2D:
+	var hair := String(clothes.get("hair", ""))
 	var own := texture(sheet, "hair", hair) if hair != "" else null
-	return own if own != null else texture(sheet, "hair", outfit)
+	return own if own != null else layer(sheet, "hair", clothes)
 
-## The set that shows her body: a skin's, else the one an outfit brings along, else "", her own.
+## Who she is: her skin, else her outfit, else "". Says which points and seconds are hers.
 static func figure(clothes: Dictionary) -> String:
 	var skin := String(clothes.get("skin", ""))
 	return skin if skin != "" else String(clothes.get("outfit", ""))
@@ -75,24 +97,32 @@ static func figure(clothes: Dictionary) -> String:
 static func figure_of(item: CanvasItem) -> String:
 	return figure({"outfit": item.get_meta("girl_outfit", ""), "skin": item.get_meta("girl_skin", "")})
 
+## What of her lies over the thing she holds.
+static func front_of(item: CanvasItem, sheet: String) -> Texture2D:
+	return layer(sheet, "front", {"outfit": item.get_meta("girl_outfit", ""), "skin": item.get_meta("girl_skin", "")})
+
 ## One clip as that figure plays it. Cells are the same for every figure; points and seconds may not be.
 static func clip_of(base: String, set_name: String = "") -> Dictionary:
 	return (SKINS.get(set_name, Sheets.CLIPS) as Dictionary)[base]
 
 ## Load everything she wears before she moves and let go of what she took off.
 static func prepare(clothes: Dictionary) -> void:
-	var worn := [figure(clothes), String(clothes.get("hair", ""))]
+	var hair := String(clothes.get("hair", ""))
+	var shoes := String(clothes.get("shoes", ""))
+	var worn := [String(clothes.get("skin", "")), String(clothes.get("outfit", "")), hair, shoes]
 	for path: String in _textures.keys():
 		var set_name := path.trim_prefix(DIR).get_base_dir()
 		if set_name != "" and set_name not in worn:
 			_textures.erase(path)
 	for base: String in Sheets.CLIPS:
 		var sheet: String = Sheets.CLIPS[base].sheet
-		for layer in ["body", "dress", "front"]:
-			texture(sheet, layer, worn[0])
-		locks(sheet, worn[0], worn[1])
-		if worn[1] != "":
-			texture(sheet, "tie", worn[1])
+		for kind: String in ["body", "dress", "front"]:
+			layer(sheet, kind, clothes)
+		locks(sheet, clothes)
+		if hair != "":
+			texture(sheet, "tie", hair)
+		if shoes != "":
+			texture(sheet, "body", shoes)
 
 static func region(base: String, frame: int) -> Rect2:
 	var cell: int = int(Sheets.CLIPS[base].start) + frame 
@@ -115,9 +145,13 @@ static func frame_at(base: String, seconds: float, set_name: String = "") -> int
 	var at := fposmod(seconds, clip.length) if clip.loop else seconds
 	return clampi((clip.time as Array).bsearch(at + 0.0005, false) - 1, 0, int(clip.count) - 1)
 
-static func offset(direction: int) -> Vector2:
-	var at := CELL * 0.5 - ORIGIN
+static func offset(direction: int, shoes: String = "") -> Vector2:
+	var at := CELL * 0.5 - ORIGIN - Vector2(0, lift(shoes))
 	return Vector2(-at.x, at.y) if direction < 0 else at
+
+## How much higher she stands in these shoes, in cell pixels.
+static func lift(shoes: String) -> float:
+	return 0.0 if shoes == "" or shoes.get_file() in STOCKINGS else HEEL
 
 ## Choose an animation and facing. Returns whether the requested one exists; if not she idles.
 static func select(sprite: AnimatedSprite2D, base: String, direction: int, speed: float = 1.0, manual: bool = false) -> bool:
@@ -129,7 +163,7 @@ static func select(sprite: AnimatedSprite2D, base: String, direction: int, speed
 		return false
 	sprite.flip_h = direction < 0
 	sprite.scale = Vector2.ONE * ART_SCALE
-	sprite.offset = offset(direction)
+	sprite.offset = offset(direction, sprite.get_meta("girl_shoes", ""))
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if manual:
 		if sprite.animation != name:
@@ -152,6 +186,10 @@ static func gait(sprite: AnimatedSprite2D, base: String, direction: int, phase: 
 
 # ---------------------------------------------------------------------------- layers
 
+## How far down a cell her legs begin, where stockings are laid over them. A skin in a shorter dress shows more.
+static func knee_of(clothes: Dictionary) -> float:
+	return 0.56 if String(clothes.get("skin", "")) != "" else 0.62
+
 static func _material(item: CanvasItem) -> ShaderMaterial:
 	if not item.has_meta("girl_layers"):
 		var own := ShaderMaterial.new()
@@ -168,12 +206,15 @@ static func dress(item: CanvasItem, base: String) -> void:
 	if item.get_meta("girl_layers") == sheet:
 		return
 	item.set_meta("girl_layers", sheet)
-	var outfit := figure_of(item)
-	var hair: String = item.get_meta("girl_hair", "")
-	own.set_shader_parameter("dress", texture(sheet, "dress", outfit))
-	own.set_shader_parameter("hair", locks(sheet, outfit, hair))
-	own.set_shader_parameter("use_other_body", outfit != "")
-	own.set_shader_parameter("other_body", texture(sheet, "body", outfit) if outfit != "" else null)
+	var clothes := {"outfit": item.get_meta("girl_outfit", ""), "hair": item.get_meta("girl_hair", ""), "skin": item.get_meta("girl_skin", "")}
+	var hair: String = clothes.hair
+	var body := layer(sheet, "body", clothes)
+	var other := body != texture(sheet, "body")
+	own.set_shader_parameter("dress", layer(sheet, "dress", clothes))
+	own.set_shader_parameter("hair", locks(sheet, clothes))
+	own.set_shader_parameter("use_other_body", other)
+	own.set_shader_parameter("other_body", body if other else null)
+	own.set_shader_parameter("knee", knee_of(clothes))
 	own.set_shader_parameter("tie", texture(sheet, "tie", hair) if hair != "" else null)
 	# Sheets without shoes of their own yet show her barefoot.
 	var shoes: String = item.get_meta("girl_shoes", "")
@@ -195,7 +236,9 @@ static func wear(item: CanvasItem, clothes: Dictionary) -> void:
 	item.set_meta("girl_shoes", shoes)
 	item.set_meta("girl_skin", skin)
 	if item is AnimatedSprite2D:
-		(item as AnimatedSprite2D).speed_scale = pace(item)
+		var girl := item as AnimatedSprite2D
+		girl.speed_scale = pace(girl)
+		girl.offset = offset(-1 if girl.flip_h else 1, shoes)
 	var sheet: String = item.get_meta("girl_layers")
 	item.set_meta("girl_layers", "")
 	for base: String in Sheets.CLIPS:
@@ -240,7 +283,7 @@ static func values(sprite: AnimatedSprite2D, kind: String) -> Array:
 ## Where a point sits in the space of the sprite's parent, following tilt, squash and facing.
 static func point(sprite: AnimatedSprite2D, kind: String) -> Vector2:
 	var v := values(sprite, kind)
-	return sprite.transform * (Vector2(-v[0] if sprite.flip_h else v[0], v[1]) / ART_SCALE)
+	return sprite.transform * (Vector2(-v[0] if sprite.flip_h else v[0], v[1]) / ART_SCALE - Vector2(0, lift(sprite.get_meta("girl_shoes", ""))))
 
 ## A point in world pixels from her feet, by clip time, blended between cells.
 static func offset_at(base: String, kind: String, seconds: float, direction: int, set_name: String = "") -> Vector2:

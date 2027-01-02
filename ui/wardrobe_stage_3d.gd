@@ -229,15 +229,18 @@ func set_look(value: Dictionary) -> void:
 	look = value.duplicate(true)
 	if _turn == null:
 		return
-	_figure = ATLASES.figure(Cosmetics.clothes_for(look))
+	var clothes := Cosmetics.clothes_for(look)
+	_figure = ATLASES.figure(clothes)
+	# Her model knows only her own white dress, hair and bare feet; anything else is shown painted.
+	var plain: bool = clothes.outfit == "" and clothes.hair == "" and clothes.shoes == "" and clothes.color == Color.WHITE
 	var leggy := _figure == LEGGY_SKIN
 	if leggy and not _leggy_asked:
 		_leggy_asked = true
 		_leggy_loading = ResourceLoader.exists(LEGGY) and ResourceLoader.load_threaded_request(LEGGY) == OK
 	if _leggy != null:
-		if leggy and not _leggy.visible:
+		if leggy and plain and not _leggy.visible:
 			_springs.reset()
-		_leggy.visible = leggy
+		_leggy.visible = leggy and plain
 	if _first != null:
 		_first.visible = not leggy and look.get("hairstyle", {}).is_empty() and look.get("shoes", {}).is_empty()
 	_model = _leggy if leggy else _first
@@ -245,7 +248,7 @@ func set_look(value: Dictionary) -> void:
 	_painted.visible = not is_modelled()
 	if not is_modelled():
 		yaw = clampf(wrapf(yaw, -PI, PI), -MAX_YAW, MAX_YAW)
-	_dress(Cosmetics.clothes_for(look))
+	_dress(clothes)
 	for slot: String in pieces:
 		pieces[slot].free()
 	pieces.clear()
@@ -264,16 +267,16 @@ func set_look(value: Dictionary) -> void:
 
 func _dress(clothes: Dictionary) -> void:
 	var sheet: String = ATLASES.Sheets.CLIPS[CLIP].sheet
-	var figure: String = ATLASES.figure(clothes)
 	var outfit := str(clothes.outfit)
 	var hair := str(clothes.hair)
 	var shoes: Texture2D = ATLASES.texture(sheet, "body", str(clothes.shoes)) if clothes.shoes != "" else null
-	_girl.set_shader_parameter("body", ATLASES.texture(sheet, "body", figure))
-	_girl.set_shader_parameter("dress", ATLASES.texture(sheet, "dress", figure))
-	_girl.set_shader_parameter("hair", ATLASES.locks(sheet, figure, hair))
+	_girl.set_shader_parameter("body", ATLASES.layer(sheet, "body", clothes))
+	_girl.set_shader_parameter("dress", ATLASES.layer(sheet, "dress", clothes))
+	_girl.set_shader_parameter("hair", ATLASES.locks(sheet, clothes))
 	_girl.set_shader_parameter("tie", ATLASES.texture(sheet, "tie", hair) if hair != "" else null)
 	_girl.set_shader_parameter("shoes", shoes)
 	_girl.set_shader_parameter("use_shoes", shoes != null)
+	_girl.set_shader_parameter("knee", ATLASES.knee_of(clothes))
 	_girl.set_shader_parameter("dress_color", clothes.color)
 	if _first == null:
 		return

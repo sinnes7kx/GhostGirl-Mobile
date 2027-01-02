@@ -20,7 +20,7 @@ uniform float softness = 2.0;
 uniform float glow = 0.0;
 // Laid round a head of this radius whose crown is the middle of the picture; 0 stays flat.
 uniform float wrap = 0.0;
-const float KNEE = 0.62;
+uniform float knee = 0.62;
 varying vec3 slope;
 
 vec2 spot(vec2 uv, float lod) {
@@ -30,7 +30,7 @@ vec2 spot(vec2 uv, float lod) {
 
 float cover(vec2 uv, float lod) {
 	vec2 at = spot(uv, lod);
-	float legs = use_shoes && uv.y > KNEE ? textureLod(shoes, at, lod).a : textureLod(body, at, lod).a;
+	float legs = use_shoes && uv.y > knee ? textureLod(shoes, at, lod).a : textureLod(body, at, lod).a;
 	return min(1.0, legs + textureLod(dress, at, lod).a + textureLod(hair, at, lod).a + textureLod(tie, at, lod).a);
 }
 
@@ -57,7 +57,7 @@ vec4 over(vec4 a, vec4 b) {
 
 void fragment() {
 	vec2 at = spot(UV, 0.0);
-	vec4 skin = use_shoes && UV.y > KNEE ? texture(shoes, at) : texture(body, at);
+	vec4 skin = use_shoes && UV.y > knee ? texture(shoes, at) : texture(body, at);
 	vec4 locks = texture(hair, at);
 	vec4 tails = texture(tie, at);
 	float rest = min(locks.a, 1.0 - tails.a);

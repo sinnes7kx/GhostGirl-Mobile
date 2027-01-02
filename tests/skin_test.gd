@@ -3,6 +3,7 @@ extends Node
 const Atlases := preload("res://player/animation_atlases.gd")
 const SAVE := "user://test_skin.json"
 const LEGS := "two_legs"
+const OWN := "dress_black_lace"      ## a dress only she has
 var failures := 0
 
 func _ready() -> void:
@@ -70,6 +71,47 @@ func _run() -> void:
 	check(Cosmetics.clothes_for(Cosmetics.equipped_look())==before and Atlases.figure_of(sprite)=="gothic" and shown(sprite,"dress")==Atlases.texture("idle","dress","gothic") and is_equal_approx(sprite.speed_scale,1.0),"changing back brings dress and hair back")
 	Cosmetics.choose_skin("nobody")
 	check(Cosmetics.skin=="","an unknown skin is never chosen")
+	# what was made for both: worn by each from her own sheets, in every move
+	for entry: Dictionary in Cosmetics.CATALOG:
+		var id: String = entry.id
+		var own: String = Cosmetics.piece_set(id,LEGS)
+		var fits: bool = Cosmetics.fits(id,{"skin":LEGS})
+		if entry.slot not in Cosmetics.FITTED_SLOTS:
+			check(fits,id+" goes with each")
+			continue
+		check(fits==(own=="" or Atlases.has_set(own)) and (Cosmetics.fits(id,{"skin":""})==(id!=OWN)),id+(" fits her" if fits else " is the first girl's"))
+		var clothes: Dictionary = Cosmetics.clothes_for({entry.slot:{"id":id,"tint":1 if own=="" else 0},"skin":LEGS})
+		if not fits:
+			check(clothes.outfit=="" and clothes.hair=="" and clothes.shoes=="" and clothes.color==Color.WHITE,id+" is left off her")
+			continue
+		if own=="":
+			check(clothes.skin==LEGS and clothes.color!=Color.WHITE,id+" colours her white dress")
+			continue
+		Atlases.prepare(clothes)
+		Atlases.wear(sprite,clothes)
+		var layer: String = {"dress":"dress","hairstyle":"hair","shoes":"body"}[entry.slot]
+		var right := true
+		for base: String in Atlases.Sheets.CLIPS:
+			Atlases.select(sprite,base,1)
+			var sheet: String = Atlases.Sheets.CLIPS[base].sheet
+			right = right and shown(sprite,"shoes" if layer=="body" else layer)==Atlases.texture(sheet,layer,own) and shown(sprite,"other_body")==Atlases.texture(sheet,"body",LEGS)
+			right = right and Atlases.texture(sheet,layer,own).get_size()==Atlases.CELL*8.0 and Atlases.front_of(sprite,sheet)==Atlases.texture(sheet,"front",LEGS)
+		check(right and Atlases.figure_of(sprite)==LEGS and Atlases.clothes_of(sprite)==clothes,id+" is worn by her in every move")
+	check(Cosmetics.fits(OWN,{"skin":LEGS}) and Cosmetics.cosmetic_art_available(OWN),"the black lace gown is hers")
+	# heels raise her and everything she carries; stockings do not
+	Atlases.wear(sprite,{"skin":LEGS})
+	Atlases.select(sprite,"hook_idle",1)
+	var flat := [sprite.offset.y,Atlases.point(sprite,"head").y]
+	Atlases.wear(sprite,{"skin":LEGS,"shoes":LEGS+"/shoes/ivory"})
+	check(is_equal_approx(flat[0]-sprite.offset.y,Atlases.HEEL) and is_equal_approx(flat[1]-Atlases.point(sprite,"head").y,Atlases.HEEL*sprite.scale.y),"she stands on her heels")
+	Atlases.wear(sprite,{"skin":LEGS,"shoes":LEGS+"/shoes/violet_stripes"})
+	check(is_equal_approx(flat[0],sprite.offset.y),"stockings leave her feet on the floor")
+	# a gown that brings only its dress leaves her own body and hair
+	Atlases.wear(sprite,Cosmetics.clothes_for({"dress":{"id":OWN,"tint":0},"skin":LEGS}))
+	Atlases.select(sprite,"hook_walk",1)
+	check(shown(sprite,"dress")==Atlases.texture("walk","dress",LEGS+"/black_lace") and shown(sprite,"hair")==Atlases.texture("walk","hair",LEGS) and shown(sprite,"other_body")==Atlases.texture("walk","body",LEGS),"the gown goes over her own body and hair")
+	var first: Dictionary = Cosmetics.clothes_for({"dress":{"id":OWN,"tint":0}})
+	check(first.outfit=="" and first.color==Color.WHITE,"the first girl keeps her white dress")
 	room.queue_free()
 	await frames(2)
 
@@ -113,6 +155,8 @@ func _run() -> void:
 	check(hub._wear_button.disabled and hub._notice.text.begins_with(hub.UNFIT) and hub._stage._figure==LEGS and (_card(hub,"dress_gothic").get_node("Icon") as TextureRect).modulate.a<0.5,"a dress says that it does not fit and is not drawn on her")
 	_card(hub,"hook_soul_reaper").pressed.emit()
 	check(not hub._wear_button.disabled and hub._wear_button.text=="Take off","hooks go with both skins")
+	_card(hub,OWN).pressed.emit()
+	check(hub._stage._figure==LEGS and not hub._stage.is_modelled() and hub._notice.text.find(hub.UNFIT)<0 and hub._stage._girl.get_shader_parameter("dress")==Atlases.texture("idle","dress",LEGS+"/black_lace"),"a gown made for her is shown on her")
 	hub._reset_preview()
 	check(hub._notice.text==hub.WAITING,"what waits for the other skin is said")
 	_card(hub,"skin:").pressed.emit()

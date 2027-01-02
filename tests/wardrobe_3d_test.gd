@@ -43,6 +43,9 @@ func _run() -> void:
 			continue
 		check(hub._wear_button.visible and hub._wear_button.disabled,id+" cannot be worn before it is earned")
 		var girl: ShaderMaterial = stage._girl
+		if not Cosmetics.fits(id,{"skin":""}):
+			check(girl.get_shader_parameter("dress")==hub.ATLASES.texture("idle","dress") and hub._notice.text.begins_with(hub.UNFIT),id+" is another figure's and is not drawn on her")
+			continue
 		match str(entry.slot):
 			"dress":
 				check(girl.get_shader_parameter("dress")==hub.ATLASES.texture("idle","dress",str(entry.get("outfit",""))) and girl.get_shader_parameter("dress_color")==Cosmetics.dress_color_for({"id":id,"tint":0}),id+" is worn in 3D")

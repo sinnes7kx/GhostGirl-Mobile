@@ -4,7 +4,7 @@ art/menu/wardrobe_plate.webp        the painted Wardrobe without its girl, cards
 art/menu/wardrobe_card*.webp        its small card frame and the glowing one, empty inside
 art/menu/wardrobe_name/action.webp  the swirl under a name and the big button
 art/parlour/wardrobe/ID.png         one icon per cosmetic: alone, the same size, on the same light"""
-import os, re
+import os, re, sys
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MENU, PARLOUR, GIRL = (os.path.join(ROOT, *p) for p in (('art', 'menu'), ('art', 'parlour'), ('art', 'player', 'girl')))
@@ -66,7 +66,9 @@ def painted(name, path, box):
     edge = soft_box(im.size, (13, 13, im.width - 13, im.height - 13), 8, 24); im = ornament(im, 14, 58); im.putalpha(ImageChops.multiply(im.getchannel('A'), edge)); out = Image.new('RGBA', (SIZE, SIZE)); out.paste(im, ((SIZE - im.width) // 2, (SIZE - im.height) // 2)); save(name, out)
 
 
-def cell(*path): return load(GIRL, *path).crop((0, 0, 200, 256))
+def cell(*path):
+    """Her first cell of a sheet; a look that leaves a layer alone has none of its own."""
+    own = os.path.join(GIRL, *path); return load(own if os.path.exists(own) else os.path.join(GIRL, path[-1])).crop((0, 0, 200, 256))
 
 
 def worn(outfit, dress):
@@ -94,6 +96,15 @@ def icons():
         finish('hair_' + s, im, 270)
     for s in ('glass', 'ivory', 'patch', 'rose'):
         im = cell('shoes', s, 'idle_body.png'); im.putalpha(ImageChops.multiply(im.getchannel('A'), soft_box(im.size, (0, 200, 200, 262), 5))); finish('shoes_' + s, im, 230, 1.7 if s == 'rose' else 1.12)
+    storybook()
 
 
-if __name__ == '__main__': plate(); frames(); icons()
+def storybook():
+    """The looks made from models, on the figure they were made for. Also alone: wardrobe_cards.py storybook"""
+    for figure, s in (('two_legs', 'black_lace'),):
+        im = Image.alpha_composite(Image.alpha_composite(cell(figure, 'idle_body.png'), cell(figure, s, 'idle_dress.png')), cell(figure, 'idle_hair.png')); im.putalpha(ImageChops.multiply(im.getchannel('A'), soft_box(im.size, (0, 0, 200, 214), 4))); finish('dress_' + s, im, 292, 1.10)
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['storybook']: storybook()
+    else: plate(); frames(); icons()

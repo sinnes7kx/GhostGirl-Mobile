@@ -10,7 +10,7 @@ uniform bool use_other_body = false;
 // Her body again with stockings and shoes; only the legs are taken from it, so it fits every dress.
 uniform sampler2D shoes : source_color, filter_linear_mipmap, repeat_disable, hint_default_transparent;
 uniform bool use_shoes = false;
-const float KNEE = 0.62; // from here down a cell shows her legs
+uniform float knee = 0.62; // from here down a cell shows her legs
 uniform vec4 dress_color : source_color = vec4(1.0);
 uniform vec4 hair_color : source_color = vec4(1.0);
 // How far the painted light goes: 0 shows the sheets as they were rendered, 1 is the full look.
@@ -54,7 +54,7 @@ vec3 tone(vec3 shadow, vec3 light, float s) {
 
 void fragment() {
 	vec4 body = use_other_body ? texture(other_body, UV) : texture(TEXTURE, UV);
-	bool legs = use_shoes && fract(UV.y / (cell.y * TEXTURE_PIXEL_SIZE.y)) > KNEE;
+	bool legs = use_shoes && fract(UV.y / (cell.y * TEXTURE_PIXEL_SIZE.y)) > knee;
 	if (legs) {
 		body = texture(shoes, UV);
 	}

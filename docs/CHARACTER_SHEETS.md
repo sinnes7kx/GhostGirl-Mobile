@@ -47,8 +47,9 @@ painted in: `player/held_hook.gd` puts the equipped one into her hand.
 A skin is another figure with sheets of its own in `art/player/girl/<skin>/`, the same cells, and its own points and clip
 lengths in a script like `player/ghost_girl_two_legs_sheets.gd`, listed in `SKINS` of `player/animation_atlases.gd` and of
 `autoload/cosmetics.gd`. The choice is saved in the Wardrobe's save as `skin`; older saves have none and show the first girl.
-Everyone has every skin from the start. Dresses, hairstyles and shoes are painted on the first girl, so a skin wears its own
-white dress and what is equipped waits. Hooks, spells, headpieces, wings, pets and trails go with every skin: ask for points
+Everyone has every skin from the start. Dresses, hairstyles and shoes are painted for each figure apart: what was made for a
+skin lies in its folder (`<skin>/<outfit>/`, `<skin>/hair/<hair>/`, `<skin>/shoes/<shoes>/`), and `Cosmetics.fits` asks whether
+it is there. What does not fit waits, and she wears her own instead. Hooks, spells, headpieces, wings, pets and trails go with every skin: ask for points
 through `Atlases.point`, `values` or `points`, never through `CLIPS`, and the right figure is used. Physics never uses them.
 In the Wardrobe's 3D view `player/ghost_girl_springs.gd` moves the two-legged girl's hair and skirt; in her sheets the hair is
 painted that way.
@@ -56,7 +57,8 @@ painted that way.
 ## Dresses
 
 A dress in the catalog with only `tints` recolours the white dress. One with `outfit` has a shape of its own and brings
-a complete set of sheets in `art/player/girl/<outfit>/`, with the same cells and points. Only the worn set is loaded.
+its `*_dress.png` sheets in `art/player/girl/<outfit>/`, with the same cells and points; `*_body`, `*_hair` and `*_front` only
+where they differ from her own. Only the worn set is loaded.
 A hairstyle (`slot: hairstyle`, `hair`) adds one more layer, `art/player/girl/hair/<hair>/*_tie.png`, over any dress.
 
 ## Making them

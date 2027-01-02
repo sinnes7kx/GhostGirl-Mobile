@@ -92,7 +92,7 @@ func _draw() -> void:
 	var base := Atlases.base_of(_sprite.animation)
 	var sheet: String = Atlases.Sheets.CLIPS[base].sheet
 	var own := material as ShaderMaterial
-	own.set_shader_parameter("nearer", Atlases.texture(sheet, "front", Atlases.figure_of(_sprite)))
+	own.set_shader_parameter("nearer", Atlases.front_of(_sprite, sheet))
 	own.set_shader_parameter("cell", Atlases.region(base, _sprite.frame).position + Atlases.ORIGIN)
 	own.set_shader_parameter("sheet", Atlases.CELL * Atlases.COLUMNS)
 	own.set_shader_parameter("mirror", -1.0 if _sprite.flip_h else 1.0)

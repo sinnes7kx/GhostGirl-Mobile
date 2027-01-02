@@ -69,6 +69,9 @@ const CATALOG := [
 		"tints": [["Moon silver","ffffff"]], "sku": ""},
 	{"id": "hair_bun", "name": "Princess Bun", "slot": "hairstyle", "tier": Tier.MOONLIT, "hair": "bun",
 		"tints": [["Moon silver","ffffff"]], "sku": ""},
+	# Made for Ghost Diva from a model; only the layer it changes. Her skin at the neckline is in it, so it has one tint.
+	{"id": "dress_black_lace", "name": "Black Lace Gown", "slot": "dress", "tier": Tier.ROSE, "outfit": "black_lace",
+		"tints": [["Black lace","ffffff"]], "sku": ""},
 	# Shoes are drawn only for standing and walking so far: `preview_only` keeps them to the Wardrobe's
 	# mirror, never rolled or worn in play, until art/player/girl/shoes/ covers every sheet.
 	{"id": "shoes_ivory", "name": "Ivory Ribbon Shoes", "slot": "shoes", "tier": Tier.LACE, "shoes": "ivory", "preview_only": true,
@@ -211,10 +214,11 @@ const CATALOG := [
 		"tints":[["Original","ffffff"]],"sku":""},
 ]
 ## Her figures. Everyone has them from the start; they are no finds, so chests, Thread and odds know nothing of them.
-## Dresses, hairstyles and shoes are painted on one figure, the first. Everything else goes with each.
+## Dresses, hairstyles and shoes are painted for each figure apart; the sheets in her folder say what she can wear.
+## Everything else goes with each.
 const SKINS := [
-	{"id":"","name":"Ghost Girl","note":"She wears every dress, hairstyle and shoe."},
-	{"id":"two_legs","name":"Ghost Diva","note":"In her own white dress."},
+	{"id":"","name":"Ghost Girl","note":"Most dresses and all hairstyles are made for her."},
+	{"id":"two_legs","name":"Ghost Diva","note":"Her own white dress in every colour, and the Black Lace Gown."},
 ]
 const FITTED_SLOTS := ["dress","hairstyle","shoes"]
 ## Tint odds by index: the first tint is common, the last is rare.
@@ -685,9 +689,28 @@ func choose_skin(id: String) -> void:
 	save_game()
 	equipped_changed.emit("skin")
 
-## Whether a piece of this slot can be worn by the figure in `look`.
-func fits(slot: String, look: Dictionary) -> bool:
-	return slot not in FITTED_SLOTS or str(look.get("skin","")) == "" or not skin_available(str(look.skin))
+## The sheets of a dress, hairstyle or pair of shoes as made for one figure; "" for a dress that is only another colour.
+func piece_set(id: String, figure: String = "") -> String:
+	var entry := item(id)
+	var own := figure + "/" if figure != "" else ""
+	if entry.has("outfit"):
+		return own + str(entry.outfit)
+	if entry.has("hair"):
+		return own + "hair/" + str(entry.hair)
+	if entry.has("shoes"):
+		return own + "shoes/" + str(entry.shoes)
+	return ""
+
+## Whether this piece can be worn by the figure in `look`.
+func fits(id: String, look: Dictionary) -> bool:
+	var figure := str(look.get("skin",""))
+	if not skin_available(figure):
+		figure = ""
+	var made := piece_set(id, figure)
+	if made == "" or ATLASES.has_set(made):
+		return true
+	# What is not finished for anyone is still shown on the first figure.
+	return figure == "" and not SKINS.any(func(other: Dictionary) -> bool: return ATLASES.has_set(piece_set(id, str(other.id))))
 
 func describe(instance: Dictionary) -> String:
 	var entry := item(instance.id)
@@ -910,7 +933,7 @@ func cosmetic_art_available(id: String) -> bool:
 	if entry.has("shoes"):
 		return ATLASES.texture("idle","body","shoes/"+str(entry.shoes))!=null
 	if entry.has("outfit") or entry.has("hair"):
-		return ATLASES.has_set(entry.outfit if entry.has("outfit") else "hair/" + str(entry.hair))
+		return SKINS.any(func(figure: Dictionary) -> bool: return ATLASES.has_set(piece_set(id, str(figure.id))))
 	id = _art_id(id)
 	return id not in CARD_ONLY_LOOKS and (id not in PAINTED.PAINTED_IDS or PAINTED.available(id))
 
@@ -945,27 +968,26 @@ func hook_texture_for(instance: Dictionary) -> Texture2D:
 
 func equipped_look() -> Dictionary:
 	var result := {}
-	for slot: String in ["dress","hook","spell_glow","headpiece","companion","wings","trail","hairstyle"]:
+	for slot: String in ["dress","hook","spell_glow","headpiece","companion","wings","trail","hairstyle","shoes"]:
 		result[slot] = worn_instance(slot).duplicate(true)
 	result["skin"] = skin
 	return result
 
-## What she wears, for AnimationAtlases.wear(). Missing sheets fall back to her own white dress.
+## What she wears, for AnimationAtlases.wear(). What has no sheets for her figure is left off.
 func clothes_for(look: Dictionary) -> Dictionary:
 	var dress: Dictionary = look.get("dress", {})
 	var hair: Dictionary = look.get("hairstyle", {})
 	var shoes: Dictionary = look.get("shoes", {})
 	var result := {"outfit": "", "hair": "", "shoes": "", "skin": "", "color": dress_color_for(dress)}
-	if not fits("dress", look):
-		result.skin = str(look.skin)
+	var figure := str(look.get("skin",""))
+	if figure != "" and skin_available(figure):
+		result.skin = figure
+	if not dress.is_empty() and not fits(str(dress.id), look):
 		result.color = Color.WHITE
-		return result
-	if not dress.is_empty() and item(str(dress.id)).has("outfit") and cosmetic_art_available(str(dress.id)):
-		result.outfit = item(str(dress.id)).outfit
-	if not hair.is_empty() and cosmetic_art_available(str(hair.id)):
-		result.hair = "hair/" + str(item(str(hair.id)).hair)
-	if not shoes.is_empty() and cosmetic_art_available(str(shoes.id)):
-		result.shoes = "shoes/" + str(item(str(shoes.id)).shoes)
+	for worn: Array in [["outfit",dress],["hair",hair],["shoes",shoes]]:
+		var piece: Dictionary = worn[1]
+		if not piece.is_empty() and cosmetic_art_available(str(piece.id)) and fits(str(piece.id), look):
+			result[worn[0]] = piece_set(str(piece.id), result.skin)
 	return result
 
 func dress_color_for(instance: Dictionary) -> Color:
